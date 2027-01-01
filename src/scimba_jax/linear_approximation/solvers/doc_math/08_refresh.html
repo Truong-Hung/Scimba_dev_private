@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Structure et valeurs : le rafraîchissement">
+<title>Structure and values: the refresh</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Structure and values: refreshing a multigrid cycle</h1>
+<h1 lang="fr" class="site">Structure et valeurs : rafraîchir un cycle multigrille</h1>
+<p lang="en">An implicit time step solves \((\bM/\Delta t + \bK(t))\,\bu^{n+1} = \bM\bu^n/\Delta t\): the operator changes at every step, its sparsity pattern never does. A multigrid cycle is a function of two kinds of data. The <em>structure</em> (patches, colours, slots, the operator's pattern, transfers, the stars' orders) depends on the mesh and the space only. The <em>values</em> (the Galerkin products, the local inverses, the local rows, the coarse factors) depend on the operator. This page describes how the cycle is split along that line, so that a new operator costs one compiled program and no host work, and why the result equals a fresh set-up to rounding.</p>
+<p lang="fr">Un pas de temps implicite résout \((\bM/\Delta t + \bK(t))\,\bu^{n+1} = \bM\bu^n/\Delta t\) : l'opérateur change à chaque pas, son motif creux jamais. Un cycle multigrille est fonction de deux sortes de données. La <em>structure</em> (patchs, couleurs, positions, motif de l'opérateur, transferts, ordres des étoiles) ne dépend que du maillage et de l'espace. Les <em>valeurs</em> (produits de Galerkin, inverses locales, lignes locales, facteurs grossiers) dépendent de l'opérateur. Cette page décrit comment le cycle est coupé suivant cette ligne, pour qu'un nouvel opérateur coûte un programme compilé et aucun travail sur l'hôte, et pourquoi le résultat est égal à une mise en place neuve aux arrondis près.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners and smoothers</span><span lang="fr">3 · Préconditionneurs et lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab on" href="08_refresh.html" aria-current="page"><span lang="en">8 · Refresh</span><span lang="fr">8 · Rafraîchissement</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+
+<section id="split">
+<div class="path">solvers/multigrid.py, solvers/schwarz/refresh.py</div>
+<h1 lang="en">1. What is structure, what is a value</h1>
+<h1 lang="fr">1. Ce qui est structure, ce qui est valeur</h1>
+<p lang="en">Let \(\bA\) be the finest operator given by its COO triplets \((a_t, i_t, j_t)_{t}\), duplicates allowed. Its summed entries are \(c_e = \sum_{t:\,s(t)=e} a_t\), \(s\) mapping a triplet to its entry among the sorted unique keys \(i n + j\): \(s\) is structure, \(c\) is a value. A Schwarz patch \(i\) with slots \(I_i\) needs its block \(\bA_i = \bR_i\bA\bR_i^T\) and the rows \(\bA_{I_i,:}\) (the local residual \(\bb_i - \bA_{I_i,:}\bu\)). Both are read off \(c\) at positions known from the pattern:</p>
+<p lang="fr">Soit \(\bA\) l'opérateur fin donné par ses triplets COO \((a_t, i_t, j_t)_{t}\), doublons permis. Ses entrées sommées sont \(c_e = \sum_{t:\,s(t)=e} a_t\), où \(s\) envoie un triplet sur son entrée parmi les clés uniques triées \(i n + j\) : \(s\) est de la structure, \(c\) une valeur. Un patch \(i\) de positions \(I_i\) demande son bloc \(\bA_i = \bR_i\bA\bR_i^T\) et les lignes \(\bA_{I_i,:}\) (le résidu local \(\bb_i - \bA_{I_i,:}\bu\)). Les deux se lisent sur \(c\) à des positions connues par le motif :</p>
+<div class="math">\[ (\bA_{I_i,:})_{a,k} = c_{p_i(a,k)}, \qquad (\bA_i)_{a,\ell_i(a,k)} \mathrel{+}= c_{p_i(a,k)}, \]</div>
+<p lang="en">with \(p_i(a,k)\) the CSR position of the \(k\)-th entry of the row of slot \(a\) and \(\ell_i(a,k)\) the slot of its column in the patch (or none). The inverse \(\bD_i\bA_i^{-1}\) (weights \(\bD_i\) folded in), the stars' bordered banded factors and the coarse LU are then array operations on these blocks. The plan stores \(s\), \(p_i\), \(\ell_i\) (16-bit), the overflow of the long rows, the padding and \(\bD_i\): no dense position table, the rows' tables being a third of the inverses' bytes.</p>
+<p lang="fr">où \(p_i(a,k)\) est la position CSR de la \(k\)-ième entrée de la ligne de la position \(a\) et \(\ell_i(a,k)\) la position de sa colonne dans le patch (ou aucune). L'inverse \(\bD_i\bA_i^{-1}\) (poids \(\bD_i\) inclus), les facteurs en bande bordés des étoiles et la LU grossière sont ensuite des opérations sur ces blocs. Le plan garde \(s\), \(p_i\), \(\ell_i\) (sur 16 bits), le débordement des lignes longues, le remplissage et \(\bD_i\) : pas de table dense de positions, les tables des lignes faisant le tiers des octets des inverses.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the plan of a Schwarz state (every layout)</span><span lang="fr">le plan d'un état de Schwarz (toute disposition)</span></td><td><code>layout_plan</code></td><td><a href="../schwarz/refresh.py"><code>solvers/schwarz/refresh.py:151</code></a></td></tr>
+<tr><td><span lang="en">rows and slots of a patch table</span><span lang="fr">lignes et positions d'une table de patchs</span></td><td><code>_rows_plan</code></td><td><a href="../schwarz/refresh.py"><code>solvers/schwarz/refresh.py:106</code></a></td></tr>
+<tr><td><span lang="en">the new values of a Schwarz state</span><span lang="fr">les nouvelles valeurs d'un état de Schwarz</span></td><td><code>refresh_layout</code></td><td><a href="../schwarz/refresh.py"><code>solvers/schwarz/refresh.py:442</code></a></td></tr>
+<tr><td><span lang="en">a banded LU from the entries</span><span lang="fr">une LU en bande depuis les entrées</span></td><td><code>_banded_factor</code></td><td><a href="../schwarz/refresh.py"><code>solvers/schwarz/refresh.py:550</code></a></td></tr>
+<tr><td><span lang="en">the stars' bordered factor</span><span lang="fr">le facteur bordé des étoiles</span></td><td><code>_bordered_factor</code></td><td><a href="../schwarz/refresh.py"><code>solvers/schwarz/refresh.py:602</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="program">
+<div class="path">solvers/multigrid.py</div>
+<h1 lang="en">2. One program per structure</h1>
+<h1 lang="fr">2. Un programme par structure</h1>
+<div class="algo"><div class="title"><span lang="en">MG.refreshed(plan, scheme)</span><span lang="fr">MG.refreshed(plan, schéma)</span></div><ol>
+<li lang="en">assemble the finest blocks of the new scheme;</li><li lang="fr">assembler les blocs fins du nouveau schéma ;</li>
+<li lang="en">project them: \(\bA_{\ell} = \bP_\ell^T\bA_{\ell+1}\bP_\ell\) (Galerkin levels only: a rediscretised level is refused by <code>refresh_plan</code>, its operator being its own model's);</li><li lang="fr">les projeter : \(\bA_{\ell} = \bP_\ell^T\bA_{\ell+1}\bP_\ell\) (niveaux de Galerkin seulement : un niveau rediscrétisé est refusé par <code>refresh_plan</code>, son opérateur étant celui de son propre modèle) ;</li>
+<li lang="en">per smoothed level, the smoother's <code>refresh</code> (section 6): for a Schwarz state, sum the COO values into \(c\), scatter the rows into the blocks, factor them, refactor the stars;</li><li lang="fr">par niveau lissé, le <code>refresh</code> du lisseur (section 6) : pour un état de Schwarz, sommer les valeurs COO dans \(c\), répartir les lignes dans les blocs, les factoriser, refactoriser les étoiles ;</li>
+<li lang="en">factorise the coarse operator (equilibrated LU by row blocks).</li><li lang="fr">factoriser l'opérateur grossier (LU équilibrée par blocs de lignes).</li>
+</ol></div>
+<p lang="en">The cycle and the plan are arguments of one module-level <code>jit</code>. Its output has the cycle's treedef (checked while tracing), hence: a refresh with new values compiles nothing, and a solve compiled with the old cycle runs the refreshed one. The plan is built once on the host (<code>refresh_plan</code>); what has no refresh (a rediscretised level, FAS, Robin local problems, Kronecker patch solves) is refused there, before any solve.</p>
+<p lang="fr">Le cycle et le plan sont les arguments d'un seul <code>jit</code> de niveau module. Sa sortie a le treedef du cycle (vérifié à la trace), donc : un rafraîchissement avec de nouvelles valeurs ne compile rien, et une résolution compilée avec l'ancien cycle exécute le nouveau. Le plan est construit une fois sur l'hôte (<code>refresh_plan</code>) ; ce qui n'a pas de rafraîchissement (un niveau rediscrétisé, FAS, problèmes locaux de Robin, solveurs de Kronecker par patch) y est refusé, avant toute résolution.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the plan of every level</span><span lang="fr">le plan de chaque niveau</span></td><td><code>MG.refresh_plan</code></td><td><a href="../multigrid.py"><code>solvers/multigrid.py:495</code></a></td></tr>
+<tr><td><span lang="en">the refresh</span><span lang="fr">le rafraîchissement</span></td><td><code>_refreshed</code></td><td><a href="../multigrid.py"><code>solvers/multigrid.py:1639</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="equal">
+<div class="path">tests/test_jax/linear_approximation/test_multigrid_refresh.py</div>
+<h1 lang="en">3. Why it equals a fresh set-up</h1>
+<h1 lang="fr">3. Pourquoi il égale une mise en place neuve</h1>
+<p lang="en">Each value is the same formula on the same entries as in the host set-up: the same summed entries (a sum per CSR entry), the same rows in the same order, the same equilibration \(\bA_i^{-1} = \bS(\bS\bA_i\bS)^{-1}\bS\), \(\bS = |\mathrm{diag}\,\bA_i|^{-1/2}\), the same orders and block size of the stars' banded LU, the same coarse factorisation. Only the order of floating-point operations can differ (an LU of the device library against numpy's, the order of a scatter-add), so the cycle is the same to rounding.</p>
+<p lang="fr">Chaque valeur est la même formule sur les mêmes entrées que dans la mise en place sur l'hôte : les mêmes entrées sommées (une somme par entrée CSR), les mêmes lignes dans le même ordre, le même équilibrage \(\bA_i^{-1} = \bS(\bS\bA_i\bS)^{-1}\bS\), \(\bS = |\mathrm{diag}\,\bA_i|^{-1/2}\), les mêmes ordres et la même taille de bloc pour la LU en bande des étoiles, la même factorisation grossière. Seul l'ordre des opérations flottantes peut différer (une LU de la bibliothèque du dispositif contre celle de numpy, l'ordre d'une addition par dispersion), donc le cycle est le même aux arrondis près.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">JET g1 Q2, heat step</span><span lang="fr">JET g1 Q2, pas de chaleur</span></th><th>r2 (52k)</th><th>r3 (117k)</th></tr></thead>
+<tbody>
+<tr><td><span lang="en">today: <code>relinearise</code> (host Schwarz), warm</span><span lang="fr">aujourd'hui : <code>relinearise</code> (Schwarz sur l'hôte), à chaud</span></td><td>0.98-1.37 s</td><td>1.95-2.45 s</td></tr>
+<tr><td><span lang="en"><code>refreshed</code>, warm</span><span lang="fr"><code>refreshed</code>, à chaud</span></td><td>0.46-0.51 s</td><td>0.80-0.87 s</td></tr>
+<tr><td><span lang="en">first <code>refreshed</code> (one compilation)</span><span lang="fr">premier <code>refreshed</code> (une compilation)</span></td><td>4.8 s</td><td>7.1 s</td></tr>
+<tr><td><span lang="en"><code>refresh_plan</code> (once)</span><span lang="fr"><code>refresh_plan</code> (une fois)</span></td><td>0.73 s</td><td>1.6 s</td></tr>
+<tr><td><span lang="en">largest gap to a fresh set-up (inverses, star, solution)</span><span lang="fr">plus grand écart à une mise en place neuve (inverses, étoile, solution)</span></td><td>1.6e-13</td><td>3.0e-13</td></tr>
+<tr><td><span lang="en">CG iterations, fresh / refreshed</span><span lang="fr">itérations CG, neuf / rafraîchi</span></td><td>8 / 8</td><td>20 / 20</td></tr>
+</tbody></table></div>
+<p lang="en">With <code>in_place=True</code> the old states and factors are donated and the new arrays written into their buffers (879 of 901 MB at r3): the time loop holds one cycle. The colours are refreshed one after the other (530 against 211 MB of temporaries at r3).</p>
+<p lang="fr">Avec <code>in_place=True</code>, les anciens états et facteurs sont cédés et les nouveaux tableaux écrits dans leurs tampons (879 Mo sur 901 à r3) : la boucle en temps ne garde qu'un cycle. Les couleurs sont rafraîchies l'une après l'autre (530 contre 211 Mo de temporaires à r3).</p>
+</section>
+
+<section id="beyond">
+<div class="path">solvers/NOTES.md</div>
+<h1 lang="en">4. Nonsymmetric and block operators</h1>
+<h1 lang="fr">4. Opérateurs non symétriques et par blocs</h1>
+<ul>
+<li lang="en">The local rows serve the adjoint sweep because \(\bA = \bA^T\) (checked at set-up); a refreshed operator keeps the set-up's symmetry. For \(\bA \ne \bA^T\) the plan adds the transpose permutation of the CSR, \((\bA^T)\) entries being \(c_{\pi(e)}\), and the adjoint sweep reads those rows.</li>
+<li lang="fr">Les lignes locales servent au balayage adjoint parce que \(\bA = \bA^T\) (vérifié à la mise en place) ; un opérateur rafraîchi garde la symétrie de la mise en place. Pour \(\bA \ne \bA^T\), le plan ajoute la permutation de transposition du CSR, les entrées de \(\bA^T\) étant \(c_{\pi(e)}\), et le balayage adjoint lit ces lignes-là.</li>
+<li lang="en">The local inverses and the coarse factor are LU already; the stars' bordered solver would keep its multipliers and the block \(\bA_{B,I}\) apart from \(\bC^T\).</li>
+<li lang="fr">Les inverses locales et le facteur grossier sont déjà des LU ; le solveur bordé des étoiles garderait ses multiplicateurs et le bloc \(\bA_{B,I}\) à part de \(\bC^T\).</li>
+<li lang="en">A Petrov-Galerkin coarse level \(\bR\bA\bP\) is its own projector, refreshed by the same call; a block (container) operator goes through the same triplets on the global DOFs; GMRES takes the cycle as it is.</li>
+<li lang="fr">Un niveau grossier de Petrov-Galerkin \(\bR\bA\bP\) est son propre projecteur, rafraîchi par le même appel ; un opérateur par blocs (conteneur) passe par les mêmes triplets sur les DOFs globaux ; GMRES prend le cycle tel quel.</li>
+</ul>
+</section>
+
+<section id="fused">
+<div class="path">solvers/schwarz/local.py</div>
+<h1 lang="en">5. The local residual as one fused loop</h1>
+<h1 lang="fr">5. Le résidu local en une boucle fusionnée</h1>
+<p lang="en">A colour step of the sweep reads \(\br_i = \bb_i - \sum_k v_{i,a,k}\,u_{j_{i,a,k}}\) and applies \(\bD_i\bA_i^{-1}\). The product with the inverse streams its bytes at the memory bandwidth. The gather-multiply-sum, given to YNNPACK as a plain sum, wrote the gathered values and read them back: 0.55 ms in a colour of 473 patches against 0.18 ms for XLA's own fused loop, obtained by a bare in-bounds gather and a reduction whose combiner is \(a - (-b)\) (the same value as \(a+b\)). The same values to rounding (the order of the sum); the derivative is the plain sum. Measured: V-cycle on JET Q2 r3 73-78 to 58-63 ms, r4 chain 146-148 to 117-123 ms.</p>
+<p lang="fr">Une étape de couleur du balayage lit \(\br_i = \bb_i - \sum_k v_{i,a,k}\,u_{j_{i,a,k}}\) et applique \(\bD_i\bA_i^{-1}\). Le produit par l'inverse lit ses octets à la bande passante mémoire. La lecture indexée suivie du produit et de la somme, confiée à YNNPACK comme une somme simple, écrivait les valeurs lues puis les relisait : 0,55 ms dans une couleur de 473 patchs, contre 0,18 ms pour la boucle fusionnée d'XLA, obtenue par une lecture indexée simple (indices dans les bornes) et une réduction dont la combinaison est \(a - (-b)\) (la même valeur que \(a+b\)). Mêmes valeurs aux arrondis près (l'ordre de la somme) ; la dérivée est la somme simple. Mesuré : cycle en V sur JET Q2 r3 de 73-78 à 58-63 ms, chaîne r4 de 146-148 à 117-123 ms.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the bare gather</span><span lang="fr">la lecture indexée simple</span></td><td><code>gather_in_bounds</code></td><td><a href="../schwarz/local.py"><code>solvers/schwarz/local.py:350</code></a></td></tr>
+<tr><td><span lang="en">the fused sum</span><span lang="fr">la somme fusionnée</span></td><td><code>row_sum</code></td><td><a href="../schwarz/local.py"><code>solvers/schwarz/local.py:430</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="every">
+<div class="path">solvers/smoothers.py, solvers/schwarz/refresh.py, galerkin/fem/sum_factorisation.py</div>
+<h1 lang="en">6. Every smoother: one interface</h1>
+<h1 lang="fr">6. Tous les lisseurs : une seule interface</h1>
+<p lang="en">A smoother is refreshed through two methods. <code>refresh_plan(scheme, matvec, state)</code> runs once on the host and returns the structure its values are made of, as device arrays (or nothing). <code>refresh(plan, state, scheme, dofsl, matvec)</code> is traceable and returns a state of the set-up's layout. Without a plan, <code>refresh</code> is <code>setup</code> on the new operator: right whenever the set-up is array operations whose layout is the same traced and concrete. A smoother that wraps another (Chebyshev over an inner preconditioner, a fast diagonalisation with a fallback) refreshes it first, then its own values (the Chebyshev bounds by the traced power iteration). The multigrid composes them: <code>MG.refresh_plan</code> collects one plan per level, <code>MG.refreshed</code> runs them in its single program.</p>
+<p lang="fr">Un lisseur se rafraîchit par deux méthodes. <code>refresh_plan(scheme, matvec, state)</code> s'exécute une fois sur l'hôte et rend la structure dont ses valeurs sont faites, en tableaux du dispositif (ou rien). <code>refresh(plan, state, scheme, dofsl, matvec)</code> se trace et rend un état de la disposition de la mise en place. Sans plan, <code>refresh</code> est <code>setup</code> sur le nouvel opérateur : juste dès que la mise en place est faite d'opérations sur des tableaux, de même disposition tracée ou concrète. Un lisseur qui en enveloppe un autre (Chebyshev sur un préconditionneur interne, une diagonalisation rapide avec un repli) le rafraîchit d'abord, puis ses propres valeurs (les bornes de Chebyshev par l'itération de la puissance tracée). La multigrille les compose : <code>MG.refresh_plan</code> réunit un plan par niveau, <code>MG.refreshed</code> les exécute dans son programme unique.</p>
+<p lang="en">The global fast diagonalisation inverts a Kronecker sum \(c_0\bigotimes_a \bM_a + \sum_a c_a \bM_0\otimes\cdots\otimes\bK_a\otimes\cdots\) by one generalised eigenproblem \(\bK_a\bV_a = \bM_a\bV_a\Lambda_a\) per axis. Its structure is the held grid lines, the grid order and, for a model fitted to dense blocks, the 1D tables and the fitted cells; its values are \((\bM_a, \bK_a, c)\), \(\bV_a\), \(\Lambda_a\) and the scaling \(\bS^2 = \mathrm{diag}\,\bK/\mathrm{diag}\,\bA\). The set-up's positivity checks (\(c_a &gt; 0\), a positive denominator) branch on values and are not redone: the refreshed operator keeps the set-up's stiffness along every axis. A banded local LU is refreshed by the algebra of the stars' bordered solver with an empty border: each entry goes to its \(m\times m\) block of the set-up's order; an entry outside the band was zero at the set-up (an eliminated Dirichlet coupling) and is dropped, a nonzero one is refused.</p>
+<p lang="fr">La diagonalisation rapide globale inverse une somme de Kronecker \(c_0\bigotimes_a \bM_a + \sum_a c_a \bM_0\otimes\cdots\otimes\bK_a\otimes\cdots\) par un problème aux valeurs propres généralisé \(\bK_a\bV_a = \bM_a\bV_a\Lambda_a\) par axe. Sa structure est faite des lignes de grille tenues, de l'ordre de la grille et, pour un modèle ajusté à des blocs denses, des tables 1D et des cellules ajustées ; ses valeurs sont \((\bM_a, \bK_a, c)\), \(\bV_a\), \(\Lambda_a\) et la mise à l'échelle \(\bS^2 = \mathrm{diag}\,\bK/\mathrm{diag}\,\bA\). Les contrôles de positivité de la mise en place (\(c_a &gt; 0\), un dénominateur positif) branchent sur des valeurs et ne sont pas refaits : l'opérateur rafraîchi garde la raideur de la mise en place suivant chaque axe. Une LU locale en bande se rafraîchit par l'algèbre du solveur bordé des étoiles avec une bordure vide : chaque entrée va dans son bloc \(m\times m\) de l'ordre de la mise en place ; une entrée hors de la bande valait zéro à la mise en place (un couplage de Dirichlet éliminé) et est écartée, une entrée non nulle est refusée.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Smoother</span><span lang="fr">Lisseur</span></th><th><span lang="en">Plan (host, once)</span><span lang="fr">Plan (hôte, une fois)</span></th><th><span lang="en">Values (traced)</span><span lang="fr">Valeurs (tracées)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">Jacobi, Chebyshev, block Jacobi, block Gauss-Seidel, <code>ModeJacobi</code></span><span lang="fr">Jacobi, Chebyshev, Jacobi par blocs, Gauss-Seidel par blocs, <code>ModeJacobi</code></span></td><td><span lang="en">none (colourings cached on the mesh)</span><span lang="fr">aucun (colorations gardées sur le maillage)</span></td><td><span lang="en">diagonal or cell blocks, bounds</span><span lang="fr">diagonale ou blocs de cellules, bornes</span></td></tr>
+<tr><td><span lang="en">global fast diagonalisation</span><span lang="fr">diagonalisation rapide globale</span></td><td><code>GlobalFDPlan</code></td><td><span lang="en">model, eigenvectors, scaling</span><span lang="fr">modèle, vecteurs propres, mise à l'échelle</span></td></tr>
+<tr><td><span lang="en">patchwise fast diagonalisation (containers)</span><span lang="fr">diagonalisation rapide par patch (conteneurs)</span></td><td><span lang="en"><code>PatchPlan</code>, cached on the container</span><span lang="fr"><code>PatchPlan</code>, gardé sur le conteneur</span></td><td><span lang="en">per-patch models, closure inverses</span><span lang="fr">modèles par patch, inverses de fermeture</span></td></tr>
+<tr><td><span lang="en">Schwarz: groups, colours stacked, flat, owned rows, stars; inverse, LU, banded</span><span lang="fr">Schwarz : groupes, couleurs empilées, à plat, lignes possédées, étoiles ; inverse, LU, bande</span></td><td><code>LayoutPlan</code></td><td><span lang="en">blocks from the rows, factors, layout</span><span lang="fr">blocs depuis les lignes, facteurs, disposition</span></td></tr>
+<tr><td>Hiptmair</td><td><span lang="en"><code>NodeColours</code> of both spaces (the gradient is in the state)</span><span lang="fr"><code>NodeColours</code> des deux espaces (le gradient est dans l'état)</span></td><td><span lang="en">node blocks of \(\bA\) and \(\bG^T\bA\bG\)</span><span lang="fr">blocs nodaux de \(\bA\) et \(\bG^T\bA\bG\)</span></td></tr>
+</tbody></table></div>
+<p lang="en">Tested on Lagrange \(Q_1\), \(Q_2\), DG, Hermite-Bezier, B-splines, RT\(_0\), cell lists and a \(C^1\) container (a moving conductivity bump of contrast up to 500): the action of the refreshed cycle on a random vector differs from a fresh set-up's by 0 to 8e-16 (float32 below 1e-7), the treedef is the cycle's, a third set of values compiles nothing. Outside a cycle, a frozen Schwarz (<code>FrozenSchwarz.refreshed</code>) and a multigrid block inverse (<code>MultigridInverse.refreshed</code>) use the same plans. Refused: Robin local problems (assembled from the cells, not from \(\bA\)), Kronecker patch solves, a banded LU of scaled blocks, a frozen Schwarz with a coarse space, the Fourier mode hierarchies (rediscretised only).</p>
+<p lang="fr">Testé sur Lagrange \(Q_1\), \(Q_2\), DG, Hermite-Bézier, B-splines, RT\(_0\), listes de cellules et un conteneur \(C^1\) (une bosse de conductivité mobile, de contraste jusqu'à 500) : l'action du cycle rafraîchi sur un vecteur aléatoire diffère de celle d'une mise en place neuve de 0 à 8e-16 (float32 sous 1e-7), le treedef est celui du cycle, un troisième jeu de valeurs ne compile rien. Hors d'un cycle, un Schwarz figé (<code>FrozenSchwarz.refreshed</code>) et un inverse de bloc multigrille (<code>MultigridInverse.refreshed</code>) utilisent les mêmes plans. Refusés : problèmes locaux de Robin (assemblés depuis les cellules, pas depuis \(\bA\)), solveurs de Kronecker par patch, LU en bande de blocs mis à l'échelle, Schwarz figé avec espace grossier, hiérarchies de modes de Fourier (rediscrétisées seulement).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the default refresh</span><span lang="fr">le rafraîchissement par défaut</span></td><td><code>AbstractSmoother.refresh</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:214</code></a></td></tr>
+<tr><td><span lang="en">Chebyshev over a refreshed inner smoother</span><span lang="fr">Chebyshev sur un lisseur interne rafraîchi</span></td><td><code>ChebyshevSmoother.refresh</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1049</code></a></td></tr>
+<tr><td><span lang="en">the fast diagonalisation's plan</span><span lang="fr">le plan de la diagonalisation rapide</span></td><td><code>global_fd_plan</code></td><td><a href="../../galerkin/fem/sum_factorisation.py"><code>galerkin/fem/sum_factorisation.py:2428</code></a></td></tr>
+<tr><td><span lang="en">its values</span><span lang="fr">ses valeurs</span></td><td><code>global_fd_refresh</code></td><td><a href="../../galerkin/fem/sum_factorisation.py"><code>galerkin/fem/sum_factorisation.py:2459</code></a></td></tr>
+<tr><td><span lang="en">Hiptmair's structure</span><span lang="fr">la structure de Hiptmair</span></td><td><code>HiptmairSmoother._structure</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:778</code></a></td></tr>
+<tr><td><span lang="en">the banded plan</span><span lang="fr">le plan en bande</span></td><td><code>_banded_plan</code></td><td><a href="../schwarz/refresh.py"><code>solvers/schwarz/refresh.py:321</code></a></td></tr>
+<tr><td><span lang="en">a frozen Schwarz</span><span lang="fr">un Schwarz figé</span></td><td><code>FrozenSchwarz.refreshed</code></td><td><a href="../schwarz/schwarz.py"><code>solvers/schwarz/schwarz.py:2296</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Design notes: solvers/NOTES.md ("Fused local residuals", "Structure and values: the refresh").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Notes de conception : solvers/NOTES.md (« Fused local residuals », « Structure and values: the refresh »).</span>
+</footer>
+</div>
+</html>

@@ -1,0 +1,42 @@
+{"case": "td_fe_heat", "setup_s": 1.759, "first_s": 0.253, "warm_ms": 1.103, "peak_rss_mb": 373.2, "load_1min": 4.15, "check": "|u| 0.060477414900", "shape": [1089, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_container", "setup_s": 1.75, "first_s": 0.601, "warm_ms": 4.329, "peak_rss_mb": 441.4, "load_1min": 3.9, "check": "|u| 0.625057422908", "shape": [561], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_pr", "setup_s": 0.607, "first_s": 3.023, "warm_ms": 7.387, "peak_rss_mb": 495.2, "load_1min": 3.83, "check": "|u| 0.060854269532", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_colloc_ie", "setup_s": 0.869, "first_s": 0.178, "warm_ms": 0.37, "peak_rss_mb": 312.0, "load_1min": 3.83, "check": "|u| 457.506070685960", "shape": [12, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_grad_fe", "setup_s": 1.643, "first_s": 0.687, "warm_ms": 0.169, "peak_rss_mb": 387.4, "load_1min": 3.6, "check": "|g| 5.404846671158e-01", "shape": [13], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_grad_dg", "setup_s": 0.489, "first_s": 1.786, "warm_ms": 0.25, "peak_rss_mb": 367.1, "load_1min": 3.6, "check": "|g| 8.494606957385e-01", "shape": [1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_heat", "setup_s": 1.697, "first_s": 0.243, "warm_ms": 0.914, "peak_rss_mb": 375.2, "load_1min": 2.71, "check": "|u| 0.060477414900", "shape": [1089, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_sdirk_schwarz", "setup_s": 1.373, "first_s": 0.488, "warm_ms": 3.178, "peak_rss_mb": 374.7, "load_1min": 2.71, "check": "|u| 0.060841723914", "shape": [289, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat", "setup_s": 0.593, "first_s": 2.132, "warm_ms": 3.757, "peak_rss_mb": 430.9, "load_1min": 2.82, "check": "|u| 0.060777092120", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_cn_q2", "setup_s": 1.733, "first_s": 0.328, "warm_ms": 1.515, "peak_rss_mb": 379.8, "load_1min": 2.82, "check": "|u| 0.060454142133", "shape": [1089, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_rk4", "setup_s": 1.544, "first_s": 0.563, "warm_ms": 5.593, "peak_rss_mb": 374.2, "load_1min": 2.83, "check": "|u| 0.061435612769", "shape": [289, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_bspline_pr", "setup_s": 1.891, "first_s": 0.78, "warm_ms": 3.828, "peak_rss_mb": 437.4, "load_1min": 2.83, "check": "|u| 0.060585713020", "shape": [324, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_container", "setup_s": 1.711, "first_s": 0.594, "warm_ms": 3.869, "peak_rss_mb": 437.7, "load_1min": 2.76, "check": "|u| 0.625057422908", "shape": [561], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat_32", "setup_s": 0.594, "first_s": 2.173, "warm_ms": 20.138, "peak_rss_mb": 467.1, "load_1min": 2.78, "check": "|u| 0.060478769388", "shape": [1024, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat_64", "setup_s": 0.572, "first_s": 2.508, "warm_ms": 134.637, "peak_rss_mb": 634.3, "load_1min": 2.78, "check": "|u| 0.060411495321", "shape": [4096, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_pr", "setup_s": 0.575, "first_s": 2.971, "warm_ms": 6.594, "peak_rss_mb": 514.3, "load_1min": 2.72, "check": "|u| 0.060854269532", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_rk4", "setup_s": 0.642, "first_s": 1.951, "warm_ms": 3.783, "peak_rss_mb": 392.0, "load_1min": 2.82, "check": "|u| 0.062545264467", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_colloc_ie", "setup_s": 0.824, "first_s": 0.179, "warm_ms": 0.268, "peak_rss_mb": 313.5, "load_1min": 2.82, "check": "|u| 457.506070685960", "shape": [12, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fv_burgers", "setup_s": 0.464, "first_s": 0.115, "warm_ms": 0.121, "peak_rss_mb": 258.7, "load_1min": 2.76, "check": "|u| 0.999999999990", "shape": [200, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_grad_fe", "setup_s": 1.611, "first_s": 0.704, "warm_ms": 0.111, "peak_rss_mb": 387.0, "load_1min": 2.76, "check": "|g| 5.404846671158e-01", "shape": [13], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_grad_dg", "setup_s": 0.473, "first_s": 1.754, "warm_ms": 0.181, "peak_rss_mb": 370.9, "load_1min": 2.86, "check": "|g| 8.494606957385e-01", "shape": [1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_heat", "setup_s": 1.733, "first_s": 0.247, "warm_ms": 1.0, "peak_rss_mb": 369.2, "load_1min": 2.54, "check": "|u| 0.060477414900", "shape": [1089, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_sdirk_schwarz", "setup_s": 1.371, "first_s": 0.466, "warm_ms": 3.208, "peak_rss_mb": 366.6, "load_1min": 2.82, "check": "|u| 0.060841723914", "shape": [289, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat", "setup_s": 0.609, "first_s": 2.182, "warm_ms": 3.963, "peak_rss_mb": 432.6, "load_1min": 2.83, "check": "|u| 0.060777092120", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_cn_q2", "setup_s": 1.8, "first_s": 0.33, "warm_ms": 1.471, "peak_rss_mb": 371.4, "load_1min": 2.83, "check": "|u| 0.060454142133", "shape": [1089, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_rk4", "setup_s": 1.588, "first_s": 0.576, "warm_ms": 5.739, "peak_rss_mb": 365.3, "load_1min": 3.01, "check": "|u| 0.061435612769", "shape": [289, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_bspline_pr", "setup_s": 1.932, "first_s": 0.779, "warm_ms": 3.956, "peak_rss_mb": 439.0, "load_1min": 3.01, "check": "|u| 0.060585713020", "shape": [324, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fe_container", "setup_s": 1.751, "first_s": 0.597, "warm_ms": 4.164, "peak_rss_mb": 454.9, "load_1min": 2.93, "check": "|u| 0.625057422908", "shape": [561], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat_32", "setup_s": 0.599, "first_s": 2.227, "warm_ms": 20.632, "peak_rss_mb": 480.0, "load_1min": 2.93, "check": "|u| 0.060478769388", "shape": [1024, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat_64", "setup_s": 0.579, "first_s": 2.527, "warm_ms": 135.189, "peak_rss_mb": 621.2, "load_1min": 2.93, "check": "|u| 0.060411495321", "shape": [4096, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_pr", "setup_s": 0.587, "first_s": 2.993, "warm_ms": 6.989, "peak_rss_mb": 493.9, "load_1min": 3.02, "check": "|u| 0.060854269532", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_rk4", "setup_s": 0.677, "first_s": 1.984, "warm_ms": 3.777, "peak_rss_mb": 396.7, "load_1min": 2.94, "check": "|u| 0.062545264467", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_colloc_ie", "setup_s": 0.85, "first_s": 0.176, "warm_ms": 0.251, "peak_rss_mb": 313.7, "load_1min": 2.94, "check": "|u| 457.506070685960", "shape": [12, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_fv_burgers", "setup_s": 0.486, "first_s": 0.115, "warm_ms": 0.129, "peak_rss_mb": 259.9, "load_1min": 2.94, "check": "|u| 0.999999999990", "shape": [200, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_grad_fe", "setup_s": 1.663, "first_s": 0.683, "warm_ms": 0.131, "peak_rss_mb": 388.7, "load_1min": 2.86, "check": "|g| 5.404846671158e-01", "shape": [13], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_grad_dg", "setup_s": 0.48, "first_s": 1.742, "warm_ms": 0.208, "peak_rss_mb": 373.9, "load_1min": 2.87, "check": "|g| 8.494606957385e-01", "shape": [1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat", "setup_s": 0.602, "first_s": 2.126, "warm_ms": 3.697, "peak_rss_mb": 427.2, "load_1min": 2.63, "check": "|u| 0.060777092120", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat_32", "setup_s": 0.568, "first_s": 2.215, "warm_ms": 19.654, "peak_rss_mb": 470.9, "load_1min": 2.58, "check": "|u| 0.060478769388", "shape": [1024, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_heat_64", "setup_s": 0.595, "first_s": 2.482, "warm_ms": 134.055, "peak_rss_mb": 631.0, "load_1min": 2.46, "check": "|u| 0.060411495321", "shape": [4096, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_pr", "setup_s": 0.574, "first_s": 2.88, "warm_ms": 6.618, "peak_rss_mb": 507.0, "load_1min": 2.46, "check": "|u| 0.060854269532", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_grad_dg", "setup_s": 0.499, "first_s": 1.715, "warm_ms": 0.167, "peak_rss_mb": 368.8, "load_1min": 2.42, "check": "|g| 8.494606957385e-01", "shape": [1], "max_abs": 0.0, "max_rel": 0.0}
+{"case": "td_dg_rk4", "setup_s": 0.648, "first_s": 1.929, "warm_ms": 3.55, "peak_rss_mb": 389.7, "load_1min": 2.63, "check": "|u| 0.062545264467", "shape": [256, 4, 1], "max_abs": 0.0, "max_rel": 0.0}

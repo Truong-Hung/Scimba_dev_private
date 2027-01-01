@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Résolutions non linéaires">
+<title>Nonlinear solves</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Nonlinear solves: Newton and its variants</h1>
+<h1 lang="fr" class="site">Résolutions non linéaires : Newton et ses variantes</h1>
+<p lang="en">How <code>scimba_jax.linear_approximation.solvers</code> annihilates a discrete residual: the strategy contract, one linear solve, Newton with a dense or a matrix-free step, inexact Newton (Eisenstat-Walker), line searches, Anderson mixing, Levenberg-Marquardt and the gauged Newton of an enclosed flow. Each section names the file and the function that implement it.</p>
+<p lang="fr">Comment <code>scimba_jax.linear_approximation.solvers</code> annule un résidu discret : le contrat de stratégie, une résolution linéaire, Newton avec un pas dense ou sans matrice, Newton inexact (Eisenstat-Walker), recherches linéaires, mélange d'Anderson, Levenberg-Marquardt et le Newton jaugé d'un écoulement confiné. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab on" href="01_nonlinear_solves.html" aria-current="page"><span lang="en">1 · Nonlinear solves</span><span lang="fr">1 · Résolutions non linéaires</span></a>
+<a class="tab" href="02_krylov_and_adjoints.html"><span lang="en">2 · Krylov methods, adjoints</span><span lang="fr">2 · Méthodes de Krylov, adjoints</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners, smoothers</span><span lang="fr">3 · Préconditionneurs, lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab" href="05_block_schur.html"><span lang="en">5 · Coupled systems, Schur</span><span lang="fr">5 · Systèmes couplés, Schur</span></a>
+<a class="tab" href="06_batches.html"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab" href="../schwarz/doc_math/index.html"><span lang="en">Schwarz →</span><span lang="fr">Schwarz →</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+<section id="contract">
+<div class="path">solvers/base.py</div>
+<h1 lang="en">1. The problem and the strategy contract</h1>
+<h1 lang="fr">1. Le problème et le contrat de stratégie</h1>
+<p lang="en">A discretisation (a Galerkin FEM or DG scheme, a collocation scheme, a time stage) hands over a residual. With \(\theta\) the differentiable data carried by the scheme pytree (coefficients, geometry, network weights) and \(\bu\in\RR^N\) the DOF vector, the discrete problem is</p>
+<p lang="fr">Une discrétisation (un schéma EF ou DG de Galerkin, un schéma de collocation, une étape de pas de temps) fournit un résidu. Avec \(\theta\) les données différentiables portées par le pytree du schéma (coefficients, géométrie, poids du réseau de neurones) et \(\bu\in\RR^N\) le vecteur de DOFs, le problème discret est</p>
+<div class="math">\[ \bF(\theta,\bu) = 0, \qquad \bJ(\theta,\bu) = \frac{\partial \bF}{\partial \bu}(\theta,\bu)\in\RR^{N\times N}. \]</div>
+<p lang="en">How \(\bF\) is annihilated is a <em>strategy</em>, an <code>AbstractNonlinearSolver</code>. A strategy writes only its forward loop, <code>forward(scheme, dofsl_init, assembly_fn, jacobian_fn, jvp_fn, linearize_fn)</code>, and declares what the caller must build with three flags:</p>
+<p lang="fr">La façon d'annuler \(\bF\) est une <em>stratégie</em>, un <code>AbstractNonlinearSolver</code>. Une stratégie n'écrit que sa boucle directe, <code>forward(scheme, dofsl_init, assembly_fn, jacobian_fn, jvp_fn, linearize_fn)</code>, et déclare par trois drapeaux ce que l'appelant doit construire :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Flag</span><span lang="fr">Drapeau</span></th><th><span lang="en">What the caller supplies</span><span lang="fr">Ce que l'appelant fournit</span></th><th><span lang="en">Used by</span><span lang="fr">Utilisé par</span></th></tr></thead>
+<tbody>
+<tr><td><code>needs_jacobian</code></td><td><span lang="en"><code>jacobian_fn(scheme, u)</code>, the dense \(\bJ\)</span><span lang="fr"><code>jacobian_fn(scheme, u)</code>, la jacobienne dense \(\bJ\)</span></td><td><code>LinearSolve</code>, <code>NewtonSolver</code>, <code>GaugedNewtonSolver</code></td></tr>
+<tr><td><code>needs_jvp</code></td><td><code>jvp_fn(scheme, u, v)</code> \(=\bJ\bv\)</td><td><code>NewtonKrylov</code>, <code>LinearKrylov</code>, <code>FASSolver</code></td></tr>
+<tr><td><code>needs_linearize</code></td><td><span lang="en"><code>linearize_fn(scheme, u)</code> \(=(\bF(\bu),\ \bv\mapsto\bJ\bv)\) out of one trace</span><span lang="fr"><code>linearize_fn(scheme, u)</code> \(=(\bF(\bu),\ \bv\mapsto\bJ\bv)\) issu d'une seule trace</span></td><td><code>NewtonKrylov</code>, <code>LinearKrylov</code></td></tr>
+</tbody></table></div>
+<p lang="en">The gradient is not part of a strategy: it depends only on what the solution satisfies, \(\bF(\theta,\bu^*)=0\), and is carried once by <code>solve_with_implicit_diff</code> (<a href="02_krylov_and_adjoints.html#implicit">page 2</a>). Since the backward pass never traverses the forward loop, every loop is a <code>lax.while_loop</code> with a genuine stopping test.</p>
+<p lang="fr">Le gradient ne fait pas partie d'une stratégie : il ne dépend que de ce que satisfait la solution, \(\bF(\theta,\bu^*)=0\), et est porté une fois pour toutes par <code>solve_with_implicit_diff</code> (<a href="02_krylov_and_adjoints.html#implicit">page 2</a>). Comme la passe arrière ne parcourt jamais la boucle directe, chaque boucle est un <code>lax.while_loop</code> avec un véritable test d'arrêt.</p>
+<p lang="en"><strong>Stopping test and report.</strong> Every strategy stops as soon as \(\|\bF(\bu_k)\|_2\le \mathtt{tol}\) (an absolute tolerance on the Euclidean norm of the flat residual) or when <code>max_iter</code> is reached; <code>max_iter</code> is a cap, so a linear problem costs one step whatever its value. The loop returns a <code>SolveReport</code>: the iteration count, \(\|\bF\|\) at the returned state, <code>converged</code> \(=\big(\|\bF\|\le\mathtt{tol}\big)\), and <code>n_linear</code>, the total number of inner Krylov iterations over all nonlinear steps.</p>
+<p lang="fr"><strong>Test d'arrêt et rapport.</strong> Chaque stratégie s'arrête dès que \(\|\bF(\bu_k)\|_2\le \mathtt{tol}\) (une tolérance absolue sur la norme euclidienne du résidu aplati) ou quand <code>max_iter</code> est atteint ; <code>max_iter</code> est un plafond, donc un problème linéaire coûte un pas quelle que soit sa valeur. La boucle renvoie un <code>SolveReport</code> : le nombre d'itérations, \(\|\bF\|\) à l'état renvoyé, <code>converged</code> \(=\big(\|\bF\|\le\mathtt{tol}\big)\), et <code>n_linear</code>, le nombre total d'itérations de Krylov internes sur tous les pas non linéaires.</p>
+<p lang="en"><strong>A non-finite residual makes the DOFs NaN.</strong> A test \(\|\bF\|>\mathtt{tol}\) is False for a NaN, so a loop meeting a NaN residual would stop at once and hand back its warm start, finite. <code>_forward</code> replaces the DOFs by NaN when the final residual is not finite, at the single, batched, primal and forward entry points, so every strategy inherits it.</p>
+<p lang="fr"><strong>Un résidu non fini rend les DOFs NaN.</strong> Un test \(\|\bF\|>\mathtt{tol}\) est faux pour un NaN, donc une boucle rencontrant un résidu NaN s'arrêterait aussitôt et rendrait son démarrage à chaud, fini. <code>_forward</code> remplace les DOFs par NaN quand le résidu final n'est pas fini, aux points d'entrée unitaire, par lot, primal et direct, de sorte que toute stratégie en hérite.</p>
+<p lang="en">Strategies are frozen dataclasses: an instance is a non-differentiable argument of a <code>custom_vjp</code>, which hashes it.</p>
+<p lang="fr">Les stratégies sont des dataclasses figées : une instance est un argument non différentiable d'un <code>custom_vjp</code>, qui la hache.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">strategy interface</span><span lang="fr">interface de stratégie</span></td><td><code>AbstractNonlinearSolver</code></td><td><a href="../base.py"><code>solvers/base.py:63</code></a></td></tr><tr><td><span lang="en">forward loop of a strategy</span><span lang="fr">boucle directe d'une stratégie</span></td><td><code>AbstractNonlinearSolver.forward</code></td><td><a href="../base.py"><code>solvers/base.py:78</code></a></td></tr><tr><td><span lang="en">report</span><span lang="fr">rapport</span></td><td><code>SolveReport / make_report</code></td><td><a href="../base.py"><code>solvers/base.py:17, 37</code></a></td></tr><tr><td><span lang="en">NaN DOFs on a non-finite residual</span><span lang="fr">DOFs NaN pour un résidu non fini</span></td><td><code>_forward</code></td><td><a href="../base.py"><code>solvers/base.py:239</code></a></td></tr><tr><td><span lang="en">differentiable entry point</span><span lang="fr">point d'entrée différentiable</span></td><td><code>solve_with_implicit_diff</code></td><td><a href="../base.py"><code>solvers/base.py:173</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="linear">
+<div class="path">solvers/newton.py</div>
+<h1 lang="en">2. One linear solve</h1>
+<h1 lang="fr">2. Une résolution linéaire</h1>
+<p lang="en">For a problem that is linear in \(\bu\), \(\bF(\bu_0+\boldsymbol\delta)=\bF(\bu_0)+\bJ\boldsymbol\delta\) and one step solves it:</p>
+<p lang="fr">Pour un problème linéaire en \(\bu\), \(\bF(\bu_0+\boldsymbol\delta)=\bF(\bu_0)+\bJ\boldsymbol\delta\) et un pas le résout :</p>
+<div class="math">\[ \bJ(\bu_0)\,\boldsymbol\delta = -\bF(\bu_0), \qquad \bu = \bu_0+\boldsymbol\delta . \]</div>
+<ul>
+<li lang="en"><code>LinearSolve</code> assembles the dense \(\bJ(\bu_0)\) and calls <code>linalg.solve</code>. The residual is measured once more afterwards, so <code>report.converged</code> says whether the problem was linear; <code>tol</code> stops nothing.</li>
+<li lang="fr"><code>LinearSolve</code> assemble la jacobienne dense \(\bJ(\bu_0)\) et appelle <code>linalg.solve</code>. Le résidu est mesuré une fois de plus ensuite, donc <code>report.converged</code> indique si le problème était linéaire ; <code>tol</code> n'arrête rien.</li>
+<li lang="en"><code>LinearKrylov</code> is the matrix-free counterpart: residual and operator come from one trace (<code>linearize_fn</code>), the step from a Krylov method (<a href="02_krylov_and_adjoints.html">page 2</a>). The reported residual is the one the Krylov loop carries, \(\|\bF(\bu_0)+\bJ\boldsymbol\delta\|\), which equals \(\|\bF(\bu_0+\boldsymbol\delta)\|\) exactly when the problem is linear and comes out large when it is not; no second assembly is traced.</li>
+<li lang="fr"><code>LinearKrylov</code> est son pendant sans matrice : le résidu et l'opérateur proviennent d'une seule trace (<code>linearize_fn</code>), le pas d'une méthode de Krylov (<a href="02_krylov_and_adjoints.html">page 2</a>). Le résidu rapporté est celui que porte la boucle de Krylov, \(\|\bF(\bu_0)+\bJ\boldsymbol\delta\|\), qui vaut exactement \(\|\bF(\bu_0+\boldsymbol\delta)\|\) quand le problème est linéaire et sort grand quand il ne l'est pas ; aucun second assemblage n'est tracé.</li>
+</ul>
+<p lang="en"><code>LinearKrylov(operator_source="preconditioner")</code> takes the residual and the operator from a preconditioner that already holds a linearisation at the solve's point (a multigrid whose finest level assembled its blocks, a coloured Jacobi read off those blocks), through its <code>finest_linearisation()</code>; the solve then traces no assembly at all. This is valid only at the preconditioner's point: <code>linearisation_point_ok</code> compares the two points eagerly and <code>Galerkin.solve</code> refuses otherwise.</p>
+<p lang="fr"><code>LinearKrylov(operator_source="preconditioner")</code> prend le résidu et l'opérateur d'un préconditionneur qui détient déjà une linéarisation au point de la résolution (un multigrille dont le niveau le plus fin a assemblé ses blocs, un Jacobi coloré lu sur ces blocs), via son <code>finest_linearisation()</code> ; la résolution ne trace alors aucun assemblage. Ce n'est valable qu'au point du préconditionneur : <code>linearisation_point_ok</code> compare les deux points de façon immédiate et <code>Galerkin.solve</code> refuse sinon.</p>
+<p lang="en">The preconditioner of a Krylov strategy is built after the linearisation and handed it (<code>NewtonKrylov._precond</code>): a preconditioner that declares <code>wants_operator</code> receives the solver's linearised operator, so a multigrid does not trace the residual a second time. It is built at a <code>stop_gradient</code> copy of the scheme and of the DOFs.</p>
+<p lang="fr">Le préconditionneur d'une stratégie de Krylov est construit après la linéarisation et la reçoit (<code>NewtonKrylov._precond</code>) : un préconditionneur qui déclare <code>wants_operator</code> reçoit l'opérateur linéarisé du solveur, de sorte qu'un multigrille ne trace pas le résidu une seconde fois. Il est construit sur une copie <code>stop_gradient</code> du schéma et des DOFs.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">dense one-step solve</span><span lang="fr">résolution dense en un pas</span></td><td><code>LinearSolve.forward</code></td><td><a href="../newton.py"><code>solvers/newton.py:196</code></a></td></tr><tr><td><span lang="en">matrix-free one-step solve</span><span lang="fr">résolution sans matrice en un pas</span></td><td><code>LinearKrylov.forward</code></td><td><a href="../newton.py"><code>solvers/newton.py:285</code></a></td></tr><tr><td><span lang="en">eager check of the preconditioner's point</span><span lang="fr">vérification immédiate du point du préconditionneur</span></td><td><code>LinearKrylov.linearisation_point_ok</code></td><td><a href="../newton.py"><code>solvers/newton.py:264</code></a></td></tr><tr><td><span lang="en">preconditioner built on the linearisation</span><span lang="fr">préconditionneur construit sur la linéarisation</span></td><td><code>NewtonKrylov._precond</code></td><td><a href="../newton.py"><code>solvers/newton.py:679</code></a></td></tr><tr><td><span lang="en">flat operator from a linearisation</span><span lang="fr">opérateur aplati issu d'une linéarisation</span></td><td><code>_flat_operator</code></td><td><a href="../newton.py"><code>solvers/newton.py:29</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="newton">
+<div class="path">solvers/newton.py</div>
+<h1 lang="en">3. Newton</h1>
+<h1 lang="fr">3. Newton</h1>
+<p lang="en">Newton's iteration, with a step length \(\alpha_k\) chosen by the line search (section 4, \(\alpha_k=1\) by default):</p>
+<p lang="fr">L'itération de Newton, avec une longueur de pas \(\alpha_k\) choisie par la recherche linéaire (section 4, \(\alpha_k=1\) par défaut) :</p>
+<div class="math">\[ \bJ(\bu_k)\,\boldsymbol\delta_k = -\bF(\bu_k), \qquad \bu_{k+1} = \bu_k + \alpha_k\,\boldsymbol\delta_k . \]</div>
+<p lang="en"><code>NewtonSolver</code> assembles \(\bJ(\bu_k)\) densely at every step and solves with <code>linalg.solve</code>: the tool for small systems (a multigrid coarse level, a cell problem). <code>NewtonKrylov</code> solves each step matrix-free: the operator of step \(k\) is the scheme's linearisation at \(\bu_k\) (the element matrices for <code>linearization="blocks"</code>, <code>jax.linearize</code> otherwise), and the Krylov method is chosen by <code>cg_solver</code> (<code>"lax"</code> is CG and needs a symmetric positive definite Jacobian; <code>"bicgstab"</code>, <code>"gmres"</code>, <code>"fgmres"</code> otherwise).</p>
+<p lang="fr"><code>NewtonSolver</code> assemble \(\bJ(\bu_k)\) de façon dense à chaque pas et résout avec <code>linalg.solve</code> : l'outil des petits systèmes (un niveau grossier de multigrille, un problème de cellule). <code>NewtonKrylov</code> résout chaque pas sans matrice : l'opérateur du pas \(k\) est la linéarisation du schéma en \(\bu_k\) (les matrices élémentaires pour <code>linearization="blocks"</code>, <code>jax.linearize</code> sinon), et la méthode de Krylov est choisie par <code>cg_solver</code> (<code>"lax"</code> est le CG et exige une jacobienne symétrique définie positive ; <code>"bicgstab"</code>, <code>"gmres"</code>, <code>"fgmres"</code> sinon).</p>
+<h3 lang="en">The preconditioner along the iteration</h3>
+<h3 lang="fr">Le préconditionneur au fil de l'itération</h3>
+<p lang="en">By default the preconditioner is built once, at \(\bu_0\), and kept for every step: what a mildly nonlinear problem wants, since rebuilding costs a setup per step. With <code>rebuild_preconditioner=True</code> it is rebuilt inside the loop at every \(\bu_k\), from the step's own operator (nothing assembled twice); the preconditioner must then be traceable (a block Schur sweep is, page 5). A preconditioner built once that declares <code>wants_operator</code> is handed the initial linearisation, so a Schwarz reads its blocks from the COO triplets instead of probing.</p>
+<p lang="fr">Par défaut le préconditionneur est construit une fois, en \(\bu_0\), et conservé pour tous les pas : ce que veut un problème modérément non linéaire, puisque le reconstruire coûte une initialisation par pas. Avec <code>rebuild_preconditioner=True</code> il est reconstruit dans la boucle en chaque \(\bu_k\), à partir de l'opérateur du pas lui-même (rien n'est assemblé deux fois) ; le préconditionneur doit alors être traçable (un balayage de Schur par blocs l'est, page 5). Un préconditionneur construit une seule fois qui déclare <code>wants_operator</code> reçoit la linéarisation initiale, de sorte qu'un Schwarz lit ses blocs dans les triplets COO au lieu de sonder.</p>
+<h3 lang="en">Inexact Newton: the Eisenstat-Walker forcing</h3>
+<h3 lang="fr">Newton inexact : le forçage d'Eisenstat-Walker</h3>
+<p lang="en">Far from the solution an accurate linear solve is wasted. With <code>forcing="eisenstat_walker"</code> the linear system of step \(k\) is solved to the absolute Krylov tolerance</p>
+<p lang="fr">Loin de la solution, une résolution linéaire précise est gaspillée. Avec <code>forcing="eisenstat_walker"</code> le système linéaire du pas \(k\) est résolu jusqu'à la tolérance de Krylov absolue</p>
+<div class="math">\[ \mathtt{tol}^{\mathrm{lin}}_k = \max\big(\eta_k\,\|\bF_k\|,\ \mathtt{tol}\big),\qquad \eta_k = \begin{cases} \min\!\Big(\gamma\Big(\dfrac{\|\bF_k\|}{\|\bF_{k-1}\|}\Big)^{\alpha},\ \eta_{\max}\Big) & k\ge 1,\\[2mm] \eta_{\max} & k = 0,\end{cases} \]</div>
+<p lang="en">with \(\gamma=0.9\), \(\alpha=(1+\sqrt5)/2\approx1.618\) and \(\eta_{\max}=0.9\) by default (<code>forcing_gamma</code>, <code>forcing_alpha</code>, <code>eta_max</code>). The linear tolerance never goes below the caller's <code>tol</code>. It is a traced value: the Krylov loops test it at runtime, so the solve compiles once. With <code>forcing="none"</code> every step is solved to <code>tol</code>.</p>
+<p lang="fr">avec par défaut \(\gamma=0.9\), \(\alpha=(1+\sqrt5)/2\approx1.618\) et \(\eta_{\max}=0.9\) (<code>forcing_gamma</code>, <code>forcing_alpha</code>, <code>eta_max</code>). La tolérance linéaire ne descend jamais sous le <code>tol</code> de l'appelant. C'est une valeur tracée : les boucles de Krylov la testent à l'exécution, donc la résolution est compilée une seule fois. Avec <code>forcing="none"</code> chaque pas est résolu jusqu'à <code>tol</code>.</p>
+<h3 lang="en">Relative tolerance</h3>
+<h3 lang="fr">Tolérance relative</h3>
+<p lang="en">With <code>rtol</code> &gt; 0, <code>NewtonKrylov</code> replaces \(\mathtt{tol}\) by \(\mathtt{tol}_{\mathrm{eff}}=\max\big(\mathtt{tol},\ \mathtt{rtol}\,\|\bF(\bu_0)\|\big)\), computed once from the starting residual inside the trace: in the stopping test, as the Krylov tolerance, in the forcing floors (the \(\mathtt{tol}\) of \(\mathtt{tol}^{\mathrm{lin}}_k\) above, \(0.8\,\mathtt{tol}\) of the constant forcing and of the kept linearisation), and in the report (<code>SolveReport.tol</code>). Each member of a batch has its own \(\|\bF(\bu_0)\|\), hence its own tolerance, in one compiled program. <code>rtol = 0</code> keeps \(\mathtt{tol}\) as a constant: the solve is the absolute one, bit for bit. The adjoint solve keeps \(\mathtt{tol}\): its right-hand side has another scale than \(\bF(\bu_0)\).</p>
+<p lang="fr">Avec <code>rtol</code> &gt; 0, <code>NewtonKrylov</code> remplace \(\mathtt{tol}\) par \(\mathtt{tol}_{\mathrm{eff}}=\max\big(\mathtt{tol},\ \mathtt{rtol}\,\|\bF(\bu_0)\|\big)\), calculée une fois à partir du résidu de départ dans la trace : dans le test d'arrêt, comme tolérance de Krylov, dans les planchers du forçage (le \(\mathtt{tol}\) de \(\mathtt{tol}^{\mathrm{lin}}_k\) ci-dessus, le \(0.8\,\mathtt{tol}\) du forçage constant et de la linéarisation conservée) et dans le rapport (<code>SolveReport.tol</code>). Chaque membre d'un lot a son propre \(\|\bF(\bu_0)\|\), donc sa propre tolérance, dans un seul programme compilé. <code>rtol = 0</code> garde \(\mathtt{tol}\) comme une constante : la résolution est l'absolue, au bit près. La résolution adjointe garde \(\mathtt{tol}\) : son second membre a une autre échelle que \(\bF(\bu_0)\).</p>
+<div class="algo"><div lang="en" class="title">NewtonKrylov.forward</div>
+<div lang="fr" class="title">NewtonKrylov.forward</div><ol>
+<li lang="en">If the preconditioner is kept: linearise at \(\bu_0\) and build it once.</li>
+<li lang="fr">Si le préconditionneur est conservé : linéariser en \(\bu_0\) et le construire une fois.</li>
+<li lang="en">While \(\|\bF_k\|>\mathtt{tol}\) and \(k&lt;\mathtt{max\_iter}\): linearise at \(\bu_k\); (rebuild the preconditioner if asked); solve \(\bJ_k\boldsymbol\delta_k=-\bF_k\) to \(\mathtt{tol}^{\mathrm{lin}}_k\) (<code>krylov_solve</code>); take the line-searched step; add the Krylov count to <code>n_linear</code>.</li>
+<li lang="fr">Tant que \(\|\bF_k\|>\mathtt{tol}\) et \(k&lt;\mathtt{max\_iter}\) : linéariser en \(\bu_k\) ; (reconstruire le préconditionneur si demandé) ; résoudre \(\bJ_k\boldsymbol\delta_k=-\bF_k\) jusqu'à \(\mathtt{tol}^{\mathrm{lin}}_k\) (<code>krylov_solve</code>) ; effectuer le pas avec recherche linéaire ; ajouter le compte de Krylov à <code>n_linear</code>.</li>
+</ol></div>
+<p lang="en"><code>krylov_solve</code> runs the Krylov loop and the construction of a preconditioner that builds from itself and an operator (<code>builds_from_operator</code>, a frozen Schwarz) as one compile site on torch; on JAX it is inline in the solve's <code>jit</code> and the results are the same.</p>
+<p lang="fr"><code>krylov_solve</code> exécute la boucle de Krylov et la construction d'un préconditionneur qui se construit à partir de lui-même et d'un opérateur (<code>builds_from_operator</code>, un Schwarz figé) comme un seul site de compilation sous torch ; sous JAX elle est en ligne dans le <code>jit</code> de la résolution et les résultats sont les mêmes.</p>
+<p lang="en">A kept linearisation (<code>NewtonKrylov(chord_steps=k)</code>). With \(\bJ_0=\bJ(\bu_0)\), up to \(k\) steps \(\bu\leftarrow\bu-\bJ_0^{-1}\bF(\bu)\) share one linearisation and one preconditioner; the first residual is the one the linearisation computes. The contraction is of the order of \(\|\bJ_0^{-1}(\bJ(\bu)-\bJ_0)\|\), small when \(\bu_0\) is an extrapolation in time; a step that contracts \(\|\bF\|\) by less than <code>chord_ratio</code> asks for a fresh linearisation. The fixed point is unchanged, and the adjoint linearises at the solution.</p>
+<p lang="fr">Une linéarisation gardée (<code>NewtonKrylov(chord_steps=k)</code>). Avec \(\bJ_0=\bJ(\bu_0)\), jusqu'à \(k\) pas \(\bu\leftarrow\bu-\bJ_0^{-1}\bF(\bu)\) partagent une linéarisation et un préconditionneur ; le premier résidu est celui que calcule la linéarisation. La contraction est de l'ordre de \(\|\bJ_0^{-1}(\bJ(\bu)-\bJ_0)\|\), petite quand \(\bu_0\) est une extrapolation en temps ; un pas qui contracte \(\|\bF\|\) de moins que <code>chord_ratio</code> demande une linéarisation neuve. Le point fixe est inchangé, et l'adjoint linéarise à la solution.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Newton with a dense Jacobian</span><span lang="fr">Newton avec jacobienne dense</span></td><td><code>NewtonSolver.forward</code></td><td><a href="../newton.py"><code>solvers/newton.py:558</code></a></td></tr><tr><td><span lang="en">Newton-Krylov loop</span><span lang="fr">boucle de Newton-Krylov</span></td><td><code>NewtonKrylov.forward</code></td><td><a href="../newton.py"><code>solvers/newton.py:704</code></a></td></tr><tr><td><span lang="en">options (forcing, rebuild, adjoint)</span><span lang="fr">options (forçage, reconstruction, adjoint)</span></td><td><code>NewtonKrylov</code></td><td><a href="../newton.py"><code>solvers/newton.py:621</code></a></td></tr><tr><td><span lang="en">Krylov solve of one step</span><span lang="fr">résolution de Krylov d'un pas</span></td><td><code>krylov_solve</code></td><td><a href="../newton.py"><code>solvers/newton.py:66</code></a></td></tr><tr><td><span lang="en">one torch compile site</span><span lang="fr">un site de compilation torch</span></td><td><code>_krylov_site</code></td><td><a href="../newton.py"><code>solvers/newton.py:49</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="line-search">
+<div class="path">solvers/line_search.py</div>
+<h1 lang="en">4. Line searches</h1>
+<h1 lang="fr">4. Recherches linéaires</h1>
+<p lang="en">The merit function is the residual itself,</p>
+<p lang="fr">La fonction de mérite est le résidu lui-même,</p>
+<div class="math">\[ \phi(\alpha) = \tfrac12\,\|\bF(\bu_k+\alpha\boldsymbol\delta_k)\|_2^2, \qquad \phi(0)=\tfrac12\|\bF_k\|^2 . \]</div>
+<p lang="en">For the exact Newton direction, \(\phi'(0)=\bF_k^T\bJ_k\boldsymbol\delta_k=-\|\bF_k\|^2=-2\phi(0)\), so Armijo's sufficient decrease \(\phi(\alpha)\le\phi(0)+c_1\alpha\phi'(0)\) reads</p>
+<p lang="fr">Pour la direction de Newton exacte, \(\phi'(0)=\bF_k^T\bJ_k\boldsymbol\delta_k=-\|\bF_k\|^2=-2\phi(0)\), donc la décroissance suffisante d'Armijo \(\phi(\alpha)\le\phi(0)+c_1\alpha\phi'(0)\) s'écrit</p>
+<div class="math">\[ \phi(\alpha) \;\le\; \phi(0)\,\big(1-2c_1\alpha\big), \qquad c_1 = 10^{-4} . \]</div>
+<p lang="en">The code uses this form for both searches; it does not evaluate \(\phi'(0)\), so with an inexact Krylov step it is the Armijo test of the exact direction.</p>
+<p lang="fr">Le code utilise cette forme pour les deux recherches ; il n'évalue pas \(\phi'(0)\), donc avec un pas de Krylov inexact c'est le test d'Armijo de la direction exacte.</p>
+<ul>
+<li lang="en"><code>"armijo"</code>: start at \(\alpha=1\) and halve (<code>ARMIJO_SHRINK = 0.5</code>) while the test fails, at most <code>ARMIJO_MAX_STEPS = 20</code> times.</li>
+<li lang="fr"><code>"armijo"</code> : partir de \(\alpha=1\) et diviser par deux (<code>ARMIJO_SHRINK = 0.5</code>) tant que le test échoue, au plus <code>ARMIJO_MAX_STEPS = 20</code> fois.</li>
+<li lang="en"><code>"logarithmic_grid"</code>: evaluate the six candidates \(\alpha\in\{1, 0.5, 0.25, 0.1, 0.05, 0.01\}\) at once (a <code>vmap</code>) and keep the <em>largest</em> one that is finite and passes the test; if none passes, the smallest, \(0.01\). The cost is static, so it can run under <code>vmap</code> (the per-cell Newton of the DG projection uses it).</li>
+<li lang="fr"><code>"logarithmic_grid"</code> : évaluer d'un coup les six candidats \(\alpha\in\{1, 0.5, 0.25, 0.1, 0.05, 0.01\}\) (un <code>vmap</code>) et garder le <em>plus grand</em> qui est fini et passe le test ; si aucun ne passe, le plus petit, \(0.01\). Le coût est statique, donc elle peut s'exécuter sous <code>vmap</code> (le Newton par cellule de la projection DG l'utilise).</li>
+<li lang="en"><code>"none"</code> (the default): \(\alpha=1\).</li>
+<li lang="fr"><code>"none"</code> (le défaut) : \(\alpha=1\).</li>
+</ul>
+<p lang="en">Keeping the largest acceptable step is deliberate: taking the smallest residual shortens good steps and loses quadratic convergence (NOTES: 16 Newton iterations against 6 on \(-\nabla\cdot((0.1+e^{-u^2})\nabla u)=f\) from \(u_0=1\)). The NOTES also record that on the schemes of the repository the full step is almost always accepted, so the default is no line search; a NaN step (a near-singular Jacobian) is what Levenberg-Marquardt is for (section 6).</p>
+<p lang="fr">Garder le plus grand pas acceptable est délibéré : prendre le plus petit résidu raccourcit les bons pas et perd la convergence quadratique (NOTES : 16 itérations de Newton contre 6 sur \(-\nabla\cdot((0.1+e^{-u^2})\nabla u)=f\) depuis \(u_0=1\)). Les NOTES indiquent aussi que sur les schémas du dépôt le pas complet est presque toujours accepté, d'où le défaut sans recherche linéaire ; un pas NaN (une jacobienne presque singulière) est ce pour quoi existe Levenberg-Marquardt (section 6).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">dispatch</span><span lang="fr">aiguillage</span></td><td><code>apply_line_search</code></td><td><a href="../line_search.py"><code>solvers/line_search.py:26</code></a></td></tr><tr><td><span lang="en">fixed grid of steps</span><span lang="fr">grille fixe de pas</span></td><td><code>_grid</code></td><td><a href="../line_search.py"><code>solvers/line_search.py:58</code></a></td></tr><tr><td><span lang="en">backtracking</span><span lang="fr">retour arrière</span></td><td><code>_armijo</code></td><td><a href="../line_search.py"><code>solvers/line_search.py:81</code></a></td></tr><tr><td><span lang="en">candidates and constants</span><span lang="fr">candidats et constantes</span></td><td><code>GRID_STEPS / ARMIJO_C1 / ARMIJO_SHRINK / ARMIJO_MAX_STEPS</code></td><td><a href="../line_search.py"><code>solvers/line_search.py:14, 17, 19, 21</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="anderson">
+<h1 lang="en">5-6. Anderson acceleration and Levenberg-Marquardt (removed)</h1>
+<h1 lang="fr">5-6. Accélération d'Anderson et Levenberg-Marquardt (supprimés)</h1>
+<p lang="en"><code>AndersonNewton</code> (<code>anderson.py</code>) and <code>LevenbergMarquardt</code> (<code>regularized.py</code>) were removed on 2026-11-18: no caller outside one test in five repositories (factorisation audit, D2).</p>
+<p lang="fr"><code>AndersonNewton</code> (<code>anderson.py</code>) et <code>LevenbergMarquardt</code> (<code>regularized.py</code>) ont été supprimés le 2026-11-18 : aucun appelant hors d'un test dans cinq dépôts (audit de factorisation, D2).</p>
+</section>
+
+<section id="gauge">
+<div class="path">solvers/newton.py</div>
+<h1 lang="en">7. A residual defined up to a constant: the gauged Newton</h1>
+<h1 lang="fr">7. Un résidu défini à une constante près : le Newton jaugé</h1>
+<p lang="en">An enclosed flow (Dirichlet velocity on the whole boundary) leaves the pressure constant free: \(\bJ\) has a one-dimensional kernel. <code>GaugedNewtonSolver</code> borders the Jacobian with the gauge vector \(\bc\), \(c_i = 1/(\mathrm{stop}-\mathrm{start})\) on the flat DOFs \([\mathrm{start},\mathrm{stop})\) (the pressure DOFs) and 0 elsewhere:</p>
+<p lang="fr">Un écoulement confiné (vitesse de Dirichlet sur tout le bord) laisse libre la constante de pression : \(\bJ\) a un noyau de dimension un. <code>GaugedNewtonSolver</code> borde la jacobienne avec le vecteur de jauge \(\bc\), \(c_i = 1/(\mathrm{stop}-\mathrm{start})\) sur les DOFs aplatis \([\mathrm{start},\mathrm{stop})\) (les DOFs de pression) et 0 ailleurs :</p>
+<div class="math">\[ \begin{bmatrix}\bJ_k & \bc\\ \bc^T & 0\end{bmatrix}\begin{bmatrix}\boldsymbol\delta_k\\ \mu\end{bmatrix} = \begin{bmatrix}-\bF_k\\ 0\end{bmatrix}. \]</div>
+<p lang="en">The bordered matrix is invertible as soon as \(\bc\) is not orthogonal to the kernel; the correction has zero mean on the gauge range, so the mean of the pressure stays where it starts. \(\mu=0\) for a consistent system (\(\bF\) orthogonal to the left kernel), which a FAS coarse level is. A dense LU per step: meant for small systems, such as the coarsest level of a FAS cycle (page 4).</p>
+<p lang="fr">La matrice bordée est inversible dès que \(\bc\) n'est pas orthogonal au noyau ; la correction a une moyenne nulle sur la plage de jauge, donc la moyenne de la pression reste à sa valeur de départ. \(\mu=0\) pour un système consistant (\(\bF\) orthogonal au noyau à gauche), ce qu'est un niveau grossier FAS. Une LU dense par pas : destinée aux petits systèmes, comme le niveau le plus grossier d'un cycle FAS (page 4).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">bordered Newton</span><span lang="fr">Newton bordé</span></td><td><code>GaugedNewtonSolver.forward</code></td><td><a href="../newton.py"><code>solvers/newton.py:485</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="continuation">
+<div class="path">solvers/continuation.py</div>
+<h1 lang="en">8. Natural-parameter continuation</h1>
+<h1 lang="fr">8. Continuation en le paramètre naturel</h1>
+<p lang="en">To solve \(\bF(\bu,\mu)=0\) at a parameter value where a Newton start from zero fails (a cavity at a high Reynolds number, a hyperelastic load), <code>natural_continuation(solve_at, mu_start, mu_end, dofsl_init, step=...)</code> follows the solution from \(\mu_0\) to \(\mu_{\text{end}}\), in either direction. The solve at one \(\mu\) is the caller's closure <code>solve_at(mu, dofsl_init) -> (dofsl, SolveReport)</code>, so the loop knows no scheme and no strategy; it only chooses the next \(\mu\), predicts the start and backs off on failure.</p>
+<p lang="fr">Pour résoudre \(\bF(\bu,\mu)=0\) en une valeur du paramètre où un départ de Newton à zéro échoue (une cavité à grand nombre de Reynolds, une charge hyperélastique), <code>natural_continuation(solve_at, mu_start, mu_end, dofsl_init, step=...)</code> suit la solution de \(\mu_0\) à \(\mu_{\text{end}}\), dans un sens ou dans l'autre. La résolution en un \(\mu\) est la fermeture <code>solve_at(mu, dofsl_init) -> (dofsl, SolveReport)</code> de l'appelant : la boucle ne connaît ni schéma ni stratégie ; elle choisit seulement le \(\mu\) suivant, prédit le départ et recule en cas d'échec.</p>
+<p lang="en"><strong>Predictor.</strong> With <code>predictor="secant"</code> (default) the start of the solve at \(\mu_{k+1}\) extrapolates the last two points,</p>
+<p lang="fr"><strong>Prédicteur.</strong> Avec <code>predictor="secant"</code> (par défaut) le départ de la résolution en \(\mu_{k+1}\) extrapole les deux derniers points,</p>
+<div class="math">\[ \bu^{\text{start}}_{k+1}=\bu_k+\frac{\mu_{k+1}-\mu_k}{\mu_k-\mu_{k-1}}\,(\bu_k-\bu_{k-1}), \]</div>
+<p lang="en">and with <code>"constant"</code> it is \(\bu_k\); the first step has no previous point and starts from \(\bu_0\). No tangent predictor is used: it needs \(\partial\bF/\partial\mu\), that is \(\mu\) as a pytree leaf of the scheme (NOTES).</p>
+<p lang="fr">et avec <code>"constant"</code> c'est \(\bu_k\) ; le premier pas n'a pas de point précédent et part de \(\bu_0\). Aucun prédicteur tangent n'est utilisé : il demande \(\partial\bF/\partial\mu\), c'est-à-dire \(\mu\) comme feuille du pytree du schéma (NOTES).</p>
+<p lang="en"><strong>Step rule.</strong> A solve is kept if it converged and its DOFs are finite. After a kept solve of \(n\) nonlinear iterations the step \(h\) doubles if \(2n\le n_{\text{target}}\) (<code>target_iters</code>, default 4), is multiplied by 0.7 if \(n>n_{\text{target}}\), and stays otherwise, within <code>[min_step, max_step]</code> (defaults <code>step/1024</code> and \(|\mu_{\text{end}}-\mu_0|\)). A refused solve halves the step and is retried; below <code>min_step</code> the path stops with <code>stopped="min_step"</code>, which is a result (a fold, or a problem too hard) and raises nothing. Values given in <code>stops</code> are landed on exactly, and a step shortened to land on one does not shrink the next. Only a failure of the first solve, at \(\mu_0\), raises.</p>
+<p lang="fr"><strong>Règle de pas.</strong> Une résolution est conservée si elle a convergé et si ses DOFs sont finis. Après une résolution conservée de \(n\) itérations non linéaires, le pas \(h\) double si \(2n\le n_{\text{cible}}\) (<code>target_iters</code>, 4 par défaut), est multiplié par 0,7 si \(n>n_{\text{cible}}\), et reste sinon, dans <code>[min_step, max_step]</code> (par défaut <code>step/1024</code> et \(|\mu_{\text{end}}-\mu_0|\)). Une résolution refusée divise le pas par deux et est retentée ; sous <code>min_step</code> le chemin s'arrête avec <code>stopped="min_step"</code>, ce qui est un résultat (un point tournant, ou un problème trop dur) et ne lève aucune exception. Les valeurs de <code>stops</code> sont atteintes exactement, et un pas raccourci pour en atteindre une ne réduit pas le suivant. Seul l'échec de la première résolution, en \(\mu_0\), lève une exception.</p>
+<p lang="en">The outer loop is Python on purpose: the step sizes are data-dependent and each solve is already one compiled program. Measured on a 16x16 cavity (NOTES): 18 compilations at the first Reynolds number, none at 150 and 200 (the viscosity is a dynamic leaf), and the viscosity does act (150 to 200 costs 3 Newton steps, 200 to 200 none). The result is a <code>ContinuationPath</code> (<code>mu</code>, <code>dofsl</code>, <code>reports</code>, the <code>refused</code> reports whose cost <code>total()</code> counts too, <code>stopped</code>).</p>
+<p lang="fr">La boucle externe est en Python volontairement : les tailles de pas dépendent des données et chaque résolution est déjà un programme compilé. Mesuré sur une cavité 16x16 (NOTES) : 18 compilations au premier nombre de Reynolds, aucune à 150 et 200 (la viscosité est une feuille dynamique), et la viscosité agit bien (150 vers 200 coûte 3 pas de Newton, 200 vers 200 aucun). Le résultat est un <code>ContinuationPath</code> (<code>mu</code>, <code>dofsl</code>, <code>reports</code>, les rapports <code>refused</code> dont le coût est compté par <code>total()</code>, <code>stopped</code>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the loop: predictor, step rule, stops</span><span lang="fr">la boucle : prédicteur, règle de pas, arrêts</span></td><td><code>natural_continuation</code></td><td><a href="../continuation.py"><code>solvers/continuation.py:61</code></a></td></tr><tr><td><span lang="en">the converged points, refused solves, stop reason</span><span lang="fr">les points convergés, résolutions refusées, raison d'arrêt</span></td><td><code>ContinuationPath</code></td><td><a href="../continuation.py"><code>solvers/continuation.py:22</code></a></td></tr><tr><td><span lang="en">converged and finite</span><span lang="fr">convergé et fini</span></td><td><code>_accepted</code></td><td><a href="../continuation.py"><code>solvers/continuation.py:54</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../base.py">base.py</a>, <a href="../newton.py">newton.py</a>, <a href="../line_search.py">line_search.py</a>, <a href="../continuation.py">continuation.py</a>; design notes in <a href="../NOTES.md">solvers/NOTES.md</a> (sections "The nonlinear-solve layer", "Newton strategies", "Line searches", "Anderson acceleration", "Levenberg-Marquardt"); tests in <code>tests/test_jax/linear_approximation/</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../base.py">base.py</a>, <a href="../newton.py">newton.py</a>, <a href="../line_search.py">line_search.py</a>, <a href="../continuation.py">continuation.py</a> ; notes de conception dans <a href="../NOTES.md">solvers/NOTES.md</a> (sections "The nonlinear-solve layer", "Newton strategies", "Line searches", "Anderson acceleration", "Levenberg-Marquardt") ; tests dans <code>tests/test_jax/linear_approximation/</code>.</span>
+</footer>
+</div>
+</html>

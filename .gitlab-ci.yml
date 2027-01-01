@@ -1,0 +1,497 @@
+workflow:
+  rules:
+    # The gitlab.com mirror publishes the public site (main) and the GitLab
+    # release (tags). `develop` is private and has no business there, and a
+    # pipeline for any other branch there only duplicates gitlab.inria.fr on
+    # slower shared runners. Merge request pipelines have no
+    # `$CI_COMMIT_BRANCH`, so they are not caught here.
+    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main"'
+      when: never
+    # A working branch has no pipeline of its own: its merge request does.
+    # Two cases, both worth writing down:
+    #
+    # - a push to a working branch. `$CI_OPEN_MERGE_REQUESTS` cannot express
+    #   this, because it is still empty while the first push of the branch is
+    #   being processed -- the MR does not exist yet. That push therefore
+    #   started a pipeline of its own, creating the MR started a second one,
+    #   and when one of the two was cancelled the MR kept the cancelled one as
+    #   its head pipeline -- and a cancelled head pipeline never satisfies
+    #   "pipelines must succeed", which blocked the MR for good;
+    # - a merge request whose head is its own merge base: a branch that is
+    #   only the target branch, cut a moment ago, carries no commit of its own
+    #   and its commit is already tested where it was cut from.
+    #
+    # Long-lived branches keep a pipeline of their own (`pages` deploys from
+    # `develop` here), and tags, manual and scheduled pipelines match on
+    # neither a branch nor a tag.
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_COMMIT_SHA == $CI_MERGE_REQUEST_DIFF_BASE_SHA'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    # Run pipeline when a tag is created
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+variables:
+  # When using Docker-in-Docker, we need to disable TLS or properly configure it
+  # Setting DOCKER_HOST to use the TCP protocol without TLS
+  DOCKER_HOST: tcp://docker:2375
+  # Disable TLS verification - only for CI/CD environment
+  DOCKER_TLS_CERTDIR: ""
+  # Instruct Docker CLI to use these settings
+  DOCKER_DRIVER: overlay2 # Use the overlayfs driver for better performance
+  # Use an internal directory for JAX cache so GitLab CI can cache it
+  JAX_CACHE_DIR: "$CI_PROJECT_DIR/.jax_cache"
+
+# Global cache configuration
+cache:
+  # One cache per dependency set: a new jax/jaxlib (uv.lock) cannot reuse the old
+  # programs anyway, and a constant key let the cache grow without bound
+  # (517k files measured 2026-11-16, minutes to archive and restore).
+  - &cache-keyed
+    key:
+      files:
+        - uv.lock
+      prefix: jax-compilation-cache
+    paths:
+      - .jax_cache/
+    # Save the compilation cache even when the test job fails (exit 1 on test
+    # failures). Without this, cache:when defaults to on_success and the
+    # runner never attempts to archive -- the cache is lost every run.
+    # (from 36ea8d52, Matthieu Boileau)
+    when: always
+    # What keeps a dependency change from costing a full recompilation. The key
+    # above hashes the whole of uv.lock, so a licence, an author or a classifier
+    # in pyproject.toml rewrites the lock and changes the key without changing a
+    # single compiled dependency: `test` then recompiled everything from
+    # scratch, 64 min for !409 (2026-12-08), a merge request that touched no
+    # code. GitLab looks the key up first and, only when it is missing, tries
+    # each fallback in order and restores the first one it finds, so a warm key
+    # never pays for this. GitLab suffixes a cache key with `-protected` when
+    # the ref is protected, and a merge request pipeline takes the protection of
+    # the branch it targets: every merge request here targets `main` or
+    # `develop`, so it shares the fallback of the long-lived branches, and a
+    # merge request cut from `main` reads the cache `main` wrote.
+    fallback_keys:
+      - jax-compilation-cache-last-good
+
+stages:
+  - deps
+  - lint
+  - test
+  - deploy
+  - release
+
+# Docker-in-Docker setup + registry login for the image build.
+.deps-base:
+  image: docker:24.0.5
+  services:
+    - name: docker:24.0.5-dind
+      alias: docker
+      command: ["--tls=false"]
+  stage: deps
+  tags:
+    - dockerindocker
+  before_script:
+    - docker info
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+  cache: []
+
+# Rebuild the image when Dockerfile or uv.lock changes. Tags it immutably
+# with the commit SHA and as :uv-latest (convenience alias).
+deps:
+  extends: .deps-base
+  rules:
+    # Only the long-lived branches publish :uv-latest. A working branch that
+    # touched uv.lock used to overwrite it for everyone, and every other job
+    # then installed that delta at test time (orbax 0.12.1 -> 0.12.9,
+    # 2026-11-18); a licence edit in pyproject.toml was enough to trigger it.
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $CI_COMMIT_BRANCH != "develop"
+      when: never
+    - changes:
+        - Dockerfile
+        - uv.lock
+  script:
+    - docker context create my-builder
+    - docker buildx create my-builder --driver docker-container --use
+    - docker buildx build --push
+      -t $CI_REGISTRY_IMAGE:uv-$CI_COMMIT_SHORT_SHA
+      -t $CI_REGISTRY_IMAGE:uv-latest
+      --cache-to type=registry,ref=$CI_REGISTRY_IMAGE/uv-cache-image,mode=max,ignore-error=true
+      --cache-from type=registry,ref=$CI_REGISTRY_IMAGE/uv-cache-image .
+
+.tests-doc:
+  # :uv-latest is built by `deps` on develop and main only; a merge request
+  # that changes uv.lock gets the delta from `uv sync --active` below.
+  image: $CI_REGISTRY_IMAGE:uv-latest
+  # A superseded commit must not keep the GPU busy.
+  interruptible: true
+  rules:
+    - if: $SKIP_TESTS_DOC == "true"
+      when: never
+    # The commit of a tag is the merge commit of a long-lived branch: it was
+    # tested when it landed there, and re-running the suite after the tag only
+    # delays the release.
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: on_success
+  tags:
+    - docker
+    - gpu
+  variables:
+    # CPU only by default: lint, doc, website and pages share the GPU runner
+    CUDA_VISIBLE_DEVICES: ""
+    JAX_PLATFORMS: "cpu"
+  before_script:
+    # Fix git ownership issue in Docker container
+    - git config --global --add safe.directory '*'
+
+# The paths whose change can alter the result of the suite. A merge request
+# that touches none of them -- documentation, licence, metadata, notes -- runs
+# `lint` and `test-common` only: the GPU suite would test code it does not
+# change. A licence hotfix once cost 126 min of jobs that way, 64 min of them
+# in `test` alone (2026-12-08), and the same edit invalidated the compilation
+# cache through uv.lock.
+.suite-when-code:
+  rules:
+    - if: $SKIP_TESTS_DOC == "true"
+      when: never
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: &code-paths
+        paths:
+          - Dockerfile
+          - pyproject.toml
+          - uv.lock
+          - conftest.py
+          - .pre-commit-config.yaml
+          - .gitlab-ci.yml
+          - src/**
+          - tests/**
+          - native/**
+          - benchmarks/**
+          - scripts/**
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - when: never
+
+# The complement of `.suite-when-code`: the tests that a merge request without
+# code still needs, those of the metadata and the packaging.
+.test-common-when-docs:
+  rules:
+    - if: $SKIP_TESTS_DOC == "true"
+      when: never
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *code-paths
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - when: never
+
+# Sphinx reads the docstrings of `src/` and the website reads `examples/`, so a
+# change there rebuilds both.
+.docs-when-docs:
+  rules:
+    - if: $SKIP_TESTS_DOC == "true"
+      when: never
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - Dockerfile
+          - pyproject.toml
+          - uv.lock
+          - .gitlab-ci.yml
+          - src/**
+          - examples/**
+          - docs/**
+          - doc_dev/**
+          - website/**
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - when: never
+
+# The compiled sparse direct is built from `native/` and from the lock: the
+# four test files below are the ones that exercise it.
+.native-when-native:
+  rules:
+    - if: $SKIP_TESTS_DOC == "true"
+      when: never
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: &native-paths
+        paths:
+          - Dockerfile
+          - pyproject.toml
+          - uv.lock
+          - .gitlab-ci.yml
+          - native/**
+          - tests/test_jax/linear_approximation/test_sparse_direct.py
+          - tests/test_jax/linear_approximation/test_mode_solvers.py
+          - tests/test_jax/linear_approximation/test_multigrid_refresh.py
+          - tests/test_common/backend/test_namespaces.py
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "develop"
+    - when: never
+
+lint:
+  stage: lint
+  extends: .tests-doc
+  script:
+    # Use --active to tell uv to use the VIRTUAL_ENV defined in Docker
+    - time uv sync --active --group ci --group lint
+    - time SKIP=sphinx-build,pytest-torch,pytest-jax,pytest-common uv run --active pre-commit run --all-files
+  cache: [] # Disable all caches for the lint job
+
+test:
+  stage: test
+  extends:
+    - .tests-doc
+    - .suite-when-code
+  # One test job at a time on the card, across pipelines (two MRs pushed together)
+  resource_group: v100-gpu
+  # The rolling fallback that `fallback_keys` above reads. Written here, never
+  # restored here (`policy: push`), so the job still restores one cache and not
+  # two. Only `test` writes it: it is 74 % of the job hours and the only job
+  # whose cold start costs an hour, and a second archive of the pruned 1 GB
+  # costs 12 s (main pipeline of 2026-12-16, 162887 files). A dependency change
+  # that does move jax/jaxlib leaves it full of programs the new version cannot
+  # use, and JAX misses on all of them: it fingerprints each entry with the
+  # version and the compilation flags, so a stale program costs a lookup, never
+  # a wrong result. `prune_compilation_cache` below bounds both archives.
+  cache:
+    - *cache-keyed
+    - key: jax-compilation-cache-last-good
+      paths:
+        - .jax_cache/
+      when: always
+      policy: push
+  timeout: 60m
+  variables:
+    # Override the CPU-only default of .tests-doc
+    CUDA_VISIBLE_DEVICES: "0"
+    JAX_PLATFORMS: ""
+    # Optimize for V100 GPU: limit CPU threads and force dynamic VRAM allocation
+    OMP_NUM_THREADS: "1"
+    XLA_PYTHON_CLIENT_ALLOCATOR: "platform"
+    # Coverage through sys.monitoring (coverage >= 7.4, Python >= 3.12): the
+    # default line tracer slowed the JAX suite by 24 %, sysmon by 3 % (measured
+    # on a 441-test sample, 2026-11-16)
+    COVERAGE_CORE: "sysmon"
+  script:
+    - nvidia-smi
+    # Use --active to tell uv to use the VIRTUAL_ENV defined in Docker
+    - time uv sync --active --group ci
+    # Check that the suite really runs on the GPU (CudaDevice, not CpuDevice)
+    - uv run --active python -c "import jax; print(jax.devices())"
+    - uv run --active python -c "import scimba_jax; scimba_jax.set_verbosity(True)"
+    - uv run --active python -c "import scimba_torch; scimba_torch.set_verbosity(True)"
+    # Torch and JAX tests must not share a worker: a JAX test that exercises the
+    # torch backend and a plain torch test in the same process interfere.
+    # The torch pass is GPU-bound: 132 s at -n 6, 126 s at -n 12 (V100, 96
+    # cores, 2026-11-20), so it stays at 6.
+    - time uv run --active pytest -n 6 --dist loadfile -rsx --durations=100 --cov=src/scimba_torch tests/test_torch
+    # The JAX pass is tracing-bound and scales until the heaviest file bounds
+    # the run: 884 s at -n 6, 504 s at -n 12, 363 s at -n 24, 371 s at -n 32
+    # (V100, 96 cores, 2026-11-20). -n 24 peaks at 9.4 GB of the 16 GB card on
+    # this suite and at 9.3 GB already at -n 12 on the suite of develop, 60 %
+    # larger, where -n 24 also races on the shared XLA autotune cache
+    # ("Different tests were collected between gw11 and gw19"); -n 12 keeps
+    # the margin.
+    - time uv run --active pytest -n 12 --dist loadfile -rsx --durations=100 --cov=src/scimba_jax --cov=src/scimba_common --cov-append tests/test_common tests/test_jax
+  after_script:
+    # Bound the compilation cache before the runner archives it (1 GB, least
+    # recently used programs dropped; one full suite run writes ~0.75 GB)
+    - uv run --active python -c "import scimba_jax; print('pruned', scimba_jax.prune_compilation_cache('.jax_cache', 1 << 30))" || true
+  artifacts:
+    paths:
+      - .coverage
+    expire_in: 1 week
+
+# What a merge request without code still has to run: `test_codemeta.py` and
+# `test_version.py` check that codemeta.json, version.py and pyproject.toml
+# agree, and the rest of `test_common` is CPU work of a few seconds.
+test-common:
+  stage: test
+  extends:
+    - .tests-doc
+    - .test-common-when-docs
+  script:
+    - time uv sync --active --group ci
+    - time uv run --active pytest -n 4 --dist loadfile -rsx tests/test_common
+  cache: []
+
+# The compiled sparse direct (native/scimba-native): build it from the lock's
+# path source (SuperLU is downloaded, pinned and hashed, by its CMake), then run
+# the sparse direct tests with the FFI backend forced. CPU only.
+native:
+  stage: test
+  extends:
+    - .tests-doc
+    - .native-when-native
+  variables:
+    SCIMBA_SPARSE_DIRECT: "ffi"
+  script:
+    - time uv sync --active --group ci --extra native
+    - uv run --active python -c "from scimba_jax.linear_approximation.solvers import sparse_direct as s; assert s.backend_of() == 'ffi', 'scimba-native did not load'"
+    - time uv run --active pytest -n 4 --dist loadfile -rsx
+      tests/test_jax/linear_approximation/test_sparse_direct.py
+      tests/test_jax/linear_approximation/test_mode_solvers.py
+      tests/test_jax/linear_approximation/test_multigrid_refresh.py
+      tests/test_common/backend/test_namespaces.py
+  cache: []
+
+# The cuDSS backend of scimba-native on the V100 (cuDSS supports SM 7.0 since
+# its first release). cuDSS and the CUDA runtime come from pip wheels (no CUDA
+# toolkit in the image: no kernel is compiled, no nvcc is needed).
+native-gpu:
+  stage: test
+  extends: .tests-doc
+  resource_group: v100-gpu
+  variables:
+    CUDA_VISIBLE_DEVICES: "0"
+    JAX_PLATFORMS: ""
+    XLA_PYTHON_CLIENT_ALLOCATOR: "platform"
+    SCIMBA_SPARSE_DIRECT: "ffi"
+  # `when: manual` has to sit in the rules: a job that inherits `rules` from
+  # `.tests-doc` ignores its own top-level `when`, so this job used to run on
+  # every pipeline (58 runs and 22 failures in 3 weeks) instead of by hand.
+  rules:
+    - if: $SKIP_TESTS_DOC == "true"
+      when: never
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *native-paths
+      when: manual
+      allow_failure: true
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+    - if: $CI_COMMIT_BRANCH == "develop"
+      when: manual
+      allow_failure: true
+    - when: never
+  script:
+    - nvidia-smi
+    - time uv sync --active --group ci
+    - uv pip install --python "$VIRTUAL_ENV/bin/python" nvidia-cudss-cu12
+    - export SITE=$(uv run --active --no-sync python -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+    - export CUDSS_ROOT=$(ls -d $SITE/nvidia/cu12 $SITE/nvidia/cudss 2>/dev/null | head -1)
+    - export CMAKE_ARGS="-DSCIMBA_NATIVE_CUDA=ON -DCUDSS_ROOT=$CUDSS_ROOT -DCUDA_RUNTIME_ROOT=$SITE/nvidia/cuda_runtime"
+    - time uv pip install --python "$VIRTUAL_ENV/bin/python" ./native/scimba-native
+    - uv run --active --no-sync python -c "import jax; print(jax.devices()); from scimba_jax.linear_approximation.solvers import sparse_direct as s; print(s.platform(), s.cudss()); assert s.backend_of() == 'ffi'"
+    - time uv run --active --no-sync pytest -n 2 --dist loadfile -rsx
+      tests/test_jax/linear_approximation/test_sparse_direct.py
+      tests/test_jax/linear_approximation/test_mode_solvers.py
+  cache: []
+
+doc:
+  stage: test
+  extends:
+    - .tests-doc
+    - .docs-when-docs
+  script:
+    - uv sync --active --group ci --group doc
+    # Sphinx docs are built into public/docs/. The showcase website built by
+    # the `website` job lands in public/, with index.html as its home page.
+    - env PYTORCH_JIT=0 uv run --active sphinx-build --fail-on-warning -b html docs/ public/docs/
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 day
+  cache: [] # Disable all caches for the doc job
+
+website:
+  stage: test
+  extends:
+    - .tests-doc
+    - .docs-when-docs
+  script:
+    # Reuses the `doc` dependency group: Jinja2 ships transitively with Sphinx.
+    - uv sync --active --group ci --group doc
+    - uv run --active python website/build.py --out public
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 day
+  cache: [] # Disable all caches for the website job
+
+pages:
+  stage: deploy
+  extends: .tests-doc
+  script:
+    - uv sync --active --group ci --group test
+    - uv run --active coverage report
+    - uv run --active coverage html -d public/coverage
+  rules:
+    # run this job on gitlab.com when pushing to the main branch
+    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_COMMIT_BRANCH == "main"'
+    # Or run this job on gitlab.inria.fr when pushing to the develop branch
+    - if: '$CI_SERVER_HOST == "gitlab.inria.fr" && $CI_COMMIT_BRANCH == "develop"'
+  coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  artifacts:
+    paths:
+      - public
+    # Expiring the pages artifact does not unpublish the deployed site:
+    # the Pages deployment is stored independently of the job artifact.
+    expire_in: 1 week
+
+release_to_gitlab:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  tags:
+    - docker
+  rules:
+    # Run this job on gitlab.com when a tag is created
+    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_COMMIT_TAG'
+  variables:
+    # Authenticate glab with the job token when running in CI
+    GLAB_ENABLE_CI_AUTOLOGIN: "true"
+  script:
+    # The `release:` keyword interpolates the description unescaped in a shell
+    # script generated by GitLab, so the backquotes and double quotes of the
+    # changelog entry break it (https://gitlab.com/gitlab-org/gitlab/-/issues/427633).
+    # Write the notes to a file and let glab read them instead.
+    - printf '%s\n' "$CI_COMMIT_TAG_MESSAGE" > release_notes.md
+    - glab release create "$CI_COMMIT_TAG" --notes-file release_notes.md --ref "$CI_COMMIT_SHA"
+
+release_to_pypi:
+  image: $CI_REGISTRY_IMAGE:uv-latest
+  stage: release
+  tags:
+    - docker
+  rules:
+    # Run this job on gitlab.inria.fr when a tag is created
+    - if: '$CI_SERVER_HOST == "gitlab.inria.fr" && $CI_COMMIT_TAG'
+  script:
+    - uv build
+    # Use Twine to upload the package to PyPI because uv publish may fail from a
+    # Docker container
+    - uvx twine upload --username __token__ --password ${PYPI_TOKEN} dist/*
+  artifacts:
+    paths:
+      - dist/*.tar.gz
+    expire_in: 1 day
+
+release_to_spack:
+  image: $CI_REGISTRY_IMAGE:uv-latest
+  stage: release
+  needs:
+    - job: release_to_pypi
+      artifacts: true
+  tags:
+    - docker
+  rules:
+    # Run this job on gitlab.inria.fr when a tag is created
+    - if: '$CI_SERVER_HOST == "gitlab.inria.fr" && $CI_COMMIT_TAG'
+  script:
+    - python3 scripts/update_spack_recipe.py

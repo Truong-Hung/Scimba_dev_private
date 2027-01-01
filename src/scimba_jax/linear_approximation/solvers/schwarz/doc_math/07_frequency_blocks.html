@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Blocs de fréquences">
+<title>Frequency blocks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · schwarz · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · schwarz · documentation mathématique</span></div>
+<h1 lang="en" class="site">Frequency blocks: one section multigrid per toroidal frequency</h1>
+<h1 lang="fr" class="site">Blocs de fréquences : un multigrille de section par fréquence toroïdale</h1>
+<p lang="en">On a section times a periodic angle (Fourier modes, or Lagrange on uniform periodic cells), an operator whose coefficients do not depend on the angle splits into independent section problems, one per frequency. <code>FrequencyMG</code> transforms the residual along the angle (a gather of the modes, or an FFT), solves every frequency with a fixed number of cycles of one section multigrid whose values are refreshed per frequency, and transforms back. For coefficients that depend on the angle the blocks are those of the angle-averaged tangent, the choice of JOREK.</p>
+<p lang="fr">Sur une section fois un angle périodique (modes de Fourier, ou Lagrange sur des mailles périodiques uniformes), un opérateur dont les coefficients ne dépendent pas de l'angle se sépare en problèmes de section indépendants, un par fréquence. <code>FrequencyMG</code> transforme le résidu le long de l'angle (un rassemblement des modes, ou une FFT), résout chaque fréquence par un nombre fixe de cycles d'un multigrille de section dont les valeurs sont rafraîchies par fréquence, et revient. Pour des coefficients qui dépendent de l'angle, les blocs sont ceux de la tangente moyennée en angle, le choix de JOREK.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="../../doc_math/index.html"><span lang="en">← Solvers</span><span lang="fr">← Solveurs</span></a>
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_schwarz_methods.html"><span lang="en">1 · Patches and combinations</span><span lang="fr">1 · Patchs et combinaisons</span></a>
+<a class="tab" href="02_transmission.html"><span lang="en">2 · Transmission, ORAS</span><span lang="fr">2 · Transmission, ORAS</span></a>
+<a class="tab" href="03_coarse_spaces.html"><span lang="en">3 · Coarse spaces</span><span lang="fr">3 · Espaces grossiers</span></a>
+<a class="tab" href="04_modes_and_batches.html"><span lang="en">4 · Mode blocks, batches</span><span lang="fr">4 · Blocs de modes, lots</span></a>
+<a class="tab" href="05_singular_point_stars.html"><span lang="en">5 · Singular-point stars</span><span lang="fr">5 · Étoiles des points singuliers</span></a>
+<a class="tab" href="06_thin_cell_strips.html"><span lang="en">6 · Strips of thin cells</span><span lang="fr">6 · Bandes de mailles minces</span></a>
+<a class="tab on" href="07_frequency_blocks.html" aria-current="page"><span lang="en">7 · Frequency blocks</span><span lang="fr">7 · Blocs de fréquences</span></a>
+</nav>
+<section id="kronecker">
+<div class="path">schwarz/frequencies.py</div>
+<h1 lang="en">1. The operator as a sum of Kronecker products</h1>
+<h1 lang="fr">1. L'opérateur comme somme de produits de Kronecker</h1>
+<p lang="en">Let the space be \(V_a\otimes V_b\): a section space \(V_a\) (functions \(\psi_i(x)\), \(x\in\RR^{d_a}\)) times a 1D factor \(V_b\) in the angle \(\varphi\) (functions \(\chi_p(\varphi)\)), a product DOF numbered \(g_a N_b+g_b\). At a point the weak form reads the trial jet \(J=(u,\nabla_x u,\partial_\varphi u)\) and the test jet; its tangent is a matrix \(\bD(x,\varphi)\) of size \((2+d_a)^2\) (the flux of the fast assembly, <code>_point_flux</code>, differenced on the unit jets). The jet of \(\psi_i\chi_p\) is \(\chi_p\,\bE_0\psi_i+\chi_p'\,\bE_1\psi_i\) with \(\bE_0\psi=(\psi,\nabla\psi,0)\) and \(\bE_1\psi=(0,0,\psi)\). When \(\bD\) does not depend on \(\varphi\),</p>
+<p lang="fr">Soit l'espace \(V_a\otimes V_b\) : un espace de section \(V_a\) (fonctions \(\psi_i(x)\), \(x\in\RR^{d_a}\)) fois un facteur 1D \(V_b\) en l'angle \(\varphi\) (fonctions \(\chi_p(\varphi)\)), un DOF produit numéroté \(g_a N_b+g_b\). En un point la forme faible lit le jet d'essai \(J=(u,\nabla_x u,\partial_\varphi u)\) et le jet test ; sa tangente est une matrice \(\bD(x,\varphi)\) de taille \((2+d_a)^2\) (le flux de l'assemblage rapide, <code>_point_flux</code>, différencié sur les jets unitaires). Le jet de \(\psi_i\chi_p\) est \(\chi_p\,\bE_0\psi_i+\chi_p'\,\bE_1\psi_i\) avec \(\bE_0\psi=(\psi,\nabla\psi,0)\) et \(\bE_1\psi=(0,0,\psi)\). Quand \(\bD\) ne dépend pas de \(\varphi\),</p>
+<div class="math">\[ \bA=\sum_{t=(\alpha,\beta)\in\{0,1\}^2}\bS_t\otimes\bF_t,\qquad (\bS_t)_{ij}=\int \bE_\beta\psi_i\cdot\bD\,\bE_\alpha\psi_j\,dx,\qquad (\bF_t)_{pq}=\int\chi_p^{(\beta)}\chi_q^{(\alpha)}\,d\varphi . \]</div>
+<p lang="en">\(\bF_{00}\) is the mass of the factor, \(\bF_{11}\) its stiffness, \(\bF_{10}=\bF_{01}^T\) its first-derivative matrix: the cross terms of an anisotropic tensor (\(b_R b_\varphi\), \(b_Z b_\varphi\) of a field-aligned diffusion) sit in \(\bS_{10},\bS_{01}\). The section operators are computed per section cell from the section's quadrature tables and \(\bD\) at its points (<code>section_operators</code>, one compiled program, batched over cells), the factor matrices on the host. The test checks \(\sum_t\bS_t\otimes\bF_t\) against the assembled operator to \(4\cdot10^{-16}\) for both factors.</p>
+<p lang="fr">\(\bF_{00}\) est la masse du facteur, \(\bF_{11}\) sa raideur, \(\bF_{10}=\bF_{01}^T\) sa matrice de dérivée première : les termes croisés d'un tenseur anisotrope (\(b_R b_\varphi\), \(b_Z b_\varphi\) d'une diffusion alignée sur le champ) sont dans \(\bS_{10},\bS_{01}\). Les opérateurs de section se calculent par maille de section à partir des tables de quadrature de la section et de \(\bD\) en ses points (<code>section_operators</code>, un programme compilé, par lots de mailles), les matrices du facteur sur l'hôte. Le test compare \(\sum_t\bS_t\otimes\bF_t\) à l'opérateur assemblé : \(4\cdot10^{-16}\) pour les deux facteurs.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">section operators from the tangent</span><span lang="fr">opérateurs de section depuis la tangente</span></td><td><code>section_operators</code></td><td><a href="../frequencies.py"><code>schwarz/frequencies.py:517</code></a></td></tr><tr><td><span lang="en">factor matrices</span><span lang="fr">matrices du facteur</span></td><td><code>factor_matrices</code></td><td><a href="../frequencies.py"><code>schwarz/frequencies.py:309</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="transform">
+<div class="path">schwarz/frequencies.py</div>
+<h1 lang="en">2. One transform for every factor matrix</h1>
+<h1 lang="fr">2. Une transformation pour toutes les matrices du facteur</h1>
+<p lang="en">An orthogonal \(\bQ\) of the factor whose columns are grouped by frequency \(\ell\) (\(\bQ_\ell\), \(k\) columns) block-diagonalises the four \(\bF_t\) at once, \(\bQ^T\bF_t\bQ=\operatorname{blockdiag}_\ell\hat\bF_t(\ell)\); then</p>
+<p lang="fr">Une matrice orthogonale \(\bQ\) du facteur dont les colonnes sont groupées par fréquence \(\ell\) (\(\bQ_\ell\), \(k\) colonnes) bloc-diagonalise les quatre \(\bF_t\) à la fois, \(\bQ^T\bF_t\bQ=\operatorname{blockdiag}_\ell\hat\bF_t(\ell)\) ; alors</p>
+<div class="math">\[ (\bI\otimes\bQ)^T\bA\,(\bI\otimes\bQ)=\operatorname{blockdiag}_\ell\bA_\ell,\qquad \bA_\ell=\sum_t\bS_t\otimes\hat\bF_t(\ell),\qquad \bA^{-1}=(\bI\otimes\bQ)\operatorname{blockdiag}_\ell\bA_\ell^{-1}(\bI\otimes\bQ)^T . \]</div>
+<p lang="en">Each \(\bA_\ell\) is a section problem with \(k\) components, symmetric positive definite when \(\bA\) is. Two factors:</p>
+<p lang="fr">Chaque \(\bA_\ell\) est un problème de section à \(k\) composantes, symétrique défini positif quand \(\bA\) l'est. Deux facteurs :</p>
+<ul>
+<li lang="en"><strong>Fourier modes</strong> \(1,\cos n\varphi,\sin n\varphi\): \(\bQ\) groups the functions by \(n\) (\(k=2\), the cosine and the sine; mode 0 uses one slot). \(\hat\bF_{00}=\pi\bI\), \(\hat\bF_{11}=\pi n^2\bI\), \(\hat\bF_{10}=\pi n\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)\) up to the convention: the first-derivative terms couple the cosine and the sine of one \(n\), never two modes.</li>
+<li lang="fr"><strong>Modes de Fourier</strong> \(1,\cos n\varphi,\sin n\varphi\) : \(\bQ\) groupe les fonctions par \(n\) (\(k=2\), le cosinus et le sinus ; le mode 0 n'utilise qu'une place). \(\hat\bF_{00}=\pi\bI\), \(\hat\bF_{11}=\pi n^2\bI\), \(\hat\bF_{10}=\pi n\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)\) à la convention près : les termes de dérivée première couplent le cosinus et le sinus d'un même \(n\), jamais deux modes.</li>
+<li lang="en"><strong>Lagrange of degree \(p\) on \(M\) uniform periodic cells</strong>: cell \(m\) owns \(p\) DOFs (vertex and mid-edge nodes for \(Q_2\)), the classes \(s=0..p-1\) being the orbits of the shift by one cell (read from the factor's connectivity: \(\sigma(\text{conn}[c,j])=\text{conn}[c+1,j]\)). Every element matrix is the same on every cell, so each \(\bF_t\) is block-circulant with \(p\times p\) blocks, \((\bF_t)_{(m,s),(m',s')}=f_t(m'-m)_{ss'}\), and this holds for \(\bF_{10}\) as for the mass and the stiffness. All block-circulant matrices are diagonalised by the same discrete Fourier transform along \(m\): \(\hat f_t(\theta)=\sum_d f_t(d)e^{\mathrm i d\theta}\), \(\theta=2\pi\ell/M\). In real arithmetic, frequencies \(\ell\) and \(M-\ell\) pair into the columns \(\cos(m\theta)\,e_s\) and \(\sin(m\theta)\,e_s\): \(k=2p\) slots (4 for \(Q_2\)), \(\ell=0..\lfloor M/2\rfloor\); at \(\ell=0\) and \(\ell=M/2\) the sines vanish and those slots are unused (they carry the mean mass on their diagonal, so the section problem stays definite, and are masked out).</li>
+<li lang="fr"><strong>Lagrange de degré \(p\) sur \(M\) mailles périodiques uniformes</strong> : la maille \(m\) possède \(p\) DOFs (nœuds de sommet et de milieu d'arête pour \(Q_2\)), les classes \(s=0..p-1\) étant les orbites du décalage d'une maille (lues sur la connectivité du facteur : \(\sigma(\text{conn}[c,j])=\text{conn}[c+1,j]\)). Toutes les matrices élémentaires sont identiques d'une maille à l'autre, donc chaque \(\bF_t\) est circulante par blocs \(p\times p\), \((\bF_t)_{(m,s),(m',s')}=f_t(m'-m)_{ss'}\), et c'est vrai pour \(\bF_{10}\) comme pour la masse et la raideur. Toutes les matrices circulantes par blocs sont diagonalisées par la même transformée de Fourier discrète en \(m\) : \(\hat f_t(\theta)=\sum_d f_t(d)e^{\mathrm i d\theta}\), \(\theta=2\pi\ell/M\). En arithmétique réelle, les fréquences \(\ell\) et \(M-\ell\) s'apparient dans les colonnes \(\cos(m\theta)\,e_s\) et \(\sin(m\theta)\,e_s\) : \(k=2p\) places (4 pour \(Q_2\)), \(\ell=0..\lfloor M/2\rfloor\) ; à \(\ell=0\) et \(\ell=M/2\) les sinus s'annulent et ces places ne servent pas (elles portent la masse moyenne sur leur diagonale, pour que le problème de section reste défini, et sont masquées).</li>
+</ul>
+<p lang="en">The cross terms \(b_Rb_\varphi\), \(b_Zb_\varphi\) therefore keep everything simultaneously block-diagonal: they couple the cosine and the sine of a frequency (the helix), not two frequencies. The set-up checks it: the entries of \(\bQ^T\bF_t\bQ\) outside the blocks must be below \(10^{-10}\) of the largest, else it refuses (a non-uniform or non-periodic factor). Applied to a vector, \(\bQ^T\) is a gather (modes) or a real FFT along the cells, <code>xp.fft.rfft</code>, with the norms of the columns; \(\bQ\) the inverse gather or <code>irfft</code>; the same on both backends. The test checks both against the dense \(\bQ\) to \(10^{-13}\).</p>
+<p lang="fr">Les termes croisés \(b_Rb_\varphi\), \(b_Zb_\varphi\) gardent donc tout bloc-diagonal simultanément : ils couplent le cosinus et le sinus d'une fréquence (l'hélice), pas deux fréquences. La mise en place le vérifie : les coefficients de \(\bQ^T\bF_t\bQ\) hors des blocs doivent être sous \(10^{-10}\) du plus grand, sinon elle refuse (un facteur non uniforme ou non périodique). Appliquée à un vecteur, \(\bQ^T\) est un rassemblement (modes) ou une FFT réelle le long des mailles, <code>xp.fft.rfft</code>, avec les normes des colonnes ; \(\bQ\) le rassemblement inverse ou <code>irfft</code> ; la même chose sur les deux backends. Le test compare les deux au \(\bQ\) dense : \(10^{-13}\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">numbering, groups, transform</span><span lang="fr">numérotation, groupes, transformation</span></td><td><code>factor_frequencies</code></td><td><a href="../frequencies.py"><code>schwarz/frequencies.py:205</code></a></td></tr><tr><td><span lang="en">FFT apply</span><span lang="fr">application par FFT</span></td><td><code>FactorFrequencies.forward</code></td><td><a href="../frequencies.py"><code>schwarz/frequencies.py:130</code></a></td></tr><tr><td><span lang="en">the 1D symbols, checked block-diagonal</span><span lang="fr">les symboles 1D, vérifiés bloc-diagonaux</span></td><td><code>frequency_factors</code></td><td><a href="../frequencies.py"><code>schwarz/frequencies.py:342</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="normalise">
+<div class="path">schwarz/frequencies.py</div>
+<h1 lang="en">3. Mass normalisation of the slots</h1>
+<h1 lang="fr">3. Normalisation des places par la masse</h1>
+<p lang="en">The columns of \(\bQ\) are orthonormal in \(\RR^{N_b}\), not in the factor's mass. For a periodic Lagrange factor \(\hat\bF_{00}(\ell)\) mixes the vertex and mid-edge slots with eigenvalues from 0.24 to 0.91 (4 cells): a Jacobi sweep on the zero frequency diverged (contraction 1.9 on the JET section) and the cell smoother too (9.2). Each group is therefore rescaled by \(\bT_\ell=\hat\bF_{00}(\ell)^{-1/2}\) (<code>mass_normalisation</code>): with the columns \(\bQ_\ell\bT_\ell\),</p>
+<p lang="fr">Les colonnes de \(\bQ\) sont orthonormées dans \(\RR^{N_b}\), pas dans la masse du facteur. Pour un facteur de Lagrange périodique, \(\hat\bF_{00}(\ell)\) mélange les places de sommet et de milieu d'arête avec des valeurs propres de 0,24 à 0,91 (4 mailles) : un balayage de Jacobi divergeait sur la fréquence nulle (contraction 1,9 sur la section de JET), et le lisseur par mailles aussi (9,2). Chaque groupe est donc remis à l'échelle par \(\bT_\ell=\hat\bF_{00}(\ell)^{-1/2}\) (<code>mass_normalisation</code>) : avec les colonnes \(\bQ_\ell\bT_\ell\),</p>
+<div class="math">\[ \bA'_\ell=\bS_{00}\otimes\bI_k+\bS_{11}\otimes\bG_{11}(\ell)+\bS_{10}\otimes\bG_{10}(\ell)+\bS_{01}\otimes\bG_{01}(\ell),\qquad \bG_t=\bT_\ell\hat\bF_t(\ell)\bT_\ell, \]</div>
+<p lang="en">and \(\bA^{-1}=(\bI\otimes\bQ\bT)\operatorname{blockdiag}_\ell\bA'^{-1}_\ell(\bI\otimes\bQ\bT)^T\) still holds. The angle-free part \(\bS_{00}\otimes\bI\) is now the same for every slot and frequency; with it the cell smoother contracts by 0.027 on every frequency of the same case.</p>
+<p lang="fr">et \(\bA^{-1}=(\bI\otimes\bQ\bT)\operatorname{blockdiag}_\ell\bA'^{-1}_\ell(\bI\otimes\bQ\bT)^T\) reste vraie. La partie sans angle \(\bS_{00}\otimes\bI\) est maintenant la même pour toutes les places et toutes les fréquences ; avec elle le lisseur par mailles contracte de 0,027 sur chaque fréquence du même cas.</p>
+</section>
+<section id="mg">
+<div class="path">schwarz/frequencies.py · multigrid.py</div>
+<h1 lang="en">4. A multigrid per frequency, refreshed (<code>shared=False</code>)</h1>
+<h1 lang="fr">4. Un multigrille par fréquence, rafraîchi (<code>shared=False</code>)</h1>
+<p lang="en">The \(\bA'_\ell\) differ by their values only. The caller builds one multigrid on a \(k\)-component section hierarchy (the template form <code>FrequencyTemplateForm</code> couples every pair of components, so every pattern holds the frequency's entries; Galerkin coarse levels; any smoother) and sets it up once: transfers, Schwarz patches, colours and the refresh plan are structure. For each frequency the element matrices \(\sum_t\bS_t^K\otimes\bG_t(\ell)\) replace the finest blocks and the body of <code>MG.refreshed</code> projects the coarse levels and redoes the smoother states, in a <code>lax.map</code> over the frequencies (one program, cast to the storage precision inside the map); the integer tables equal for all frequencies are kept once. The cycles of all frequencies then run in one <code>vmap</code> (a cycle is many small sweeps; one frequency after the other they are bound by launches).</p>
+<p lang="fr">Les \(\bA'_\ell\) ne diffèrent que par leurs valeurs. L'appelant construit un multigrille sur une hiérarchie de sections à \(k\) composantes (la forme modèle <code>FrequencyTemplateForm</code> couple toutes les paires de composantes, si bien que chaque motif contient les coefficients de la fréquence ; niveaux grossiers de Galerkin ; n'importe quel lisseur) et le met en place une fois : transferts, patchs de Schwarz, couleurs et plan de rafraîchissement sont de la structure. Pour chaque fréquence, les matrices élémentaires \(\sum_t\bS_t^K\otimes\bG_t(\ell)\) remplacent les blocs fins et le corps de <code>MG.refreshed</code> projette les niveaux grossiers et refait les états du lisseur, dans un <code>lax.map</code> sur les fréquences (un programme, converti à la précision de stockage dans la boucle) ; les tables d'entiers égales pour toutes les fréquences sont gardées une fois. Les cycles de toutes les fréquences tournent ensuite dans un seul <code>vmap</code> (un cycle est fait de nombreux petits balayages ; une fréquence après l'autre, ils sont limités par les lancements).</p>
+<p lang="en">The preconditioner is \(\bM^{-1}=(\bI\otimes\bQ\bT)\operatorname{blockdiag}_\ell\bV_\ell(\bI\otimes\bQ\bT)^T\), \(\bV_\ell\) a fixed number of V-cycles from zero. A fixed number of symmetric cycles is a fixed symmetric positive operator, so the outer CG stays a CG; an inner Krylov solve to a tolerance would make \(\bM^{-1}\) change with the residual (a flexible outer method, and an inner tolerance to tune against the outer one). With converged inner solves \(\bM^{-1}=\bA^{-1}\) and CG converges in one iteration (test, both factors).</p>
+<p lang="fr">Le préconditionneur est \(\bM^{-1}=(\bI\otimes\bQ\bT)\operatorname{blockdiag}_\ell\bV_\ell(\bI\otimes\bQ\bT)^T\), \(\bV_\ell\) un nombre fixe de V-cycles depuis zéro. Un nombre fixe de cycles symétriques est un opérateur fixe symétrique positif, donc le CG extérieur reste un CG ; un solve de Krylov intérieur à une tolérance ferait varier \(\bM^{-1}\) avec le résidu (une méthode extérieure flexible, et une tolérance intérieure à régler face à l'extérieure). Avec des solves intérieurs convergés, \(\bM^{-1}=\bA^{-1}\) et le CG converge en une itération (test, les deux facteurs).</p>
+<p lang="en">Memory: a dense coarse LU costs \(n_c^2\) per frequency (313 MB on the JET section at refinement 1 for \(k=2\)); <code>MG(coarse="smoother")</code> sweeps the coarsest level instead (<code>nu_coarse</code> forward then backward sweeps, symmetric, no factor), as good as the LU on a mass-dominated stage (test: 8 and 8 iterations). The smoother states remain: a Schwarz state grows as \(k^2\) and is held for every frequency (JET, refinement 1, one cell per block: about 100 MB per frequency in single precision for \(k=2\)).</p>
+<p lang="fr">Mémoire : une LU grossière dense coûte \(n_c^2\) par fréquence (313 Mo sur la section de JET au raffinement 1 pour \(k=2\)) ; <code>MG(coarse="smoother")</code> balaie le niveau le plus grossier à la place (<code>nu_coarse</code> balayages aller puis retour, symétrique, sans facteur), aussi bon que la LU sur une étape dominée par la masse (test : 8 et 8 itérations). Restent les états du lisseur : un état de Schwarz croît comme \(k^2\) et il y en a un par fréquence (JET, raffinement 1, une maille par bloc : environ 100 Mo par fréquence en simple précision pour \(k=2\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">set-up, every frequency refreshed</span><span lang="fr">mise en place, chaque fréquence rafraîchie</span></td><td><code>FrequencyMG.freeze</code></td><td><a href="../frequencies.py"><code>schwarz/frequencies.py:690</code></a></td></tr><tr><td><span lang="en">application</span><span lang="fr">application</span></td><td><code>FrozenFrequencyMG.apply</code></td><td><a href="../frequencies.py"><code>schwarz/frequencies.py:810</code></a></td></tr><tr><td><span lang="en">contraction per frequency</span><span lang="fr">contraction par fréquence</span></td><td><code>FrozenFrequencyMG.contraction</code></td><td><a href="../frequencies.py"><code>schwarz/frequencies.py:855</code></a></td></tr><tr><td><span lang="en">swept coarse level</span><span lang="fr">niveau grossier balayé</span></td><td><code>MG._coarse_solve</code></td><td><a href="../../multigrid.py"><code>solvers/multigrid.py:772</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="shared">
+<div class="path">schwarz/frequencies.py</div>
+<h1 lang="en">5. One multigrid for every frequency (<code>shared=True</code>)</h1>
+<h1 lang="fr">5. Un seul multigrille pour toutes les fréquences (<code>shared=True</code>)</h1>
+<p lang="en">On a stage of an implicit scheme, \(\bS_{00}\) carries the mass \(R/(\gamma\Delta t)\) and dominates; after the normalisation of section 3 every \(\bA'_\ell\) is \(\bS_{00}\otimes\bI\) plus angle terms of relative size \(\gamma\Delta t\,b_\varphi^2\lambda/R^2\). One scalar multigrid \(\bB\approx\bS_{00}^{-1}\), refreshed once on \(\bS_{00}\), then serves every slot of every frequency, and each frequency runs \(c\) Richardson steps on its own operator,</p>
+<p lang="fr">Sur une étape d'un schéma implicite, \(\bS_{00}\) porte la masse \(R/(\gamma\Delta t)\) et domine ; après la normalisation de la section 3, chaque \(\bA'_\ell\) vaut \(\bS_{00}\otimes\bI\) plus des termes d'angle de taille relative \(\gamma\Delta t\,b_\varphi^2\lambda/R^2\). Un seul multigrille scalaire \(\bB\approx\bS_{00}^{-1}\), rafraîchi une fois sur \(\bS_{00}\), sert alors à toutes les places de toutes les fréquences, et chaque fréquence fait \(c\) pas de Richardson sur son propre opérateur,</p>
+<div class="math">\[ \bu_0=\bB_\ell\bb,\qquad \bu_{j+1}=\bu_j+\bB_\ell(\bb-\bA'_\ell\bu_j),\qquad \bB_\ell=\bV_\ell\,\operatorname{diag}\Bigl(\frac{1}{1+\lambda_{\ell,s}\rho}\Bigr)(\bB\otimes\bI)\,\bV_\ell^T, \]</div>
+<p lang="en">\(\bV_\ell,\lambda_{\ell,s}\) the eigenvectors and eigenvalues of \(\bG_{11}(\ell)\) (orthogonal: the mass stays \(\bI\)) and \(\rho=\operatorname{tr}\bS_{11}/\operatorname{tr}\bS_{00}\): the slots with a large angle stiffness (\(n^2\) of a mode, the intra-cell oscillation of a Lagrange factor, of order \(h_\varphi^{-2}\)) are not solved as if they were angle-free. \(\bA'_\ell\) is applied from the shared \(\bS_t\) (one \((n_{c},4,n_b,n_b)\) table) and the \(k\times k\) symbols. The polynomial \(\sum_{j<c}(\bI-\bB_\ell\bA'_\ell)^j\bB_\ell\) is symmetric (a CG preconditioner) and tends to \(\bA'^{-1}_\ell\) when the steps contract; nothing per frequency is stored. On a unit reaction (not mass-dominated) the steps diverge: the option is for time steps. Natural boundaries only.</p>
+<p lang="fr">\(\bV_\ell,\lambda_{\ell,s}\) les vecteurs et valeurs propres de \(\bG_{11}(\ell)\) (orthogonaux : la masse reste \(\bI\)) et \(\rho=\operatorname{tr}\bS_{11}/\operatorname{tr}\bS_{00}\) : les places de grande raideur en angle (\(n^2\) d'un mode, l'oscillation intra-maille d'un facteur de Lagrange, d'ordre \(h_\varphi^{-2}\)) ne sont pas résolues comme si elles étaient sans angle. \(\bA'_\ell\) s'applique à partir des \(\bS_t\) partagés (une table \((n_{c},4,n_b,n_b)\)) et des symboles \(k\times k\). Le polynôme \(\sum_{j<c}(\bI-\bB_\ell\bA'_\ell)^j\bB_\ell\) est symétrique (un préconditionneur pour CG) et tend vers \(\bA'^{-1}_\ell\) quand les pas contractent ; rien n'est stocké par fréquence. Sur une réaction unité (pas dominée par la masse) les pas divergent : l'option est faite pour les pas de temps. Conditions naturelles seulement.</p>
+</section>
+<section id="average">
+<div class="path">schwarz/frequencies.py</div>
+<h1 lang="en">6. Coefficients that depend on the angle</h1>
+<h1 lang="fr">6. Coefficients qui dépendent de l'angle</h1>
+<p lang="en">When \(\bD\) depends on \(\varphi\) (later MHD, a perturbed equilibrium) the frequencies couple and \(\bA\) is no longer block-diagonal. The section operators are built from the tangent averaged over the factor's quadrature points, \(\bar\bD(x)=\sum_q w_q\bD(x,\varphi_q)/\sum_q w_q\) (<code>average=True</code>, the default; exact for an axisymmetric form), so \(\bM\) is the exact inverse of the operator of the phi-averaged coefficients, the preconditioner JOREK uses. Measured on the test problem with \(1+0.3\sin\varphi\) on the tensor: 13 iterations against 112 without. <code>model=</code> gives the blocks of another scheme (another time step, a simpler form).</p>
+<p lang="fr">Quand \(\bD\) dépend de \(\varphi\) (la MHD plus tard, un équilibre perturbé), les fréquences se couplent et \(\bA\) n'est plus bloc-diagonale. Les opérateurs de section sont construits à partir de la tangente moyennée sur les points de quadrature du facteur, \(\bar\bD(x)=\sum_q w_q\bD(x,\varphi_q)/\sum_q w_q\) (<code>average=True</code>, le défaut ; exact pour une forme axisymétrique), donc \(\bM\) est l'inverse exacte de l'opérateur des coefficients moyennés en \(\varphi\), le préconditionneur qu'utilise JOREK. Mesuré sur le problème test avec \(1+0,3\sin\varphi\) sur le tenseur : 13 itérations contre 112 sans. <code>model=</code> donne les blocs d'un autre schéma (un autre pas de temps, une forme plus simple).</p>
+</section>
+<section id="measured">
+<div class="path">scimba-plasma-dev · examples/anisotropic_diffusion</div>
+<h1 lang="en">7. Measured on JET</h1>
+<h1 lang="fr">7. Mesuré sur JET</h1>
+<p lang="en">3D anisotropic diffusion in JET (\(D_\parallel=1\), \(D_\perp=0\), SDIRK2 stages, \(\Delta t=10^{-2}\)) on the flux-aligned section to the wall (Lagrange \(Q_2\) cell list) times Fourier modes \(0..N\) (B) or \(Q_2\) on periodic cells (A), CG to \(10^{-10}\), 10 steps, Apple M3 Pro CPU; the section multigrid has \(Q_1\) then \(Q_2\) levels, the cell Schwarz smoother (one cell per block, the overlap in length of the thin cells) and a swept coarsest level; values in single precision. "rate": contraction per frequency, min..max.</p>
+<p lang="fr">Diffusion anisotrope 3D dans JET (\(D_\parallel=1\), \(D_\perp=0\), étages SDIRK2, \(\Delta t=10^{-2}\)) sur la section alignée jusqu'à la paroi (liste de mailles de Lagrange \(Q_2\)) fois les modes de Fourier \(0..N\) (B) ou \(Q_2\) sur des mailles périodiques (A), CG à \(10^{-10}\), 10 pas, CPU Apple M3 Pro ; le multigrille de section a des niveaux \(Q_1\) puis \(Q_2\), le lisseur de Schwarz par mailles (une maille par bloc, le recouvrement en longueur des mailles minces) et un niveau le plus grossier balayé ; valeurs en simple précision. « taux » : contraction par fréquence, min..max.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">case</span><span lang="fr">cas</span></th><th><span lang="en">refine</span><span lang="fr">raff.</span></th><th><span lang="en">preconditioner</span><span lang="fr">préconditionneur</span></th><th><span lang="en">set-up</span><span lang="fr">mise en place</span></th><th>s/step</th><th>its</th><th><span lang="en">rate</span><span lang="fr">taux</span></th><th><span lang="en">peak</span><span lang="fr">pic</span></th></tr></thead><tbody>
+<tr><td>B N = 16</td><td>1</td><td>mode Jacobi</td><td>75.1 s</td><td>3.06</td><td>104</td><td></td><td>3.2 GB</td></tr>
+<tr><td>B N = 16</td><td>1</td><td><span lang="en">per frequency</span><span lang="fr">par fréquence</span></td><td>21.5 s</td><td>1.47</td><td>3</td><td>0.004..0.005</td><td>3.2 GB</td></tr>
+<tr><td>B N = 16</td><td>1</td><td><span lang="en">shared</span><span lang="fr">partagé</span></td><td>16.0 s</td><td>1.93</td><td>8</td><td></td><td>2.0 GB</td></tr>
+<tr><td>A 32</td><td>1</td><td>Jacobi</td><td>21.0 s</td><td>1.29</td><td>93</td><td></td><td>5.6 GB</td></tr>
+<tr><td>A 32</td><td>1</td><td><span lang="en">shared</span><span lang="fr">partagé</span></td><td>21.6 s</td><td>2.25</td><td>7</td><td>0.35..0.62</td><td>5.3 GB</td></tr>
+<tr><td>B N = 8</td><td>2</td><td><span lang="en">shared</span><span lang="fr">partagé</span></td><td>27.4 s</td><td>3.64</td><td>7</td><td>0.014..0.136</td><td>3.1 GB</td></tr>
+<tr><td>B N = 16</td><td>2</td><td><span lang="en">shared</span><span lang="fr">partagé</span></td><td>28.9 s</td><td>6.60</td><td>8</td><td>0.014..0.288</td><td>4.0 GB</td></tr></tbody></table></div>
+<p lang="en">The states agree with the Jacobi runs to \(1.1\cdot10^{-7}\) (B16) and \(6\cdot10^{-8}\) (A32) at the comparison points. The refreshed multigrid contracts by 0.005 on every mode \(n=0..16\): no mode degrades, the surfaces where \(k_\parallel=(n-m/q)/R\) vanishes included (the stage mass regularises them). The shared one degrades with \(n\) (its \(n^2\) term is only the scalar shift) and keeps 7-8 iterations from refinement 1 to 2, where Jacobi needs about 200. For A one iteration costs 17 frequencies x 4 slots of section cycles, about 23 Jacobi iterations: A does not gain in time at refinement 1. Out of 6 GB: the per-frequency multigrid at refinement 2 (Schwarz states \(k^2\) x frequencies; B8 7.0 GB), A32 per frequency at refinement 1 (9.5 GB), A at refinement 2 (the 3D operator, not the preconditioner).</p>
+<p lang="fr">Les états concordent avec ceux de Jacobi à \(1,1\cdot10^{-7}\) (B16) et \(6\cdot10^{-8}\) (A32) aux points de comparaison. Le multigrille rafraîchi contracte de 0,005 sur chaque mode \(n=0..16\) : aucun mode ne se dégrade, y compris les surfaces où \(k_\parallel=(n-m/q)/R\) s'annule (la masse de l'étape les régularise). Le partagé se dégrade avec \(n\) (son terme en \(n^2\) n'est qu'un décalage scalaire) et garde 7-8 itérations du raffinement 1 au raffinement 2, où Jacobi en demande environ 200. Pour A, une itération coûte 17 fréquences x 4 places de cycles de section, environ 23 itérations de Jacobi : A ne gagne pas en temps au raffinement 1. Hors de 6 Go : le multigrille par fréquence au raffinement 2 (états de Schwarz \(k^2\) x fréquences ; B8 7,0 Go), A32 par fréquence au raffinement 1 (9,5 Go), A au raffinement 2 (l'opérateur 3D, pas le préconditionneur).</p>
+<p lang="en">Angle-dependent coefficients (a helical harmonic \((2,1)\) of relative size \(\varepsilon\) on the flux, scimba-plasma-dev physical_models doc_math page 2), blocks of the phi-averaged tangent, stage iterations B N = 8 / A 16: \(\varepsilon=0\): 3 / 7 (Jacobi 104 / 94); \(10^{-2}\): 7 / 7 (105 / 102); \(10^{-1}\): 21 / 13 (155 / 115).</p>
+<p lang="fr">Coefficients qui dépendent de l'angle (une harmonique hélicoïdale \((2,1)\) de taille relative \(\varepsilon\) sur le flux, scimba-plasma-dev physical_models doc_math page 2), blocs de la tangente moyennée en phi, itérations d'étape B N = 8 / A 16 : \(\varepsilon=0\) : 3 / 7 (Jacobi 104 / 94) ; \(10^{-2}\) : 7 / 7 (105 / 102) ; \(10^{-1}\) : 21 / 13 (155 / 115).</p>
+</section>
+
+<section id="levers">
+<div class="path">scimba-plasma-dev · examples/anisotropic_diffusion · solvers/newton.py</div>
+<h1 lang="en">8. Cost of an application, and the time-loop levers</h1>
+<h1 lang="fr">8. Coût d'une application, et leviers de la boucle en temps</h1>
+<p lang="en">Profile of one application on JET A32 (shared multigrid, refinement 1): 0.18 s, of which the section cycles 0.14 s (68 scalar right-hand sides, 2 ms each batched, 7 ms alone), the FFTs 4 ms; the 3D product with stored blocks is about 7 ms, near the memory bandwidth (564 MB of element matrices read). The number of section solves is the number of real factor DOFs \(N_b\), whatever the pairing: a complex form of the DFT pairs \((\ell, M-\ell)\) would carry 2 complex slots per frequency instead of 4 real ones, the same 64 real right-hand sides for the shared multigrid, so it does not lower this cost (it would halve the storage of the per-frequency multigrid, at the price of a complex multigrid; not done). What lowers it is a cheaper cycle: additive cell Schwarz under a Chebyshev polynomial (one batched solve a sweep, no colours) with V(1,1) and one coarse sweep each way, measured 0.93 s per step instead of 2.25 for 11 iterations instead of 7. The outer count is limited by the shared approximation (the contraction per frequency is the same, 0.25..0.39, for V(1,1) or V(2,2)), so the cheapest cycle wins.</p>
+<p lang="fr">Profil d'une application sur A32 de JET (multigrille partagé, raffinement 1) : 0,18 s, dont les cycles de section 0,14 s (68 seconds membres scalaires, 2 ms chacun en lot, 7 ms seul), les FFT 4 ms ; le produit 3D par blocs stockés coûte environ 7 ms, près de la bande passante mémoire (564 Mo de matrices élémentaires lus). Le nombre de solves de section est le nombre de DOFs réels du facteur \(N_b\), quel que soit l'appariement : une forme complexe de la DFT (paires \((\ell, M-\ell)\)) porterait 2 places complexes par fréquence au lieu de 4 réelles, les mêmes 64 seconds membres réels pour le multigrille partagé, donc elle ne baisse pas ce coût (elle diviserait par deux le stockage du multigrille par fréquence, au prix d'un multigrille complexe ; pas fait). Ce qui le baisse, c'est un cycle moins cher : Schwarz additif par mailles sous un polynôme de Chebyshev (un solve en lot par balayage, sans couleurs) en V(1,1) avec un balayage grossier dans chaque sens, mesuré 0,93 s par pas au lieu de 2,25 pour 11 itérations au lieu de 7. Le nombre d'itérations extérieures est limité par l'approximation partagée (la contraction par fréquence est la même, 0,25..0,39, en V(1,1) ou V(2,2)), donc le cycle le moins cher l'emporte.</p>
+<p lang="en">Stage tolerance (<code>LinearKrylov(rtol=...)</code>): stop at \(\max(\mathrm{tol},\ \mathrm{rtol}\,\|\bb\|)\), \(\bb\) the stage's right-hand side (independent of the starting point). The local error of SDIRK2 relative to a stage's increment is of order \(\Delta t^2\); measured at \(T=0.1\) on A32 the time error (\(\Delta t\) against \(\Delta t/2\)) is \(1.9\cdot10^{-4}\), \(\mathrm{rtol}=10^{-2}\Delta t^2\) leaves \(3.2\cdot10^{-5}\) from the tight solves and \(10^{-3}\Delta t^2\) \(2.4\cdot10^{-6}\): the example uses the latter. Starting a stage from the previous one (<code>previous_stage_guess</code>) gained nothing here.</p>
+<p lang="fr">Tolérance d'étape (<code>LinearKrylov(rtol=...)</code>) : arrêt à \(\max(\mathrm{tol},\ \mathrm{rtol}\,\|\bb\|)\), \(\bb\) le second membre de l'étape (indépendant du point de départ). L'erreur locale de SDIRK2 relative à l'incrément d'une étape est d'ordre \(\Delta t^2\) ; mesuré à \(T=0,1\) sur A32, l'erreur en temps (\(\Delta t\) contre \(\Delta t/2\)) vaut \(1,9\cdot10^{-4}\), \(\mathrm{rtol}=10^{-2}\Delta t^2\) laisse \(3,2\cdot10^{-5}\) par rapport aux solves serrés et \(10^{-3}\Delta t^2\) \(2,4\cdot10^{-6}\) : l'exemple prend la seconde. Partir de l'étape précédente (<code>previous_stage_guess</code>) n'a rien gagné ici.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">100 steps to T = 1</span><span lang="fr">100 pas jusqu'à T = 1</span></th><th><span lang="en">set-up</span><span lang="fr">mise en place</span></th><th><span lang="en">loop</span><span lang="fr">boucle</span></th><th><span lang="en">total</span><span lang="fr">total</span></th><th>s/step</th><th>its</th></tr></thead><tbody>
+<tr><td>A32 Jacobi, tol 1e-10</td><td>21 s</td><td>129 s</td><td>2.5 min</td><td>1.24</td><td>93</td></tr>
+<tr><td>A32 FrequencyMG shared, multiplicative V(2,2)</td><td>22 s</td><td>225 s</td><td>4.1 min</td><td>2.25</td><td>7</td></tr>
+<tr><td>A32 + additive Chebyshev V(1,1) + rtol 1e-3 dt²</td><td>11.0 s</td><td>19.4 + 54.4 s</td><td>1.4 min</td><td>0.35</td><td>7</td></tr>
+<tr><td>A32 Jacobi + rtol 1e-3 dt²</td><td>26.4 s</td><td>26.6 + 92.1 s</td><td>2.4 min</td><td>0.66</td><td>66</td></tr>
+<tr><td>B16 mode Jacobi, tol 1e-10</td><td>79 s</td><td>371 s</td><td>7.5 min</td><td>3.77</td><td>104</td></tr>
+<tr><td>B16 FrequencyMG shared, all levers</td><td>6.8 s</td><td>2.7 + 76.9 s</td><td>1.4 min</td><td>0.74</td><td>7</td></tr></tbody></table></div>
+<p lang="en">The remaining large item of the A set-up is the stored 3D operator itself (16.7 s, all run time: the element matrices of 101k product cells); with coefficients independent of \(\varphi\) they are \(\sum_t\bS_t^K\otimes\bF_t^L\), the split of section 1 (1.6 s), a Kronecker route not taken yet.</p>
+<p lang="fr">Le gros poste restant de la mise en place de A est l'opérateur 3D stocké lui-même (16,7 s, tout en exécution : les matrices élémentaires de 101k mailles produit) ; avec des coefficients indépendants de \(\varphi\) elles valent \(\sum_t\bS_t^K\otimes\bF_t^L\), la séparation de la section 1 (1,6 s), une voie de Kronecker pas encore prise.</p>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources: <a href="../frequencies.py">frequencies.py</a>, <a href="../../multigrid.py">multigrid.py</a>; design notes in <a href="../NOTES.md">schwarz/NOTES.md</a> (section "Frequency blocks"); tests <code>test_frequency_mg.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources : <a href="../frequencies.py">frequencies.py</a>, <a href="../../multigrid.py">multigrid.py</a> ; notes de conception dans <a href="../NOTES.md">schwarz/NOTES.md</a> (section "Frequency blocks") ; tests <code>test_frequency_mg.py</code>.</span>
+</footer>
+</div>
+</html>

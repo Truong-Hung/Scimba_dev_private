@@ -1,0 +1,23 @@
+# input_config.yaml
+
+folder_for_saved_networks: "D_1X1V_TRANSPORT_CONSTANT_IN_X"
+filename_save: "PINN_txv.pth"
+
+pde: pde_1x1v_transport.Vlasov_externalE
+
+NN:
+  layer_sizes: [10, 20, 20,10]
+  epochs: 100           #200 (GPU)
+  n_collocation: 500   #10_000 (GPU)
+  n_init_collocation: 100
+  n_bc_collocation: 100
+  n_data: 10      #1000 (GPU)
+
+Trainer:
+  learning_rate: 1.e-3
+  decay: 0.99
+  batch_size: 128
+  w_data: 0.5
+  w_res: 0.5
+  w_bc: 0.5
+  w_init: 0.5

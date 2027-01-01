@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Moindres carrés et adjoints">
+<title>Least squares and adjoints</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · collocation · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · collocation · documentation mathématique</span></div>
+<h1 lang="en" class="site">Least-squares solves and their adjoints</h1>
+<h1 lang="fr" class="site">Résolutions des moindres carrés et leurs adjoints</h1>
+<p lang="en">How the collocation system of page 1 is solved (Gauss-Newton steps, or one factorised linear solve, with an optional ridge term), and how the solution is differentiated with respect to the scheme: the implicit derivative of a least-squares minimiser, its Gauss-Newton approximation, the Danskin shortcut, and why the conditioning decides between them. Each section names the file and the function that implement it.</p>
+<p lang="fr">Comment le système de collocation de la page 1 est résolu (pas de Gauss-Newton, ou une résolution linéaire factorisée, avec un terme de régularisation optionnel), et comment la solution est différentiée par rapport au schéma : la dérivée implicite d'un minimiseur des moindres carrés, son approximation de Gauss-Newton, le raccourci de Danskin, et pourquoi le conditionnement décide entre eux. Chaque section nomme le fichier et la fonction qui les implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_collocation_problem.html"><span lang="en">1 · The collocation problem</span><span lang="fr">1 · Le problème de collocation</span></a>
+<a class="tab on" href="02_least_squares.html" aria-current="page"><span lang="en">2 · Least squares and adjoints</span><span lang="fr">2 · Moindres carrés et adjoints</span></a>
+<a class="tab" href="03_time_discrete.html"><span lang="en">3 · Time-dependent collocation</span><span lang="fr">3 · Collocation dépendante du temps</span></a>
+</nav>
+
+<section id="problem">
+<div class="path">collocation/collocation_solve.py · newton_solve</div>
+<h1 lang="en">1. The problem</h1>
+<h1 lang="fr">1. Le problème</h1>
+<p lang="en">With \(F(\theta,\boldsymbol\alpha)\in\RR^M\) the residual of page 1 and \(\lambda\ge0\) the Tikhonov weight (<code>matrix_regularization</code>), the coefficients are</p>
+<p lang="fr">Avec \(F(\theta,\boldsymbol\alpha)\in\RR^M\) le résidu de la page 1 et \(\lambda\ge0\) le poids de Tikhonov (<code>matrix_regularization</code>), les coefficients sont</p>
+<div class="math">\[ \boldsymbol\alpha^*(\theta) \;=\; \operatorname*{arg\,min}_{\boldsymbol\alpha\in\RR^n}\ \tfrac12\|F(\theta,\boldsymbol\alpha)\|_2^2 + \tfrac\lambda2\|\boldsymbol\alpha\|_2^2 . \]</div>
+<p lang="en">In general \(M&gt;n\) and \(F(\theta,\boldsymbol\alpha^*)\neq0\): the minimiser does not annihilate the residual. This is the difference with the Galerkin solve (a root of a square system), and it changes both the stopping test and the adjoint. Two strategies are chosen by <code>solver=</code>, as in <code>Galerkin.solve</code>: the physical model does not declare its linearity, the user does.</p>
+<p lang="fr">En général \(M&gt;n\) et \(F(\theta,\boldsymbol\alpha^*)\neq0\) : le minimiseur n'annule pas le résidu. C'est la différence avec la résolution galerkinienne (une racine d'un système carré), et elle change à la fois le test d'arrêt et l'adjoint. Deux stratégies sont choisies par <code>solver=</code>, comme dans <code>Galerkin.solve</code> : le modèle physique ne déclare pas sa linéarité, l'utilisateur le fait.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Strategy</span><span lang="fr">Stratégie</span></th><th><span lang="en">For</span><span lang="fr">Pour</span></th><th><span lang="en">Settings (defaults)</span><span lang="fr">Réglages (défauts)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><code>GaussNewton</code> (default)</span><span lang="fr"><code>GaussNewton</code> (défaut)</span></td><td><span lang="en">any residual</span><span lang="fr">tout résidu</span></td><td><span lang="en"><code>max_iter=2</code>, <code>tol=1e-14</code> on the step norm, <code>square_solver="lu"</code></span><span lang="fr"><code>max_iter=2</code>, <code>tol=1e-14</code> sur la norme du pas, <code>square_solver="lu"</code></span></td></tr>
+<tr><td><code>LinearLeastSquares</code></td><td><span lang="en">a residual affine in \(\boldsymbol\alpha\)</span><span lang="fr">un résidu affine en \(\boldsymbol\alpha\)</span></td><td><span lang="en"><code>tol=1e-10</code>, used only for <code>report.converged</code></span><span lang="fr"><code>tol=1e-10</code>, utilisé seulement pour <code>report.converged</code></span></td></tr>
+</tbody></table></div>
+<p lang="en">The old keyword arguments (<code>max_iter</code>, <code>tol</code>, <code>square_solver</code>) build a <code>GaussNewton</code>; passing them together with <code>solver</code> raises a <code>TypeError</code>.</p>
+<p lang="fr">Les anciens arguments nommés (<code>max_iter</code>, <code>tol</code>, <code>square_solver</code>) construisent un <code>GaussNewton</code> ; les passer en même temps que <code>solver</code> lève une <code>TypeError</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the dispatcher (strategy, adjoint mode)</span><span lang="fr">l'aiguilleur (stratégie, mode d'adjoint)</span></td><td><code>newton_solve</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:384</code></a></td></tr><tr><td><span lang="en">the two strategies</span><span lang="fr">les deux stratégies</span></td><td><code>GaussNewton / LinearLeastSquares</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:24, 40</code></a></td></tr><tr><td><span lang="en">the scheme-level entry (defaults the ridge to the scheme's)</span><span lang="fr">l'entrée au niveau du schéma (ridge par défaut celui du schéma)</span></td><td><code>CollocationScheme.solve</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:125</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="gauss-newton">
+<div class="path">collocation/collocation_solve.py · _newton_solve_raw · _solve_step</div>
+<h1 lang="en">2. Gauss-Newton steps</h1>
+<h1 lang="fr">2. Pas de Gauss-Newton</h1>
+<p lang="en">At the iterate \(\boldsymbol\alpha_k\), with \(F_k=F(\theta,\boldsymbol\alpha_k)\) and \(\bJ_k=\partial_{\boldsymbol\alpha}F(\theta,\boldsymbol\alpha_k)\), the step \(\boldsymbol\delta\) minimises the linearised objective</p>
+<p lang="fr">À l'itéré \(\boldsymbol\alpha_k\), avec \(F_k=F(\theta,\boldsymbol\alpha_k)\) et \(\bJ_k=\partial_{\boldsymbol\alpha}F(\theta,\boldsymbol\alpha_k)\), le pas \(\boldsymbol\delta\) minimise l'objectif linéarisé</p>
+<div class="math">\[ \boldsymbol\delta_k = \operatorname*{arg\,min}_{\boldsymbol\delta}\ \|\bJ_k\boldsymbol\delta + F_k\|_2^2 + \lambda\,\|\boldsymbol\alpha_k+\boldsymbol\delta\|_2^2, \qquad \boldsymbol\alpha_{k+1}=\boldsymbol\alpha_k+\boldsymbol\delta_k . \]</div>
+<p lang="en">It is solved in one of three ways:</p>
+<p lang="fr">Il est résolu de l'une de trois façons :</p>
+<ul>
+<li lang="en"><strong>Ridge</strong> (\(\lambda&gt;0\)): the augmented system \(\begin{pmatrix}\bJ_k\\ \sqrt\lambda\,\bI\end{pmatrix}\boldsymbol\delta = -\begin{pmatrix}F_k\\ \sqrt\lambda\,\boldsymbol\alpha_k\end{pmatrix}\) by a reduced QR, \(\boldsymbol\delta=-\bR^{-1}\bQ^T(\cdot)\). This keeps the conditioning \(\kappa\) of \([\bJ;\sqrt\lambda\bI]\) where the normal equations would have \(\kappa^2\), and is cheaper than the SVD of <code>lstsq</code>.</li>
+<li lang="fr"><strong>Régularisé</strong> (\(\lambda&gt;0\)) : le système augmenté \(\begin{pmatrix}\bJ_k\\ \sqrt\lambda\,\bI\end{pmatrix}\boldsymbol\delta = -\begin{pmatrix}F_k\\ \sqrt\lambda\,\boldsymbol\alpha_k\end{pmatrix}\) par une QR réduite, \(\boldsymbol\delta=-\bR^{-1}\bQ^T(\cdot)\). Cela garde le conditionnement \(\kappa\) de \([\bJ;\sqrt\lambda\bI]\), là où les équations normales auraient \(\kappa^2\), et coûte moins que la SVD de <code>lstsq</code>.</li>
+<li lang="en"><strong>Square</strong> (\(M=n\), \(\lambda=0\)): \(\bJ_k\boldsymbol\delta=-F_k\) by <code>square_solver</code>, a key of <code>GRAM_SOLVERS</code> (the registry of ENG's Gram solvers): <code>"lu"</code>, <code>"qr"</code>, or <code>"cholesky"</code> for an SPD Jacobian (a symmetric kernel interpolation matrix).</li>
+<li lang="fr"><strong>Carré</strong> (\(M=n\), \(\lambda=0\)) : \(\bJ_k\boldsymbol\delta=-F_k\) par <code>square_solver</code>, une clé de <code>GRAM_SOLVERS</code> (le registre des résolveurs de Gram d'ENG) : <code>"lu"</code>, <code>"qr"</code>, ou <code>"cholesky"</code> pour une jacobienne SDP (une matrice d'interpolation par noyau symétrique).</li>
+<li lang="en"><strong>Rectangular</strong> (\(M&gt;n\), \(\lambda=0\)): <code>lstsq</code>, the minimum-norm least-squares solution.</li>
+<li lang="fr"><strong>Rectangulaire</strong> (\(M&gt;n\), \(\lambda=0\)) : <code>lstsq</code>, la solution des moindres carrés de norme minimale.</li>
+</ul>
+<p lang="en">The loop is a <code>while_loop</code> that stops when \(\|\boldsymbol\delta_k\|_2\le\) <code>tol</code> or after <code>max_iter</code> steps. The test is on the step: \(\|F\|\) has a nonzero minimum in the rectangular or regularised case and never reaches <code>tol</code>. The report's <code>residual</code> field is therefore the norm of the last step. For an affine residual the first step solves the problem and the second one is zero up to round-off; NOTES report that <code>max_iter</code> 1, 2 or 3 cost the same, XLA hoisting \(\bJ\) and its factorisation out of the loop.</p>
+<p lang="fr">La boucle est une <code>while_loop</code> qui s'arrête lorsque \(\|\boldsymbol\delta_k\|_2\le\) <code>tol</code> ou après <code>max_iter</code> pas. Le test porte sur le pas : \(\|F\|\) a un minimum non nul dans le cas rectangulaire ou régularisé et n'atteint jamais <code>tol</code>. Le champ <code>residual</code> du rapport est donc la norme du dernier pas. Pour un résidu affine, le premier pas résout le problème et le second est nul à l'arrondi près ; les NOTES rapportent que <code>max_iter</code> 1, 2 ou 3 coûtent la même chose, XLA sortant \(\bJ\) et sa factorisation de la boucle.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">one step (ridge QR, square, <code>lstsq</code>)</span><span lang="fr">un pas (QR régularisée, carré, <code>lstsq</code>)</span></td><td><code>_solve_step</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:208</code></a></td></tr><tr><td><span lang="en">the loop with the step test</span><span lang="fr">la boucle avec le test sur le pas</span></td><td><code>_newton_solve_raw</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:231</code></a></td></tr><tr><td><span lang="en">the <code>custom_vjp</code> primitive and its forward</span><span lang="fr">la primitive <code>custom_vjp</code> et son passage direct</span></td><td><code>_newton_solve_impl / _newton_solve_fwd</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:271, 296</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="linear">
+<div class="path">collocation/collocation_solve.py · _linear_solve_raw</div>
+<h1 lang="en">3. One factorised linear solve</h1>
+<h1 lang="fr">3. Une résolution linéaire factorisée</h1>
+<p lang="en">When \(F\) is affine in \(\boldsymbol\alpha\), one Gauss-Newton step from \(\boldsymbol\alpha_0\) is the solution. <code>LinearLeastSquares</code> takes that step once and keeps the factors for the adjoint, so the factorisation is done once for the forward and the backward passes (NOTES: 89 ms to 49 ms for solve plus gradient on a 400-centre Gaussian basis, 2400 residuals).</p>
+<p lang="fr">Lorsque \(F\) est affine en \(\boldsymbol\alpha\), un pas de Gauss-Newton depuis \(\boldsymbol\alpha_0\) est la solution. <code>LinearLeastSquares</code> fait ce pas une fois et garde les facteurs pour l'adjoint, de sorte que la factorisation est faite une seule fois pour les passes directe et rétrograde (NOTES : de 89 ms à 49 ms pour la résolution plus le gradient sur une base gaussienne de 400 centres, 2400 résidus).</p>
+<ul>
+<li lang="en">\(\lambda=0\): the thin SVD \(\bJ=\bU\bS\bV^T\), truncated with exactly the cut of <code>lstsq</code>, \(s_i\ge\varepsilon\max(M,n)\,s_1\), and \(\boldsymbol\delta=-\bV\bS^{+}\bU^TF_0\). It equals one Gauss-Newton step to rounding. It is also used for a square system, where <code>GaussNewton</code> would use LU: a square kernel system is often nearly singular. Factors kept: \((\bU,\bS,\bS^+,\bV^T)\).</li>
+<li lang="fr">\(\lambda=0\) : la SVD mince \(\bJ=\bU\bS\bV^T\), tronquée avec exactement la coupure de <code>lstsq</code>, \(s_i\ge\varepsilon\max(M,n)\,s_1\), et \(\boldsymbol\delta=-\bV\bS^{+}\bU^TF_0\). Elle égale un pas de Gauss-Newton à l'arrondi près. Elle sert aussi pour un système carré, là où <code>GaussNewton</code> utiliserait une LU : une matrice de noyau carrée est souvent presque singulière. Facteurs gardés : \((\bU,\bS,\bS^+,\bV^T)\).</li>
+<li lang="en">\(\lambda&gt;0\): the augmented QR of section 2, solved once. Factors kept: \((\bJ,\bR)\).</li>
+<li lang="fr">\(\lambda&gt;0\) : la QR augmentée de la section 2, résolue une fois. Facteurs gardés : \((\bJ,\bR)\).</li>
+</ul>
+<p lang="en">The reported residual is \(\|F_0+\bJ\boldsymbol\delta\|_2\), compared with <code>tol</code> only for the <code>converged</code> flag. A QR for the unregularised rectangular case was faster (NOTES: 14 ms against 39 ms) and was not taken: on an example where \(\operatorname{cond}(\bJ)\) reaches 1.9e18 only the SVD truncation holds the system.</p>
+<p lang="fr">Le résidu rapporté est \(\|F_0+\bJ\boldsymbol\delta\|_2\), comparé à <code>tol</code> seulement pour l'indicateur <code>converged</code>. Une QR pour le cas rectangulaire non régularisé était plus rapide (NOTES : 14 ms contre 39 ms) et n'a pas été retenue : sur un exemple où \(\operatorname{cond}(\bJ)\) atteint 1.9e18, seule la troncature SVD tient le système.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the solve and its factors</span><span lang="fr">la résolution et ses facteurs</span></td><td><code>_linear_solve_raw</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:88</code></a></td></tr><tr><td><span lang="en"><code>custom_vjp</code> primitive, forward, backward</span><span lang="fr">primitive <code>custom_vjp</code>, passe directe, passe rétrograde</span></td><td><code>_linear_solve_impl / _linear_solve_fwd / _linear_solve_bwd</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:122, 143, 164</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="adjoint">
+<div class="path">collocation/collocation_solve.py · _newton_solve_bwd · _linear_solve_bwd</div>
+<h1 lang="en">4. The implicit derivative of a least-squares solution</h1>
+<h1 lang="fr">4. La dérivée implicite d'une solution des moindres carrés</h1>
+<p lang="en">Let \(L(\boldsymbol\alpha^*)\) be a downstream loss with cotangent \(\bg=\partial L/\partial\boldsymbol\alpha^*\). The minimiser satisfies the normal equation</p>
+<p lang="fr">Soit \(L(\boldsymbol\alpha^*)\) une perte en aval, de cotangente \(\bg=\partial L/\partial\boldsymbol\alpha^*\). Le minimiseur vérifie l'équation normale</p>
+<div class="math">\[ G(\theta,\boldsymbol\alpha) \;=\; \bJ(\theta)^{T}F(\theta,\boldsymbol\alpha) + \lambda\boldsymbol\alpha \;=\; 0 , \]</div>
+<p lang="en">where \(\bJ\) does not depend on \(\boldsymbol\alpha\) (a collocation residual is affine in the coefficients for fixed basis parameters). Differentiating, with \(\mathbf{A}=\bJ^T\bJ+\lambda\bI\) and \(\boldsymbol\mu=\mathbf{A}^{-1}\bg\),</p>
+<p lang="fr">où \(\bJ\) ne dépend pas de \(\boldsymbol\alpha\) (un résidu de collocation est affine en les coefficients à paramètres de base fixés). En différentiant, avec \(\mathbf{A}=\bJ^T\bJ+\lambda\bI\) et \(\boldsymbol\mu=\mathbf{A}^{-1}\bg\),</p>
+<div class="math">\[ \frac{dL}{d\theta} \;=\; -\boldsymbol\mu^{T}\,\partial_\theta G \;=\; \underbrace{(-\bJ\boldsymbol\mu)^{T}\,\partial_\theta F(\theta,\boldsymbol\alpha^*)}_{\text{Term 1 (Gauss-Newton)}} \;+\; \underbrace{\br^{*T}\,\partial_\theta\big(\bJ(\theta)\,\boldsymbol\mu\big)}_{\text{Term 2 (curvature)}}, \qquad \br^*=-F(\theta,\boldsymbol\alpha^*) . \]</div>
+<p lang="en">Term 1 is a VJP of \(\theta\mapsto F(\theta,\boldsymbol\alpha^*)\) with the vector \(\boldsymbol\lambda_{GN}=-\bJ\boldsymbol\mu\). It is the classical \(-(\partial_{\boldsymbol\alpha}F)^{-1}\partial_\theta F\) of a root problem in least-squares form. Term 2 vanishes exactly when the fit is exact (\(\br^*=0\)); it is the one that was missing when the gradients were "off by an unpredictable factor" on underparametrised bases (NOTES, verified against finite differences). Both backward passes return a zero cotangent for <code>dofsl_init</code>.</p>
+<p lang="fr">Le terme 1 est un VJP de \(\theta\mapsto F(\theta,\boldsymbol\alpha^*)\) avec le vecteur \(\boldsymbol\lambda_{GN}=-\bJ\boldsymbol\mu\). C'est le classique \(-(\partial_{\boldsymbol\alpha}F)^{-1}\partial_\theta F\) d'un problème de racine sous forme de moindres carrés. Le terme 2 s'annule exactement lorsque l'ajustement est exact (\(\br^*=0\)) ; c'est celui qui manquait quand les gradients étaient « faux d'un facteur imprévisible » sur des bases sous-paramétrées (NOTES, vérifié par différences finies). Les deux passes rétrogrades renvoient une cotangente nulle pour <code>dofsl_init</code>.</p>
+
+<h2 lang="en">4.1 How each piece is computed</h2>
+<h2 lang="fr">4.1 Calcul de chaque partie</h2>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Case</span><span lang="fr">Cas</span></th><th>\(\boldsymbol\lambda_{GN}=-\bJ\boldsymbol\mu\)</th><th><span lang="en">\(\boldsymbol\mu\) for Term 2</span><span lang="fr">\(\boldsymbol\mu\) pour le terme 2</span></th></tr></thead>
+<tbody>
+<tr><td>\(\lambda&gt;0\)</td><td><span lang="en">\(\bR\) from the QR of \([\bJ;\sqrt\lambda\bI]\), \(\bR^T\bR=\mathbf{A}\): two triangular solves give \(\boldsymbol\mu\), then \(-\bJ\boldsymbol\mu\)</span><span lang="fr">\(\bR\) issu de la QR de \([\bJ;\sqrt\lambda\bI]\), \(\bR^T\bR=\mathbf{A}\) : deux résolutions triangulaires donnent \(\boldsymbol\mu\), puis \(-\bJ\boldsymbol\mu\)</span></td><td><span lang="en">the same \(\boldsymbol\mu\)</span><span lang="fr">le même \(\boldsymbol\mu\)</span></td></tr>
+<tr><td><span lang="en">\(\lambda=0\), rectangular</span><span lang="fr">\(\lambda=0\), rectangulaire</span></td><td><span lang="en">min-norm solution of \(\bJ^T\boldsymbol x=-\bg\) by <code>lstsq</code> (cost \(\sim\operatorname{cond}\bJ\)), never through \(\boldsymbol\mu\)</span><span lang="fr">solution de norme minimale de \(\bJ^T\boldsymbol x=-\bg\) par <code>lstsq</code> (coût \(\sim\operatorname{cond}\bJ\)), jamais par \(\boldsymbol\mu\)</span></td><td><span lang="en">\((\bJ^T\bJ)^{+}\bg=\bV\bS^{-2}\bV^T\bg\), singular values below \(\sqrt\varepsilon\,s_1\) truncated</span><span lang="fr">\((\bJ^T\bJ)^{+}\bg=\bV\bS^{-2}\bV^T\bg\), valeurs singulières sous \(\sqrt\varepsilon\,s_1\) tronquées</span></td></tr>
+<tr><td><span lang="en">\(\lambda=0\), square</span><span lang="fr">\(\lambda=0\), carré</span></td><td><span lang="en">\(\bJ^T\boldsymbol x=-\bg\) by <code>square_solver</code></span><span lang="fr">\(\bJ^T\boldsymbol x=-\bg\) par <code>square_solver</code></span></td><td><span lang="en">not needed (exact fit)</span><span lang="fr">inutile (ajustement exact)</span></td></tr>
+<tr><td><code>LinearLeastSquares</code>, \(\lambda=0\)</td><td><span lang="en">\(-\bU\bS^{+}\bV^T\bg\) from the stored SVD</span><span lang="fr">\(-\bU\bS^{+}\bV^T\bg\) à partir de la SVD stockée</span></td><td><span lang="en">truncated \(\bV\bS^{-2}\bV^T\bg\) from the same factors</span><span lang="fr">\(\bV\bS^{-2}\bV^T\bg\) tronquée, à partir des mêmes facteurs</span></td></tr>
+</tbody></table></div>
+<p lang="en">The reason for the detour through \(\bJ^T\boldsymbol x=-\bg\): \(\boldsymbol\mu=(\bJ^T\bJ)^{-1}\bg\) is conditioned as \(\operatorname{cond}(\bJ)^2\). NOTES: on a trained RBF basis with \(\operatorname{cond}\bJ\sim5\cdot10^{10}\), \(\operatorname{cond}(\bJ^T\bJ)\sim3\cdot10^{17}\) exceeded float64 and made ENG diverge. The \(\sqrt\varepsilon\) cut of Term 2 is deliberately harsher than the \(\varepsilon\max(M,n)\) of <code>lstsq</code>, which targets a single inversion.</p>
+<p lang="fr">La raison du détour par \(\bJ^T\boldsymbol x=-\bg\) : \(\boldsymbol\mu=(\bJ^T\bJ)^{-1}\bg\) est conditionné comme \(\operatorname{cond}(\bJ)^2\). NOTES : sur une base RBF entraînée avec \(\operatorname{cond}\bJ\sim5\cdot10^{10}\), \(\operatorname{cond}(\bJ^T\bJ)\sim3\cdot10^{17}\) dépassait le float64 et faisait diverger ENG. La coupure en \(\sqrt\varepsilon\) du terme 2 est délibérément plus sévère que le \(\varepsilon\max(M,n)\) de <code>lstsq</code>, qui vise une seule inversion.</p>
+<div lang="en" class="warn">Fixed (2026-10-31, user decision). The curvature term was computed as the VJP of \(\theta\mapsto F(\theta,\boldsymbol\mu)\) at \(\br^*\): since \(F(\theta,\boldsymbol\mu)=\bJ(\theta)\boldsymbol\mu+F(\theta,0)\) for an affine \(F\), that is Term 2 plus \((\partial_\theta F(\theta,0))^T\br^*\), right only when the data \(f\), \(g\) do not depend on \(\theta\). It is now the VJP of \(\theta\mapsto\bJ(\theta,\bu^*)\boldsymbol\mu\) (a JVP in \(\bu\) along \(\boldsymbol\mu\)), Term 2 itself (<code>test_collocation_exact_adjoint.py</code>: gradient equal to central finite differences with a \(\theta\)-dependent right-hand side).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, décision de l'utilisateur). Le terme de courbure était calculé comme le VJP de \(\theta\mapsto F(\theta,\boldsymbol\mu)\) en \(\br^*\) : puisque \(F(\theta,\boldsymbol\mu)=\bJ(\theta)\boldsymbol\mu+F(\theta,0)\) pour un \(F\) affine, cela valait le terme 2 plus \((\partial_\theta F(\theta,0))^T\br^*\), juste seulement lorsque les données \(f\), \(g\) ne dépendent pas de \(\theta\). C'est maintenant le VJP de \(\theta\mapsto\bJ(\theta,\bu^*)\boldsymbol\mu\) (un JVP en \(\bu\) le long de \(\boldsymbol\mu\)), soit le terme 2 lui-même (<code>test_collocation_exact_adjoint.py</code> : gradient égal aux différences finies centrées, avec un second membre dépendant de \(\theta\)).</div>
+
+<h2 lang="en">4.2 Which adjoint</h2>
+<h2 lang="fr">4.2 Quel adjoint</h2>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Mode</span><span lang="fr">Mode</span></th><th><span lang="en">Gradient</span><span lang="fr">Gradient</span></th><th><span lang="en">Use</span><span lang="fr">Usage</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><code>gauss_newton_adjoint=True</code> (default)</span><span lang="fr"><code>gauss_newton_adjoint=True</code> (défaut)</span></td><td><span lang="en">Term 1 only</span><span lang="fr">Terme 1 seulement</span></td><td><span lang="en">exact when the fit is exact; a good descent direction otherwise. Default because the exact term needs \(\boldsymbol\mu\), ill-conditioned as \(\operatorname{cond}(\bJ)^2\) on overlapping RBF bases, where it made ENG unstable.</span><span lang="fr">exact lorsque l'ajustement est exact ; une bonne direction de descente sinon. Défaut, car le terme exact demande \(\boldsymbol\mu\), mal conditionné comme \(\operatorname{cond}(\bJ)^2\) sur des bases RBF qui se chevauchent, où il rendait ENG instable.</span></td></tr>
+<tr><td><code>gauss_newton_adjoint=False</code></td><td><span lang="en">Term 1 + Term 2 (skipped for an exact fit: square and \(\lambda=0\))</span><span lang="fr">Terme 1 + terme 2 (sauté pour un ajustement exact : carré et \(\lambda=0\))</span></td><td><span lang="en">compact, well-conditioned bases (a small MLP) with a first-order optimiser</span><span lang="fr">bases compactes et bien conditionnées (un petit MLP) avec un optimiseur du premier ordre</span></td></tr>
+<tr><td><code>danskin=True</code></td><td><span lang="en"><code>stop_gradient</code>(\(\boldsymbol\alpha^*\)): no backward solve</span><span lang="fr"><code>stop_gradient</code>(\(\boldsymbol\alpha^*\)) : aucune résolution rétrograde</span></td><td><span lang="en">only when the loss is exactly \(\tfrac12\|F(\theta,\boldsymbol\alpha)\|^2\) (plus the same ridge term), at the same points and weights, at the converged \(\boldsymbol\alpha^*\)</span><span lang="fr">seulement lorsque la perte est exactement \(\tfrac12\|F(\theta,\boldsymbol\alpha)\|^2\) (plus le même terme de régularisation), aux mêmes points et poids, au \(\boldsymbol\alpha^*\) convergé</span></td></tr>
+</tbody></table></div>
+<p lang="en">The Danskin case is the envelope theorem: for \(\ell(\theta)=\min_{\boldsymbol\alpha}\tfrac12\|F\|^2+\tfrac\lambda2\|\boldsymbol\alpha\|^2\), \(d\ell/d\theta=\partial_\theta\ell\) at \(\boldsymbol\alpha^*\), because \(G=0\) is the stationarity condition, exact fit or not. A loss without the ridge term at \(\lambda&gt;0\), or on resampled points, gives a wrong gradient without any runtime check (NOTES: about 45 % off at \(\lambda=10^{-7}\) on a small case).</p>
+<p lang="fr">Le cas de Danskin est le théorème de l'enveloppe : pour \(\ell(\theta)=\min_{\boldsymbol\alpha}\tfrac12\|F\|^2+\tfrac\lambda2\|\boldsymbol\alpha\|^2\), \(d\ell/d\theta=\partial_\theta\ell\) en \(\boldsymbol\alpha^*\), car \(G=0\) est la condition de stationnarité, ajustement exact ou non. Une perte sans le terme de régularisation à \(\lambda&gt;0\), ou sur des points rééchantillonnés, donne un gradient faux sans aucun contrôle à l'exécution (NOTES : environ 45 % d'erreur à \(\lambda=10^{-7}\) sur un petit cas).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">adjoint of the Gauss-Newton solve</span><span lang="fr">adjoint de la résolution de Gauss-Newton</span></td><td><code>_newton_solve_bwd</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:323</code></a></td></tr><tr><td><span lang="en">adjoint of the linear solve, from the stored factors</span><span lang="fr">adjoint de la résolution linéaire, à partir des facteurs stockés</span></td><td><code>_linear_solve_bwd</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:164</code></a></td></tr><tr><td><span lang="en">\(\bV\bS^{-2}\bV^T\bg\), \(\sqrt\varepsilon\) cut</span><span lang="fr">\(\bV\bS^{-2}\bV^T\bg\), coupure en \(\sqrt\varepsilon\)</span></td><td><code>_truncated_inverse_gram</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:56</code></a></td></tr><tr><td><span lang="en">Term 2</span><span lang="fr">terme 2</span></td><td><code>_curvature_term</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:65</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="matrix-free">
+<div class="path">collocation/collocation_solve.py · newton_solve_matrix_free</div>
+<h1 lang="en">5. Matrix-free Newton-Krylov</h1>
+<h1 lang="fr">5. Newton-Krylov sans matrice</h1>
+<p lang="en">With <code>matrix_free=True</code> the step \(\bJ_k\boldsymbol\delta=-F_k\) is solved by a Krylov method on the JVP, through <code>solvers.krylov.linear_solve</code> (the dispatcher of the Galerkin matrix-free solve). <code>"lax"</code>/<code>"jax"</code> (CG) need a symmetric square Jacobian (a kernel Gram matrix with points equal to centres and no derivative term); <code>"gmres"</code>, <code>"bicgstab"</code> a square one; a rectangular step needs <code>"cgls"</code>, which also uses \(\bJ^T\boldsymbol w\), obtained from the pullback of one <code>vjp</code> (it costs only when called). The stopping test is the same step test, with <code>tol</code> also the Krylov tolerance. This path carries no <code>custom_vjp</code> (the code labels it forward only, non-differentiable), and the adjoint modes and the ridge weight are ignored there.</p>
+<p lang="fr">Avec <code>matrix_free=True</code>, le pas \(\bJ_k\boldsymbol\delta=-F_k\) est résolu par une méthode de Krylov sur le JVP, à travers <code>solvers.krylov.linear_solve</code> (l'aiguilleur de la résolution galerkinienne sans matrice). <code>"lax"</code>/<code>"jax"</code> (CG) demandent une jacobienne carrée symétrique (une matrice de Gram à noyau dont les points sont les centres et sans terme de dérivée) ; <code>"gmres"</code>, <code>"bicgstab"</code> une jacobienne carrée ; un pas rectangulaire demande <code>"cgls"</code>, qui utilise aussi \(\bJ^T\boldsymbol w\), obtenu par une passe inverse (pullback) d'un seul <code>vjp</code> (il ne coûte que lorsqu'il est appelé). Le test d'arrêt est le même test de pas, avec <code>tol</code> servant aussi de tolérance de Krylov. Ce chemin ne porte aucun <code>custom_vjp</code> (le code le signale comme passe directe seule, non différentiable), et les modes d'adjoint et le poids de régularisation y sont ignorés.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Newton-Krylov loop</span><span lang="fr">boucle de Newton-Krylov</span></td><td><code>newton_solve_matrix_free</code></td><td><a href="../collocation_solve.py"><code>linear_approximation/collocation/collocation_solve.py:482</code></a></td></tr><tr><td><span lang="en">the Krylov dispatcher</span><span lang="fr">l'aiguilleur de Krylov</span></td><td><code>linear_solve</code></td><td><a href="../../solvers/krylov.py"><code>linear_approximation/solvers/krylov.py:519</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/collocation/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../collocation_solve.py">collocation_solve.py</a>, <a href="../collocation_elliptic.py">collocation_elliptic.py</a>; design notes in <a href="../NOTES.md">collocation/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_solve_laplacian_collocation.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/collocation/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../collocation_solve.py">collocation_solve.py</a>, <a href="../collocation_elliptic.py">collocation_elliptic.py</a> ; notes de conception dans <a href="../NOTES.md">collocation/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_solve_laplacian_collocation.py</code>.</span>
+</footer>
+</div>
+</html>

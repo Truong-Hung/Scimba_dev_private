@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Jets, flux ponctuel et tangentes">
+<title>Jets, pointwise flux and tangents</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · documentation mathématique</span></div>
+<h1 lang="en" class="site">Jets, pointwise flux and tangents</h1>
+<h1 lang="fr" class="site">Jets, flux ponctuel et tangentes</h1>
+<p lang="en">The fast paths of the FEM and DG schemes, and the reduced models, read the user's weak form one quadrature point at a time through jet probes: trial and test functions that only know their value and derivatives at that point. This page defines the flux <code>N</code>, its tangent <code>D</code>, the probes that extract them and the operators assembled from given fields.</p>
+<p lang="fr">Les voies rapides des schémas EF et DG, ainsi que les modèles réduits, lisent la forme faible de l'utilisateur un point de quadrature à la fois, au moyen de sondes de jets : des fonctions trial et test qui ne connaissent que leur valeur et leurs dérivées en ce point. Cette page définit le flux <code>N</code>, sa tangente <code>D</code>, les sondes qui les extraient et les opérateurs assemblés à partir de champs donnés.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_discrete_problem.html"><span lang="en">1 · Discrete problem and solve</span><span lang="fr">1 · Problème discret et résolution</span></a>
+<a class="tab on" aria-current="page" href="02_pointwise_jets.html"><span lang="en">2 · Jets, flux and tangents</span><span lang="fr">2 · Jets, flux et tangentes</span></a>
+<a class="tab" href="03_containers_and_time.html"><span lang="en">3 · Containers, coarsening, time</span><span lang="fr">3 · Conteneurs, grossissement, temps</span></a>
+</nav>
+<section id="jets">
+<div class="path">galerkin/fem/fast_assembly.py · galerkin/pointwise.py</div>
+<h1 lang="en">1. A residual is a sum of pointwise fluxes</h1>
+<h1 lang="fr">1. Un résidu est une somme de flux ponctuels</h1>
+<p lang="en">At a quadrature point \(x_q\), a weak form of order 1 reads the trial function through its <em>jet</em> \(\mathbf{j}_u=(u,\nabla u)(x_q)\) and the test function through \(\mathbf{j}_v=(v,\nabla v)(x_q)\); a form of order 2 also reads the Hessian (its upper triangle, \(d(d+1)/2\) entries per component). The integrand is linear in the test jet, so it is a dot product</p>
+<p lang="fr">En un point de quadrature \(x_q\), une forme faible d'ordre 1 lit la fonction trial par son <em>jet</em> \(\mathbf{j}_u=(u,\nabla u)(x_q)\) et la fonction test par \(\mathbf{j}_v=(v,\nabla v)(x_q)\) ; une forme d'ordre 2 lit aussi la hessienne (son triangle supérieur, \(d(d+1)/2\) entrées par composante). L'intégrande est linéaire en le jet test, c'est donc un produit scalaire</p>
+<div class="math">\[ \big[a(u,v)-l(v)\big](x_q) \;=\; \bN\big(x_q,\mathbf{j}_u\big)\cdot\mathbf{j}_v, \qquad \bN = \frac{\partial}{\partial\mathbf{j}_v}\big[a(u,v)-l(v)\big](x_q), \]</div>
+<p lang="en">which defines the <strong>flux</strong> \(\bN\) (one row per equation of the test space, one column per test-jet entry: the coefficient of \(v\) and those of \(\nabla v\)). Its derivative with respect to the trial jet is the <strong>tangent</strong></p>
+<p lang="fr">qui définit le <strong>flux</strong> \(\bN\) (une ligne par équation de l'espace test, une colonne par entrée du jet test : le coefficient de \(v\) et ceux de \(\nabla v\)). Sa dérivée par rapport au jet trial est la <strong>tangente</strong></p>
+<div class="math">\[ \bD\big(x_q,\mathbf{j}_u\big) = \frac{\partial\bN}{\partial\mathbf{j}_u}, \]</div>
+<p lang="en">one per trial space in a multi-space scheme. The basis never enters these two quantities. It enters through the tables \(\bT_q\in\RR^{n_{\text{jet}}\times n}\) of the jets of the \(n\) local basis functions at \(x_q\): with \(\theta_K\) the cell's coefficients, \(\mathbf{j}_u=\bT_q\theta_K\), and the rows and the element matrix of the cell are</p>
+<p lang="fr">une par espace trial dans un schéma à plusieurs espaces. La base n'intervient jamais dans ces deux quantités. Elle intervient par les tables \(\bT_q\in\RR^{n_{\text{jet}}\times n}\) des jets des \(n\) fonctions de base locales en \(x_q\) : avec \(\theta_K\) les coefficients de la cellule, \(\mathbf{j}_u=\bT_q\theta_K\), et les lignes et la matrice élémentaire de la cellule sont</p>
+<div class="math" lang="en">\[ \mathbf{r}_K = \sum_q w_q\,\bT_q^{T}\,\bN_q, \qquad \bA_K = \sum_q w_q\,\bT_q^{T}\,\bD_q\,\bT_q \qquad(\text{the classical } \bB^T\bD\bB). \]</div>
+<div class="math" lang="fr">\[ \mathbf{r}_K = \sum_q w_q\,\bT_q^{T}\,\bN_q, \qquad \bA_K = \sum_q w_q\,\bT_q^{T}\,\bD_q\,\bT_q \qquad(\text{le classique } \bB^T\bD\bB). \]</div>
+<p lang="en">For a Laplacian \(a(u,v)=\nabla u\cdot\nabla v\), \(\bN=(0,\nabla u)\) and \(\bD=\operatorname{diag}(0,\bI_d)\); a reaction term adds to the value entries, an advection \(\mathbf b\cdot\nabla u\,v\) puts \(\mathbf b\) in the (value, gradient) block. A form that is nonlinear in \(u\) has a \(\bD\) that depends on the state: \(\bA_K\) is then the Jacobian block at that state.</p>
+<p lang="fr">Pour un laplacien \(a(u,v)=\nabla u\cdot\nabla v\), \(\bN=(0,\nabla u)\) et \(\bD=\operatorname{diag}(0,\bI_d)\) ; un terme de réaction s'ajoute aux entrées de valeur, une advection \(\mathbf b\cdot\nabla u\,v\) place \(\mathbf b\) dans le bloc (valeur, gradient). Une forme non linéaire en \(u\) a un \(\bD\) qui dépend de l'état : \(\bA_K\) est alors le bloc jacobien en cet état.</p>
+<p lang="en">The same decomposition holds on faces: a DG interior face has a test jet on each side and a trial jet on each side, so \(\bN\) has a side axis and \(\bD\) a (test side, trial side) pair (section 3).</p>
+<p lang="fr">La même décomposition vaut sur les faces : une face intérieure DG a un jet test de chaque côté et un jet trial de chaque côté, de sorte que \(\bN\) a un axe de côté et \(\bD\) une paire (côté test, côté trial) (section 3).</p>
+</section>
+
+<section id="probes">
+<div class="path">galerkin/jet_probe.py</div>
+<h1 lang="en">2. Jet probes</h1>
+<h1 lang="fr">2. Sondes de jets</h1>
+<p lang="en">To evaluate an existing weak form at one point with a prescribed jet, the engine hands it ParamFunctions that are <code>jax.custom_jvp</code> functions of \(y\):</p>
+<p lang="fr">Pour évaluer une forme faible existante en un point avec un jet prescrit, le moteur lui remet des ParamFunctions qui sont des fonctions <code>jax.custom_jvp</code> de \(y\) :</p>
+<div class="math" lang="en">\[ p(y) = \mathtt{value}, \qquad \frac{\partial p}{\partial y}\Big|_{\text{rule}} = \mathtt{slope}, \qquad \frac{\partial^2 p}{\partial y^2}\Big|_{\text{rule}} = \text{error}. \]</div>
+<div class="math" lang="fr">\[ p(y) = \mathtt{value}, \qquad \frac{\partial p}{\partial y}\Big|_{\text{rule}} = \mathtt{slope}, \qquad \frac{\partial^2 p}{\partial y^2}\Big|_{\text{rule}} = \text{erreur}. \]</div>
+<p lang="en">Asking an order-1 probe for a second derivative raises <code>SecondDerivativeError</code>; an order-2 probe (<code>jet_probe2</code>, value, slope and Hessian) raises <code>ThirdDerivativeError</code> for a third. Returning zero would be silently wrong; the fast assembly catches the error (<code>JetOrderError</code>) and takes the next order, or the general cell-by-cell path.</p>
+<p lang="fr">Demander à une sonde d'ordre 1 une dérivée seconde lève <code>SecondDerivativeError</code> ; une sonde d'ordre 2 (<code>jet_probe2</code>, valeur, pente et hessienne) lève <code>ThirdDerivativeError</code> pour une dérivée troisième. Renvoyer zéro serait faux en silence ; l'assemblage rapide attrape l'erreur (<code>JetOrderError</code>) et passe à l'ordre suivant, ou à la voie générale cellule par cellule.</p>
+<p lang="en">The probe is written as a custom rule. The affine function \(\mathtt{value}+\mathtt{slope}\,(y-x_q)\) gives the same numbers at \(x_q\), but autodiff through the affine function leaves \((y-x_q)\) terms that XLA does not fold, and reports structurally zero blocks of \(\bD\) as nonzero. In the rule, the term \(d\,\mathtt{slope}\cdot(y-x_q)\) (and \(\mathtt{hess}\,(y-x_q)\) for the order-2 probe, which chains the same rule once more) vanishes at the point and is dropped on purpose: this is what keeps the zero structure of \(\bD\) exact. <code>affine_probe</code> and <code>quadratic_probe</code> are the plain-autodiff references, correct at every \(y\), slower, blind to that structure.</p>
+<p lang="fr">La sonde est écrite comme une règle personnalisée. La fonction affine \(\mathtt{value}+\mathtt{slope}\,(y-x_q)\) donne les mêmes nombres en \(x_q\), mais la différentiation automatique à travers la fonction affine laisse des termes en \((y-x_q)\) que XLA ne simplifie pas, et signale comme non nuls des blocs de \(\bD\) structurellement nuls. Dans la règle, le terme \(d\,\mathtt{slope}\cdot(y-x_q)\) (et \(\mathtt{hess}\,(y-x_q)\) pour la sonde d'ordre 2, qui enchaîne la même règle une fois de plus) s'annule au point et est abandonné volontairement : c'est ce qui garde exacte la structure nulle de \(\bD\). <code>affine_probe</code> et <code>quadratic_probe</code> sont les références en différentiation automatique simple, correctes en tout \(y\), plus lentes, aveugles à cette structure.</p>
+<p lang="en">Two limits are enforced: the order (above), and the point: a probe is valid at \(x_q\) only, its value ignores \(y\). Under <code>relaxed_probes</code> (used on torch, where a custom rule under <code>vmap</code> is rebuilt at every call) the probes are the references taken at \(x_q\), and a derivative beyond the order is zero; this mode is only used for a form already probed at its order by the strict probes.</p>
+<p lang="fr">Deux limites sont imposées : l'ordre (ci-dessus), et le point : une sonde n'est valable qu'en \(x_q\), sa valeur ignore \(y\). Sous <code>relaxed_probes</code> (utilisé avec torch, où une règle personnalisée sous <code>vmap</code> est reconstruite à chaque appel) les sondes sont les références prises en \(x_q\), et une dérivée au-delà de l'ordre est nulle ; ce mode n'est utilisé que pour une forme déjà sondée à son ordre par les sondes strictes.</p>
+<p lang="en"><code>probe_param_function</code> wraps a probe in the ParamFunction type its space declares (as <code>as_param_function</code> does on the general path). A post-processed space is the operator applied to the expansion's jet, as the general path applies it to the expansion. Its <code>freeze("dofsl")</code> variant stops the gradient on the jet (a Picard coefficient).</p>
+<p lang="fr"><code>probe_param_function</code> enveloppe une sonde dans le type de ParamFunction que déclare son espace (comme le fait <code>as_param_function</code> sur la voie générale). Un espace post-traité est l'opérateur appliqué au jet du développement, comme la voie générale l'applique au développement. Sa variante <code>freeze("dofsl")</code> arrête le gradient sur le jet (un coefficient de Picard).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">order-1 probe (value, slope)</span><span lang="fr">sonde d'ordre 1 (valeur, pente)</span></td><td><code>jet_probe</code></td><td><a href="../jet_probe.py"><code>linear_approximation/galerkin/jet_probe.py:141</code></a></td></tr><tr><td><span lang="en">the last derivative the jet knows: its rule refuses a further one</span><span lang="fr">la dernière dérivée que connaît le jet : sa règle en refuse une de plus</span></td><td><code>_terminal</code></td><td><a href="../jet_probe.py"><code>linear_approximation/galerkin/jet_probe.py:94</code></a></td></tr><tr><td><span lang="en">the chain rule of a probe, dropping the \((y-x_q)\) terms</span><span lang="fr">la règle de chaîne d'une sonde, qui abandonne les termes en \((y-x_q)\)</span></td><td><code>_chained</code></td><td><a href="../jet_probe.py"><code>linear_approximation/galerkin/jet_probe.py:113</code></a></td></tr><tr><td><span lang="en">order-2 probe (value, slope, Hessian): the chain applied twice</span><span lang="fr">sonde d'ordre 2 (valeur, pente, hessienne) : la chaîne appliquée deux fois</span></td><td><code>jet_probe2</code></td><td><a href="../jet_probe.py"><code>linear_approximation/galerkin/jet_probe.py:144</code></a></td></tr><tr><td><span lang="en">plain-autodiff references</span><span lang="fr">références en différentiation automatique simple</span></td><td><code>affine_probe / quadratic_probe</code></td><td><a href="../jet_probe.py"><code>linear_approximation/galerkin/jet_probe.py:147, 169</code></a></td></tr><tr><td><span lang="en">the probe as a typed ParamFunction</span><span lang="fr">la sonde comme ParamFunction typée</span></td><td><code>probe_param_function</code></td><td><a href="../jet_probe.py"><code>linear_approximation/galerkin/jet_probe.py:194</code></a></td></tr><tr><td><span lang="en">order errors</span><span lang="fr">erreurs d'ordre</span></td><td><code>JetOrderError / SecondDerivativeError / ThirdDerivativeError</code></td><td><a href="../jet_probe.py"><code>linear_approximation/galerkin/jet_probe.py:22, 26, 30</code></a></td></tr><tr><td><span lang="en">relaxed and strict modes</span><span lang="fr">modes relâché et strict</span></td><td><code>relaxed_probes / strict_probes</code></td><td><a href="../jet_probe.py"><code>linear_approximation/galerkin/jet_probe.py:39, 62</code></a></td></tr></tbody></table></div></div>
+<h2 lang="en">2.1 Reading N and D off a form</h2>
+<h2 lang="fr">2.1 Lire N et D sur une forme</h2>
+<p lang="en">At a point, the engine builds one trial probe per space from the trial jets, and a test probe from a vector \(\mathbf{j}_v\). For a nodal space the test field is the same scalar on every component (the jet is repeated), so one scalar test jet suffices. Then</p>
+<p lang="fr">En un point, le moteur construit une sonde trial par espace à partir des jets trial, et une sonde test à partir d'un vecteur \(\mathbf{j}_v\). Pour un espace nodal, le champ test est le même scalaire sur chaque composante (le jet est répété), un seul jet test scalaire suffit donc. Alors</p>
+<ul>
+<li lang="en">\(\bN\) is the reverse-mode derivative of the integrand \(\mathbf{j}_v\mapsto[a(u,v)-l(v)](x_q)\) at \(\mathbf{j}_v=0\), sliced to the rows of the test space's equations;</li>
+<li lang="fr">\(\bN\) est la dérivée en mode inverse de l'intégrande \(\mathbf{j}_v\mapsto[a(u,v)-l(v)](x_q)\) en \(\mathbf{j}_v=0\), restreinte aux lignes des équations de l'espace test ;</li>
+<li lang="en">\(\bD_t\) is one JVP per entry of space \(t\)'s trial jet, vmapped, with \(\bN\) as the primal of the first one (one trace of the form less). On torch the same columns come from <code>jacfwd</code> with \(\bN\) as auxiliary output.</li>
+<li lang="fr">\(\bD_t\) est un JVP par entrée du jet trial de l'espace \(t\), vectorisé par vmap, avec \(\bN\) comme primal du premier (une trace de la forme en moins). Avec torch, les mêmes colonnes viennent de <code>jacfwd</code> avec \(\bN\) en sortie auxiliaire.</li>
+</ul>
+<p lang="en">The order of the jets is chosen once per form structure: order 1, then order 2 if order 1 raises (<code>_form_order</code>); a third derivative sends the form to the general path.</p>
+<p lang="fr">L'ordre des jets est choisi une fois par structure de forme : l'ordre 1, puis l'ordre 2 si l'ordre 1 lève une erreur (<code>_form_order</code>) ; une dérivée troisième envoie la forme vers la voie générale.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\bN_s\) at one point</span><span lang="fr">\(\bN_s\) en un point</span></td><td><code>_point_flux / _point_flux_body</code></td><td><a href="../fem/fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:919, 934</code></a></td></tr><tr><td><span lang="en">\(\bN_s\) and \(\bD_{s,t}\) at one point</span><span lang="fr">\(\bN_s\) et \(\bD_{s,t}\) en un point</span></td><td><code>_point_tangents</code></td><td><a href="../fem/fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1042</code></a></td></tr><tr><td><span lang="en">the jet order of a form</span><span lang="fr">l'ordre de jet d'une forme</span></td><td><code>_form_order</code></td><td><a href="../fem/fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1463</code></a></td></tr><tr><td><span lang="en">jet length per component</span><span lang="fr">longueur du jet par composante</span></td><td><code>jet_length</code></td><td><a href="../fem/fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:152</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="pointwise">
+<div class="path">galerkin/pointwise.py</div>
+<h1 lang="en">3. Pointwise tangents of a whole scheme</h1>
+<h1 lang="fr">3. Tangentes ponctuelles d'un schéma entier</h1>
+<p lang="en"><code>pointwise(scheme, dofs)</code> returns \(\bN\) and \(\bD\) at every quadrature point of a FEM or DG scheme, entity group by entity group, all read with the jet probes of the fast engine (the DG faces with the DG face jets). The groups, per equation, are: the cells; for FEM the boundary faces of each flux condition (Neumann, Robin); for DG the interior faces and each boundary batch (Dirichlet through the flux, Neumann, Robin). The jets are read at the given DOFs, the Dirichlet lifting applied in FEM (zero DOFs if none are given). Shapes:</p>
+<p lang="fr"><code>pointwise(scheme, dofs)</code> renvoie \(\bN\) et \(\bD\) en chaque point de quadrature d'un schéma EF ou DG, groupe d'entités par groupe d'entités, le tout lu avec les sondes de jets du moteur rapide (les faces DG avec les jets de faces DG). Les groupes, par équation, sont : les cellules ; pour les EF, les faces de bord de chaque condition de flux (Neumann, Robin) ; pour le DG, les faces intérieures et chaque lot de bord (Dirichlet par le flux, Neumann, Robin). Les jets sont lus aux DOFs donnés, le relèvement de Dirichlet étant appliqué en EF (DOFs nuls si aucun n'est donné). Formes :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Group</span><span lang="fr">Groupe</span></th><th>\(\bN\)</th><th>\(\bD_t\)</th></tr></thead>
+<tbody>
+<tr><td><span lang="en">cells, boundary faces</span><span lang="fr">cellules, faces de bord</span></td><td>\((C,Q,E,B)\)</td><td>\((C,Q,E,B,J_t)\)</td></tr>
+<tr><td><span lang="en">DG interior faces</span><span lang="fr">faces intérieures DG</span></td><td>\((F,Q,2,B)\)</td><td><span lang="en">\((F,Q,2,B,2,B)\): test side, trial side</span><span lang="fr">\((F,Q,2,B,2,B)\) : côté test, côté trial</span></td></tr>
+</tbody></table></div>
+<p lang="en" class="caption">\(C\) cells, \(F\) faces, \(Q\) points, \(E\) equations of the group's space, \(B\) its test jet, \(J_t\) the trial jet of space \(t\). \(\bD_t\) is <code>None</code> where the group does not read space \(t\).</p>
+<p lang="fr" class="caption">\(C\) cellules, \(F\) faces, \(Q\) points, \(E\) équations de l'espace du groupe, \(B\) son jet test, \(J_t\) le jet trial de l'espace \(t\). \(\bD_t\) vaut <code>None</code> là où le groupe ne lit pas l'espace \(t\).</p>
+<p lang="en">Conversely, given fields \(\bD\) and \(\bN\) on the same groups (interpolated by a reduced model, for instance), the scheme's own blocks and residual are rebuilt:</p>
+<p lang="fr">Réciproquement, étant donnés des champs \(\bD\) et \(\bN\) sur les mêmes groupes (interpolés par un modèle réduit, par exemple), les blocs et le résidu propres du schéma sont reconstruits :</p>
+<div class="math">\[ \bA(\bD) = \sum_{\text{entities}}\sum_q w_q\,\bT_s^{T}\bD\,\bT_t, \qquad \mathbf r(\bN)=\sum_{\text{entities}}\sum_q w_q\,\bT_s^{T}\bN, \]</div>
+<p lang="en">in the scheme's block format (FEM: the lifting's slopes on the columns, identity constrained rows; DG: cell blocks and face couplings), boundary scales applied. With the scheme's own fields at \(\bu\) they are its Jacobian and its residual there. For a scheme linear in \(\bu\), \(\bD\) is its operator and \(\bN\) at the zero DOFs its right-hand side, Dirichlet lifting included: \(\bF(\bu)=\bA(\bD)\,\bu+\mathbf r(\bN(0))\).</p>
+<p lang="fr">dans le format de blocs du schéma (EF : les pentes du relèvement sur les colonnes, lignes contraintes identité ; DG : blocs de cellule et couplages de faces), échelles de bord appliquées. Avec les champs propres du schéma en \(\bu\), ce sont son jacobien et son résidu en ce point. Pour un schéma linéaire en \(\bu\), \(\bD\) est son opérateur et \(\bN\) aux DOFs nuls son second membre, relèvement de Dirichlet inclus : \(\bF(\bu)=\bA(\bD)\,\bu+\mathbf r(\bN(0))\).</p>
+<p lang="en">Refused with <code>NotImplementedError</code> (<code>check_supported</code>): a space read other than the nodal way (vector elements), a post-processed space, a nonlocal condition (it couples cells that share nothing), a model pre-computation, DG faces that are not one scalar basis per space, a form that needs a second derivative. Nothing here is specific to model reduction; the ROM pages describe how the fields are interpolated (<a href="../../../rom/doc_math/04_reduced_models.html">ROM page 4</a>).</p>
+<p lang="fr">Refusés avec <code>NotImplementedError</code> (<code>check_supported</code>) : un espace lu autrement que de façon nodale (éléments vectoriels), un espace post-traité, une condition non locale (elle couple des cellules qui ne partagent rien), un pré-calcul du modèle, des faces DG qui ne sont pas une base scalaire par espace, une forme qui exige une dérivée seconde. Rien ici n'est spécifique à la réduction de modèle ; les pages ROM décrivent comment les champs sont interpolés (<a href="../../../rom/doc_math/04_reduced_models.html">page 4 du ROM</a>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\bN,\bD\) at every point, group by group</span><span lang="fr">\(\bN,\bD\) en chaque point, groupe par groupe</span></td><td><code>pointwise</code></td><td><a href="../pointwise.py"><code>linear_approximation/galerkin/pointwise.py:857</code></a></td></tr><tr><td><span lang="en">the container of the fields</span><span lang="fr">le conteneur des champs</span></td><td><code>PointwiseTangents</code></td><td><a href="../pointwise.py"><code>linear_approximation/galerkin/pointwise.py:814</code></a></td></tr><tr><td><span lang="en">the entity groups</span><span lang="fr">les groupes d'entités</span></td><td><code>entity_groups / EntityGroup</code></td><td><a href="../pointwise.py"><code>linear_approximation/galerkin/pointwise.py:166, 46</code></a></td></tr><tr><td><span lang="en">what is covered</span><span lang="fr">ce qui est couvert</span></td><td><code>check_supported</code></td><td><a href="../pointwise.py"><code>linear_approximation/galerkin/pointwise.py:105</code></a></td></tr><tr><td><span lang="en">\(\bA(\bD)\) in the scheme's block format</span><span lang="fr">\(\bA(\bD)\) dans le format de blocs du schéma</span></td><td><code>assemble_from_tangents</code></td><td><a href="../pointwise.py"><code>linear_approximation/galerkin/pointwise.py:1069</code></a></td></tr><tr><td>\(\mathbf r(\bN)\)</td><td><code>assemble_from_flux</code></td><td><a href="../pointwise.py"><code>linear_approximation/galerkin/pointwise.py:1155</code></a></td></tr><tr><td><span lang="en">the operator, through the scheme's block product</span><span lang="fr">l'opérateur, par le produit par blocs du schéma</span></td><td><code>TangentOperator</code></td><td><a href="../pointwise.py"><code>linear_approximation/galerkin/pointwise.py:927</code></a></td></tr><tr><td><span lang="en">\(\sum_q w_q\bT_s^T\bD\bT_t\), point by point</span><span lang="fr">\(\sum_q w_q\bT_s^T\bD\bT_t\), point par point</span></td><td><code>_contract</code></td><td><a href="../pointwise.py"><code>linear_approximation/galerkin/pointwise.py:904</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">galerkin/NOTES.md</a> (<code>jet_probe.py</code>, <code>pointwise.py</code>) and <a href="../fem/NOTES.md">fem/NOTES.md</a> ("Principle of the fast engine", "Tangents and maps"). How the fast FEM assembly contracts \(\bN\) and \(\bD\): <a href="../fem/doc_math/03_fast_assembly.html">FEM page 3</a>; the DG faces: <a href="../dg/doc_math/01_dg_residual.html">DG page 1</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">galerkin/NOTES.md</a> (<code>jet_probe.py</code>, <code>pointwise.py</code>) et <a href="../fem/NOTES.md">fem/NOTES.md</a> ("Principle of the fast engine", "Tangents and maps"). Comment l'assemblage EF rapide contracte \(\bN\) et \(\bD\) : <a href="../fem/doc_math/03_fast_assembly.html">FEM page 3</a> ; les faces DG : <a href="../dg/doc_math/01_dg_residual.html">DG page 1</a>.</span>
+</footer>
+</div>
+</html>

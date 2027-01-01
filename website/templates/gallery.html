@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Gallery · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <span class="section-eyebrow">Gallery</span>
+    <h1>Showcase</h1>
+    <p>
+      A selection of examples written with scimba_jax. Each card shows the
+      result, a simplified version of the code (problem set-up and solve
+      only) and a link to the complete example in the repository.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="gallery-filters" id="gallery-filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      {% for name, cards in gallery_groups %}
+      <button class="filter-btn" data-filter="{{ name }}">{{ name }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="gallery-groups">
+    {% for name, cards in gallery_groups %}
+    <div class="gallery-group" data-category="{{ name }}">
+      <h2 class="gallery-group-title">{{ name }}</h2>
+      <div class="gallery-grid">
+        {% for card in cards %}
+        <article class="gallery-card" id="{{ card.id }}">
+          <div class="gallery-thumb">
+            <img src="{{ card.img }}" alt="{{ card.title }}" loading="lazy" />
+          </div>
+          <div class="gallery-body">
+            <span class="gallery-tag">{{ card.category }}</span>
+            <h3>{{ card.title }}</h3>
+            <p>{{ card.description }}</p>
+            <details class="gallery-code">
+              <summary>Show the code</summary>
+              <div class="code-block">
+                <button class="copy-btn" type="button" data-copy-target="code-{{ card.id }}">Copy</button>
+                <pre id="code-{{ card.id }}"><code class="hl">{{ card.code }}</code></pre>
+              </div>
+            </details>
+            <p class="gallery-links">
+              <a href="{{ card.source_url }}" target="_blank" rel="noopener">Full example ↗</a>
+            </p>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

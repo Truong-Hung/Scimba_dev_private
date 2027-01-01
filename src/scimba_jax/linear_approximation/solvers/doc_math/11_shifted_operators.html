@@ -1,0 +1,241 @@
+<!doctype html>
+<html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Opérateurs décalés">
+<title>Shifted operators</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<h1 lang="en" class="site">Shifted operators: one solve for H1, H(curl) and H(div)</h1>
+<h1 lang="fr" class="site">Opérateurs décalés : une résolution pour H1, H(curl) et H(div)</h1>
+<p lang="en">Time-harmonic problems lead to the shifted operator \(\bA + \sigma\bM\) with \(\sigma = -\omega^2 + i\varepsilon\): Helmholtz in H1, Maxwell in H(curl), Galbrun acoustics in H(div). This page describes the single solve that serves every discretisation (Lagrange, Nedelec and Raviart-Thomas, spline de Rham): the problem, the shift and a preconditioner factory go in, nothing else. It also covers how each multigrid plugs in, the positive-part preconditioner of the spline spaces, the inhomogeneous essential data by lifting, and a batch over frequencies without reassembly or recompilation.</p>
+<p lang="fr">Les problèmes harmoniques en temps mènent à l'opérateur décalé \(\bA + \sigma\bM\) avec \(\sigma = -\omega^2 + i\varepsilon\) : Helmholtz dans H1, Maxwell dans H(curl), l'acoustique de Galbrun dans H(div). Cette page décrit la résolution unique qui sert toutes les discrétisations (Lagrange, Nédélec et Raviart-Thomas, de Rham spline) : on lui donne le problème, le décalage et une fabrique de préconditionneur, rien d'autre. Elle décrit aussi comment chaque multigrille s'y branche, le préconditionneur de la partie positive des espaces splines, les données essentielles non homogènes par relèvement, et un lot de fréquences sans réassemblage ni recompilation.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en"><span>Index</span></span><span lang="fr"><span>Index</span></span></a>
+<a class="tab" href="09_spline_auxiliary_space.html"><span lang="en"><span>9 · Spline auxiliary space</span></span><span lang="fr"><span>9 · Espace auxiliaire spline</span></span></a>
+<a class="tab" href="10_spline_hodge.html"><span lang="en"><span>10 · Spline masses and Hodge</span></span><span lang="fr"><span>10 · Masses et Hodge splines</span></span></a>
+<a class="tab on" href="11_shifted_operators.html" aria-current="page"><span lang="en"><span>11 · Shifted operators</span></span><span lang="fr"><span>11 · Opérateurs décalés</span></span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+
+<section id="problem">
+<div class="path">solvers/shifted.py</div>
+<h1 lang="en">1. The problem and the contract</h1>
+<h1 lang="fr">1. Le problème et le contrat</h1>
+<p lang="en">The three model problems, with \(\bA\) the stiffness of the member and \(\bM\) its mass:</p>
+<p lang="fr">Les trois problèmes modèles, avec \(\bA\) la raideur du membre et \(\bM\) sa masse :</p>
+<div class="math">\[ \mathrm{curl}\,\mathrm{curl}\,E - \omega^2 E = f \ \text{in } H(\mathrm{curl}), \qquad -\nabla(c^2\,\mathrm{div}\,u) - \omega^2 u = f \ \text{in } H(\mathrm{div}), \qquad -\Delta u - k^2 u = f \ \text{in } H^1. \]</div>
+<p lang="en">In matrix form each is \((\bA + \sigma\bM)\bu = \bb\). For a real \(\omega\) and no loss the matrix is real symmetric and indefinite: it has as many negative eigenvalues as the operator has modes below \(\omega^2\), and it is singular at a resonance. The solve is</p>
+<p lang="fr">Sous forme matricielle chacun s'écrit \((\bA + \sigma\bM)\bu = \bb\). Pour \(\omega\) réel et sans perte, la matrice est réelle, symétrique et indéfinie : elle a autant de valeurs propres négatives que l'opérateur a de modes sous \(\omega^2\), et elle est singulière à une résonance. La résolution s'écrit</p>
+<pre><code>u, report = solve_shifted(problem, shift, preconditioner, eps=0.0)</code></pre>
+<ul>
+<li lang="en"><code>problem</code> maps \(\sigma\) to the discrete \(\bA + \sigma\bM\) with its boundary conditions: a scheme (read as \(\bJ\bx = -\bF(0)\), any linear scheme or container) or a <code>ShiftedSystem</code>.</li>
+<li lang="fr"><code>problem</code> associe à \(\sigma\) l'opérateur discret \(\bA + \sigma\bM\) avec ses conditions aux limites : un schéma (lu comme \(\bJ\bx = -\bF(0)\), tout schéma ou conteneur linéaire) ou un <code>ShiftedSystem</code>.</li>
+<li lang="en"><code>shift</code> is the \(\sigma\) of the solved operator.</li>
+<li lang="fr"><code>shift</code> est le \(\sigma\) de l'opérateur résolu.</li>
+<li lang="en"><code>preconditioner</code> is a factory \((\text{problem}, \sigma_{pc}) \mapsto\) preconditioner, called once with \(\sigma_{pc} = \sigma + i\varepsilon\). The factory decides what it inverts.</li>
+<li lang="fr"><code>preconditioner</code> est une fabrique \((\text{problème}, \sigma_{pc}) \mapsto\) préconditionneur, appelée une fois avec \(\sigma_{pc} = \sigma + i\varepsilon\). La fabrique décide de ce qu'elle inverse.</li>
+</ul>
+<p lang="en">The Krylov method defaults to MINRES when the system is real and the factory declares a symmetric positive definite preconditioner (the positive-part case below), BiCGSTAB otherwise. The tolerance is relative to the right-hand side.</p>
+<p lang="fr">La méthode de Krylov par défaut est MINRES quand le système est réel et que la fabrique déclare un préconditionneur symétrique défini positif (le cas de la partie positive ci-dessous), BiCGSTAB sinon. La tolérance est relative au second membre.</p>
+</section>
+
+<section id="factories">
+<div class="path">solvers/shifted.py · solvers/helmholtz.py</div>
+<h1 lang="en">2. How each multigrid plugs in</h1>
+<h1 lang="fr">2. Comment chaque multigrille se branche</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">discretisation</span><span lang="fr">discrétisation</span></th><th><span lang="en">problem(σ)</span><span lang="fr">problem(σ)</span></th><th><span lang="en">factory</span><span lang="fr">fabrique</span></th><th><span lang="en">relaxation</span><span lang="fr">relaxation</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">Lagrange H1 Helmholtz</span><span lang="fr">Lagrange H1, Helmholtz</span></td><td><span lang="en"><code>HelmholtzWeakForm</code>, two fields</span><span lang="fr"><code>HelmholtzWeakForm</code>, deux champs</span></td><td><code>csl_multigrid</code></td><td><span lang="en">complex shifted Laplacian, point Jacobi</span><span lang="fr">laplacien complexe décalé, Jacobi ponctuel</span></td></tr>
+<tr><td><span lang="en">Nedelec H(curl) Maxwell</span><span lang="fr">Nédélec H(curl), Maxwell</span></td><td><span lang="en"><code>MaxwellWeakForm</code>, two fields</span><span lang="fr"><code>MaxwellWeakForm</code>, deux champs</span></td><td><code>multigrid_factory</code></td><td><span lang="en">Hiptmair, Re and Im of a node together</span><span lang="fr">Hiptmair, Re et Im d'un nœud ensemble</span></td></tr>
+<tr><td><span lang="en">spline H(curl), H(div)</span><span lang="fr">spline H(curl), H(div)</span></td><td><span lang="en"><code>pencil</code> of two containers</span><span lang="fr"><code>pencil</code> de deux conteneurs</span></td><td><code>spline_asp_factory</code></td><td><span lang="en">auxiliary space on the positive part</span><span lang="fr">espace auxiliaire sur la partie positive</span></td></tr>
+<tr><td><span lang="en">spline H1</span><span lang="fr">spline H1</span></td><td><span lang="en"><code>pencil</code> of two containers</span><span lang="fr"><code>pencil</code> de deux conteneurs</span></td><td><span lang="en"><code>positive_part</code> of an H1 multigrid</span><span lang="fr"><code>positive_part</code> d'une multigrille H1</span></td><td><span lang="en">cell strips</span><span lang="fr">bandes de cellules</span></td></tr>
+</tbody></table></div>
+<p lang="en">The complex shifted Laplacian (Erlangga, Oosterlee and Vuik) inverts \(\bA + (-k^2 + i\varepsilon)\bM\) with \(\varepsilon \approx 2k\) by one V-cycle; <code>csl_multigrid</code> is the cycle of <code>shifted_laplacian_preconditioner</code>, whose hierarchy builder is now a keyword. A Nedelec cycle on <code>MaxwellWeakForm(shift=s)</code> is the same idea with \(\sigma_{pc} = -k_0^2(1 + i s)\); its smoother relaxes the real and the imaginary part of each node together (<code>node_block_inverse</code>), which an impedance wall needs.</p>
+<p lang="fr">Le laplacien complexe décalé (Erlangga, Oosterlee et Vuik) inverse \(\bA + (-k^2 + i\varepsilon)\bM\) avec \(\varepsilon \approx 2k\) par un V-cycle ; <code>csl_multigrid</code> est le cycle de <code>shifted_laplacian_preconditioner</code>, dont le constructeur de hiérarchie est désormais un argument. Un cycle Nédélec sur <code>MaxwellWeakForm(shift=s)</code> suit la même idée avec \(\sigma_{pc} = -k_0^2(1 + i s)\) ; son lisseur relaxe ensemble la partie réelle et la partie imaginaire de chaque nœud (<code>node_block_inverse</code>), ce qu'exige une paroi d'impédance.</p>
+<p lang="en">The spline spaces have no Re/Im-coupled relaxation yet. Their default is the positive part: the preconditioner of the symmetric positive definite \(\bA + |\sigma|\bM\), reused as is for \(\bA + \sigma\bM\). Away from resonances the two are spectrally equivalent, with a constant that grows as \(\omega^2\) approaches an eigenvalue: the indefinite remainder costs a few Krylov iterations, and MINRES applies since the preconditioner is symmetric positive definite.</p>
+<p lang="fr">Les espaces splines n'ont pas encore de relaxation couplant Re et Im. Leur défaut est la partie positive : le préconditionneur de \(\bA + |\sigma|\bM\), symétrique défini positif, réutilisé tel quel pour \(\bA + \sigma\bM\). Loin des résonances, les deux sont spectralement équivalents, avec une constante qui croît quand \(\omega^2\) approche une valeur propre : le reste indéfini coûte quelques itérations de Krylov, et MINRES s'applique puisque le préconditionneur est symétrique défini positif.</p>
+<p lang="en">The spline factory builds the two H1 hierarchies of the auxiliary space preconditioner (page 9) once, at a reference \(\tau\), and shares them across shifts. A new \(\omega\) changes only the operator and its diagonal (linear combinations of the stored ones) and the bound of the Chebyshev smoother (one power iteration of the same compiled program).</p>
+<p lang="fr">La fabrique spline construit une fois les deux hiérarchies H1 du préconditionneur par espace auxiliaire (page 9), à un \(\tau\) de référence, et les partage entre décalages. Un nouveau \(\omega\) ne change que l'opérateur et sa diagonale (combinaisons linéaires de celles stockées) et la borne du lisseur de Tchebychev (une itération de la puissance du même programme compilé).</p>
+</section>
+
+<section id="lifting">
+<div class="path">solvers/shifted.py · basis/spline_multipatch.py</div>
+<h1 lang="en">3. Inhomogeneous essential data by lifting</h1>
+<h1 lang="fr">3. Données essentielles non homogènes par relèvement</h1>
+<p lang="en">The vector spline spaces impose only homogeneous traces in their containers. Inhomogeneous data \(n\times E = n\times g\) (H(curl)) or \(u\cdot n = g\cdot n\) (H(div)) go through a lifting. The stiffness and the mass are assembled with natural conditions; with \(H\) the held boundary DOFs, \(F\) the free ones and \(\bg\) the lifting (zero on \(F\)), the solve is</p>
+<p lang="fr">Les espaces splines vectoriels n'imposent que des traces homogènes dans leurs conteneurs. Les données non homogènes \(n\times E = n\times g\) (H(curl)) ou \(u\cdot n = g\cdot n\) (H(div)) passent par un relèvement. La raideur et la masse sont assemblées avec des conditions naturelles ; avec \(H\) les degrés de liberté de bord imposés, \(F\) les libres et \(\bg\) le relèvement (nul sur \(F\)), on résout</p>
+<div class="math">\[ \bP_F(\bA + \sigma\bM)\bP_F\,\bx + \bP_H\,\bx = \bP_F\big(\bb - (\bA + \sigma\bM)\bg\big), \qquad \bu = \bx + \bg . \]</div>
+<p lang="en">The operator stays symmetric. The values of \(\bg\) are those of the commuting projection \(\Pi_k u^*\) on the boundary DOFs (<code>SplineDeRham.boundary_lifting</code>): on a boundary DOF they depend only on the trace of \(u^*\), interpolated or histopolated on the boundary edges, so the lifting keeps the order of \(\Pi_k\).</p>
+<p lang="fr">L'opérateur reste symétrique. Les valeurs de \(\bg\) sont celles de la projection commutante \(\Pi_k u^*\) sur les degrés de liberté de bord (<code>SplineDeRham.boundary_lifting</code>) : sur un degré de liberté de bord elles ne dépendent que de la trace de \(u^*\), interpolée ou histopolée sur les arêtes du bord, donc le relèvement garde l'ordre de \(\Pi_k\).</p>
+</section>
+
+<section id="pencil">
+<div class="path">solvers/shifted.py</div>
+<h1 lang="en">4. A batch over frequencies</h1>
+<h1 lang="fr">4. Un lot de fréquences</h1>
+<p lang="en"><code>pencil(stiffness, mass, lifting)</code> assembles \(\bA\) and \(\bM\) once and returns \(\sigma \mapsto \bA + \sigma\bM\) as a <code>ShiftedSystem</code>, a pytree in which \(\sigma\) is a traced scalar. A loop over \(\omega\) reassembles nothing and recompiles nothing: the Krylov loop and the preconditioner are arguments of one compiled solve.</p>
+<p lang="fr"><code>pencil(stiffness, mass, lifting)</code> assemble \(\bA\) et \(\bM\) une fois et renvoie \(\sigma \mapsto \bA + \sigma\bM\) sous forme de <code>ShiftedSystem</code>, un pytree où \(\sigma\) est un scalaire tracé. Une boucle sur \(\omega\) ne réassemble rien et ne recompile rien : la boucle de Krylov et le préconditionneur sont des arguments d'une seule résolution compilée.</p>
+<p lang="en">By default (<code>matrices=True</code>) the pencil keeps \(\bA\) and \(\bM\) as sparse matrices on one pattern, their union, read once off the element blocks, and applies \(\bA + \sigma\bM\) as one gather and one sorted sum. The element blocks of a spline container are tables at the quadrature points, about ten times the nonzeros of the matrix: on JET H(curl), \(p = 2\), 36 606 DOFs, the first product of the block form peaked 1 GB higher. <code>stiffness</code> and <code>mass</code> may also be zero-argument functions that build the schemes: each container is then built, read into its matrix and released before the next one, so only one container's tables are alive at a time (set-up peak 7.2 to 5.9 GB at \(n = 8\)).</p>
+<p lang="fr">Par défaut (<code>matrices=True</code>), le pinceau garde \(\bA\) et \(\bM\) comme matrices creuses sur un même motif, leur union, lues une fois sur les blocs élémentaires, et applique \(\bA + \sigma\bM\) en une seule lecture indexée suivie d'une somme triée. Les blocs élémentaires d'un conteneur spline sont des tables aux points de quadrature, environ dix fois le nombre de coefficients non nuls de la matrice : sur JET H(curl), \(p = 2\), 36 606 degrés de liberté, le premier produit sous forme de blocs culminait 1 Go plus haut. <code>stiffness</code> et <code>mass</code> peuvent aussi être des fonctions sans argument qui construisent les schémas : chaque conteneur est alors construit, lu dans sa matrice et libéré avant le suivant, de sorte qu'une seule table de conteneur est vivante à la fois (pic de mise en place de 7,2 à 5,9 Go à \(n = 8\)).</p>
+</section>
+
+<section id="checks">
+<div class="path">tests/test_jax/linear_approximation/test_shifted_operators.py · test_multigrid_maxwell.py</div>
+<h1 lang="en">5. Checks</h1>
+<h1 lang="fr">5. Vérifications</h1>
+<ul>
+<li lang="en">Lagrange Q1 Helmholtz (\(k = 10\), \(16\times 16\)): <code>solve_shifted</code> with <code>csl_multigrid</code> gives the solution of <code>shifted_laplacian_solver</code> to \(10^{-6}\), in the same number of BiCGSTAB iterations within one.</li>
+<li lang="fr">Lagrange Q1, Helmholtz (\(k = 10\), \(16\times 16\)) : <code>solve_shifted</code> avec <code>csl_multigrid</code> donne la solution de <code>shifted_laplacian_solver</code> à \(10^{-6}\) près, avec le même nombre d'itérations de BiCGSTAB à une près.</li>
+<li lang="en">Nedelec shifted Maxwell (curved PEC obstacle, impedance wall, two levels): the API with the Hiptmair cycle equals the old <code>LinearKrylov(preconditioner=MG)</code> path, same iterations within one.</li>
+<li lang="fr">Maxwell décalé en Nédélec (obstacle PEC courbe, paroi d'impédance, deux niveaux) : l'API avec le cycle de Hiptmair égale l'ancien chemin <code>LinearKrylov(preconditioner=MG)</code>, mêmes itérations à une près.</li>
+<li lang="en">Spline H(curl) and H(div) on a curved patch, \(p = 2\), \(\omega^2 = 5\), manufactured \(u^* = \nabla\phi + \mathrm{curl}\,\psi\) (both parts of each operator): MINRES with the auxiliary space preconditioner on the positive part takes 16 iterations at \(n = 4, 8, 16\); the relative \(L^2\) error is \(1.5\cdot 10^{-2}, 3.4\cdot 10^{-3}, 8.4\cdot 10^{-4}\) (rate 2.1, the order of the reduced factor); a second \(\omega\) compiles no program.</li>
+<li lang="fr">Spline H(curl) et H(div) sur un patch courbe, \(p = 2\), \(\omega^2 = 5\), solution manufacturée \(u^* = \nabla\phi + \mathrm{curl}\,\psi\) (les deux parties de chaque opérateur) : MINRES avec le préconditionneur par espace auxiliaire sur la partie positive prend 16 itérations à \(n = 4, 8, 16\) ; l'erreur \(L^2\) relative vaut \(1.5\cdot 10^{-2}, 3.4\cdot 10^{-3}, 8.4\cdot 10^{-4}\) (ordre 2.1, celui du facteur réduit) ; un second \(\omega\) ne compile aucun programme.</li>
+</ul>
+<p lang="en">The tokamak cases (JET, both problems, errors against \(h\), iterations against \(h\) and \(\omega\), times and memory) are on page 13 of the plasma flux-mesh documentation.</p>
+<p lang="fr">Les cas tokamak (JET, les deux problèmes, erreurs en fonction de \(h\), itérations en fonction de \(h\) et de \(\omega\), temps et mémoire) sont à la page 13 de la documentation plasma des maillages de flux.</p>
+</section>
+
+<section id="code">
+<div class="path">solvers/shifted.py</div>
+<h1 lang="en">In the code</h1>
+<h1 lang="fr">Dans le code</h1>
+<div class="code-ref"><div class="tablewrap refs"><table><tbody>
+<tr><td><span lang="en"><span>the solve</span></span><span lang="fr"><span>la résolution</span></span></td><td><code>solve_shifted</code></td><td><a href="../shifted.py"><code>solvers/shifted.py:478</code></a></td></tr>
+<tr><td><span lang="en"><span>the flat system</span></span><span lang="fr"><span>le système plat</span></span></td><td><code>ShiftedSystem</code></td><td><a href="../shifted.py"><code>solvers/shifted.py:71</code></a></td></tr>
+<tr><td><span lang="en"><span>the pencil</span></span><span lang="fr"><span>le pinceau</span></span></td><td><code>pencil</code></td><td><a href="../shifted.py"><code>solvers/shifted.py:217</code></a></td></tr>
+<tr><td><span lang="en"><span>the lifting</span></span><span lang="fr"><span>le relèvement</span></span></td><td><code>Lifting</code></td><td><a href="../shifted.py"><code>solvers/shifted.py:37</code></a></td></tr>
+<tr><td><span lang="en"><span>the positive part</span></span><span lang="fr"><span>la partie positive</span></span></td><td><code>positive_part</code></td><td><a href="../shifted.py"><code>solvers/shifted.py:297</code></a></td></tr>
+<tr><td><span lang="en"><span>the spline factory</span></span><span lang="fr"><span>la fabrique spline</span></span></td><td><code>spline_asp_factory</code></td><td><a href="../shifted.py"><code>solvers/shifted.py:318</code></a></td></tr>
+<tr><td><span lang="en"><span>the CSL factory</span></span><span lang="fr"><span>la fabrique CSL</span></span></td><td><code>csl_multigrid</code></td><td><a href="../helmholtz.py"><code>solvers/helmholtz.py:187</code></a></td></tr>
+<tr><td><span lang="en"><span>the spline lifting</span></span><span lang="fr"><span>le relèvement spline</span></span></td><td><code>SplineDeRham.boundary_lifting</code></td><td><a href="../../basis/spline_multipatch.py"><code>basis/spline_multipatch.py:1181</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<footer>
+<span>References: Y. A. Erlangga, C. W. Oosterlee, C. Vuik, A novel multigrid based preconditioner for heterogeneous Helmholtz problems, SIAM J. Sci. Comput. 27 (2006); R. Hiptmair, J. Xu, Nodal auxiliary space preconditioning in H(curl) and H(div) spaces, SIAM J. Numer. Anal. 45 (2007); M. Bollhöfer, M. J. Grote, O. Schenk, Algebraic multilevel preconditioner for the Helmholtz equation in heterogeneous media, SIAM J. Sci. Comput. 31 (2009). Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Design notes: solvers/notes/shifted_operators.md and notes/shifted_operator_api_plan.md.</span>
+</footer>
+</div>
+</html>

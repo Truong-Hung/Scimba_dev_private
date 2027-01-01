@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Éléments Hermite-Bézier">
+<title>Hermite-Bezier elements</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · basis · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · basis · documentation mathématique</span></div>
+<h1 lang="en" class="site">Hermite-Bezier C<sup>n</sup> elements</h1>
+<h1 lang="fr" class="site">Éléments Hermite-Bézier C<sup>n</sup></h1>
+<p lang="en">The Hermite-Bezier (HB) element of order \(n\): degree \(N=2n+1\) per direction, vertex DOFs that are derivatives up to order \(n\), a \(C^n\) space with no gluing other than sharing vertices. Its 1D functions, the scaled tensor element, the physical and parametric frames, the DOF numbering, the Dirichlet data (derivatives of the datum, through the patch map by truncated Taylor arithmetic) and the block-structured and product variants. Reference: the note "Conversion between Bezier and Hermite representations" (Guillard, Nkonga).</p>
+<p lang="fr">L'élément Hermite-Bézier (HB) d'ordre \(n\) : degré \(N=2n+1\) par direction, DOFs aux sommets qui sont des dérivées jusqu'à l'ordre \(n\), espace \(C^n\) sans autre recollement que le partage des sommets. Ses fonctions 1D, l'élément tensoriel mis à l'échelle, les repères physique et paramétrique, la numérotation des DOFs, les données de Dirichlet (dérivées de la donnée, obtenues par l'application du patch au moyen d'une arithmétique de Taylor tronquée) et les variantes à blocs structurés et produit. Référence : la note « Conversion between Bezier and Hermite representations » (Guillard, Nkonga).</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_scalar_bases.html"><span lang="en">1 · Scalar local bases</span><span lang="fr">1 · Bases scalaires locales</span></a>
+<a class="tab on" href="02_hermite_bezier.html" aria-current="page"><span lang="en">2 · Hermite-Bezier</span><span lang="fr">2 · Hermite-Bézier</span></a>
+<a class="tab" href="03_vector_elements.html"><span lang="en">3 · Vector elements</span><span lang="fr">3 · Éléments vectoriels</span></a>
+<a class="tab" href="04_dof_maps.html"><span lang="en">4 · DOF maps</span><span lang="fr">4 · Applications de DOFs</span></a>
+<a class="tab" href="05_extraction.html"><span lang="en">5 · Extraction operator</span><span lang="fr">5 · Opérateur d'extraction</span></a>
+<a class="tab" href="06_continuity.html"><span lang="en">6 · Continuity and gluing</span><span lang="fr">6 · Continuité et recollement</span></a>
+<a class="tab" href="07_meshfree_bases.html"><span lang="en">7 · Kernel and random bases</span><span lang="fr">7 · Bases à noyau et aléatoires</span></a>
+<a class="tab" href="08_hermite_bezier_cells.html"><span lang="en">8 · HB on a cell list</span><span lang="fr">8 · HB sur une liste de cellules</span></a>
+<a class="tab" href="09_spline_derham_multipatch.html"><span lang="en">9 · Multipatch spline de Rham</span><span lang="fr">9 · De Rham spline multipatch</span></a>
+<a class="tab" href="10_product_sequence.html"><span lang="en">10 · Product sequence</span><span lang="fr">10 · Suite produit</span></a>
+</nav>
+<section id="one-d">
+<div class="path">basis/hermite_bezier.py · hermite_bezier_1d</div>
+<h1 lang="en">1. The 1D functions</h1>
+<h1 lang="fr">1. Les fonctions 1D</h1>
+<p lang="en">With the Bernstein polynomials \(B_k(s)=\binom Nk s^k(1-s)^{N-k}\) of degree \(N=2n+1\) on \([0,1]\), the HB functions of the left vertex (\(k=0\)) and of the right vertex (\(k=1\)) are, for \(p=0,\dots,n\),</p>
+<p lang="fr">Avec les polynômes de Bernstein \(B_k(s)=\binom Nk s^k(1-s)^{N-k}\) de degré \(N=2n+1\) sur \([0,1]\), les fonctions HB du sommet gauche (\(k=0\)) et du sommet droit (\(k=1\)) sont, pour \(p=0,\dots,n\),</p>
+<div class="math">\[ H^p_0(s)=\frac{(N-p)!}{N!\,p!}\sum_{k=p}^{n}\frac{k!}{(k-p)!}\,B_k(s),\qquad H^p_1(s)=(-1)^p\,H^p_0(1-s), \]</div>
+<p lang="en">and they satisfy, for \(q=0,\dots,n\),</p>
+<p lang="fr">et elles vérifient, pour \(q=0,\dots,n\),</p>
+<div class="math">\[ \frac{d^qH^p_0}{ds^q}(0)=\delta_{qp},\quad \frac{d^qH^p_0}{ds^q}(1)=0,\qquad \frac{d^qH^p_1}{ds^q}(1)=\delta_{qp},\quad \frac{d^qH^p_1}{ds^q}(0)=0 . \]</div>
+<p lang="en">For \(n=1\) these are the cubic Hermite functions: \(H^0_0=(1-s)^2(1+2s)\), \(H^1_0=s(1-s)^2\). The mirror is written with \(B_k(1-s)=B_{N-k}(s)\), so <code>hermite_bezier_1d</code> evaluates the \(N+1\) Bernstein polynomials once (powers by repeated multiplication) and combines them with Python-float coefficients (<code>hermite_bezier_coefficients</code>, \(a[p][k]\)). Index of the \(2(n+1)\) functions: \(k(n+1)+p\). The general formula and the delta identities were checked for \(n=1,2,3\) (sympy, then the tests); the septic \(H^0\) of the note has a typo, it is \((20s^3+10s^2+4s+1)(1-s)^4\) (NOTES).</p>
+<p lang="fr">Pour \(n=1\), ce sont les fonctions de Hermite cubiques : \(H^0_0=(1-s)^2(1+2s)\), \(H^1_0=s(1-s)^2\). Le symétrique s'écrit avec \(B_k(1-s)=B_{N-k}(s)\), donc <code>hermite_bezier_1d</code> évalue les \(N+1\) polynômes de Bernstein une seule fois (puissances par multiplications répétées) et les combine avec des coefficients en flottants Python (<code>hermite_bezier_coefficients</code>, \(a[p][k]\)). Indice des \(2(n+1)\) fonctions : \(k(n+1)+p\). La formule générale et les identités de type Kronecker ont été vérifiées pour \(n=1,2,3\) (sympy, puis les tests) ; le \(H^0\) septique de la note contient une coquille, la bonne expression est \((20s^3+10s^2+4s+1)(1-s)^4\) (NOTES).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(a[p][k]\), Python floats</span><span lang="fr">\(a[p][k]\), flottants Python</span></td><td><code>hermite_bezier_coefficients</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:57</code></a></td></tr><tr><td><span lang="en">the \(2(n+1)\) functions at \(s\)</span><span lang="fr">les \(2(n+1)\) fonctions en \(s\)</span></td><td><code>hermite_bezier_1d</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:88</code></a></td></tr><tr><td><span lang="en">same, or a derivative, in numpy (setup)</span><span lang="fr">la même chose, ou une dérivée, en numpy (mise en place)</span></td><td><code>hermite_bezier_1d_numpy / _monomial_coefficients</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:130, 119</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="element">
+<div class="path">basis/hermite_bezier.py · local_hermite_bezier_basis</div>
+<h1 lang="en">2. The element and its frames</h1>
+<h1 lang="fr">2. L'élément et ses repères</h1>
+<h2 lang="en">2.1 Scaling by the cell size</h2>
+<h2 lang="fr">2.1 Mise à l'échelle par la taille de la cellule</h2>
+<p lang="en">On a cell \([x_0,x_0+h]\), the function \(h^pH^p_k\big((x-x_0)/h\big)\) has \(d^q/dx^q=\delta_{qp}\) at its vertex \(k\) and zero derivatives up to order \(n\) at the other one. So the coefficient of that function is the derivative \(u^{(p)}\) at the vertex, the same number in every cell around it, and the space glued by sharing vertices is \(C^n\): it is the spline space \(S^{N,n}\) per direction in its Hermite basis. The \(h^p\) (the \(\alpha=h^p\) of the note) sits in the basis, per cell, so a non-uniform mesh is exact and the global DOF is unscaled. In \(d\) dimensions the \((2n+2)^d\) local functions are</p>
+<p lang="fr">Sur une cellule \([x_0,x_0+h]\), la fonction \(h^pH^p_k\big((x-x_0)/h\big)\) a \(d^q/dx^q=\delta_{qp}\) à son sommet \(k\) et des dérivées nulles jusqu'à l'ordre \(n\) à l'autre sommet. Ainsi le coefficient de cette fonction est la dérivée \(u^{(p)}\) au sommet, le même nombre dans toutes les cellules qui l'entourent, et l'espace recollé par partage des sommets est \(C^n\) : c'est l'espace de splines \(S^{N,n}\) par direction dans sa base de Hermite. Le facteur \(h^p\) (le \(\alpha=h^p\) de la note) se trouve dans la base, par cellule, de sorte qu'un maillage non uniforme est exact et que le DOF global n'est pas mis à l'échelle. En dimension \(d\), les \((2n+2)^d\) fonctions locales sont</p>
+<div class="math" lang="en">\[ \varphi_{(j_1,\dots,j_d)}(x)=\prod_{a=1}^{d}h_a^{q_a}\,H^{q_a}_{k_a}\Big(\frac{x_a-\mathrm{lo}_a}{h_a}\Big),\qquad j_a=k_a(n+1)+q_a,\ \text{C order over } a, \]</div>
+<div class="math" lang="fr">\[ \varphi_{(j_1,\dots,j_d)}(x)=\prod_{a=1}^{d}h_a^{q_a}\,H^{q_a}_{k_a}\Big(\frac{x_a-\mathrm{lo}_a}{h_a}\Big),\qquad j_a=k_a(n+1)+q_a,\ \text{ordre C sur } a, \]</div>
+<p lang="en">the count of \(Q_N\) (the field <code>hermite_order</code> is declared on the basis so that nothing downstream takes an HB space for a nodal one).</p>
+<p lang="fr">le compte de \(Q_N\) (le champ <code>hermite_order</code> est déclaré sur la base afin que rien en aval ne prenne un espace HB pour un espace nodal).</p>
+<h2 lang="en">2.2 Physical frame</h2>
+<h2 lang="fr">2.2 Repère physique</h2>
+<p lang="en"><code>frame="physical"</code> (default): the axes \(a\) are the physical axes, the box \((\mathrm{lo},h)\) is the physical cell (<code>_cell_box</code>), and the global DOF at vertex \(v\) is \(\partial^q u/\partial x^q(x_v)\). Two patches whose parametric frames differ by a permutation or a flip then name the same DOF with no sign and no swap. The price: every cell must be an axis-aligned box. <code>_CellGeometry</code> checks it on the host, at three interior points per cell: constant Jacobian (relative 1e-9), the Jacobian a signed permutation, and a non-degenerate box; it records per cell the physical axis of each parametric axis (<code>perm</code>), its direction (<code>sign</code>) and which vertex sits at each physical corner (<code>vertex_of_corner</code>). Other cells are refused with the phase-2 message.</p>
+<p lang="fr"><code>frame="physical"</code> (par défaut) : les axes \(a\) sont les axes physiques, la boîte \((\mathrm{lo},h)\) est la cellule physique (<code>_cell_box</code>), et le DOF global au sommet \(v\) est \(\partial^q u/\partial x^q(x_v)\). Deux patchs dont les repères paramétriques diffèrent par une permutation ou un retournement désignent alors le même DOF, sans signe ni échange. Le prix : chaque cellule doit être un pavé aligné sur les axes. <code>_CellGeometry</code> le vérifie sur l'hôte, en trois points intérieurs par cellule : jacobienne constante (relative 1e-9), jacobienne égale à une permutation signée, et boîte non dégénérée ; il enregistre pour chaque cellule l'axe physique de chaque axe paramétrique (<code>perm</code>), son sens (<code>sign</code>) et le sommet placé à chaque coin physique (<code>vertex_of_corner</code>). Les autres cellules sont refusées avec le message de la phase 2.</p>
+<h2 lang="en">2.3 Parametric frame</h2>
+<h2 lang="fr">2.3 Repère paramétrique</h2>
+<p lang="en"><code>frame="parametric"</code>: the DOFs are derivatives along the patch's logical axes \(Y\in[0,1]^d\), \(\partial^q u/\partial Y^q\); the logical cells have size \(h_a=1/n_a\) (Python floats), the local function is \(\prod_a h_a^{q_a}H^{q_a}_{k_a}(y_a)\) at the unit-cell point \(y\), and any structured patch is accepted, curved included: the space is the pull-back of \(S^{N,n}\) by the patch map. Nothing is checked (<code>_ParametricGeometry</code> is the logical vertex grid with identity <code>perm</code> and \(+1\) signs). Gluing two parametric patches needs an extraction operator (pages 5 and 6): each patch names a vertex derivative along its own logical axes, so a plain vertex table would glue different linear forms; the block container refuses that case.</p>
+<p lang="fr"><code>frame="parametric"</code> : les DOFs sont les dérivées le long des axes logiques du patch \(Y\in[0,1]^d\), \(\partial^q u/\partial Y^q\) ; les cellules logiques ont la taille \(h_a=1/n_a\) (flottants Python), la fonction locale vaut \(\prod_a h_a^{q_a}H^{q_a}_{k_a}(y_a)\) au point \(y\) de la cellule unité, et tout patch structuré est accepté, courbe compris : l'espace est l'image réciproque de \(S^{N,n}\) par l'application du patch. Rien n'est vérifié (<code>_ParametricGeometry</code> est la grille logique des sommets avec <code>perm</code> identité et des signes \(+1\)). Recoller deux patchs paramétriques demande un opérateur d'extraction (pages 5 et 6) : chaque patch nomme une dérivée de sommet le long de ses propres axes logiques, de sorte qu'une simple table de sommets recollerait des formes linéaires différentes ; le conteneur de blocs refuse ce cas.</p>
+<p lang="en">The physical-axes numbering is kept as the fast path of axis-aligned meshes (decision Q9 of notes/gk_multipatch_plan.md). Measured (NOTES): on an axis-aligned \(2\times0.5\) patch the parametric DOFs are \(L^q\) times the physical ones to 1.5e-11.</p>
+<p lang="fr">La numérotation par axes physiques est conservée comme chemin rapide des maillages alignés sur les axes (décision Q9 de notes/gk_multipatch_plan.md). Mesure (NOTES) : sur un patch aligné sur les axes \(2\times0.5\), les DOFs paramétriques valent \(L^q\) fois les DOFs physiques, à 1.5e-11 près.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the basis, either frame</span><span lang="fr">la base, l'un ou l'autre repère</span></td><td><code>hermite_bezier_basis</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:306</code></a></td></tr><tr><td><span lang="en">\(\prod_a h_a^{q_a}H^{q_a}_{k_a}\) on a physical box</span><span lang="fr">\(\prod_a h_a^{q_a}H^{q_a}_{k_a}\) sur une boîte physique</span></td><td><code>_hermite_bezier_on_box</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:163</code></a></td></tr><tr><td><span lang="en">physical frame, physical point and unit-cell point</span><span lang="fr">repère physique, point physique et point de cellule unité</span></td><td><code>local_hermite_bezier_basis / local_hermite_bezier_basis_by_logical</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:175, 199</code></a></td></tr><tr><td><span lang="en">parametric frame, unit-cell point and physical point</span><span lang="fr">repère paramétrique, point de cellule unité et point physique</span></td><td><code>local_hermite_bezier_parametric_by_logical / local_hermite_bezier_parametric_basis</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:224, 284</code></a></td></tr><tr><td><span lang="en">box checks, perm, sign, vertex of each physical corner</span><span lang="fr">vérifications de boîte, perm, sign, sommet de chaque coin physique</span></td><td><code>_CellGeometry</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:671</code></a></td></tr><tr><td><span lang="en">logical vertex grid</span><span lang="fr">grille logique des sommets</span></td><td><code>_ParametricGeometry</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:624</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="dofs">
+<div class="path">basis/hermite_bezier.py · HermiteBezierDofMap</div>
+<h1 lang="en">3. Global numbering and Dirichlet DOFs</h1>
+<h1 lang="fr">3. Numérotation globale et DOFs de Dirichlet</h1>
+<p lang="en">Vertices are numbered on the vertex grid of the patch (C order, \(\prod_a(n_a+1)\) of them), each carrying its \((n+1)^d\) derivatives. Vertex-major:</p>
+<p lang="fr">Les sommets sont numérotés sur la grille de sommets du patch (ordre C, \(\prod_a(n_a+1)\) d'entre eux), chacun portant ses \((n+1)^d\) dérivées. Ordre par sommet :</p>
+<div class="math" lang="en">\[ \text{global DOF}=v\,(n+1)^d+\mathrm{ravel}(q),\qquad q\in\{0,\dots,n\}^d , \]</div>
+<div class="math" lang="fr">\[ \text{DOF global}=v\,(n+1)^d+\mathrm{ravel}(q),\qquad q\in\{0,\dots,n\}^d , \]</div>
+<p lang="en">so a vertex is a contiguous slice (the block numbering and the frame extraction rely on it). The connectivity of a cell reads, for local index \(j\), the vertex at corner \((\lfloor j_a/(n+1)\rfloor)_a\) through <code>vertex_of_corner</code> and the derivative slot \((j_a\bmod(n+1))_a\); signs are <code>None</code>. The DOF count per direction is \((n_a+1)(n+1)\), that of \(S^{N,n}\).</p>
+<p lang="fr">un sommet est ainsi une tranche contiguë (la numérotation par blocs et l'extraction par repères s'en servent). La connectivité d'une cellule lit, pour l'indice local \(j\), le sommet au coin \((\lfloor j_a/(n+1)\rfloor)_a\) par <code>vertex_of_corner</code>, et l'emplacement de dérivée \((j_a\bmod(n+1))_a\) ; les signes valent <code>None</code>. Le nombre de DOFs par direction est \((n_a+1)(n+1)\), celui de \(S^{N,n}\).</p>
+<p lang="en"><strong>Dirichlet.</strong> On a side normal to axis \(a\) the datum \(g\) fixes the value and the tangential derivatives: the constrained DOFs are those of the side's vertices with \(q_a=0\); the normal and mixed normal derivatives stay unknown. In the physical frame the side must be normal to one physical axis (else refused). The values \(\partial^q g(x_v)\) are imposed by the scheme's usual lifting (<code>VariablesFE.dirichlet_values</code> delegates to the map).</p>
+<p lang="fr"><strong>Dirichlet.</strong> Sur un côté normal à l'axe \(a\), la donnée \(g\) fixe la valeur et les dérivées tangentielles : les DOFs contraints sont ceux des sommets du côté avec \(q_a=0\) ; les dérivées normales et les dérivées mixtes normales restent inconnues. Dans le repère physique, le côté doit être normal à un axe physique (sinon il est refusé). Les valeurs \(\partial^q g(x_v)\) sont imposées par le relèvement habituel du schéma (<code>VariablesFE.dirichlet_values</code> délègue à l'application).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the DOF map</span><span lang="fr">l'application de DOFs</span></td><td><code>HermiteBezierDofMap</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:764</code></a></td></tr><tr><td><span lang="en">connectivity</span><span lang="fr">connectivité</span></td><td><code>HermiteBezierDofMap.build</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:838</code></a></td></tr><tr><td><span lang="en">constrained DOFs of a side</span><span lang="fr">DOFs contraints d'un côté</span></td><td><code>HermiteBezierDofMap._side_dofs / HermiteBezierDofMap.boundary_dofs</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:899, 918</code></a></td></tr><tr><td><span lang="en">multi-index and slot of a DOF</span><span lang="fr">multi-indice et emplacement d'un DOF</span></td><td><code>HermiteBezierDofMap.multi_indices / HermiteBezierDofMap.derivative_slots</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:885, 872</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="data">
+<div class="path">basis/hermite_bezier.py · dirichlet_values, _composed_derivatives</div>
+<h1 lang="en">4. Derivatives of the datum</h1>
+<h1 lang="fr">4. Dérivées de la donnée</h1>
+<h2 lang="en">4.1 Physical frame: one forward chain</h2>
+<h2 lang="fr">4.1 Repère physique : une seule chaîne directe</h2>
+<p lang="en">Every boundary row needs \(\partial^{q}g\) at its vertex for its own \(q\le(n,\dots,n)\). <code>_derivative_tensors(g, D)</code> computes \(D^0g,\dots,D^Dg\) at a point from ONE chain of \(D\) nested forward passes, each level handing the lower orders on as auxiliary outputs (<code>jacfwd(..., has_aux=True)</code>), with \(D=\sum_a n\). <code>_derivatives_at</code> evaluates every multi-index at every row and each row picks its slot by a gather: uniform shapes, nothing depending on the values of the slots (torch.compile traces that numpy; grouping rows by \(q\) gave data-dependent shapes).</p>
+<p lang="fr">Chaque ligne de bord a besoin de \(\partial^{q}g\) en son sommet, pour son propre \(q\le(n,\dots,n)\). <code>_derivative_tensors(g, D)</code> calcule \(D^0g,\dots,D^Dg\) en un point à partir d'UNE chaîne de \(D\) passes directes imbriquées, chaque niveau transmettant les ordres inférieurs en sorties auxiliaires (<code>jacfwd(..., has_aux=True)</code>), avec \(D=\sum_a n\). <code>_derivatives_at</code> évalue chaque multi-indice en chaque ligne, et chaque ligne choisit son emplacement par un gather : formes uniformes, rien ne dépend des valeurs des emplacements (torch.compile trace ce code numpy ; regrouper les lignes par \(q\) donnait des formes dépendant des données).</p>
+<h2 lang="en">4.2 Parametric frame: truncated Taylor arithmetic through the map</h2>
+<h2 lang="fr">4.2 Repère paramétrique : arithmétique de Taylor tronquée à travers l'application</h2>
+<p lang="en">In the parametric frame the datum of a row is \(\partial^a(g\circ F)/\partial Y^a\) at the logical vertex \(Y_v\), \(a\le n\) per axis. Nested forward mode through \(g\circ F\) grew by a factor of about 4.5 per level in the map's Horner loops (2 237 equations per call at \(n=1\), 23 929 at \(n=2\); more than 7 GB to compile a quintic frame solve, NOTES). The code takes the derivatives by truncated Taylor arithmetic instead. Write polynomials in \(h\in\RR^d\) as coefficient vectors over the multi-indices \(a\le n\) per axis, \(P=(n+1)^d\) of them, with the truncated product</p>
+<p lang="fr">Dans le repère paramétrique, la donnée d'une ligne est \(\partial^a(g\circ F)/\partial Y^a\) au sommet logique \(Y_v\), avec \(a\le n\) par axe. Le mode direct imbriqué à travers \(g\circ F\) croissait d'un facteur d'environ 4,5 par niveau dans les boucles de Horner de l'application (2 237 équations par appel à \(n=1\), 23 929 à \(n=2\) ; plus de 7 Go pour compiler une résolution sur un repère quintique, NOTES). Le code prend donc les dérivées par arithmétique de Taylor tronquée. On écrit les polynômes en \(h\in\RR^d\) comme des vecteurs de coefficients sur les multi-indices \(a\le n\) par axe, \(P=(n+1)^d\) d'entre eux, avec le produit tronqué</p>
+<div class="math" lang="en">\[ (f\star g)_c=\sum_{a+b=c}f_a\,g_b\qquad(\text{terms with a component above } n \text{ dropped}). \]</div>
+<div class="math" lang="fr">\[ (f\star g)_c=\sum_{a+b=c}f_a\,g_b\qquad(\text{termes avec une composante supérieure à } n \text{ supprimés}). \]</div>
+<p lang="en">Dropping per axis is consistent because the monomials with some \(a_i\gt n\) form an ideal: they never come back to a kept coefficient. Then, at one point,</p>
+<p lang="fr">Abandonner les termes d'un axe est cohérent, car les monômes avec un \(a_i\gt n\) forment un idéal : ils ne reviennent jamais vers un coefficient conservé. Alors, en un point,</p>
+<div class="math">\[ F(Y_v+h)=x+\delta(h),\quad \delta(h)=\sum_{0\lt a\le n}\frac{D^aF(Y_v)}{a!}\,h^a,\qquad g(x+\delta)=\sum_{|\gamma|\le d\,n}\frac{D^\gamma g(x)}{\gamma!}\,\delta^{\star\gamma}, \]</div>
+<p lang="en">and \(\partial^a(g\circ F)(Y_v)=a!\times\) the coefficient of \(h^a\). The map's jets \(D^aF/a!\) come in closed form when the patch map is one <code>FieldPatchMapping</code> (its 1D factors' derivative tables), from one nested chain of \(F\) otherwise; the datum's derivatives up to total order \(d\,n\) from one chain of \(g\) alone (\(\delta\) has no constant term, so \(\delta^{\star\gamma}\) vanishes above total degree \(d\,n\)). The products use the static table <code>_taylor_tables</code> (\(\texttt{product}[i,j,k]=1\) when \(a_i+a_j=a_k\)). Jets are taken once per distinct vertex and each row reads its point and slot. Measured (NOTES): one call 2 237 to 504 equations (\(n=1\)), 23 929 to 1 340 (\(n=2\)), compile 1.63 to 0.16 s at \(n=2\); relative gaps to nested forward mode 6e-17 at the vertices, below 1e-12 at random points.</p>
+<p lang="fr">et \(\partial^a(g\circ F)(Y_v)=a!\times\) le coefficient de \(h^a\). Les jets \(D^aF/a!\) de l'application viennent sous forme close lorsque l'application du patch est une seule <code>FieldPatchMapping</code> (à partir des tables de dérivées de ses facteurs 1D), sinon à partir d'une chaîne imbriquée de \(F\) ; les dérivées de la donnée jusqu'à l'ordre total \(d\,n\) viennent d'une seule chaîne de \(g\) (\(\delta\) n'a pas de terme constant, donc \(\delta^{\star\gamma}\) s'annule au-delà du degré total \(d\,n\)). Les produits utilisent la table statique <code>_taylor_tables</code> (\(\texttt{product}[i,j,k]=1\) quand \(a_i+a_j=a_k\)). Les jets sont pris une fois par sommet distinct, et chaque ligne lit son point et son emplacement. Mesures (NOTES) : un appel passe de 2 237 à 504 équations (\(n=1\)), et de 23 929 à 1 340 (\(n=2\)) ; la compilation passe de 1,63 à 0,16 s à \(n=2\) ; écarts relatifs avec le mode direct imbriqué de 6e-17 aux sommets, sous 1e-12 en points aléatoires.</p>
+<p lang="en">Inside a container the data of many sites are taken in one batched call through the protocol <code>dirichlet_point_keys</code> (each row's point and slot), <code>dirichlet_point_coordinates</code> and <code>dirichlet_point_jets</code> (every slot at one point). A jitted, cached trace serves the same datum and map structure (<code>_cached_datum</code>, JAX only).</p>
+<p lang="fr">Dans un conteneur, les données de nombreux sites sont prises en un seul appel groupé via le protocole <code>dirichlet_point_keys</code> (point et emplacement de chaque ligne), <code>dirichlet_point_coordinates</code> et <code>dirichlet_point_jets</code> (chaque emplacement en un point). Une trace compilée et mise en cache sert la même donnée et la même structure d'application (<code>_cached_datum</code>, JAX seulement).</p>
+<h2 lang="en">4.3 Interpolation</h2>
+<h2 lang="fr">4.3 Interpolation</h2>
+<p lang="en">The HB interpolant takes \(\partial^q f\) at every vertex (of \(f\circ F\) along the logical axes in the parametric frame). It reproduces every polynomial of degree at most \(N\) per direction. Measured (NOTES): cubic error constant \(h^4f''''s^2(1-s)^2/24\) to 1.3e-2 at \(s=1/4\); interpolation rates 3.67 / 3.99 (\(n=1\)) and 5.67 / 6.00 (\(n=2\)) on 2 / 4 / 8 cells.</p>
+<p lang="fr">L'interpolant HB prend \(\partial^q f\) en chaque sommet (de \(f\circ F\) le long des axes logiques dans le repère paramétrique). Il reproduit tout polynôme de degré au plus \(N\) par direction. Mesures (NOTES) : erreur cubique de constante \(h^4f''''s^2(1-s)^2/24\) à 1,3e-2 près en \(s=1/4\) ; ordres d'interpolation 3,67 / 3,99 (\(n=1\)) et 5,67 / 6,00 (\(n=2\)) sur 2 / 4 / 8 cellules.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(D^0g,\dots,D^Dg\) from one chain</span><span lang="fr">\(D^0g,\dots,D^Dg\) d'une seule chaîne</span></td><td><code>_derivative_tensors</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:395</code></a></td></tr><tr><td><span lang="en">row by row, gathered by slot</span><span lang="fr">ligne par ligne, rassemblée par emplacement</span></td><td><code>_derivatives_at</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:423</code></a></td></tr><tr><td><span lang="en">truncated product table, \(\gamma\), \(a!\)</span><span lang="fr">table de produit tronqué, \(\gamma\), \(a!\)</span></td><td><code>_taylor_tables</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:448</code></a></td></tr><tr><td><span lang="en">\(D^aF/a!\), closed form or one chain</span><span lang="fr">\(D^aF/a!\), forme close ou une chaîne</span></td><td><code>_map_taylor</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:470</code></a></td></tr><tr><td><span lang="en">\(\partial^a(g\circ F)\) by Taylor arithmetic</span><span lang="fr">\(\partial^a(g\circ F)\) par arithmétique de Taylor</span></td><td><code>_composed_derivatives</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:491</code></a></td></tr><tr><td><span lang="en">one jet per distinct vertex</span><span lang="fr">un jet par sommet distinct</span></td><td><code>_composed_at</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:539</code></a></td></tr><tr><td><span lang="en">Dirichlet values, either frame</span><span lang="fr">valeurs de Dirichlet, l'un ou l'autre repère</span></td><td><code>HermiteBezierDofMap.dirichlet_values</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:942</code></a></td></tr><tr><td><span lang="en">batched protocol</span><span lang="fr">protocole groupé</span></td><td><code>HermiteBezierDofMap.dirichlet_point_keys / HermiteBezierDofMap.dirichlet_point_jets</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:990, 1022</code></a></td></tr><tr><td><span lang="en">the interpolant</span><span lang="fr">l'interpolant</span></td><td><code>HermiteBezierDofMap.interpolate / hermite_bezier_interpolation</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:1048, 1081</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="variants">
+<div class="path">basis/hermite_bezier.py · BlockStructuredHermiteDofMap, hermite_bezier_tensor_space</div>
+<h1 lang="en">5. Block-structured and product spaces</h1>
+<h1 lang="fr">5. Espaces à blocs structurés et produits</h1>
+<p lang="en"><strong>Block-structured, physical frame.</strong> <code>BlockStructuredHermiteDofMap</code> numbers the vertices as the Q1 nodes of <code>BlockStructuredNodalDofMap</code> (orientation, transitive merging, conformity checks, page 4) and gives each its \((n+1)^d\) derivatives: patch DOF \(v(n+1)^d+q\) is global \(V(n+1)^d+q\), \(V\) the global vertex. Physical-axis derivatives need no sign or permutation between patches.</p>
+<p lang="fr"><strong>Blocs structurés, repère physique.</strong> <code>BlockStructuredHermiteDofMap</code> numérote les sommets comme les nœuds Q1 de <code>BlockStructuredNodalDofMap</code> (orientation, fusion transitive, contrôles de conformité, page 4) et donne à chacun ses \((n+1)^d\) dérivées : le DOF de patch \(v(n+1)^d+q\) est le DOF global \(V(n+1)^d+q\), \(V\) étant le sommet global. Les dérivées selon les axes physiques n'ont besoin ni de signe ni de permutation entre patchs.</p>
+<p lang="en"><strong>Product.</strong> <code>hermite_bezier_tensor_space(mesh_a, mesh_b, n)</code> is the same space as the HB basis on the product mesh, written as a <code>TensorBasis</code> of two HB factors glued by <code>GluedTensorDofMap</code> (global DOF \(g_aN_b+g_b\), data \(\partial^{(q_a,q_b)}g\), page 4). Same discrete solution as the plain space to 1e-14 (NOTES); it is kept for products with a Fourier factor, the plain 3D space being sum-factorised over its three axes already.</p>
+<p lang="fr"><strong>Produit.</strong> <code>hermite_bezier_tensor_space(mesh_a, mesh_b, n)</code> est le même espace que la base HB sur le maillage produit, écrit comme un <code>TensorBasis</code> de deux facteurs HB recollés par <code>GluedTensorDofMap</code> (DOF global \(g_aN_b+g_b\), donnée \(\partial^{(q_a,q_b)}g\), page 4). Il donne la même solution discrète que l'espace simple, à 1e-14 près (NOTES) ; il est conservé pour les produits avec un facteur de Fourier, l'espace 3D simple étant déjà factorisé en somme sur ses trois axes.</p>
+<p lang="en"><strong>Measured</strong> (NOTES): bicubic Poisson L2 errors 2.2e-3, 2.0e-4, 1.4e-5 on \(2^2/4^2/8^2\) (rates 3.47, 3.83), the same rates on the 2-patch rotated container; annulus sector in the parametric frame 5.0e-2, 3.7e-3, 2.4e-4 (rates 3.75, 3.93). The HB mass is ill conditioned through its derivative DOFs: condition about 2e3 after Jacobi scaling on a \(2\times2\) mesh, 5e7 raw.</p>
+<p lang="fr"><strong>Mesures</strong> (NOTES) : erreurs L2 de Poisson bicubique de 2,2e-3, 2,0e-4, 1,4e-5 sur \(2^2/4^2/8^2\) (taux de convergence 3,47 et 3,83), mêmes taux sur le conteneur à deux patchs tourné ; secteur d'anneau en repère paramétrique 5,0e-2, 3,7e-3, 2,4e-4 (taux 3,75 et 3,93). La masse HB est mal conditionnée à cause de ses DOFs de dérivée : conditionnement d'environ 2e3 après mise à l'échelle de Jacobi sur un maillage \(2\times2\), 5e7 brut.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">block numbering, physical frame</span><span lang="fr">numérotation par blocs, repère physique</span></td><td><code>BlockStructuredHermiteDofMap.build</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:1157</code></a></td></tr><tr><td><span lang="en">HB on a product mesh</span><span lang="fr">HB sur un maillage produit</span></td><td><code>hermite_bezier_tensor_space</code></td><td><a href="../hermite_bezier.py"><code>basis/hermite_bezier.py:1097</code></a></td></tr><tr><td><span lang="en">both factors glued</span><span lang="fr">les deux facteurs recollés</span></td><td><code>GluedTensorDofMap</code></td><td><a href="../tensor_dof_map.py"><code>basis/tensor_dof_map.py:235</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/basis/doc_math</code>; the function names are the stable reference.<br>
+Sources: <a href="../hermite_bezier.py">hermite_bezier.py</a>, <a href="../tensor_dof_map.py">tensor_dof_map.py</a>; gluing of parametric patches on pages <a href="05_extraction.html">5</a> and <a href="06_continuity.html">6</a>; design notes in <a href="../NOTES.md">basis/NOTES.md</a> ("Hermite-Bezier C^n elements"); plan in <code>notes/gk_multipatch_plan.md</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/basis/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../hermite_bezier.py">hermite_bezier.py</a>, <a href="../tensor_dof_map.py">tensor_dof_map.py</a> ; recollement des patchs paramétriques dans les pages <a href="05_extraction.html">5</a> et <a href="06_continuity.html">6</a> ; notes de conception dans <a href="../NOTES.md">basis/NOTES.md</a> ("Hermite-Bezier C^n elements") ; plan dans <code>notes/gk_multipatch_plan.md</code>.</span>
+</footer>
+</div>
+</html>

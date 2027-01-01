@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Ondes et champs vectoriels">
+<title>Waves and vector fields</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · physical_models · mathematical documentation</span><span lang="fr">scimba · jax · physical_models · documentation mathématique</span></div>
+<h1 lang="en" class="site">Helmholtz, Maxwell, curl-curl and grad-div</h1>
+<h1 lang="fr" class="site">Helmholtz, Maxwell, rotationnel-rotationnel et gradient-divergence</h1>
+<p lang="en">The time-harmonic forms: the complex Helmholtz form in real form, with an optional perfectly matched layer and the shifted operator of the shifted-Laplacian preconditioner; the 2D transverse electric Maxwell form on a Nédélec space and its impedance condition; the coercive H(curl) and H(div) model problems; and the strong Helmholtz residuals of the residual methods.</p>
+<p lang="fr">Les formes harmoniques en temps : la forme de Helmholtz complexe sous forme réelle, avec une couche parfaitement adaptée (PML) optionnelle et l'opérateur décalé du préconditionneur à laplacien décalé ; la forme de Maxwell transverse électrique 2D sur un espace de Nédélec et sa condition d'impédance ; les problèmes modèles coercifs H(rot) et H(div) ; et les résidus forts de Helmholtz des méthodes à résidu.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_framework.html"><span lang="en">1 · Models, residuals, weak forms</span><span lang="fr">1 · Modèles, résidus, formes faibles</span></a>
+<a class="tab" href="02_boundary_conditions.html"><span lang="en">2 · Boundary conditions</span><span lang="fr">2 · Conditions aux limites</span></a>
+<a class="tab" href="03_elliptic.html"><span lang="en">3 · Elliptic problems</span><span lang="fr">3 · Problèmes elliptiques</span></a>
+<a class="tab" href="04_elasticity_stokes.html"><span lang="en">4 · Elasticity, Stokes, Navier-Stokes</span><span lang="fr">4 · Élasticité, Stokes, Navier-Stokes</span></a>
+<a class="tab on" href="05_waves.html" aria-current="page"><span lang="en">5 · Waves and vector fields</span><span lang="fr">5 · Ondes et champs vectoriels</span></a>
+<a class="tab" href="06_time_conservative.html"><span lang="en">6 · Time-dependent and conservative PDEs</span><span lang="fr">6 · EDP dépendant du temps et conservatives</span></a>
+<a class="tab" href="07_ode_data.html"><span lang="en">7 · ODE, data and fitting</span><span lang="fr">7 · EDO, données et ajustement</span></a>
+<a class="tab" href="08_post_processing.html"><span lang="en">8 · Post-processing as a representation</span><span lang="fr">8 · Le post-traitement comme représentation</span></a>
+</nav>
+<section id="complex">
+<div class="path">classical_weakform/helmholtz_weak_form.py</div>
+<h1 lang="en">1. Complex fields in real form</h1>
+<h1 lang="fr">1. Champs complexes sous forme réelle</h1>
+<p lang="en">A complex unknown is stored as two real components, \(u = (u_\text{Re}, u_\text{Im})\), on a space with two components (Helmholtz) or two fields (Maxwell). A form returns two rows, the real and the imaginary part of the complex integrand, each tested by the real test function of its component. This is the complex-symmetric bilinear convention: no conjugate is taken on the test function.</p>
+<p lang="fr">Une inconnue complexe est stockée comme deux composantes réelles, \(u = (u_\text{Re}, u_\text{Im})\), sur un espace à deux composantes (Helmholtz) ou à deux champs (Maxwell). Une forme renvoie deux lignes, la partie réelle et la partie imaginaire de l'intégrande complexe, chacune testée par la fonction test réelle de sa composante. C'est la convention bilinéaire complexe-symétrique : aucun conjugué n'est pris sur la fonction test.</p>
+<p lang="en">Multiplication by a complex coefficient \(\alpha_\text{Re}+i\alpha_\text{Im}\) uses</p>
+<p lang="fr">La multiplication par un coefficient complexe \(\alpha_\text{Re}+i\alpha_\text{Im}\) utilise</p>
+<div class="math">\[ (\alpha_\text{Re}+i\alpha_\text{Im})(u_\text{Re}+iu_\text{Im}) = \alpha_\text{Re}\,(u_\text{Re},u_\text{Im}) + \alpha_\text{Im}\,(-u_\text{Im},u_\text{Re}), \]</div>
+<p lang="en">written in vector algebra as <code>re * u + im * (u.roll(1) * (-1, 1))</code>: one evaluation of \(u\), no split into components. The coefficients are floats or scalar <code>ParamFunction</code>s; the factor \((-1,1)\) is a tuple of numbers so that the product also compiles under torch.</p>
+<p lang="fr">écrite en algèbre vectorielle <code>re * u + im * (u.roll(1) * (-1, 1))</code> : une seule évaluation de \(u\), sans découpage en composantes. Les coefficients sont des flottants ou des <code>ParamFunction</code> scalaires ; le facteur \((-1,1)\) est un tuple de nombres afin que le produit se compile aussi sous torch.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">(re + i im) u on the real form</span><span lang="fr">(re + i im) u sur la forme réelle</span></td><td><code>complex_product</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:34</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="helmholtz">
+<div class="path">classical_weakform/helmholtz_weak_form.py</div>
+<h1 lang="en">2. Helmholtz</h1>
+<h1 lang="fr">2. Helmholtz</h1>
+<p lang="en"><code>HelmholtzWeakForm(dim, kappa, f, kappa_im, pml)</code> is the weak form of</p>
+<p lang="fr"><code>HelmholtzWeakForm(dim, kappa, f, kappa_im, pml)</code> est la forme faible de</p>
+<div class="math">\[ \Delta u + (\kappa + i\kappa_\text{im})\,u = f, \qquad \kappa = k^2, \]</div>
+<p lang="en">after one integration by parts:</p>
+<p lang="fr">après une intégration par parties :</p>
+<div class="math">\[ a(u,v) = -\nabla u\cdot\nabla v + (\kappa+i\kappa_\text{im})\,u\,v, \qquad l(v) = f\,v . \]</div>
+<p lang="en">The code computes the two gradient products at once from the Jacobians, \(\big((\nabla u_\text{Re}\cdot\nabla v_\text{Re}),\ (\nabla u_\text{Im}\cdot\nabla v_\text{Im})\big) = (J_u\odot J_v)\,\mathbf{1}\), and the reaction with <code>complex_product</code>. \(\kappa\) and \(\kappa_\text{im}\) are floats or callables \(x\mapsto\) float (a heterogeneous medium, \(\kappa(x)=k(x)^2\)); the source is \(x\mapsto(f_\text{Re},f_\text{Im})\), zero by default (a module-level function, so that two forms built alike compare equal). The boundary terms belong to the conditions: <code>Sommerfeld</code> and <code>ComplexRobin</code> (page 2), and in DG the interior faces use <code>HelmholtzSIPGFlux</code>.</p>
+<p lang="fr">Le code calcule les deux produits de gradients d'un coup à partir des jacobiens, \(\big((\nabla u_\text{Re}\cdot\nabla v_\text{Re}),\ (\nabla u_\text{Im}\cdot\nabla v_\text{Im})\big) = (J_u\odot J_v)\,\mathbf{1}\), et la réaction avec <code>complex_product</code>. \(\kappa\) et \(\kappa_\text{im}\) sont des flottants ou des fonctions \(x\mapsto\) flottant (un milieu hétérogène, \(\kappa(x)=k(x)^2\)) ; la source est \(x\mapsto(f_\text{Re},f_\text{Im})\), nulle par défaut (une fonction de niveau module, de sorte que deux formes construites à l'identique sont égales). Les termes de bord relèvent des conditions : <code>Sommerfeld</code> et <code>ComplexRobin</code> (page 2), et en DG les faces intérieures utilisent <code>HelmholtzSIPGFlux</code>.</p>
+<p lang="en"><strong>Shifted operator.</strong> A non-zero \(\kappa_\text{im}\) gives the damped operator \(-\Delta-(k^2+i\varepsilon)\) that the shifted-Laplacian preconditioner inverts. The notes record \(\varepsilon=2k\), an additive \(O(k)\) shift, as the value measured to converge where the classical \(\beta k^2\) shift stalls.</p>
+<p lang="fr"><strong>Opérateur décalé.</strong> Un \(\kappa_\text{im}\) non nul donne l'opérateur amorti \(-\Delta-(k^2+i\varepsilon)\) qu'inverse le préconditionneur à laplacien décalé. Les notes consignent \(\varepsilon=2k\), un décalage additif en \(O(k)\), comme la valeur mesurée pour converger là où le décalage classique en \(\beta k^2\) stagne.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">real and imaginary rows</span><span lang="fr">lignes réelle et imaginaire</span></td><td><code>HelmholtzWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:220</code></a></td></tr><tr><td><span lang="en">complex source</span><span lang="fr">source complexe</span></td><td><code>HelmholtzWeakForm.linear_form</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:259</code></a></td></tr><tr><td><span lang="en">float or callable coefficient</span><span lang="fr">coefficient flottant ou fonction</span></td><td><code>HelmholtzWeakForm._coefficient</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:210</code></a></td></tr><tr><td><span lang="en">DG interior faces</span><span lang="fr">faces intérieures DG</span></td><td><code>HelmholtzSIPGFlux</code></td><td><a href="../../linear_approximation/galerkin/dg/flux.py"><code>scimba_jax/linear_approximation/galerkin/dg/flux.py:272</code></a></td></tr><tr><td><span lang="en">the preconditioner that uses the shift</span><span lang="fr">le préconditionneur qui utilise le décalage</span></td><td><code>shifted_laplacian_solver</code></td><td><a href="../../linear_approximation/solvers/helmholtz.py"><code>scimba_jax/linear_approximation/solvers/helmholtz.py:148</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="pml">
+<div class="path">classical_weakform/helmholtz_weak_form.py</div>
+<h1 lang="en">3. Perfectly matched layer</h1>
+<h1 lang="fr">3. Couche parfaitement adaptée</h1>
+<p lang="en">Outside the box \([x_\text{min},x_\text{max}]\times[y_\text{min},y_\text{max}]\) each coordinate is continued to complex values (Bérenger 1994), \(d\tilde x_j/dx_j = s_j = 1 + i\sigma_j/k_0\), with a polynomial profile in the depth \(\xi\) into the layer of thickness \(\delta\):</p>
+<p lang="fr">À l'extérieur de la boîte \([x_\text{min},x_\text{max}]\times[y_\text{min},y_\text{max}]\), chaque coordonnée est prolongée à des valeurs complexes (Bérenger 1994), \(d\tilde x_j/dx_j = s_j = 1 + i\sigma_j/k_0\), avec un profil polynomial en la profondeur \(\xi\) dans la couche d'épaisseur \(\delta\) :</p>
+<div class="math">\[ \sigma_j(\xi) = \sigma_\text{max}\Big(\frac{\xi}{\delta}\Big)^{p}, \qquad \sigma_\text{max} = -\frac{(p+1)\ln R_0}{2\delta}, \]</div>
+<p lang="en">chosen so that a wave crossing the layer twice is damped to the reflection \(R_0\); dividing by \(k_0\) makes the damping independent of the frequency. With \(a=\sigma_1/k_0\), \(b=\sigma_2/k_0\), the equation in the stretched coordinates multiplied by \(J=s_1s_2\) is</p>
+<p lang="fr">choisi de sorte qu'une onde traversant deux fois la couche soit amortie jusqu'à la réflexion \(R_0\) ; la division par \(k_0\) rend l'amortissement indépendant de la fréquence. Avec \(a=\sigma_1/k_0\), \(b=\sigma_2/k_0\), l'équation en coordonnées étirées multipliée par \(J=s_1s_2\) est</p>
+<div class="math">\[ \nabla\cdot(\Lambda\nabla u) + (\kappa+i\kappa_\text{im})\,J\,u = J\,f, \qquad \Lambda = \mathrm{diag}\Big(\frac{s_2}{s_1},\frac{s_1}{s_2}\Big), \]</div>
+<div class="math">\[ \mathrm{Re}\,\Lambda = \mathrm{diag}\Big(\frac{1+ab}{1+a^2},\ \frac{1+ab}{1+b^2}\Big),\quad \mathrm{Im}\,\Lambda = \mathrm{diag}\Big(\frac{b-a}{1+a^2},\ \frac{a-b}{1+b^2}\Big),\quad J = (1-ab) + i\,(a+b). \]</div>
+<p lang="en">In the box \(s_j=1\), \(\Lambda=\bI\), \(J=1\). The form then computes \(-\,(\Lambda\nabla u)\cdot\nabla v\) row by row, with \(i\,\nabla u\) taken as the rows \((-\nabla u_\text{Im},\nabla u_\text{Re})\), and multiplies the reaction and the source by \(J\) with <code>complex_product</code>. \(\Lambda\) is exposed as the fields <code>diffusion</code> and <code>diffusion_im</code>, the tensor the DG flux reads. \(k_0\) is a leaf, so a batch of frequencies shares one structure; the layer is written in 2D only.</p>
+<p lang="fr">Dans la boîte, \(s_j=1\), \(\Lambda=\bI\), \(J=1\). La forme calcule alors \(-\,(\Lambda\nabla u)\cdot\nabla v\) ligne par ligne, avec \(i\,\nabla u\) pris comme les lignes \((-\nabla u_\text{Im},\nabla u_\text{Re})\), et multiplie la réaction et la source par \(J\) avec <code>complex_product</code>. \(\Lambda\) est exposé comme les champs <code>diffusion</code> et <code>diffusion_im</code>, le tenseur que lit le flux DG. \(k_0\) est une feuille, de sorte qu'un lot de fréquences partage une seule structure ; la couche n'est écrite qu'en 2D.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">profile, sigma_max and the damping a, b</span><span lang="fr">profil, sigma_max et les amortissements a, b</span></td><td><code>PerfectlyMatchedLayer._damping</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:86</code></a></td></tr><tr><td><span lang="en">real and imaginary parts of Lambda</span><span lang="fr">parties réelle et imaginaire de Lambda</span></td><td><code>PerfectlyMatchedLayer.diffusion / PerfectlyMatchedLayer.diffusion_im</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:96, 110</code></a></td></tr><tr><td>J = s1 s2</td><td><code>PerfectlyMatchedLayer.jacobian</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:124</code></a></td></tr><tr><td><span lang="en">one layer coefficient as a field</span><span lang="fr">un coefficient de couche comme champ</span></td><td><code>_PMLField</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:137</code></a></td></tr><tr><td><span lang="en">the layer inside the form</span><span lang="fr">la couche à l'intérieur de la forme</span></td><td><code>HelmholtzWeakForm._complex_jacobian / HelmholtzWeakForm._matrix</code></td><td><a href="../classical_weakform/helmholtz_weak_form.py"><code>physical_models/classical_weakform/helmholtz_weak_form.py:201, 193</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="helmholtz-strong">
+<div class="path">elliptic_pde/helmholtz.py</div>
+<h1 lang="en">4. Strong Helmholtz residuals</h1>
+<h1 lang="fr">4. Résidus forts de Helmholtz</h1>
+<p lang="en">The residual methods solve \(\Delta u + k^2u = f\) with \(k^2 = k^2_\text{Re}+ik^2_\text{Im}\), the convention of the weak form (\(\kappa=k^2\)):</p>
+<p lang="fr">Les méthodes à résidu résolvent \(\Delta u + k^2u = f\) avec \(k^2 = k^2_\text{Re}+ik^2_\text{Im}\), la convention de la forme faible (\(\kappa=k^2\)) :</p>
+<div class="math">\[ \mathcal R(u) = \big(\Delta u_\text{Re} + k^2_\text{Re}u_\text{Re} - k^2_\text{Im}u_\text{Im},\ \ \Delta u_\text{Im} + k^2_\text{Im}u_\text{Re} + k^2_\text{Re}u_\text{Im}\big). \]</div>
+<p lang="en">The boundary residuals are Dirichlet \((u_\text{Re},u_\text{Im})\), Neumann \((\partial_nu_\text{Re},\partial_nu_\text{Im})\) and Robin \(\alpha\,\partial_nu+\beta u\) with complex \(\alpha\), \(\beta\) (Sommerfeld: \(\alpha=1\), \(\beta=-ik\)). <code>mode="two"</code> takes two scalar networks, <code>mode="single"</code> one network with two outputs.</p>
+<p lang="fr">Les résidus de bord sont Dirichlet \((u_\text{Re},u_\text{Im})\), Neumann \((\partial_nu_\text{Re},\partial_nu_\text{Im})\) et Robin \(\alpha\,\partial_nu+\beta u\) avec \(\alpha\), \(\beta\) complexes (Sommerfeld : \(\alpha=1\), \(\beta=-ik\)). <code>mode="two"</code> prend deux réseaux scalaires, <code>mode="single"</code> un réseau à deux sorties.</p>
+<div lang="en" class="warn">Fixed (2026-10-31, user decision). The two sides used opposite signs: the weak form is written for \(\Delta u+\kappa u=f\), the residuals were written for \(-\Delta u-k^2u=f\), so the same physical source was \(f\) in one and \(-f\) in the other. One convention now, the weak form's: \(\Delta u+k^2u=f\) everywhere (<code>test_helmholtz_one_convention.py</code>: the PINN residual of a manufactured solution equals the \(f\) with which CG-FEM recovers it).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, décision de l'utilisateur). Les deux côtés utilisaient des signes opposés : la forme faible est écrite pour \(\Delta u+\kappa u=f\), les résidus l'étaient pour \(-\Delta u-k^2u=f\), de sorte que la même source physique valait \(f\) d'un côté et \(-f\) de l'autre. Une seule convention désormais, celle de la forme faible : \(\Delta u+k^2u=f\) partout (<code>test_helmholtz_one_convention.py</code> : le résidu PINN d'une solution manufacturée est égal au \(f\) avec lequel les EF continus la retrouvent).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">interior residual, real and imaginary rows</span><span lang="fr">résidu intérieur, lignes réelle et imaginaire</span></td><td><code>_helmholtz_pde</code></td><td><a href="../elliptic_pde/helmholtz.py"><code>physical_models/elliptic_pde/helmholtz.py:31</code></a></td></tr><tr><td><span lang="en">complex Robin residual</span><span lang="fr">résidu de Robin complexe</span></td><td><code>_helmholtz_robin</code></td><td><a href="../elliptic_pde/helmholtz.py"><code>physical_models/elliptic_pde/helmholtz.py:58</code></a></td></tr><tr><td><span lang="en">interior residual class</span><span lang="fr">classe du résidu intérieur</span></td><td><code>HelmholtzInteriorResidual.construct_residual</code></td><td><a href="../elliptic_pde/helmholtz.py"><code>physical_models/elliptic_pde/helmholtz.py:119</code></a></td></tr><tr><td><span lang="en">the model and its boundary choice</span><span lang="fr">le modèle et son choix de bord</span></td><td><code>HelmholtzND</code></td><td><a href="../elliptic_pde/helmholtz.py"><code>physical_models/elliptic_pde/helmholtz.py:304</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="maxwell">
+<div class="path">classical_weakform/maxwell_weak_form.py</div>
+<h1 lang="en">5. Time-harmonic Maxwell, transverse electric</h1>
+<h1 lang="fr">5. Maxwell harmonique en temps, transverse électrique</h1>
+<p lang="en">With the time dependence \(e^{-i\omega t}\), the 2D TE field \(\bE=\bE_\text{Re}+i\bE_\text{Im}\) solves</p>
+<p lang="fr">Avec la dépendance en temps \(e^{-i\omega t}\), le champ TE 2D \(\bE=\bE_\text{Re}+i\bE_\text{Im}\) résout</p>
+<div class="math" lang="en">\[ \mathrm{curl}\big(\mu_r^{-1}\,\mathrm{curl}\,\bE\big) - k_0^2\,\varepsilon_r\,\bE = 0 \ \text{ in }\Omega, \qquad i k_0 Y\, \bn\times(\bE\times\bn) - \bn\times(\mu_r^{-1}\mathrm{curl}\,\bE) = \bH \ \text{ on }\partial\Omega, \]</div>
+<div class="math" lang="fr">\[ \mathrm{curl}\big(\mu_r^{-1}\,\mathrm{curl}\,\bE\big) - k_0^2\,\varepsilon_r\,\bE = 0 \ \text{ dans }\Omega, \qquad i k_0 Y\, \bn\times(\bE\times\bn) - \bn\times(\mu_r^{-1}\mathrm{curl}\,\bE) = \bH \ \text{ sur }\partial\Omega, \]</div>
+<p lang="en">with \(\mathrm{curl}\,\bE=\partial_xE_y-\partial_yE_x\) a scalar. \(\bE\) lives in one Nédélec space holding two fields; the form reads the trial function as the pair \((\bE_\text{Re},\bE_\text{Im})\), tests with one field \(\bw\) and returns two rows. <code>MaxwellWeakForm</code> is</p>
+<p lang="fr">avec \(\mathrm{curl}\,\bE=\partial_xE_y-\partial_yE_x\) un scalaire. \(\bE\) vit dans un espace de Nédélec contenant deux champs ; la forme lit la fonction d'essai comme la paire \((\bE_\text{Re},\bE_\text{Im})\), teste avec un champ \(\bw\) et renvoie deux lignes. <code>MaxwellWeakForm</code> est</p>
+<div class="math">\[ a(\bE,\bw) = (\mu_r^{-1}\mathrm{curl}\,\bE,\ \mathrm{curl}\,\bw) - k_0^2(1+is)\,(\varepsilon_r\bE,\bw), \]</div>
+<div class="math" lang="en">\[ \text{Re: } \mu_r^{-1}\mathrm{curl}\,\bE_\text{Re}\,\mathrm{curl}\,\bw - m\,\bE_\text{Re}\cdot\bw + m s\,\bE_\text{Im}\cdot\bw, \qquad \text{Im: } \mu_r^{-1}\mathrm{curl}\,\bE_\text{Im}\,\mathrm{curl}\,\bw - m\,\bE_\text{Im}\cdot\bw - m s\,\bE_\text{Re}\cdot\bw, \]</div>
+<div class="math" lang="fr">\[ \text{Re : } \mu_r^{-1}\mathrm{curl}\,\bE_\text{Re}\,\mathrm{curl}\,\bw - m\,\bE_\text{Re}\cdot\bw + m s\,\bE_\text{Im}\cdot\bw, \qquad \text{Im : } \mu_r^{-1}\mathrm{curl}\,\bE_\text{Im}\,\mathrm{curl}\,\bw - m\,\bE_\text{Im}\cdot\bw - m s\,\bE_\text{Re}\cdot\bw, \]</div>
+<p lang="en">\(m=k_0^2\varepsilon_r\), \(l=0\). \(s=0\) is the Maxwell operator, \(s>0\) the damped one of a shifted-Laplacian preconditioner. \(\varepsilon_r\), \(\mu_r\) are numbers or callables (a <code>ParametricField</code> for a differentiable or batched medium).</p>
+<p lang="fr">\(m=k_0^2\varepsilon_r\), \(l=0\). \(s=0\) est l'opérateur de Maxwell, \(s>0\) l'opérateur amorti d'un préconditionneur à laplacien décalé. \(\varepsilon_r\), \(\mu_r\) sont des nombres ou des fonctions (une <code>ParametricField</code> pour un milieu différentiable ou par lots).</p>
+<h3 lang="en">Impedance condition</h3>
+<h3 lang="fr">Condition d'impédance</h3>
+<p lang="en">In 2D, \(\int_\Omega \mathrm{curl}(c)\cdot\bw = \int_\Omega c\,\mathrm{curl}\,\bw + \int_{\partial\Omega}(\bn\times c)\cdot\bw\) with \(\bn\times c=(n_yc,\,-n_xc)\) for a scalar \(c\). Substituting \(\bn\times(\mu_r^{-1}\mathrm{curl}\,\bE) = ik_0Y\,\bE_t - \bH\), \(\bE_t=\bE-(\bE\cdot\bn)\bn\), the boundary term is</p>
+<p lang="fr">En 2D, \(\int_\Omega \mathrm{curl}(c)\cdot\bw = \int_\Omega c\,\mathrm{curl}\,\bw + \int_{\partial\Omega}(\bn\times c)\cdot\bw\) avec \(\bn\times c=(n_yc,\,-n_xc)\) pour un scalaire \(c\). En substituant \(\bn\times(\mu_r^{-1}\mathrm{curl}\,\bE) = ik_0Y\,\bE_t - \bH\), \(\bE_t=\bE-(\bE\cdot\bn)\bn\), le terme de bord est</p>
+<div class="math">\[ a_b(\bE,\bw) = ik_0Y\,(\bE_t,\bw_t) \;\Rightarrow\; \big(-k_0Y\,\bE_{\text{Im},t}\cdot\bw_t,\ \ k_0Y\,\bE_{\text{Re},t}\cdot\bw_t\big), \qquad l_b(\bw) = (\bH,\bw), \]</div>
+<p lang="en">which is what <code>MaxwellImpedance</code> returns. \(Y=-\sqrt{\varepsilon_r/\mu_r}\) (\(-1\) in vacuum, the default) makes it the first-order absorbing condition for \(e^{-i\omega t}\): an outgoing plane wave at normal incidence satisfies it with \(\bH=0\). With an incident field, \(\bH\) is that field's own left-hand side, \(\bH = ik_0Y\,\bE_{\text{inc},t} - \bn\times(\mu_r^{-1}\mathrm{curl}\,\bE_\text{inc})\), so the incident wave crosses the boundary and only the scattered part is absorbed. <code>PlaneWave</code> is \(\bE_\text{inc}=\mathbf p\,e^{ik_0\mathbf d\cdot x}\), \(\mathbf p=(-d_y,d_x)\), whose curl is \(ik_0e^{ik_0\mathbf d\cdot x}\); the curl of the incident field is taken by forward differentiation of its real and imaginary parts.</p>
+<p lang="fr">ce que renvoie <code>MaxwellImpedance</code>. \(Y=-\sqrt{\varepsilon_r/\mu_r}\) (\(-1\) dans le vide, valeur par défaut) en fait la condition absorbante du premier ordre pour \(e^{-i\omega t}\) : une onde plane sortante en incidence normale la satisfait avec \(\bH=0\). Avec un champ incident, \(\bH\) est le membre de gauche propre de ce champ, \(\bH = ik_0Y\,\bE_{\text{inc},t} - \bn\times(\mu_r^{-1}\mathrm{curl}\,\bE_\text{inc})\), de sorte que l'onde incidente traverse le bord et que seule la partie diffractée est absorbée. <code>PlaneWave</code> est \(\bE_\text{inc}=\mathbf p\,e^{ik_0\mathbf d\cdot x}\), \(\mathbf p=(-d_y,d_x)\), dont le rotationnel est \(ik_0e^{ik_0\mathbf d\cdot x}\) ; le rotationnel du champ incident est pris par différentiation directe de ses parties réelle et imaginaire.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">curl-curl minus shifted mass, Re and Im</span><span lang="fr">rotationnel-rotationnel moins masse décalée, Re et Im</span></td><td><code>MaxwellWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/maxwell_weak_form.py"><code>physical_models/classical_weakform/maxwell_weak_form.py:65</code></a></td></tr><tr><td><span lang="en">impedance term</span><span lang="fr">terme d'impédance</span></td><td><code>MaxwellImpedance.bilinear_form</code></td><td><a href="../classical_weakform/maxwell_weak_form.py"><code>physical_models/classical_weakform/maxwell_weak_form.py:192</code></a></td></tr><tr><td><span lang="en">data of the incident field</span><span lang="fr">données du champ incident</span></td><td><code>MaxwellImpedance.data / MaxwellImpedance.linear_form</code></td><td><a href="../classical_weakform/maxwell_weak_form.py"><code>physical_models/classical_weakform/maxwell_weak_form.py:176, 213</code></a></td></tr><tr><td><span lang="en">incident plane wave</span><span lang="fr">onde plane incidente</span></td><td><code>PlaneWave</code></td><td><a href="../classical_weakform/maxwell_weak_form.py"><code>physical_models/classical_weakform/maxwell_weak_form.py:109</code></a></td></tr><tr><td><span lang="en">2D curl of a complex field</span><span lang="fr">rotationnel 2D d'un champ complexe</span></td><td><code>_curl_2d</code></td><td><a href="../classical_weakform/maxwell_weak_form.py"><code>physical_models/classical_weakform/maxwell_weak_form.py:138</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="hcurl-hdiv">
+<div class="path">classical_weakform/hcurl_weak_form.py · classical_weakform/hdiv_weak_form.py</div>
+<h1 lang="en">6. Coercive H(curl) and H(div) problems</h1>
+<h1 lang="fr">6. Problèmes coercifs H(rot) et H(div)</h1>
+<p lang="en">Two model problems on vector-element spaces, both symmetric positive definite, used to test the Nédélec and Raviart-Thomas spaces and their solvers:</p>
+<p lang="fr">Deux problèmes modèles sur des espaces d'éléments vectoriels, tous deux symétriques définis positifs, utilisés pour tester les espaces de Nédélec et de Raviart-Thomas et leurs solveurs :</p>
+<div class="math" lang="en">\[ \text{H(curl):}\quad (\mathrm{curl}\,\bu,\mathrm{curl}\,\bv) + (\bu,\bv) = (\bf,\bv), \qquad \text{H(div):}\quad (\bu,\bv) + \gamma\,(\nabla\cdot\bu,\nabla\cdot\bv) = (\bf,\bv), \]</div>
+<div class="math" lang="fr">\[ \text{H(curl) :}\quad (\mathrm{curl}\,\bu,\mathrm{curl}\,\bv) + (\bu,\bv) = (\bf,\bv), \qquad \text{H(div) :}\quad (\bu,\bv) + \gamma\,(\nabla\cdot\bu,\nabla\cdot\bv) = (\bf,\bv), \]</div>
+<p lang="en">the weak forms of \(\mathrm{curl}\,\mathrm{curl}\,\bu+\bu=\bf\) and \(\bu-\gamma\nabla(\nabla\cdot\bu)=\bf\). The curl is a scalar in 2D (the product is a plain product) and a vector in 3D (a dot product). A large \(\gamma\) is the grad-div regime, where a point smoother fails and a smoother must see the kernel of the divergence. The H(div) form needs a <code>"field"</code> basis, the class that provides <code>divergence</code>. Each form returns one integrand: the DOFs of a vector element are scalar moments.</p>
+<p lang="fr">les formes faibles de \(\mathrm{curl}\,\mathrm{curl}\,\bu+\bu=\bf\) et de \(\bu-\gamma\nabla(\nabla\cdot\bu)=\bf\). Le rotationnel est un scalaire en 2D (le produit est un produit simple) et un vecteur en 3D (un produit scalaire). Un \(\gamma\) grand est le régime gradient-divergence, où un lisseur ponctuel échoue et où un lisseur doit voir le noyau de la divergence. La forme H(div) a besoin d'une base <code>"field"</code>, la classe qui fournit <code>divergence</code>. Chaque forme renvoie un seul intégrande : les DOFs d'un élément vectoriel sont des moments scalaires.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>(curl u, curl v) + (u, v)</td><td><code>HcurlWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/hcurl_weak_form.py"><code>physical_models/classical_weakform/hcurl_weak_form.py:25</code></a></td></tr><tr><td>(u, v) + gamma (div u, div v)</td><td><code>HdivWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/hdiv_weak_form.py"><code>physical_models/classical_weakform/hdiv_weak_form.py:30</code></a></td></tr><tr><td><span lang="en">curl and divergence of a field</span><span lang="fr">rotationnel et divergence d'un champ</span></td><td><code>ParamFieldFunction.curl / ParamFieldFunction.divergence</code></td><td><a href="../../nonlinear_approximation/model_class/funcparam_matrix.py"><code>scimba_jax/nonlinear_approximation/model_class/funcparam_matrix.py:807, 793</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code>; the function names are the stable reference.<br>
+Design notes: <a href="../classical_weakform/NOTES.md">classical_weakform/NOTES.md</a> (Helmholtz, PML), <a href="../NOTES.md">physical_models/NOTES.md</a> (complex Robin and Sommerfeld).</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Notes de conception : <a href="../classical_weakform/NOTES.md">classical_weakform/NOTES.md</a> (Helmholtz, PML), <a href="../NOTES.md">physical_models/NOTES.md</a> (Robin complexe et Sommerfeld).</span>
+</footer>
+</div>
+</html>

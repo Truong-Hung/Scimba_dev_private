@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Transferts brisés, vectoriels et par patchs">
+<title>Broken and patch transfers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · transfer · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · transfer · documentation mathématique</span></div>
+<h1 lang="en" class="site">Broken, vector-element and patch transfers</h1>
+<h1 lang="fr" class="site">Transferts brisés, par éléments vectoriels et par patchs</h1>
+<p lang="en">Transfers where the DOFs are owned by a cell (DG), are face moments with an orientation (Raviart-Thomas, Nédélec), or are distributed over the patches of a container or the spaces of a multi-space scheme. Each section gives \(\bP\), \(\bR\) and the cell-local form, as the code computes them.</p>
+<p lang="fr">Des transferts où les DOFs appartiennent à une cellule (DG), sont des moments de face munis d'une orientation (Raviart-Thomas, Nédélec), ou sont répartis sur les patchs d'un conteneur ou sur les espaces d'un schéma multi-espaces. Chaque section donne \(\bP\), \(\bR\) et la forme locale par cellule, telles que le code les calcule.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_transfer_contract.html"><span lang="en">1 · The transfer contract</span><span lang="fr">1 · Le contrat de transfert</span></a>
+<a class="tab" href="02_continuous_transfers.html"><span lang="en">2 · Nodal, spline, Hermite-Bezier</span><span lang="fr">2 · Nodal, spline, Hermite-Bezier</span></a>
+<a class="tab on" href="03_broken_vector_patch.html" aria-current="page"><span lang="en">3 · Broken, vector-element, patch</span><span lang="fr">3 · Brisé, éléments vectoriels, patchs</span></a>
+<a class="tab" href="04_hierarchy.html"><span lang="en">4 · Levels and hierarchies</span><span lang="fr">4 · Niveaux et hiérarchies</span></a>
+<a class="tab" href="05_row_matvec.html"><span lang="en">5 · Row-padded products</span><span lang="fr">5 · Produits à lignes remplies</span></a>
+</nav>
+<section id="cellwise">
+<div class="path">transfer/modal.py · CellwiseTransfer</div>
+<h1 lang="en">1. Broken nodal spaces</h1>
+<h1 lang="fr">1. Espaces nodaux brisés</h1>
+<p lang="en">A DG cell owns its DOFs, so no fine DOF is written twice and no multiplicity is needed. For a tensor nodal basis of degree \(p\) on both levels, the prolongation uses the child matrices \(\mathbf C_{\mathbf a}\) of the nested Lagrange transfer (page 2, section 2):</p>
+<p lang="fr">Une cellule DG possède ses DOFs : aucun DOF fin n'est écrit deux fois et aucune multiplicité n'est nécessaire. Pour une base nodale tensorielle de degré \(p\) sur les deux niveaux, la prolongation utilise les matrices enfants \(\mathbf C_{\mathbf a}\) du transfert de Lagrange emboîté (page 2, section 2) :</p>
+<div class="math">\[ \bu^h_{\,\text{child}(K,\mathbf a)}=\mathbf C_{\mathbf a}\,\bu^H_K , \]</div>
+<p lang="en">written by an <code>add</code> into zeros (the slots are disjoint; a plain linear scatter keeps the transpose exact). The coarse expansion is a polynomial of the same degree on the child, so reading it at the child's nodes is exact and equals the local L2 projection. <code>restrict_primal</code> is a gather: each coarse node lies at a node of exactly one child (<code>_injection_pairs</code>), and that child answers. The child table comes from <code>structured_children</code> on a Cartesian mesh (index arithmetic, slots in the \(2a+b\) / \(4a+2b+c\) order) or from <code>MeshHierarchy.children_of</code>.</p>
+<p lang="fr">écrite par un <code>add</code> dans des zéros (les emplacements sont disjoints ; un scatter linéaire simple garde la transposée exacte). Le développement grossier est un polynôme de même degré sur l'enfant, donc le lire aux nœuds de l'enfant est exact et égal à la projection L2 locale. <code>restrict_primal</code> est un gather : chaque nœud grossier se trouve en un nœud d'exactement un enfant (<code>_injection_pairs</code>), et cet enfant répond. La table des enfants provient de <code>structured_children</code> sur un maillage cartésien (arithmétique d'indices, emplacements dans l'ordre \(2a+b\) / \(4a+2b+c\)) ou de <code>MeshHierarchy.children_of</code>.</p>
+<p lang="en">The class refuses a basis whose count per cell is not \((p+1)^d\); the dispatcher (page 1, section 5) sends every non-nodal basis to the L2 transfer below.</p>
+<p lang="fr">La classe refuse une base dont le nombre par cellule n'est pas \((p+1)^d\) ; le répartiteur (page 1, section 5) envoie toute base non nodale vers le transfert L2 ci-dessous.</p>
+<div lang="en" class="warn">Fixed (2026-10-31, message). The <code>NotImplementedError</code> of <code>CellwiseTransfer.__init__</code> said that the local L2 projection "is not implemented yet"; it now points to <code>CellwiseL2Transfer</code>, which implements it in the same file.</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, message). Le <code>NotImplementedError</code> de <code>CellwiseTransfer.__init__</code> disait que la projection L2 locale « n'est pas encore implémentée » ; il renvoie désormais à <code>CellwiseL2Transfer</code>, qui l'implémente dans le même fichier.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>CellwiseTransfer</code></td><td><a href="../modal.py"><code>transfer/modal.py:24</code></a></td></tr><tr><td><span lang="en">\(\mathbf C_{\mathbf a}\bu_K\) into disjoint slots; gather</span><span lang="fr">\(\mathbf C_{\mathbf a}\bu_K\) dans des emplacements disjoints ; gather</span></td><td><code>CellwiseTransfer.prolong / restrict_primal</code></td><td><a href="../modal.py"><code>transfer/modal.py:78, 104</code></a></td></tr><tr><td>\(\bP_c\)</td><td><code>CellwiseTransfer.local_prolongation</code></td><td><a href="../modal.py"><code>transfer/modal.py:93</code></a></td></tr><tr><td><span lang="en">child tables of a Cartesian grid</span><span lang="fr">tables d'enfants d'une grille cartésienne</span></td><td><code>structured_children / structured_children_nd</code></td><td><a href="../modal.py"><code>transfer/modal.py:275, 129</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="cellwise-l2">
+<div class="path">transfer/modal.py · CellwiseL2Transfer</div>
+<h1 lang="en">2. Broken spaces of any basis: the local L2 projection</h1>
+<h1 lang="fr">2. Espaces brisés de base quelconque : la projection L2 locale</h1>
+<p lang="en">On a broken space the L2 projection is block diagonal, hence local. For a fine cell \(c\) inside coarse cell \(p(c)\), with the fine cell's quadrature \((x_q,w_q)\) and per component \(v\):</p>
+<p lang="fr">Sur un espace brisé, la projection L2 est bloc-diagonale, donc locale. Pour une cellule fine \(c\) à l'intérieur de la cellule grossière \(p(c)\), avec la quadrature \((x_q,w_q)\) de la cellule fine et par composante \(v\) :</p>
+<div class="math">\[ (\mathbf M_c)_{ij}=\int_{c}\varphi^h_{c,i}\varphi^h_{c,j},\qquad (\bB_c)_{ik}=\int_{c}\varphi^h_{c,i}\,\varphi^H_{p(c),k}\approx\sum_q w_q\,\varphi^h_{c,i}(x_q)\,\varphi^H_{p(c),k}(x_q), \]</div>
+<p lang="en">the coarse basis being evaluated on the parent at the child's own quadrature points (the child lies inside its parent, so nothing is located). Then</p>
+<p lang="fr">la base grossière étant évaluée sur le parent aux points de quadrature propres de l'enfant (l'enfant est dans son parent, rien n'est donc à localiser). Ensuite</p>
+<div class="math">\[ \bP:\ \bu^h_c=\mathbf M_c^{-1}\bB_c\,\bu^H_{p(c)},\qquad \bR:\ \bu^H_K=\mathbf M_K^{-1}\sum_{c:\,p(c)=K}\bB_c^T\,\bu^h_c . \]</div>
+<p lang="en">The prolongation is the local L2 projection of the coarse function on each child; the restriction is the L2 projection of the fine function on the coarse cell (the sum over children rebuilds \(\int_K\)). Nothing is assumed about the basis (no nodes, no degree; the two degrees may differ), so it applies to a learned basis, where the transfer must be rebuilt when the basis moves. It is exact when \(V_H\subset V_h\). The child table must cover every fine cell exactly once (checked).</p>
+<p lang="fr">La prolongation est la projection L2 locale de la fonction grossière sur chaque enfant ; la restriction est la projection L2 de la fonction fine sur la cellule grossière (la somme sur les enfants reconstruit \(\int_K\)). Rien n'est supposé sur la base (ni nœuds, ni degré ; les deux degrés peuvent différer), elle s'applique donc à une base apprise, où le transfert doit être reconstruit quand la base évolue. Elle est exacte lorsque \(V_H\subset V_h\). La table des enfants doit couvrir chaque cellule fine exactement une fois (vérifié).</p>
+<div lang="en" class="warn">Fixed (2026-10-31, docstring). The docstring of the inner <code>coupling_of</code> announced the shape (n_q, n_coarse_basis, n_fine_basis); it now gives what <code>einsum("q,qiv,qkv-&gt;vik")</code> returns, (out_dim, n_fine_basis, n_coarse_basis), which is what <code>prolong</code> reads.</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, docstring). La docstring de <code>coupling_of</code> interne annonçait la forme (n_q, n_coarse_basis, n_fine_basis) ; elle donne désormais ce que renvoie <code>einsum("q,qiv,qkv-&gt;vik")</code>, (out_dim, n_fine_basis, n_coarse_basis), ce que lit <code>prolong</code>.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class; \(\bB_c\), \(\mathbf M_c^{-1}\), \(\mathbf M_K^{-1}\) at construction</span><span lang="fr">la classe ; \(\bB_c\), \(\mathbf M_c^{-1}\), \(\mathbf M_K^{-1}\) à la construction</span></td><td><code>CellwiseL2Transfer</code></td><td><a href="../modal.py"><code>transfer/modal.py:158</code></a></td></tr><tr><td>\(\mathbf M_c^{-1}\bB_c\bu_{p(c)}\); \(\mathbf M_K^{-1}\sum\bB_c^T\bu_c\)</td><td><code>CellwiseL2Transfer.prolong / restrict_primal</code></td><td><a href="../modal.py"><code>transfer/modal.py:233, 255</code></a></td></tr><tr><td>\(\bP_c=\mathbf M_c^{-1}\bB_c\)</td><td><code>CellwiseL2Transfer.local_prolongation</code></td><td><a href="../modal.py"><code>transfer/modal.py:246</code></a></td></tr><tr><td><span lang="en">DG cell masses</span><span lang="fr">masses des cellules DG</span></td><td><code>VariablesDG._local_mass_matrices</code></td><td><a href="../../variables/variables_dg.py"><code>variables/variables_dg.py:261</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="vector">
+<div class="path">transfer/vector_element.py</div>
+<h1 lang="en">3. Raviart-Thomas and Nédélec spaces</h1>
+<h1 lang="fr">3. Espaces de Raviart-Thomas et de Nédélec</h1>
+<p lang="en">A vector-element DOF is a moment on a face or an edge (normal flux, tangential circulation) with a global orientation, read by the two neighbouring cells with opposite signs \(s=\pm1\). No coarse DOF is a fine DOF, and the stencil involves signs, so \(\bP\) is fitted on the real basis functions, signs included, and the fit residual checks the nesting \(V_H\subset V_h\) (NOTES: residual \(5.5\cdot10^{-15}\) for RT\(_0\), \(4.4\cdot10^{-15}\) for Nédélec\(_0\) on a 2:1 refinement).</p>
+<p lang="fr">Un DOF d'élément vectoriel est un moment sur une face ou une arête (flux normal, circulation tangentielle) muni d'une orientation globale, lu par les deux cellules voisines avec des signes opposés \(s=\pm1\). Aucun DOF grossier n'est un DOF fin et le stencil fait intervenir des signes, donc \(\bP\) est ajustée sur les vraies fonctions de base, signes compris, et le résidu de l'ajustement vérifie l'emboîtement \(V_H\subset V_h\) (NOTES : résidu \(5.5\cdot10^{-15}\) pour RT\(_0\), \(4.4\cdot10^{-15}\) pour Nédélec\(_0\) sur un raffinement 2:1).</p>
+<h2 lang="en">3.1 Dense fit (<code>VectorElementTransfer</code>)</h2>
+<h2 lang="fr">3.1 Ajustement dense (<code>VectorElementTransfer</code>)</h2>
+<p lang="en">Sample points \(y_m\) are drawn per fine cell (<code>sample_points_per_cell</code>), and every global basis function is evaluated there, component by component: \((\mathbf A_h)_{(m,\cdot),i}=\boldsymbol\psi^h_i(y_m)\), \((\mathbf A_H)_{(m,\cdot),j}=\boldsymbol\psi^H_j(y_m)\). Then</p>
+<p lang="fr">Des points d'échantillonnage \(y_m\) sont tirés par cellule fine (<code>sample_points_per_cell</code>), et chaque fonction de base globale y est évaluée, composante par composante : \((\mathbf A_h)_{(m,\cdot),i}=\boldsymbol\psi^h_i(y_m)\), \((\mathbf A_H)_{(m,\cdot),j}=\boldsymbol\psi^H_j(y_m)\). Ensuite</p>
+<div class="math">\[ \bP=\arg\min_{\bP}\|\mathbf A_h\bP-\mathbf A_H\|_F\ \ (\texttt{lstsq}),\qquad \max|\mathbf A_h\bP-\mathbf A_H|\le10^{-9}\max(\max|\mathbf A_H|,1),\qquad \bR=\bP^{+}. \]</div>
+<p lang="en">\(\bP\) is dense, \(n_h\times n_H\): the fallback and the oracle of the local version. <code>local_prolongation</code> cuts it into blocks (fine cell rows, parent columns) and checks that nothing is left outside the parent's columns.</p>
+<p lang="fr">\(\bP\) est dense, \(n_h\times n_H\) : c'est le recours et l'oracle de la version locale. <code>local_prolongation</code> la découpe en blocs (lignes de la cellule fine, colonnes du parent) et vérifie que rien ne reste en dehors des colonnes du parent.</p>
+<h2 lang="en">3.2 Per-cell fit (<code>NestedVectorElementTransfer</code>)</h2>
+<h2 lang="fr">3.2 Ajustement par cellule (<code>NestedVectorElementTransfer</code>)</h2>
+<p lang="en">On a nested hierarchy (or a Cartesian grid with the arithmetic child table), child \(c\) in slot \(\mathbf a\) (bits of the slot, first axis slowest) maps the unit point \(y\) to the parent's unit point \((\mathbf a+y)/2\). On a grid of unit points per fine cell (by default twice overdetermined):</p>
+<p lang="fr">Sur une hiérarchie emboîtée (ou une grille cartésienne avec la table arithmétique des enfants), l'enfant \(c\) à l'emplacement \(\mathbf a\) (bits de l'emplacement, premier axe le plus lent) envoie le point unité \(y\) sur le point unité \((\mathbf a+y)/2\) du parent. Sur une grille de points unité par cellule fine (par défaut deux fois surdéterminée) :</p>
+<div class="math">\[ \mathbf A_c=\big[s_{c,i}\,\boldsymbol\psi_{c,i}(y_m)\big],\quad \mathbf A_{p(c)}=\big[s_{p,k}\,\boldsymbol\psi_{p,k}\big(\tfrac{\mathbf a+y_m}{2}\big)\big],\qquad \bP_c=\mathbf A_c^{+}\mathbf A_{p(c)} . \]</div>
+<p lang="en">With the signs in both matrices, \(\bP_c\) maps the parent's global DOFs to the child's global DOFs. Three checks: the physical points of the child and of their images in the parent coincide (\(\le10^{-8}\)); the relative fit residual is below <code>tol</code> (\(10^{-9}\)); the sampling determines the fine basis (\(\sigma_{\min}/\sigma_{\max}(\mathbf A_c)\ge10^{-10}\)). Then</p>
+<p lang="fr">Avec les signes dans les deux matrices, \(\bP_c\) envoie les DOFs globaux du parent sur les DOFs globaux de l'enfant. Trois vérifications : les points physiques de l'enfant et de leurs images dans le parent coïncident (\(\le10^{-8}\)) ; le résidu relatif de l'ajustement est inférieur à <code>tol</code> (\(10^{-9}\)) ; l'échantillonnage détermine la base fine (\(\sigma_{\min}/\sigma_{\max}(\mathbf A_c)\ge10^{-10}\)). Ensuite</p>
+<div class="math">\[ (\bP\bu_H)_i=\frac1{m^h_i}\sum_{c\ni i}\big(\bP_c\,\bu_{H,p(c)}\big)_i,\qquad (\bR\bu_h)_k=\frac1{m^H_k}\sum_{c:\,p(c)\ni k}\big(\bP_c^{+}\,\bu_{h,c}\big)_k , \]</div>
+<p lang="en">with \(m^h_i\) the number of fine cells holding fine DOF \(i\) and \(m^H_k\) the number of fine cells whose parent holds coarse DOF \(k\). \(\bP_c\) is square and invertible, so each child reads its parent's DOFs back exactly and the average is exact on coarse fields.</p>
+<p lang="fr">avec \(m^h_i\) le nombre de cellules fines portant le DOF fin \(i\) et \(m^H_k\) le nombre de cellules fines dont le parent porte le DOF grossier \(k\). \(\bP_c\) est carrée et inversible, donc chaque enfant relit exactement les DOFs de son parent et la moyenne est exacte sur les champs grossiers.</p>
+<h2 lang="en">3.3 Reference frame (the default) and degree steps</h2>
+<h2 lang="fr">3.3 Repère de référence (par défaut) et pas de degré</h2>
+<p lang="en">The physical fit of 3.2 needs the child's cell map to be its parent's restricted, \(F_c=F_p\circ F_{\mathbf a}\) with \(F_{\mathbf a}(y)=(\mathbf a+y)/r\). A cell list that samples a curved geometry at each level is nested in reference space only (JET: the points of a child and their images in the parent \(2.8\cdot10^{-5}\) apart), and the fit refuses it. The three Piola maps compose, \(\mathcal P_{J_1J_2}=\mathcal P_{J_1}\circ\mathcal P_{J_2}\) (contravariant \(\hat v\mapsto J\hat v/|\det J|\), covariant \(\hat v\mapsto J^{-T}\hat v\), density \(\hat q\mapsto\hat q/|\det J|\)). If \(F_c=F_p\circ F_{\mathbf a}\), the parent's shape function \(\mathcal P_{J_p}\hat\psi_k\) read in the child is \(\mathcal P_{J_c}\big(\mathcal P_{J_{\mathbf a}^{-1}}\hat\psi_k\circ F_{\mathbf a}\big)\), \(J_{\mathbf a}^{-1}=r\,I\). Both sides then carry the same \(\mathcal P_{J_c}\), so</p>
+<p lang="fr">L'ajustement physique de 3.2 demande que la carte de l'enfant soit celle du parent restreinte, \(F_c=F_p\circ F_{\mathbf a}\) avec \(F_{\mathbf a}(y)=(\mathbf a+y)/r\). Une liste de mailles qui échantillonne une géométrie courbe à chaque niveau n'est emboîtée qu'en espace de référence (JET : les points d'un enfant et leurs images dans le parent à \(2.8\cdot10^{-5}\)), et l'ajustement la refuse. Les trois applications de Piola se composent, \(\mathcal P_{J_1J_2}=\mathcal P_{J_1}\circ\mathcal P_{J_2}\) (contravariante \(\hat v\mapsto J\hat v/|\det J|\), covariante \(\hat v\mapsto J^{-T}\hat v\), densité \(\hat q\mapsto\hat q/|\det J|\)). Si \(F_c=F_p\circ F_{\mathbf a}\), la fonction de forme du parent \(\mathcal P_{J_p}\hat\psi_k\) lue dans l'enfant vaut \(\mathcal P_{J_c}\big(\mathcal P_{J_{\mathbf a}^{-1}}\hat\psi_k\circ F_{\mathbf a}\big)\), \(J_{\mathbf a}^{-1}=r\,I\). Les deux côtés portent alors le même \(\mathcal P_{J_c}\), donc</p>
+<div class="math">\[ \bP_c=\mathbf S_c\,\mathbf L_{\mathbf a}\,\mathbf S_{p(c)},\qquad \mathbf L_{\mathbf a}=\hat{\mathbf A}^{+}\,\big[\mathcal P_{rI}\hat\psi_k\big(\tfrac{\mathbf a+y_m}{r}\big)\big],\qquad \hat{\mathbf A}=\big[\hat\psi_i(y_m)\big], \]</div>
+<p lang="en">with \(\mathbf S\) the diagonal sign matrices: one matrix per slot for every cell, computed by the basis's own logical evaluator on a stand-in cell of Jacobian \(I\) and \(rI\), whatever the Piola map. On a nested geometry it is the physical fit (test: \(10^{-11}\), RT, Nédélec and the density DQ, \(k=0,1\), curved \(Q_2\) cells); on a reference-nested one it is the transfer of <code>NestedTransfer</code> for vector fields. With \(r=1\) (a table \((n,1)\)) it is the inclusion of degree \(k\) in degree \(k'>k\) on the same cells: a p-multigrid step, for a mesh that has no coarser level.</p>
+<p lang="fr">avec \(\mathbf S\) les matrices diagonales de signes : une matrice par emplacement pour toutes les cellules, calculée par l'évaluateur logique de la base elle-même sur une cellule de substitution de jacobien \(I\) et \(rI\), quelle que soit l'application de Piola. Sur une géométrie emboîtée c'est l'ajustement physique (test : \(10^{-11}\), RT, Nédélec et le DQ en densité, \(k=0,1\), cellules \(Q_2\) courbes) ; sur une géométrie emboîtée en référence c'est le transfert de <code>NestedTransfer</code> pour des champs vectoriels. Avec \(r=1\) (une table \((n,1)\)) c'est l'inclusion du degré \(k\) dans le degré \(k'>k\) sur les mêmes cellules : un pas de p-multigrille, pour un maillage qui n'a pas de niveau plus grossier.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">dense least-squares \(\bP\), with its residual check</span><span lang="fr">\(\bP\) dense aux moindres carrés, avec sa vérification du résidu</span></td><td><code>vector_element_prolongation</code></td><td><a href="../vector_element.py"><code>transfer/vector_element.py:30</code></a></td></tr><tr><td><span lang="en">every global basis function at the sample points</span><span lang="fr">chaque fonction de base globale aux points d'échantillonnage</span></td><td><code>_vector_columns</code></td><td><a href="../../basis/derham.py"><code>linear_approximation/basis/derham.py:52</code></a></td></tr><tr><td><span lang="en">the dense class; \(\bP\), \(\bP^+\), blocks</span><span lang="fr">la classe dense ; \(\bP\), \(\bP^+\), blocs</span></td><td><code>VectorElementTransfer.prolong / restrict_primal / local_prolongation</code></td><td><a href="../vector_element.py"><code>transfer/vector_element.py:100, 155, 113</code></a></td></tr><tr><td><span lang="en">signed basis values of one cell</span><span lang="fr">valeurs signées des fonctions de base d'une cellule</span></td><td><code>_signed_values</code></td><td><a href="../vector_element.py"><code>transfer/vector_element.py:169</code></a></td></tr><tr><td><span lang="en">\(\bP_c\), \(\bP_c^+\), residual, gap, rank per fine cell</span><span lang="fr">\(\bP_c\), \(\bP_c^+\), résidu, écart, rang par cellule fine</span></td><td><code>_cell_relations</code></td><td><a href="../vector_element.py"><code>transfer/vector_element.py:181</code></a></td></tr><tr><td><span lang="en">the per-cell class</span><span lang="fr">la classe par cellule</span></td><td><code>NestedVectorElementTransfer</code></td><td><a href="../vector_element.py"><code>transfer/vector_element.py:318</code></a></td></tr><tr><td><span lang="en">averaged scatters; \(\bP_c\)</span><span lang="fr">scatters moyennés ; \(\bP_c\)</span></td><td><code>NestedVectorElementTransfer.prolong / restrict_primal / local_prolongation</code></td><td><a href="../vector_element.py"><code>transfer/vector_element.py:515, 526, 537</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="block-diagonal">
+<div class="path">transfer/patch.py · BlockDiagonalTransfer</div>
+<h1 lang="en">4. Block-diagonal transfers: weak patches and multi-space schemes</h1>
+<h1 lang="fr">4. Transferts bloc-diagonaux : patchs faibles et schémas multi-espaces</h1>
+<p lang="en">When every block owns its DOFs, the DOF vector is a concatenation and the transfer is block diagonal:</p>
+<p lang="fr">Lorsque chaque bloc possède ses DOFs, le vecteur de DOFs est une concaténation et le transfert est bloc-diagonal :</p>
+<div class="math">\[ \bP=\operatorname{diag}(\bP_1,\dots,\bP_B),\qquad \bR=\operatorname{diag}(\bR_1,\dots,\bR_B), \]</div>
+<p lang="en">on flat vectors cut into blocks of known sizes and shapes. Two situations share this mechanism: the patches of a container glued weakly (Nitsche or interior-penalty), where no DOF sits on an interface; and the spaces of a multi-space scheme (velocity and pressure), which never share a DOF. Each block gets the transfer it would get alone (page 1, section 5), so patches or spaces with different meshes and degrees carry different transfers. <code>local_prolongation</code> returns one \((\bP_c,p)\) per block; for a multi-space scheme the \((\text{equation},\text{space})\) block is sandwiched with the equation's space on the left and the read space on the right.</p>
+<p lang="fr">sur des vecteurs aplatis découpés en blocs de tailles et formes connues. Deux situations partagent ce mécanisme : les patchs d'un conteneur collés faiblement (Nitsche ou pénalité intérieure), où aucun DOF ne se trouve sur une interface ; et les espaces d'un schéma multi-espaces (vitesse et pression), qui ne partagent jamais de DOF. Chaque bloc reçoit le transfert qu'il aurait seul (page 1, section 5), de sorte que des patchs ou espaces de maillages et de degrés différents portent des transferts différents. <code>local_prolongation</code> renvoie un \((\bP_c,p)\) par bloc ; pour un schéma multi-espaces, le bloc \((\text{equation},\text{space})\) est pris en sandwich avec l'espace de l'équation à gauche et l'espace lu à droite.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class; block by block</span><span lang="fr">la classe de base ; bloc par bloc</span></td><td><code>BlockDiagonalTransfer.prolong / restrict_primal</code></td><td><a href="../patch.py"><code>transfer/patch.py:87, 112</code></a></td></tr><tr><td><span lang="en">flat vector into blocks</span><span lang="fr">vecteur aplati en blocs</span></td><td><code>BlockDiagonalTransfer._split</code></td><td><a href="../patch.py"><code>transfer/patch.py:79</code></a></td></tr><tr><td><span lang="en">one transfer per space</span><span lang="fr">un transfert par espace</span></td><td><code>MultiSpaceTransfer</code></td><td><a href="../patch.py"><code>transfer/patch.py:152</code></a></td></tr><tr><td><span lang="en">one transfer per patch; tensor transfer on every patch</span><span lang="fr">un transfert par patch ; transfert tensoriel sur chaque patch</span></td><td><code>PatchTransfer / PatchTransfer.structured</code></td><td><a href="../patch.py"><code>transfer/patch.py:182, 208</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="conforming">
+<div class="path">transfer/patch.py · ConformingPatchTransfer</div>
+<h1 lang="en">5. Conforming containers: shared DOFs</h1>
+<h1 lang="fr">5. Conteneurs conformes : DOFs partagés</h1>
+<p lang="en">A container glued strongly shares its interface DOFs between patches. Its <code>extraction</code> \(\mathbf E\) maps the global vector to the concatenation of the patch vectors. The transfer adds no ownership of its own: it reads the one \(\mathbf E\) encodes. Two cases.</p>
+<p lang="fr">Un conteneur collé fortement partage ses DOFs d'interface entre patchs. Son <code>extraction</code> \(\mathbf E\) envoie le vecteur global sur la concaténation des vecteurs de patchs. Le transfert n'ajoute aucune notion de propriété : il lit celle que \(\mathbf E\) encode. Deux cas.</p>
+<p lang="en"><strong>Signed permutations</strong> (C\(^0\) gluing, Hermite-Bezier phase 1, RT/Nédélec). Patch \(p\) reads its DOFs as \(\mathbf S_p\,\bu[\text{idx}_p]\), \(\mathbf S_p=\operatorname{diag}(s_p)\) its orientation signs (1 for nodal spaces). With \(m_i\) the number of patches touching global DOF \(i\):</p>
+<p lang="fr"><strong>Permutations signées</strong> (collage C\(^0\), Hermite-Bezier phase 1, RT/Nédélec). Le patch \(p\) lit ses DOFs sous la forme \(\mathbf S_p\,\bu[\text{idx}_p]\), \(\mathbf S_p=\operatorname{diag}(s_p)\) étant ses signes d'orientation (1 pour les espaces nodaux). Avec \(m_i\) le nombre de patchs touchant le DOF global \(i\) :</p>
+<div class="math">\[ \bP\bu_H=\mathbf M_h^{-1}\sum_p\mathbf G_p^{h\,T}\,\mathbf S^h_p\,\bP_p\,\mathbf S^H_p\,\mathbf G^H_p\,\bu_H,\qquad \mathbf M_h=\operatorname{diag}(m^h_i), \]</div>
+<p lang="en">where \(\mathbf G_p\) gathers the rows <code>patch_to_global[p]</code>. Every patch touching a shared fine node computes the same value there, so the scatter is an average (a sum would count it twice). <code>restrict_primal</code> is the same with the patch restrictions and the coarse multiplicities. The transpose of "gather, then average" is "distribute, then scatter-add", which <code>restrict_dual</code> obtains from the base class.</p>
+<p lang="fr">où \(\mathbf G_p\) rassemble les lignes <code>patch_to_global[p]</code>. Chaque patch touchant un nœud fin partagé y calcule la même valeur, le scatter est donc une moyenne (une somme la compterait deux fois). <code>restrict_primal</code> est identique avec les restrictions de patchs et les multiplicités grossières. La transposée de « rassembler, puis moyenner » est « distribuer, puis scatter-add », que <code>restrict_dual</code> obtient de la classe de base.</p>
+<p lang="en"><strong>Weighted extraction</strong> (C\(^1\) gluing, vertex frames). With \(\mathbf E_H,\mathbf E_h\) the two extractions and \(\mathbf R_h\) a left inverse of \(\mathbf E_h\) (\(\mathbf R_h\mathbf E_h=\bI\): its masters, or small solves on a frame), and \(\bP_{\text{loc}}=\operatorname{diag}(\bP_p)\):</p>
+<p lang="fr"><strong>Extraction pondérée</strong> (collage C\(^1\), repères aux sommets). Avec \(\mathbf E_H,\mathbf E_h\) les deux extractions et \(\mathbf R_h\) un inverse à gauche de \(\mathbf E_h\) (\(\mathbf R_h\mathbf E_h=\bI\) : ses maîtres, ou de petites résolutions sur un repère), et \(\bP_{\text{loc}}=\operatorname{diag}(\bP_p)\) :</p>
+<div class="math">\[ \bP=\mathbf R_h\,\bP_{\text{loc}}\,\mathbf E_H,\qquad \bR=\mathbf R_H\,\bR_{\text{loc}}\,\mathbf E_h . \]</div>
+<p lang="en">When the spaces are nested, \(\mathbf E_h\bP=\bP_{\text{loc}}\mathbf E_H\), so the Galerkin operator \(\mathbf E_H^T\big(\sum_p\bP_p^T\mathbf A_p\bP_p\big)\mathbf E_H\) of the per-patch projectors is \(\bP^T\mathbf A_h\bP\) on the free rows (NOTES). A level without a left inverse raises <code>NotImplementedError</code>. The extractions are pytree fields, so a level built inside a solve stays traced.</p>
+<p lang="fr">Lorsque les espaces sont emboîtés, \(\mathbf E_h\bP=\bP_{\text{loc}}\mathbf E_H\), de sorte que l'opérateur de Galerkin \(\mathbf E_H^T\big(\sum_p\bP_p^T\mathbf A_p\bP_p\big)\mathbf E_H\) des projecteurs par patch vaut \(\bP^T\mathbf A_h\bP\) sur les lignes libres (NOTES). Un niveau sans inverse à gauche lève <code>NotImplementedError</code>. Les extractions sont des champs du pytree, de sorte qu'un niveau construit à l'intérieur d'une résolution reste tracé.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class; which case</span><span lang="fr">la classe ; quel cas</span></td><td><code>ConformingPatchTransfer</code></td><td><a href="../patch.py"><code>transfer/patch.py:230</code></a></td></tr><tr><td><span lang="en">gather with signs, patch transfer, averaged scatter</span><span lang="fr">gather avec signes, transfert de patch, scatter moyenné</span></td><td><code>ConformingPatchTransfer._move</code></td><td><a href="../patch.py"><code>transfer/patch.py:394</code></a></td></tr><tr><td><span lang="en">\(\mathbf R\,(\text{patch transfers})\,\mathbf E\)</span><span lang="fr">\(\mathbf R\,(\text{transferts de patch})\,\mathbf E\)</span></td><td><code>ConformingPatchTransfer._extract_move</code></td><td><a href="../patch.py"><code>transfer/patch.py:422</code></a></td></tr><tr><td><span lang="en">\(\bP\), \(\bR\), per-patch \(\bP_c\)</span><span lang="fr">\(\bP\), \(\bR\), \(\bP_c\) par patch</span></td><td><code>ConformingPatchTransfer.prolong / restrict_primal / local_prolongation</code></td><td><a href="../patch.py"><code>transfer/patch.py:440, 485, 511</code></a></td></tr><tr><td><span lang="en">\(\mathbf R_f\,\operatorname{diag}(\mathbf P_p)\,\mathbf E_c\) assembled once as one sparse matrix (concrete tables, every patch transfer with a matrix): one gather and one scatter per prolongation</span><span lang="fr">\(\mathbf R_f\,\operatorname{diag}(\mathbf P_p)\,\mathbf E_c\) assemblée une fois en une matrice creuse (tables concrètes, chaque transfert de patch avec sa matrice) : un gather et un scatter par prolongement</span></td><td><code>_assembled_prolongation</code></td><td><a href="../patch.py"><code>transfer/patch.py:542</code></a></td></tr><tr><td><span lang="en">patches touching each global DOF</span><span lang="fr">patchs touchant chaque DOF global</span></td><td><code>_multiplicity</code></td><td><a href="../patch.py"><code>transfer/patch.py:593</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the sources by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/transfer/doc_math</code>; the function names are the stable reference.<br>
+Sources: <a href="../modal.py">transfer/modal.py</a>, <a href="../vector_element.py">transfer/vector_element.py</a>, <a href="../patch.py">transfer/patch.py</a>; design notes in <a href="../NOTES.md">transfer/NOTES.md</a> (sections "Broken (DG) spaces", "Vector elements", "Patch containers and multi-space schemes", "ConformingPatchTransfer through a weighted extraction").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des sources par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/transfer/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../modal.py">transfer/modal.py</a>, <a href="../vector_element.py">transfer/vector_element.py</a>, <a href="../patch.py">transfer/patch.py</a> ; notes de conception dans <a href="../NOTES.md">transfer/NOTES.md</a> (sections "Broken (DG) spaces", "Vector elements", "Patch containers and multi-space schemes", "ConformingPatchTransfer through a weighted extraction").</span>
+</footer>
+</div>
+</html>

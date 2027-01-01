@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Hermite-Bézier sur une liste de cellules">
+<title>Hermite-Bezier on a cell list</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · basis · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · basis · documentation mathématique</span></div>
+<h1 lang="en" class="site">Hermite-Bezier elements on a cell list</h1>
+<h1 lang="fr" class="site">Éléments Hermite-Bézier sur une liste de cellules</h1>
+<p lang="en">Bicubic HB elements on any quadrilateral mesh given as a list of cells and shared vertices, as the JOREK grid: no patches, no extraction matrix. Each local coefficient is one global vertex DOF times a scale (the element size factor), so the space is a scaled gather that every CG-FEM scheme of scimba assembles with one <code>vmap</code> over the cells. The page gives the element, the rule that decides which local slots share a DOF, the frames and scales, the singular vertices and the pole, the Dirichlet data, the nested levels and their transfers, and what was measured.</p>
+<p lang="fr">Éléments HB bicubiques sur tout maillage de quadrilatères donné comme une liste de cellules et de sommets partagés, comme la grille de JOREK : pas de patchs, pas de matrice d'extraction. Chaque coefficient local est un DOF global de sommet multiplié par une échelle (le facteur de taille de l'élément), donc l'espace est une collecte mise à l'échelle que tout schéma CG-FEM de scimba assemble avec un seul <code>vmap</code> sur les cellules. La page donne l'élément, la règle qui décide quels emplacements locaux partagent un DOF, les repères et les échelles, les sommets singuliers et le pôle, les données de Dirichlet, les niveaux emboîtés et leurs transferts, et ce qui a été mesuré.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_scalar_bases.html"><span lang="en">1 · Scalar local bases</span><span lang="fr">1 · Bases scalaires locales</span></a>
+<a class="tab" href="02_hermite_bezier.html"><span lang="en">2 · Hermite-Bezier</span><span lang="fr">2 · Hermite-Bézier</span></a>
+<a class="tab" href="03_vector_elements.html"><span lang="en">3 · Vector elements</span><span lang="fr">3 · Éléments vectoriels</span></a>
+<a class="tab" href="04_dof_maps.html"><span lang="en">4 · DOF maps</span><span lang="fr">4 · Applications de DOFs</span></a>
+<a class="tab" href="05_extraction.html"><span lang="en">5 · Extraction operator</span><span lang="fr">5 · Opérateur d'extraction</span></a>
+<a class="tab" href="06_continuity.html"><span lang="en">6 · Continuity and gluing</span><span lang="fr">6 · Continuité et recollement</span></a>
+<a class="tab" href="07_meshfree_bases.html"><span lang="en">7 · Kernel and random bases</span><span lang="fr">7 · Bases à noyau et aléatoires</span></a>
+<a class="tab on" href="08_hermite_bezier_cells.html" aria-current="page"><span lang="en">8 · HB on a cell list</span><span lang="fr">8 · HB sur une liste de cellules</span></a>
+<a class="tab" href="09_spline_derham_multipatch.html"><span lang="en">9 · Multipatch spline de Rham</span><span lang="fr">9 · De Rham spline multipatch</span></a>
+<a class="tab" href="10_product_sequence.html"><span lang="en">10 · Product sequence</span><span lang="fr">10 · Suite produit</span></a>
+</nav>
+
+<section id="element">
+<div class="path">basis/hermite_bezier_cells.py · HermiteCells, local_hermite_cell_basis_by_logical</div>
+<h1 lang="en">1. The element and the scaled gather</h1>
+<h1 lang="fr">1. L'élément et la collecte mise à l'échelle</h1>
+<p lang="en">A cell \(c\) is the image of \([0,1]^2\) by a bicubic map \(F_c\). With the 1D cubic Hermite functions \(H_j\), \(j=2k+q\) (corner \(k\in\{0,1\}\), derivative order \(q\in\{0,1\}\), page 2), the 16 local functions are \(\varphi_{4j_s+j_t}(y)=H_{j_s}(y_s)H_{j_t}(y_t)\), and the coefficient of \(\varphi_l\) is the jet \(\partial^{q}(u\circ F_c)\) at its corner, \(q\in\{(0,0),(1,0),(0,1),(1,1)\}\). The map itself is written in the same basis: its local coefficients are the corner jets \((F,\,F_s,\,F_t,\,F_{st})\) (<code>HermiteCells</code>); on a knot span of a cubic spline they are exact, since the spline is one bicubic there. Two cells that share an edge with the same end points and tangents share its curve, because the edge trace is the cubic Hermite of its two ends.</p>
+<p lang="fr">Une cellule \(c\) est l'image de \([0,1]^2\) par une application bicubique \(F_c\). Avec les fonctions de Hermite cubiques 1D \(H_j\), \(j=2k+q\) (coin \(k\in\{0,1\}\), ordre de dérivée \(q\in\{0,1\}\), page 2), les 16 fonctions locales sont \(\varphi_{4j_s+j_t}(y)=H_{j_s}(y_s)H_{j_t}(y_t)\), et le coefficient de \(\varphi_l\) est le jet \(\partial^{q}(u\circ F_c)\) en son coin, \(q\in\{(0,0),(1,0),(0,1),(1,1)\}\). L'application elle-même s'écrit dans la même base : ses coefficients locaux sont les jets aux coins \((F,\,F_s,\,F_t,\,F_{st})\) (<code>HermiteCells</code>) ; sur un intervalle de nœuds d'une spline cubique ils sont exacts, car la spline y est un seul bicubique. Deux cellules qui partagent une arête avec les mêmes extrémités et les mêmes tangentes partagent sa courbe, car la trace sur l'arête est l'Hermite cubique de ses deux extrémités.</p>
+<p lang="en">The global DOFs sit at the vertices (value, frame derivatives, twist). Cell \(c\) reads each local coefficient as ONE global DOF times a scale, the element size factor \(\beta\) of JOREK:</p>
+<p lang="fr">Les DOFs globaux sont aux sommets (valeur, dérivées de repère, torsion). La cellule \(c\) lit chaque coefficient local comme UN seul DOF global multiplié par une échelle, le facteur de taille d'élément \(\beta\) de JOREK :</p>
+<div class="math">\[ \theta_c[l]=\sigma_c[l]\,U\big[\kappa_c[l]\big],\qquad u_h|_c(F_c(y))=\sum_{l=0}^{15}\sigma_c[l]\,\varphi_l(y)\,U\big[\kappa_c[l]\big]. \]</div>
+<p lang="en">The connectivity \(\kappa\) is the usual DOF table and the scales \(\sigma\) sit in the basis (\(\sigma_c[l]\varphi_l\), a pytree leaf of the mesh): the scheme sees a nodal-like space, the fast assembly computes its jet tables cell by cell, and no Python loop runs over the cells. For bicubic elements a scaled gather is enough at every vertex, regular or singular, except for a \(C^1\) pole (section 4).</p>
+<p lang="fr">La connectivité \(\kappa\) est la table de DOFs habituelle et les échelles \(\sigma\) sont dans la base (\(\sigma_c[l]\varphi_l\), une feuille du pytree du maillage) : le schéma voit un espace de type nodal, l'assemblage rapide calcule ses tables de jets cellule par cellule, et aucune boucle Python ne parcourt les cellules. Pour des éléments bicubiques, une collecte mise à l'échelle suffit en tout sommet, régulier ou singulier, sauf pour un pôle \(C^1\) (section 4).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">cells as HB maps of their corner jets</span><span lang="fr">cellules comme applications HB de leurs jets aux coins</span></td><td><code>HermiteCells</code></td><td><a href="../hermite_bezier_cells.py"><code>basis/hermite_bezier_cells.py:126</code></a></td></tr>
+<tr><td><span lang="en">the 16 scaled functions</span><span lang="fr">les 16 fonctions mises à l'échelle</span></td><td><code>local_hermite_cell_basis_by_logical</code></td><td><a href="../hermite_bezier_cells.py"><code>basis/hermite_bezier_cells.py:829</code></a></td></tr>
+<tr><td><span lang="en">the basis</span><span lang="fr">la base</span></td><td><code>hermite_bezier_cell_basis</code></td><td><a href="../hermite_bezier_cells.py"><code>basis/hermite_bezier_cells.py:867</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="classes">
+<div class="path">basis/hermite_bezier_cells.py · hermite_cell_frames, cell_edges</div>
+<h1 lang="en">2. Which slots share a DOF</h1>
+<h1 lang="fr">2. Quels emplacements partagent un DOF</h1>
+<p lang="en">The \(16n\) local slots (corner, jet) are joined into classes; each class is one global DOF. The links are:</p>
+<p lang="fr">Les \(16n\) emplacements locaux (coin, jet) sont réunis en classes ; chaque classe est un DOF global. Les liens sont :</p>
+<ul>
+<li lang="en">the value: one class per vertex (\(C^0\) everywhere);</li>
+<li lang="fr">la valeur : une classe par sommet (\(C^0\) partout) ;</li>
+<li lang="en">across every interior edge, at both of its ends, the derivative ALONG the edge of the two cells: the two edge traces are then the same cubic Hermite, \(C^0\) across the edge;</li>
+<li lang="fr">à travers toute arête intérieure, à ses deux extrémités, la dérivée LE LONG de l'arête des deux cellules : les deux traces sont alors le même Hermite cubique, \(C^0\) à travers l'arête ;</li>
+<li lang="en">across a \(C^1\) edge, at both ends, the derivatives ACROSS the edge and the twists.</li>
+<li lang="fr">à travers une arête \(C^1\), aux deux extrémités, les dérivées À TRAVERS l'arête et les torsions.</li>
+</ul>
+<p lang="en">The classes are the connected components of this graph (<code>scipy.sparse.csgraph</code>, vectorised). Around a regular vertex of valence 4 joined by \(C^1\) edges the four corners fall into one frame: a point, two derivative classes (the two curves through the vertex) and one twist. At a vertex where no edge is \(C^1\), each corner keeps its own twist and each edge its own tangent derivative.</p>
+<p lang="fr">Les classes sont les composantes connexes de ce graphe (<code>scipy.sparse.csgraph</code>, vectorisé). Autour d'un sommet régulier de valence 4 relié par des arêtes \(C^1\), les quatre coins tombent dans un seul repère : un point, deux classes de dérivée (les deux courbes qui passent par le sommet) et une torsion. En un sommet où aucune arête n'est \(C^1\), chaque coin garde sa propre torsion et chaque arête sa propre dérivée tangentielle.</p>
+<h2 lang="en">2.1 The C<sup>1</sup> test of an edge</h2>
+<h2 lang="fr">2.1 Le test C<sup>1</sup> d'une arête</h2>
+<p lang="en">Let cells \(a\) and \(b\) share an edge, with tangent jets \(F_\tau^a,F_\tau^b\), cross jets \(F_\nu^a,F_\nu^b\) and twists \(F_{\tau\nu}^a,F_{\tau\nu}^b\) at an end. With \(o=F_\tau^b\cdot F_\tau^a/|F_\tau^a|^2\) and \(\rho=F_\nu^b\cdot F_\nu^a/|F_\nu^a|^2\), the edge is \(C^1\) when, at both ends, to a relative tolerance (\(10^{-6}\) by default, the gluing's misfits are \(10^{-8}\)):</p>
+<p lang="fr">Soient deux cellules \(a\) et \(b\) qui partagent une arête, de jets tangents \(F_\tau^a,F_\tau^b\), de jets transverses \(F_\nu^a,F_\nu^b\) et de torsions \(F_{\tau\nu}^a,F_{\tau\nu}^b\) à une extrémité. Avec \(o=F_\tau^b\cdot F_\tau^a/|F_\tau^a|^2\) et \(\rho=F_\nu^b\cdot F_\nu^a/|F_\nu^a|^2\), l'arête est \(C^1\) quand, aux deux extrémités, à une tolérance relative près (\(10^{-6}\) par défaut, les écarts du recollement sont de \(10^{-8}\)) :</p>
+<div class="math">\[ F_\nu^b=\rho\,F_\nu^a,\qquad F_{\tau\nu}^b=o\,\rho\,F_{\tau\nu}^a,\qquad \rho_{\text{end }0}=\rho_{\text{end }1},\qquad o_{\text{end }0}=o_{\text{end }1}, \]</div>
+<p lang="en">and neither end is a singular vertex. The cross derivative of the field restricted to the edge is the cubic Hermite of its values and twists at the ends, so these conditions give \(u^b_\nu=\rho\,u^a_\nu\) along the whole edge: \(C^1\) for a \(G^1\) geometry whose cross derivatives are parallel with one ratio. An edge whose ratio drifts is \(C^0\) (the end cells next to an X-point cut of the flux meshes). A ratio \(o\) that differs at the two ends means two different edge curves and is refused.</p>
+<p lang="fr">et aucune extrémité n'est un sommet singulier. La dérivée transverse du champ restreinte à l'arête est l'Hermite cubique de ses valeurs et de ses torsions aux extrémités, donc ces conditions donnent \(u^b_\nu=\rho\,u^a_\nu\) sur toute l'arête : \(C^1\) pour une géométrie \(G^1\) dont les dérivées transverses sont parallèles avec un seul rapport. Une arête dont le rapport dérive est \(C^0\) (les cellules d'extrémité voisines d'une coupure au point X des maillages de flux). Un rapport \(o\) différent aux deux extrémités signifie deux courbes d'arête différentes et il est refusé.</p>
+</section>
+
+<section id="frames">
+<div class="path">basis/hermite_bezier_cells.py · hermite_cell_frames, CellFrames</div>
+<h1 lang="en">3. Frames and scales</h1>
+<h1 lang="fr">3. Repères et échelles</h1>
+<p lang="en">The frame vector \(X_D\) of a derivative class \(D\) is the jet of its first slot (its representative). Every member's scale is the projection of its jet \(J\) onto it, checked:</p>
+<p lang="fr">Le vecteur de repère \(X_D\) d'une classe de dérivée \(D\) est le jet de son premier emplacement (son représentant). L'échelle de chaque membre est la projection de son jet \(J\) sur ce vecteur, contrôlée :</p>
+<div class="math">\[ \sigma=\frac{J\cdot X_D}{X_D\cdot X_D},\qquad \frac{|J-\sigma X_D|}{|J|}\le\text{tol}. \]</div>
+<p lang="en">The twist of a corner takes the product of its two derivative scales, \(\sigma_{st}=\sigma_s\sigma_t\), and the twist class's vector is its representative's twist divided by that product; the check is \(|F_{st}-\sigma_s\sigma_t X_T|\le\text{tol}\,\max(|F_s|,|F_t|)^2\). The product is what makes the linked twists consistent across a \(C^1\) edge (\(o\rho\) of section 2.1), and it stays defined where the twist vanishes (a Cartesian grid). The same scaled gather maps the frames \(X\) to the cells' maps, so the geometry is isoparametric. The DOFs are numbered vertex-major (value, derivatives, twists).</p>
+<p lang="fr">La torsion d'un coin prend le produit de ses deux échelles de dérivée, \(\sigma_{st}=\sigma_s\sigma_t\), et le vecteur de la classe de torsion est la torsion de son représentant divisée par ce produit ; le contrôle est \(|F_{st}-\sigma_s\sigma_t X_T|\le\text{tol}\,\max(|F_s|,|F_t|)^2\). C'est le produit qui rend cohérentes les torsions liées à travers une arête \(C^1\) (\(o\rho\) de la section 2.1), et il reste défini là où la torsion s'annule (une grille cartésienne). La même collecte mise à l'échelle envoie les repères \(X\) sur les applications des cellules, donc la géométrie est isoparamétrique. Les DOFs sont numérotés par sommet (valeur, dérivées, torsions).</p>
+</section>
+
+<section id="singular">
+<div class="path">basis/hermite_bezier_cells.py · hermite_cell_frames (singular, poles)</div>
+<h1 lang="en">4. Singular vertices and the pole</h1>
+<h1 lang="fr">4. Sommets singuliers et pôle</h1>
+<p lang="en">At a declared singular vertex (an X-point, a corner of the boundary) no edge is \(C^1\) at that end: the field is \(C^0\) there, with one value, one tangent derivative per edge and one twist per corner. This is the level of JOREK at its X-points and axis (valence other than 4). An extraordinary vertex that is not declared is found by the test itself (its cross derivatives are not parallel); a corner whose two derivatives would fall into one class is refused.</p>
+<p lang="fr">En un sommet singulier déclaré (un point X, un coin du bord), aucune arête n'est \(C^1\) à cette extrémité : le champ y est \(C^0\), avec une valeur, une dérivée tangentielle par arête et une torsion par coin. C'est le niveau de JOREK à ses points X et à l'axe (valence différente de 4). Un sommet extraordinaire non déclaré est trouvé par le test lui-même (ses dérivées transverses ne sont pas parallèles) ; un coin dont les deux dérivées tomberaient dans une même classe est refusé.</p>
+<p lang="en"><strong>Pole.</strong> A cell side whose two corners are one vertex is collapsed (the magnetic axis of a closed core). The vertex is singular, and the derivative ALONG the collapsed side is the zero function (\(\sigma=0\), it reads the corner's value DOF): the field is constant along the side, single-valued at the axis. The radial derivative is shared by the two sectors of each radial edge and the twist stays per corner, so the field is \(C^0\) at the axis with \(1+2N_\theta+\dots\) DOFs there. A \(C^1\) pole (value and gradient, Bhole et al. 2022, page 5) combines two global DOFs in one local coefficient (\(u_r=b\cdot F_r\)) and is not a scaled gather: it is left to the block-structured path.</p>
+<p lang="fr"><strong>Pôle.</strong> Un côté de cellule dont les deux coins sont un même sommet est effondré (l'axe magnétique d'un cœur fermé). Le sommet est singulier, et la dérivée LE LONG du côté effondré est la fonction nulle (\(\sigma=0\), elle lit le DOF de valeur du coin) : le champ est constant le long du côté, univoque à l'axe. La dérivée radiale est partagée par les deux secteurs de chaque arête radiale et la torsion reste propre à chaque coin, donc le champ est \(C^0\) à l'axe. Un pôle \(C^1\) (valeur et gradient, Bhole et al. 2022, page 5) combine deux DOFs globaux dans un coefficient local (\(u_r=b\cdot F_r\)) et n'est pas une collecte mise à l'échelle : il reste au chemin par blocs structurés.</p>
+</section>
+
+<section id="dirichlet">
+<div class="path">basis/hermite_bezier_cells.py · HermiteBezierCellDofMap, hermite_cell_interpolant</div>
+<h1 lang="en">5. Dirichlet data and interpolation</h1>
+<h1 lang="fr">5. Données de Dirichlet et interpolation</h1>
+<p lang="en">The DOFs read by the trace on a boundary face are the value and the derivative along the face at its two corners; the datum fixes them: \(U_D=g(x_v)\) for a value, \(U_D=\nabla g(x_v)\cdot X_D\) for a derivative (then \(\sigma\,U_D=\nabla g\cdot F_\tau\), the jet of \(g\circ F\)). Twists and cross derivatives stay unknown. The scheme imposes them by its usual lifting (<code>dirichlet_values</code> of the DOF map).</p>
+<p lang="fr">Les DOFs lus par la trace sur une face de bord sont la valeur et la dérivée le long de la face à ses deux coins ; la donnée les fixe : \(U_D=g(x_v)\) pour une valeur, \(U_D=\nabla g(x_v)\cdot X_D\) pour une dérivée (alors \(\sigma\,U_D=\nabla g\cdot F_\tau\), le jet de \(g\circ F\)). Torsions et dérivées transverses restent inconnues. Le schéma les impose par son relèvement habituel (<code>dirichlet_values</code> de l'application de DOFs).</p>
+<p lang="en">The HB interpolant reads each DOF at its representative slot: the jet of \(g\circ F_c\) at the corner divided by the scale, the twist being \(\nabla g\cdot F_{st}+F_s^{\mathsf T}\nabla^2g\,F_t\) (one <code>vmap</code> over the DOFs).</p>
+<p lang="fr">L'interpolant HB lit chaque DOF à son emplacement représentant : le jet de \(g\circ F_c\) au coin divisé par l'échelle, la torsion valant \(\nabla g\cdot F_{st}+F_s^{\mathsf T}\nabla^2g\,F_t\) (un seul <code>vmap</code> sur les DOFs).</p>
+</section>
+
+<section id="levels">
+<div class="path">basis/hermite_bezier_cells.py · hermite_cells_hierarchy · transfer/hermite_bezier_cells.py</div>
+<h1 lang="en">6. Nested levels and transfers</h1>
+<h1 lang="fr">6. Niveaux emboîtés et transferts</h1>
+<p lang="en">A level at refinement \(r\) cuts each cell into \(r\times r\) children (any integer \(r\)); a child's coefficients are \(R_m\theta_c\), \(R_m=R^{(1)}_{a_0}\otimes R^{(1)}_{a_1}\) with \(R^{(1)}_a\) the parent's 1D Hermite functions and their derivatives (times \(1/r\)) at the child's ends (<code>subdivision_matrices</code>). The edge classes are decided once on the coarsest level and inherited (a child side on a parent side takes its class, interior child sides are \(C^1\)), so the levels are nested and the prolongation is exact:</p>
+<p lang="fr">Un niveau de raffinement \(r\) coupe chaque cellule en \(r\times r\) enfants (tout entier \(r\)) ; les coefficients d'un enfant sont \(R_m\theta_c\), \(R_m=R^{(1)}_{a_0}\otimes R^{(1)}_{a_1}\) avec \(R^{(1)}_a\) les fonctions de Hermite 1D du parent et leurs dérivées (fois \(1/r\)) aux extrémités de l'enfant (<code>subdivision_matrices</code>). Les classes d'arêtes sont décidées une fois sur le niveau le plus grossier puis héritées (un côté d'enfant sur un côté du parent prend sa classe, les côtés intérieurs sont \(C^1\)), donc les niveaux sont emboîtés et le prolongement est exact :</p>
+<div class="math">\[ (PU)[D]=\frac1{|\{(f,l):\kappa_f[l]=D,\ \sigma_f[l]\ne0\}|}\sum_{\kappa_f[l]=D}\frac{\big(R_{m(f)}\,(\sigma_{p(f)}\odot U[\kappa_{p(f)}])\big)[l]}{\sigma_f[l]}, \]</div>
+<p lang="en">every occurrence of a fine DOF giving the same value (<code>HermiteCellTransfer</code>; its cellwise rows give the Galerkin coarse blocks). The cells of a spline mesh are its knot spans and cannot be coarsened, so the cycle's coarsest level is a nodal \(Q_1\) space on the same cells, reached by the averaged interpolant of the \(Q_1\) field (<code>LagrangeToHermiteCellTransfer</code>, not nested, rediscretised coarse operator).</p>
+<p lang="fr">chaque occurrence d'un DOF fin donnant la même valeur (<code>HermiteCellTransfer</code> ; ses lignes par cellule donnent les blocs grossiers de Galerkin). Les cellules d'un maillage spline sont ses intervalles de nœuds et ne peuvent pas être grossies, donc le niveau le plus grossier du cycle est un espace nodal \(Q_1\) sur les mêmes cellules, atteint par l'interpolant moyenné du champ \(Q_1\) (<code>LagrangeToHermiteCellTransfer</code>, non emboîté, opérateur grossier rediscrétisé).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the children's matrices</span><span lang="fr">les matrices des enfants</span></td><td><code>subdivision_matrices</code></td><td><a href="../hermite_bezier_cells.py"><code>basis/hermite_bezier_cells.py:243</code></a></td></tr>
+<tr><td><span lang="en">the nested levels</span><span lang="fr">les niveaux emboîtés</span></td><td><code>hermite_cells_hierarchy</code></td><td><a href="../hermite_bezier_cells.py"><code>basis/hermite_bezier_cells.py:735</code></a></td></tr>
+<tr><td><span lang="en">HB to HB, exact</span><span lang="fr">HB vers HB, exact</span></td><td><code>HermiteCellTransfer</code></td><td><a href="../../transfer/hermite_bezier_cells.py"><code>transfer/hermite_bezier_cells.py:28</code></a></td></tr>
+<tr><td><span lang="en">Q<sub>1</sub> to HB, averaged</span><span lang="fr">Q<sub>1</sub> vers HB, moyenné</span></td><td><code>LagrangeToHermiteCellTransfer</code></td><td><a href="../../transfer/hermite_bezier_cells.py"><code>transfer/hermite_bezier_cells.py:171</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="measured">
+<div class="path">tests/test_jax/linear_approximation/test_hermite_bezier_cells.py · scimba-plasma-dev flux_aligned_mesh/hb_cells.py</div>
+<h1 lang="en">7. Measured</h1>
+<h1 lang="fr">7. Mesures</h1>
+<p lang="en"><strong>Analytic.</strong> Warped annulus sector, Poisson \(-\Delta u=f\), \(u=\sin 2x\cos 1.5y\), 6 x 6 Gauss points: L2 / H1 rates 4.19 / 3.32 (2 to 4 cells per side) then 3.94 / 2.94; interpolant 4.11 / 3.94. Disk with a C<sup>0</sup> pole: 3.98 / 3.09, 3.90 / 3.02. Prolongation exact to \(3\times10^{-14}\) (annulus), \(7\times10^{-15}\) (disk); the compile count does not grow from 9 to 36 cells.</p>
+<p lang="fr"><strong>Analytique.</strong> Secteur d'anneau déformé, Poisson \(-\Delta u=f\), \(u=\sin 2x\cos 1.5y\), 6 x 6 points de Gauss : taux L2 / H1 de 4,19 / 3,32 (de 2 à 4 cellules par côté) puis 3,94 / 2,94 ; interpolant 4,11 / 3,94. Disque avec un pôle C<sup>0</sup> : 3,98 / 3,09, puis 3,90 / 3,02. Prolongement exact à \(3\times10^{-14}\) (anneau), \(7\times10^{-15}\) (disque) ; le nombre de compilations ne croît pas de 9 à 36 cellules.</p>
+<p lang="en"><strong>Flux-aligned meshes to the wall</strong> (scimba-plasma-dev, the cell list of the 12 x 128 meshes with their stored wall layers, closed core; the problem of <code>flux_aligned_wall_poisson.py</code>; CG to \(10^{-10}\) with the multigrid Q<sub>1</sub> + HB r1 + HB r, multiplicative Schwarz on the cell strips; cold runs, one at a time). Rates in brackets: \(\log(e_{r-1}/e_r)/\log(r/(r-1))\) (refine is a subdivision factor, \(\ln 1.5\) from 2 to 3); theory 4 (L2) and 3 (H1). Time in s, memory the peak physical footprint in MB.</p>
+<p lang="fr"><strong>Maillages alignés sur le flux jusqu'à la paroi</strong> (scimba-plasma-dev, la liste de cellules des maillages 12 x 128 avec leurs couches de paroi stockées, cœur fermé ; le problème de <code>flux_aligned_wall_poisson.py</code> ; CG à \(10^{-10}\) avec la multigrille Q<sub>1</sub> + HB r1 + HB r, Schwarz multiplicatif sur les bandes de cellules ; exécutions à froid, une à la fois). Taux entre parenthèses : \(\log(e_{r-1}/e_r)/\log(r/(r-1))\) (le raffinement est un facteur de subdivision, \(\ln 1.5\) de 2 à 3) ; théorie 4 (L2) et 3 (H1). Temps en s, mémoire au pic de l'empreinte physique en Mo.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">machine</span><span lang="fr">machine</span></th><th>mode</th><th>r</th><th>DOFs</th><th>L2</th><th>H1</th><th><span lang="en">interp. L2</span><span lang="fr">interp. L2</span></th><th><span lang="en">interp. H1</span><span lang="fr">interp. H1</span></th><th><span lang="en">its</span><span lang="fr">its</span></th><th><span lang="en">time</span><span lang="fr">temps</span></th><th><span lang="en">memory</span><span lang="fr">mémoire</span></th></tr></thead><tbody>
+<tr><td>JET</td><td>c0</td><td>1</td><td>18795</td><td>5.94e-04</td><td>3.03e-02</td><td>1.48e-03</td><td>6.15e-02</td><td>40</td><td>7</td><td>706</td></tr>
+<tr><td>JET</td><td>c0</td><td>2</td><td>73134</td><td>4.46e-05 (3.74)</td><td>4.50e-03 (2.75)</td><td>1.34e-04 (3.46)</td><td>6.62e-03 (3.22)</td><td>60</td><td>37</td><td>1898</td></tr>
+<tr><td>JET</td><td>c0</td><td>3</td><td>162729</td><td>1.02e-05 (3.64)</td><td>1.49e-03 (2.73)</td><td>2.87e-05 (3.81)</td><td>1.90e-03 (3.08)</td><td>86</td><td>136</td><td>4270</td></tr>
+<tr><td>JET</td><td>g1</td><td>1</td><td>18611</td><td>1.55e-03</td><td>2.74e-02</td><td>1.17e-03</td><td>3.93e-02</td><td>36</td><td>6</td><td>769</td></tr>
+<tr><td>JET</td><td>g1</td><td>2</td><td>73383</td><td>5.06e-05 (4.94)</td><td>2.73e-03 (3.33)</td><td>6.63e-05 (4.15)</td><td>3.48e-03 (3.50)</td><td>53</td><td>32</td><td>1939</td></tr>
+<tr><td>JET</td><td>g1</td><td>3</td><td>164035</td><td>1.29e-05 (3.37)</td><td>8.94e-04 (2.75)</td><td>1.46e-05 (3.73)</td><td>1.06e-03 (2.93)</td><td>79</td><td>122</td><td>4359</td></tr>
+<tr><td>ITER</td><td>c0</td><td>1</td><td>19694</td><td>3.33e-03</td><td>5.94e-02</td><td>1.15e-02</td><td>9.43e-02</td><td>36</td><td>7</td><td>805</td></tr>
+<tr><td>ITER</td><td>c0</td><td>2</td><td>77430</td><td>2.47e-04 (3.76)</td><td>8.50e-03 (2.81)</td><td>6.84e-04 (4.08)</td><td>1.15e-02 (3.04)</td><td>55</td><td>34</td><td>2275</td></tr>
+<tr><td>ITER</td><td>c0</td><td>3</td><td>172926</td><td>5.77e-05 (3.58)</td><td>2.81e-03 (2.73)</td><td>1.38e-04 (3.94)</td><td>3.42e-03 (2.99)</td><td>83</td><td>139</td><td>4529</td></tr>
+<tr><td>ITER</td><td>g1</td><td>1</td><td>19578</td><td>6.42e-03</td><td>8.01e-02</td><td>1.21e-02</td><td>1.17e-01</td><td>36</td><td>7</td><td>768</td></tr>
+<tr><td>ITER</td><td>g1</td><td>2</td><td>77198</td><td>3.21e-04 (4.32)</td><td>1.01e-02 (2.99)</td><td>6.98e-04 (4.11)</td><td>1.30e-02 (3.17)</td><td>55</td><td>35</td><td>2300</td></tr>
+<tr><td>ITER</td><td>g1</td><td>3</td><td>172578</td><td>7.20e-05 (3.68)</td><td>3.25e-03 (2.80)</td><td>1.42e-04 (3.93)</td><td>3.89e-03 (2.97)</td><td>83</td><td>137</td><td>4500</td></tr>
+<tr><td>MAST-U</td><td>c0</td><td>1</td><td>26774</td><td>4.94e-04</td><td>1.18e-02</td><td>4.01e-04</td><td>2.04e-02</td><td>50</td><td>11</td><td>865</td></tr>
+<tr><td>MAST-U</td><td>c0</td><td>2</td><td>105219</td><td>3.08e-05 (4.01)</td><td>1.59e-03 (2.89)</td><td>2.87e-05 (3.80)</td><td>2.21e-03 (3.21)</td><td>74</td><td>64</td><td>2774</td></tr>
+<tr><td>MAST-U</td><td>c0</td><td>3</td><td colspan="8"><span lang="en">not run: projected 6 GB (killed at the 4.5 GB budget)</span><span lang="fr">non lancé : 6 Go projetés (arrêté au budget de 4,5 Go)</span></td></tr>
+<tr><td>MAST-U</td><td>g1</td><td>1</td><td>26798</td><td>2.32e-04</td><td>1.13e-02</td><td>6.49e-04</td><td>1.85e-02</td><td>50</td><td>11</td><td>870</td></tr>
+<tr><td>MAST-U</td><td>g1</td><td>2</td><td>105583</td><td>1.91e-05 (3.60)</td><td>1.69e-03 (2.74)</td><td>4.88e-05 (3.73)</td><td>2.28e-03 (3.02)</td><td>75</td><td>65</td><td>2750</td></tr>
+<tr><td>MAST-U</td><td>g1</td><td>3</td><td colspan="8"><span lang="en">not run: projected 6 GB (killed at the 4.5 GB budget)</span><span lang="fr">non lancé : 6 Go projetés (arrêté au budget de 4,5 Go)</span></td></tr></tbody></table></div>
+<p lang="en">The iteration counts and times of the table (its, solve, set-up columns) were measured before the pole's star block and before the ratio-2 chains: they are kept as the record of that run and are no longer what the code does. The levels are now <code>(1, 2, 4, ...)</code> chains (<code>refinement_chain</code>) with a Q<sub>1</sub> level below, and the pole is a block of its own in the Schwarz smoother; how the levels are chosen, and why, is in <a href="../../solvers/doc_math/04_multigrid.html#levels">the multigrid page, section 2</a>, and the smoother in <a href="../../solvers/schwarz/doc_math/05_singular_point_stars.html">the Schwarz page on singular-point stars</a>. The errors and rates do not depend on the solver.</p>
+<p lang="fr">Les nombres d'itérations et les temps du tableau (colonnes its, résolution, mise en place) ont été mesurés avant le bloc étoile du pôle et avant les chaînes de rapport 2 : ils sont gardés comme trace de cette exécution et ne décrivent plus le code. Les niveaux sont maintenant des chaînes <code>(1, 2, 4, ...)</code> (<code>refinement_chain</code>) avec un niveau Q<sub>1</sub> dessous, et le pôle est un bloc à part dans le lisseur de Schwarz ; comment les niveaux sont choisis, et pourquoi, est dans <a href="../../solvers/doc_math/04_multigrid.html#levels">la page multigrille, section 2</a>, et le lisseur dans <a href="../../solvers/schwarz/doc_math/05_singular_point_stars.html">la page de Schwarz sur les étoiles de points singuliers</a>. Les erreurs et les taux ne dépendent pas du solveur.</p>
+<div class="warn"><p lang="en">Open: a Galerkin HB level over the Q<sub>1</sub> level made CG break down at r2 on the flux meshes (the prolongation is exact and the Galerkin operator is \(P^{\mathsf T}AP\)); the measurements above rediscretise every level (<code>coarse_blocks="rediscretised"</code>). The C<sup>1</sup> pole on a cell list is not written (section 4).</p><p lang="fr">Ouvert : un niveau HB de Galerkin au-dessus du niveau Q<sub>1</sub> faisait échouer le CG à r2 sur les maillages de flux (le prolongement est exact et l'opérateur de Galerkin vaut \(P^{\mathsf T}AP\)) ; les mesures ci-dessus rediscrétisent tous les niveaux (<code>coarse_blocks="rediscretised"</code>). Le pôle C<sup>1</sup> sur une liste de cellules n'est pas écrit (section 4).</p></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/basis/doc_math</code>; the function names are the stable reference.<br>
+Sources: <a href="../hermite_bezier_cells.py">hermite_bezier_cells.py</a>, <a href="../../transfer/hermite_bezier_cells.py">transfer/hermite_bezier_cells.py</a>; the HB element on page <a href="02_hermite_bezier.html">2</a>; design notes in <a href="../NOTES.md">basis/NOTES.md</a> ("HB on a cell list").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/basis/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../hermite_bezier_cells.py">hermite_bezier_cells.py</a>, <a href="../../transfer/hermite_bezier_cells.py">transfer/hermite_bezier_cells.py</a> ; l'élément HB à la page <a href="02_hermite_bezier.html">2</a> ; notes de conception dans <a href="../NOTES.md">basis/NOTES.md</a> (« HB on a cell list »).</span>
+</footer>
+</div>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Espaces, degrés de liberté et données de Dirichlet">
+<title>Spaces, degrees of freedom and Dirichlet data</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · variables · mathematical documentation</span><span lang="fr">scimba · jax · variables · documentation mathématique</span></div>
+<h1 lang="en" class="site">Spaces, degrees of freedom and Dirichlet data</h1>
+<h1 lang="fr" class="site">Espaces, degrés de liberté et données de Dirichlet</h1>
+<p lang="en">The variables classes say what a degree of freedom is: a nodal value shared through a connectivity (<code>VariablesFE</code>), a coefficient owned by one cell (<code>VariablesDG</code>), or a signed face or edge moment (<code>VariablesVectorElement</code>). They own the expansion contracts every scheme reads, the boundary DOFs and the Dirichlet data a space can write, point evaluation, and the critical points of a field.</p>
+<p lang="fr">Les classes de variables disent ce qu'est un degré de liberté : une valeur nodale partagée par une connectivité (<code>VariablesFE</code>), un coefficient possédé par une seule cellule (<code>VariablesDG</code>), ou un moment signé de face ou d'arête (<code>VariablesVectorElement</code>). Elles portent les contractions d'expansion que lit chaque schéma, les DOFs de bord et les données de Dirichlet qu'un espace peut écrire, l'évaluation ponctuelle, et les points critiques d'un champ.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab on" aria-current="page" href="01_spaces_and_dofs.html"><span lang="en">1 · Spaces, DOFs, Dirichlet data</span><span lang="fr">1 · Espaces, DOFs, données de Dirichlet</span></a>
+<a class="tab" href="02_projections.html"><span lang="en">2 · Projections and masses</span><span lang="fr">2 · Projections et masses</span></a>
+</nav>
+<section id="fe">
+<div class="path">variables/variables_fe.py</div>
+<h1 lang="en">1. Continuous FE spaces</h1>
+<h1 lang="fr">1. Espaces EF continus</h1>
+<p lang="en">A <code>VariablesFE</code> holds a trial basis (and a test basis, stored only when it differs: the Galerkin case is the property returning the trial basis), a DOF map that glues the cells, and the DOFs <code>dofsl</code> of shape \((n_{\text{nodes}},o)\), \(o\) the number of components. The DOF map (nodal \(Q_k\) gluing by default, Hermite-Bézier, glued tensor maps, or a discontinuous map) gives the static connectivity \(\mathrm{conn}(K,\ell)\). On cell \(K\), with the gathered coefficients \(\theta_K=\bu[\mathrm{conn}(K,\cdot)]\in\RR^{n\times o}\) and the basis values \(\varphi_{K,i,v}(x)\) (the same scalar function repeated on every component),</p>
+<p lang="fr">Un <code>VariablesFE</code> porte une base d'essai (et une base test, stockée seulement lorsqu'elle diffère : le cas galerkinien est celui où la propriété renvoie la base d'essai), une application de DOFs qui recolle les cellules, et les DOFs <code>dofsl</code> de forme \((n_{\text{nodes}},o)\), \(o\) étant le nombre de composantes. L'application de DOFs (recollement nodal \(Q_k\) par défaut, Hermite-Bézier, applications tensorielles recollées, ou application discontinue) donne la connectivité statique \(\mathrm{conn}(K,\ell)\). Sur la cellule \(K\), avec les coefficients rassemblés \(\theta_K=\bu[\mathrm{conn}(K,\cdot)]\in\RR^{n\times o}\) et les valeurs de base \(\varphi_{K,i,v}(x)\) (la même fonction scalaire répétée sur chaque composante),</p>
+<div class="math">\[ u_v(x)=\sum_{i}\theta_{K,i,v}\,\varphi_{K,i,v}(x),\qquad w_c(x)=\sum_j c_j\,\varphi_{K,j}(x), \]</div>
+<p lang="en">(<code>einsum("iv,qiv->qv")</code> and <code>einsum("i,qiv->qv")</code>.) These two contracts are the only places an element's convention enters an assembly. <code>local_expansion_from_gathered</code> is the first one without the gather: differentiating it with respect to the \(n\times o\) gathered coefficients gives an element matrix, where a <code>jacrev</code> through <code>dofsl[connectivity[K]]</code> would give a row dense in the global size. <code>local_test_expansion_pure</code> is the test side, differentiated in \(c\) by the schemes.</p>
+<p lang="fr">(<code>einsum("iv,qiv->qv")</code> et <code>einsum("i,qiv->qv")</code>.) Ces deux contractions sont les seuls endroits où la convention d'un élément intervient dans un assemblage. <code>local_expansion_from_gathered</code> est la première, sans le rassemblement : la différentier par rapport aux \(n\times o\) coefficients rassemblés donne une matrice élémentaire, alors qu'un <code>jacrev</code> à travers <code>dofsl[connectivity[K]]</code> donnerait une ligne dense de taille globale. <code>local_test_expansion_pure</code> est le côté test, différentié en \(c\) par les schémas.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the FE space</span><span lang="fr">l'espace EF</span></td><td><code>VariablesFE</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:102</code></a></td></tr><tr><td><span lang="en">construction: DOF map, connectivity, mass rule</span><span lang="fr">construction : application de DOFs, connectivité, règle de masse</span></td><td><code>VariablesFE.__init__</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:136</code></a></td></tr><tr><td><span lang="en">the static connectivity</span><span lang="fr">la connectivité statique</span></td><td><code>VariablesFE.connectivity</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:178</code></a></td></tr><tr><td><span lang="en">value at a point of a known cell</span><span lang="fr">valeur en un point d'une cellule connue</span></td><td><code>CellExpansionVariables.local_expansion_pure</code></td><td><a href="../cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:68</code></a></td></tr><tr><td><span lang="en">same from the cell's coefficients</span><span lang="fr">la même chose à partir des coefficients de la cellule</span></td><td><code>VariablesFE.local_expansion_from_gathered</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:439</code></a></td></tr><tr><td><span lang="en">the test field \(w_c\)</span><span lang="fr">le champ test \(w_c\)</span></td><td><code>CellExpansionVariables.local_test_expansion_pure</code></td><td><a href="../cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:99</code></a></td></tr><tr><td><span lang="en">a cell's coefficients</span><span lang="fr">les coefficients d'une cellule</span></td><td><code>VariablesFE.cell_coefficients</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:196</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="dg">
+<div class="path">variables/variables_dg.py</div>
+<h1 lang="en">2. DG spaces</h1>
+<h1 lang="fr">2. Espaces DG</h1>
+<p lang="en">A <code>VariablesDG</code> owns its coefficients cell by cell: <code>dofsl</code> is \((n_{\text{cells}},n,o)\) and the expansion on \(K\) reads <code>dofsl[K]</code>, with the same contraction <code>einsum("iv,qiv->qv")</code>. <code>local_expansion_pure</code> is the FE one: both spaces inherit it from the mixin <code>CellExpansionVariables</code> (<code>variables/cell_expansion.py</code>, since 2026-11-18), which reads \(\theta_K\) through the class's <code>cell_coefficients</code> (a FE cell gathers through its connectivity, a DG cell owns them), so that the tools written against it (critical points, the fast engine's tables) take both spaces. The local mass is block-diagonal by construction, one block per cell and component, \(M_{K,v,ij}=\sum_qw_q\,\psi_{K,i,v}\,\varphi_{K,j,v}\) (\(\psi\) the test basis), which is what makes a DG projection local (page 2).</p>
+<p lang="fr">Un <code>VariablesDG</code> possède ses coefficients cellule par cellule : <code>dofsl</code> est de forme \((n_{\text{cells}},n,o)\) et l'expansion sur \(K\) lit <code>dofsl[K]</code>, avec la même contraction <code>einsum("iv,qiv->qv")</code>. <code>local_expansion_pure</code> est celle des EF : les deux espaces l'héritent du mixin <code>CellExpansionVariables</code> (<code>variables/cell_expansion.py</code>, depuis le 2026-11-18), qui lit \(\theta_K\) par le <code>cell_coefficients</code> de la classe (une cellule EF rassemble par sa connectivité, une cellule DG les possède), de sorte que les outils écrits pour elle (points critiques, tables du moteur rapide) acceptent les deux espaces. La masse locale est diagonale par blocs par construction, un bloc par cellule et par composante, \(M_{K,v,ij}=\sum_qw_q\,\psi_{K,i,v}\,\varphi_{K,j,v}\) (\(\psi\) la base test), ce qui rend locale une projection DG (page 2).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the DG space</span><span lang="fr">l'espace DG</span></td><td><code>VariablesDG</code></td><td><a href="../variables_dg.py"><code>linear_approximation/variables/variables_dg.py:148</code></a></td></tr><tr><td><span lang="en">value at a point of a known cell</span><span lang="fr">valeur en un point d'une cellule connue</span></td><td><code>CellExpansionVariables.local_expansion_pure</code></td><td><a href="../cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:68</code></a></td></tr><tr><td><span lang="en">the test field</span><span lang="fr">le champ test</span></td><td><code>CellExpansionVariables.local_test_expansion_pure</code></td><td><a href="../cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:99</code></a></td></tr><tr><td><span lang="en">a cell's coefficients</span><span lang="fr">les coefficients d'une cellule</span></td><td><code>VariablesDG.cell_coefficients</code></td><td><a href="../variables_dg.py"><code>linear_approximation/variables/variables_dg.py:213</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="vector">
+<div class="path">variables/variables_vector_element.py</div>
+<h1 lang="en">3. Signed vector elements</h1>
+<h1 lang="fr">3. Éléments vectoriels signés</h1>
+<p lang="en">Raviart-Thomas (H(div), the flux through a face) and Nédélec (H(curl), the circulation along an edge) share one class: one signed scalar coefficient per vector-valued shape function \(\boldsymbol\psi_{K,i}\), the Piola transform inside the basis (<code>einsum("i,qiv->qv")</code> on signed coefficients). A face (or edge) carries one global orientation; its two cells disagree on which way is out, so each cell reads the shared DOF through a sign \(s_{K,i}=\pm1\) given by the DOF map:</p>
+<p lang="fr">Raviart-Thomas (H(div), le flux à travers une face) et Nédélec (H(curl), la circulation le long d'une arête) partagent une seule classe : un coefficient scalaire signé par fonction de forme à valeurs vectorielles \(\boldsymbol\psi_{K,i}\), la transformation de Piola étant dans la base (<code>einsum("i,qiv->qv")</code> sur des coefficients signés). Une face (ou une arête) porte une seule orientation globale ; ses deux cellules ne s'accordent pas sur le sens sortant, donc chaque cellule lit le DOF partagé à travers un signe \(s_{K,i}=\pm1\) donné par l'application de DOFs :</p>
+<div class="math">\[ \mathbf u(x)=\sum_i s_{K,i}\,\theta_{K,i}\,\boldsymbol\psi_{K,i}(x),\qquad \mathbf w_c(x)=\sum_j c_j\,s_{K,j}\,\boldsymbol\psi_{K,j}(x). \]</div>
+<p lang="en">The sign is applied to the gathered coefficients and to the test coefficients: the schemes differentiate with respect to \(\theta\) and \(c\), so the chain rule returns \(s_{K,j}\) in column \(j\) and row \(j\), the element block is signed on both sides and the scatter stays a bare one. Several vector fields may share one space (<code>n_fields</code>: the real and imaginary parts of a time-harmonic field), <code>dofsl</code> then \((n_{\text{dofs}},n_{\text{fields}})\), the forms reading a tuple of fields. A spline de Rham map with nothing to orient declares no signs, materialised as ones.</p>
+<p lang="fr">Le signe s'applique aux coefficients rassemblés et aux coefficients test : les schémas différentient par rapport à \(\theta\) et à \(c\), de sorte que la règle de dérivation en chaîne fournit \(s_{K,j}\) en colonne \(j\) et en ligne \(j\) ; le bloc élémentaire est signé des deux côtés et la dispersion reste simple. Plusieurs champs vectoriels peuvent partager un espace (<code>n_fields</code> : les parties réelle et imaginaire d'un champ harmonique en temps), <code>dofsl</code> est alors de forme \((n_{\text{dofs}},n_{\text{fields}})\), et les formes lisent un n-uplet de champs. Une application de de Rham en splines sans rien à orienter ne déclare pas de signes ; ils sont matérialisés par des uns.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the vector element space</span><span lang="fr">l'espace d'éléments vectoriels</span></td><td><code>VariablesVectorElement</code></td><td><a href="../variables_vector_element.py"><code>linear_approximation/variables/variables_vector_element.py:60</code></a></td></tr><tr><td><span lang="en">signed local coefficients</span><span lang="fr">coefficients locaux signés</span></td><td><code>VariablesVectorElement._gather</code></td><td><a href="../variables_vector_element.py"><code>linear_approximation/variables/variables_vector_element.py:250</code></a></td></tr><tr><td><span lang="en">value at a point</span><span lang="fr">valeur en un point</span></td><td><code>VariablesVectorElement.local_expansion_pure / VariablesVectorElement.local_expansion_from_gathered</code></td><td><a href="../variables_vector_element.py"><code>linear_approximation/variables/variables_vector_element.py:398, 426</code></a></td></tr><tr><td><span lang="en">the signed test field</span><span lang="fr">le champ test signé</span></td><td><code>VariablesVectorElement.local_test_expansion_pure</code></td><td><a href="../variables_vector_element.py"><code>linear_approximation/variables/variables_vector_element.py:455</code></a></td></tr><tr><td><span lang="en">\(\sum_i\theta_i\boldsymbol\psi_i\) per field</span><span lang="fr">\(\sum_i\theta_i\boldsymbol\psi_i\) par champ</span></td><td><code>_contract</code></td><td><a href="../variables_vector_element.py"><code>linear_approximation/variables/variables_vector_element.py:34</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="dirichlet">
+<div class="path">variables/variables_fe.py · variables/variables_vector_element.py</div>
+<h1 lang="en">4. Boundary DOFs and Dirichlet data</h1>
+<h1 lang="fr">4. DOFs de bord et données de Dirichlet</h1>
+<p lang="en">Which DOFs a Dirichlet side holds, where to read the datum and what to write are the space's answers, because they depend on what a DOF is; the scheme only substitutes the values (<a href="../../galerkin/fem/doc_math/01_residual_and_lifting.html">FEM page 1</a>).</p>
+<p lang="fr">Quels DOFs porte un côté de Dirichlet, où lire la donnée et ce qu'il faut écrire sont les réponses de l'espace, car elles dépendent de ce qu'est un DOF ; le schéma se contente de substituer les valeurs (<a href="../../galerkin/fem/doc_math/01_residual_and_lifting.html">page 1 des EF</a>).</p>
+<ul>
+<li lang="en"><strong>Nodal space.</strong> In the tensor layout a node is on a side when its multi-index is \(0\) or \(n_{\text{nodes},a}-1\) along that side's axis (corners belong to every side meeting there); its position is the mapped reference node; the datum written is \(g(x_i)\), one value per component. A DOF map may override all three.</li>
+<li lang="fr"><strong>Espace nodal.</strong> Dans la disposition tensorielle, un nœud est sur un côté lorsque son multi-indice vaut \(0\) ou \(n_{\text{nodes},a}-1\) le long de l'axe de ce côté (les coins appartiennent à tous les côtés qui s'y rencontrent) ; sa position est le nœud de référence envoyé par l'application ; la donnée écrite est \(g(x_i)\), une valeur par composante. Une application de DOFs peut remplacer ces trois éléments.</li>
+<li lang="en"><strong>Hermite-Bézier and glued tensor maps.</strong> A DOF is a derivative at a vertex: the map writes the jets of \(g\circ F\) and needs the constrained DOFs' indices (<code>dirichlet_values(..., indices=)</code>). For the batched data of a container the map exposes a point-and-slot protocol: per DOF, the point its datum is read at and its slot in that point's jets, so that the jets of a point are taken once.</li>
+<li lang="fr"><strong>Hermite-Bézier et applications tensorielles recollées.</strong> Un DOF est une dérivée en un sommet : l'application écrit les jets de \(g\circ F\) et a besoin des indices des DOFs contraints (<code>dirichlet_values(..., indices=)</code>). Pour les données groupées d'un conteneur, l'application expose un protocole point-et-emplacement : pour chaque DOF, le point où sa donnée est lue et son emplacement dans les jets de ce point, de sorte que les jets d'un point ne soient pris qu'une fois.</li>
+<li lang="en"><strong>Vector element.</strong> A face DOF holds \(\int_F\mathbf u\cdot\bn\) (or an edge circulation): a strong constraint prescribes the moment of \(g\cdot\bn\) over the face, which is not implemented. Only \(g=0\) is accepted (every moment then vanishes, and zeros are written), checked by sampling \(g\) at face midpoints (or Greville abscissae) at construction; a datum that depends on traced values cannot be checked and is refused.</li>
+<li lang="fr"><strong>Élément vectoriel.</strong> Un DOF de face contient \(\int_F\mathbf u\cdot\bn\) (ou une circulation d'arête) : une contrainte forte imposerait le moment de \(g\cdot\bn\) sur la face, ce qui n'est pas implémenté. Seul \(g=0\) est accepté (tous les moments s'annulent alors, et des zéros sont écrits), contrôlé en échantillonnant \(g\) aux milieux des faces (ou aux abscisses de Greville) à la construction ; une donnée qui dépend de valeurs tracées ne peut pas être contrôlée et est refusée.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">DOFs on a named boundary</span><span lang="fr">DOFs sur un bord nommé</span></td><td><code>VariablesFE.boundary_dofs</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:211</code></a></td></tr><tr><td><span lang="en">where the datum is read</span><span lang="fr">où la donnée est lue</span></td><td><code>VariablesFE.boundary_dof_positions</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:254</code></a></td></tr><tr><td><span lang="en">what is written</span><span lang="fr">ce qui est écrit</span></td><td><code>VariablesFE.dirichlet_values</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:293</code></a></td></tr><tr><td><span lang="en">nodal DOFs accept any datum</span><span lang="fr">les DOFs nodaux acceptent toute donnée</span></td><td><code>VariablesFE.check_strong_constraint</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:285</code></a></td></tr><tr><td><span lang="en">point and slot of each constrained DOF</span><span lang="fr">point et emplacement de chaque DOF contraint</span></td><td><code>VariablesFE.dirichlet_point_keys</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:361</code></a></td></tr><tr><td><span lang="en">the points and their jets</span><span lang="fr">les points et leurs jets</span></td><td><code>VariablesFE.dirichlet_point_coordinates / VariablesFE.dirichlet_point_jets</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:387, 404</code></a></td></tr><tr><td><span lang="en">face DOFs on a boundary</span><span lang="fr">DOFs de face sur un bord</span></td><td><code>VariablesVectorElement.boundary_dofs</code></td><td><a href="../variables_vector_element.py"><code>linear_approximation/variables/variables_vector_element.py:308</code></a></td></tr><tr><td><span lang="en">only \(g=0\)</span><span lang="fr">seulement \(g=0\)</span></td><td><code>VariablesVectorElement.check_strong_constraint</code></td><td><a href="../variables_vector_element.py"><code>linear_approximation/variables/variables_vector_element.py:332</code></a></td></tr><tr><td><span lang="en">zeros written</span><span lang="fr">zéros écrits</span></td><td><code>VariablesVectorElement.dirichlet_values</code></td><td><a href="../variables_vector_element.py"><code>linear_approximation/variables/variables_vector_element.py:379</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="evaluation">
+<div class="path">variables/variables_fe.py · variables/variables_dg.py · variables/critical_points.py</div>
+<h1 lang="en">5. Evaluation and critical points</h1>
+<h1 lang="fr">5. Évaluation et points critiques</h1>
+<p lang="en">Evaluating a field at arbitrary points needs the cell \(K\ni x\) and, for a basis written on the unit cell, the preimage \(\hat x=F_K^{-1}(x)\). A batch is located by <code>mesh.locate</code> (each mesh answers its own way: index arithmetic on a Cartesian grid, a walk on an unstructured mesh, patch then cell on a container) and then evaluated, the preimage handed over only to a basis that can use it (<code>local_basis_by_logical</code>); one point inside an outer <code>vmap</code> goes through the branch-free <code>locate_pointwise</code>. Points located once and read many times use <code>_evaluate_located_pure</code>, with no search.</p>
+<p lang="fr">Évaluer un champ en des points quelconques demande la cellule \(K\ni x\) et, pour une base écrite sur la cellule unité, la préimage \(\hat x=F_K^{-1}(x)\). Un lot est localisé par <code>mesh.locate</code> (chaque maillage répond à sa façon : arithmétique d'indices sur une grille cartésienne, marche sur un maillage non structuré, patch puis cellule sur un conteneur), puis évalué, la préimage n'étant transmise qu'à une base qui peut l'utiliser (<code>local_basis_by_logical</code>) ; un point seul à l'intérieur d'un <code>vmap</code> extérieur passe par <code>locate_pointwise</code>, sans branchement. Les points localisés une fois et lus plusieurs fois utilisent <code>_evaluate_located_pure</code>, sans recherche.</p>
+<p lang="en"><strong>Critical points.</strong> A global Newton on a \(C^0\) field oscillates between cells (its gradient jumps). <code>cellwise_critical_points</code> runs a Newton in unit-cell coordinates in every cell,</p>
+<p lang="fr"><strong>Points critiques.</strong> Un Newton global sur un champ \(C^0\) oscille entre les cellules (son gradient saute). <code>cellwise_critical_points</code> lance un Newton en coordonnées de cellule unité dans chaque cellule,</p>
+<div class="math">\[ \hat x^{k+1}=\mathrm{clip}\Big(\hat x^k-\hat\bH(\hat x^k)^{-1}\hat\nabla\hat u(\hat x^k),\,-1,\,2\Big),\qquad \hat x^0=(\tfrac12,\dots,\tfrac12), \]</div>
+<p lang="en">on \(\hat u=u\circ F_K\) (through the logical basis when there is one), a fixed number of steps; a point counts when it lies in the cell (within <code>tol</code>) with \(\|\hat\nabla\hat u\|\le10^{-8}(1+\max|\bu|)\), and is a saddle when \(\det\hat\bH\lt 0\). Its position is held out of differentiation: \(\nabla u=0\) there, so the value's derivative in the DOFs is exact without it.</p>
+<p lang="fr">sur \(\hat u=u\circ F_K\) (à travers la base logique lorsqu'il en existe une), un nombre fixe de pas ; un point compte lorsqu'il se trouve dans la cellule (à <code>tol</code> près) avec \(\|\hat\nabla\hat u\|\le10^{-8}(1+\max|\bu|)\), et c'est un point selle lorsque \(\det\hat\bH\lt 0\). Sa position est tenue hors de la différentiation : \(\nabla u=0\) y, de sorte que la dérivée de la valeur par rapport aux DOFs est exacte sans elle.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">values at a batch of points, located then read</span><span lang="fr">valeurs en un lot de points, localisés puis lus</span></td><td><code>VariablesFE._classical_evaluate_pure</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:466</code></a></td></tr><tr><td><span lang="en">value at one point, branch-free location (FE and DG)</span><span lang="fr">valeur en un point, localisation sans branchement</span></td><td><code>CellExpansionVariables._classical_local_evaluate_pure</code></td><td><a href="../cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:409</code></a></td></tr><tr><td><span lang="en">values at points already located</span><span lang="fr">valeurs en des points déjà localisés</span></td><td><code>VariablesFE._evaluate_located_pure</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:476</code></a></td></tr><tr><td><span lang="en">DG, values at a batch of points</span><span lang="fr">DG, valeurs en un lot de points</span></td><td><code>VariablesDG._classical_evaluate_pure</code></td><td><a href="../variables_dg.py"><code>linear_approximation/variables/variables_dg.py:229</code></a></td></tr><tr><td><span lang="en">values at the quadrature points</span><span lang="fr">valeurs aux points de quadrature</span></td><td><code>VariablesFE._classical_evaluate_quad_pure</code></td><td><a href="../variables_fe.py"><code>linear_approximation/variables/variables_fe.py:536</code></a></td></tr><tr><td><span lang="en">Newton per cell</span><span lang="fr">Newton par cellule</span></td><td><code>cellwise_critical_points</code></td><td><a href="../critical_points.py"><code>linear_approximation/variables/critical_points.py:55</code></a></td></tr><tr><td><span lang="en">the instance method, FE and DG</span><span lang="fr">la méthode d'instance, EF et DG</span></td><td><code>CellExpansionVariables.critical_points</code></td><td><a href="../cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:358</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="others">
+<div class="path">variables/variables_fv.py · variables/collocation_variables.py</div>
+<h1 lang="en">6. Finite-volume and collocation unknowns</h1>
+<h1 lang="fr">6. Inconnues en volumes finis et en collocation</h1>
+<p lang="en">Two other kinds of variables live in this folder. <code>VariablesFV</code> holds one vector state per cell, the quadrature cell average by default (valid on a mapped mesh) or the value at the centre; it is evaluated as a piecewise constant. <code>CollocationVariables</code> holds the coefficients of a kernel (or random-feature, deep) basis with an optional polynomial augmentation, \(u(x)=\sum_i\alpha_i\,k\big(\phi(x),\phi(x_i)\big)+\sum_{\mathbf e}\beta_{\mathbf e}\,\phi(x)^{\mathbf e}\) with \(\phi\) the basis's local mapping, the monomials written with repeated products (an array exponent has a NaN derivative at 0), and the moment conditions \(\bP^T\boldsymbol\alpha=0\) (\(P_{i\mathbf e}=\phi(x_i)^{\mathbf e}\)) of a conditionally positive-definite kernel.</p>
+<p lang="fr">Deux autres types de variables vivent dans ce dossier. <code>VariablesFV</code> porte un état vectoriel par cellule, la moyenne de quadrature de la cellule par défaut (valable sur un maillage avec application) ou la valeur au centre ; il est évalué comme une fonction constante par morceaux. <code>CollocationVariables</code> porte les coefficients d'une base à noyau (ou à caractéristiques aléatoires, profonde), avec une augmentation polynomiale optionnelle, \(u(x)=\sum_i\alpha_i\,k\big(\phi(x),\phi(x_i)\big)+\sum_{\mathbf e}\beta_{\mathbf e}\,\phi(x)^{\mathbf e}\) avec \(\phi\) l'application locale de la base, les monômes étant écrits par produits répétés (un exposant en tableau a une dérivée NaN en 0), et les conditions de moments \(\bP^T\boldsymbol\alpha=0\) (\(P_{i\mathbf e}=\phi(x_i)^{\mathbf e}\)) d'un noyau conditionnellement défini positif.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">cell averages</span><span lang="fr">moyennes de cellule</span></td><td><code>VariablesFV._project_pure</code></td><td><a href="../variables_fv.py"><code>linear_approximation/variables/variables_fv.py:58</code></a></td></tr><tr><td><span lang="en">piecewise-constant evaluation</span><span lang="fr">évaluation constante par morceaux</span></td><td><code>VariablesFV.evaluate_pure</code></td><td><a href="../variables_fv.py"><code>linear_approximation/variables/variables_fv.py:141</code></a></td></tr><tr><td><span lang="en">kernel expansion</span><span lang="fr">expansion par noyau</span></td><td><code>CollocationVariables._evaluate_pure</code></td><td><a href="../collocation_variables.py"><code>linear_approximation/variables/collocation_variables.py:174</code></a></td></tr><tr><td><span lang="en">moment conditions of the augmentation</span><span lang="fr">conditions de moments de l'augmentation</span></td><td><code>CollocationVariables.moment_conditions</code></td><td><a href="../collocation_variables.py"><code>linear_approximation/variables/collocation_variables.py:186</code></a></td></tr><tr><td><span lang="en">the monomials</span><span lang="fr">les monômes</span></td><td><code>monomials</code></td><td><a href="../collocation_variables.py"><code>linear_approximation/variables/collocation_variables.py:20</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">variables/NOTES.md</a> (sections "Finite-element unknowns", "Face-based vector elements", "Discontinuous Galerkin unknowns", "Critical points", "Dirichlet values through the DOF map").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">variables/NOTES.md</a> (sections "Finite-element unknowns", "Face-based vector elements", "Discontinuous Galerkin unknowns", "Critical points", "Dirichlet values through the DOF map").</span>
+</footer>
+</div>
+</html>

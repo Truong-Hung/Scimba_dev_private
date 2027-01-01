@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Distances signées">
+<title>Signed distances</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · domains · mathematical documentation</span><span lang="fr">scimba · jax · domains · documentation mathématique</span></div>
+<h1 lang="en" class="site">Signed distance functions</h1>
+<h1 lang="fr" class="site">Fonctions distance signée</h1>
+<p lang="en">The scalar function that tells inside from outside: its sign convention, the exact distances, the normalised approximations of Sukumar and Srivastava, and the level sets used as they are.</p>
+<p lang="fr">La fonction scalaire qui distingue l'intérieur de l'extérieur : sa convention de signe, les distances exactes, les approximations normalisées de Sukumar et Srivastava, et les ensembles de niveau utilisés tels quels.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_domain_mappings.html"><span lang="en">1 · Domain mappings</span><span lang="fr">1 · Applications de domaine</span></a>
+<a class="tab on" href="02_signed_distances.html" aria-current="page"><span lang="en">2 · Signed distances</span><span lang="fr">2 · Distances signées</span></a>
+<a class="tab" href="03_domains.html"><span lang="en">3 · Domains, boundaries, normals</span><span lang="fr">3 · Domaines, frontières, normales</span></a>
+<a class="tab" href="04_catalogue.html"><span lang="en">4 · Catalogue of domains</span><span lang="fr">4 · Catalogue de domaines</span></a>
+</nav>
+<section id="convention">
+<div class="path">domains/sdf.py · SignedDistance</div>
+<h1 lang="en">1. The convention</h1>
+<h1 lang="fr">1. La convention</h1>
+<p lang="en">Every volumetric domain \(\Omega\subset\RR^d\) carries a scalar function \(\phi:\RR^d\to\RR\), its <code>sdf</code>, with the sign convention of the code:</p>
+<p lang="fr">Tout domaine volumique \(\Omega\subset\RR^d\) porte une fonction scalaire \(\phi:\RR^d\to\RR\), sa <code>sdf</code>, avec la convention de signe du code :</p>
+<div class="math" lang="en">\[ \phi\lt 0 \text{ in } \Omega,\qquad \phi=0 \text{ on } \partial\Omega,\qquad \phi>0 \text{ outside } \overline\Omega . \]</div>
+<div class="math" lang="fr">\[ \phi\lt 0 \text{ dans } \Omega,\qquad \phi=0 \text{ sur } \partial\Omega,\qquad \phi>0 \text{ hors de } \overline\Omega . \]</div>
+<p lang="en">When \(\phi\) is the exact signed distance, \(|\nabla\phi|=1\) and \(\nabla\phi=\mathbf n\) (outward unit normal) on \(\partial\Omega\), so the derivative of \(\phi\) along the outward normal is \(+1\). Most of the functions below are only approximations of the distance (Sukumar and Srivastava, CMAME 389, 2022): they keep the sign and vanish on the boundary, which is all the domain predicates of page 3 use. The derivative property matters for distance functions used to impose boundary conditions exactly in a network ansatz.</p>
+<p lang="fr">Lorsque \(\phi\) est la distance signée exacte, \(|\nabla\phi|=1\) et \(\nabla\phi=\mathbf n\) (normale unitaire sortante) sur \(\partial\Omega\), de sorte que la dérivée de \(\phi\) le long de la normale sortante vaut \(+1\). La plupart des fonctions ci-dessous ne sont que des approximations de la distance (Sukumar et Srivastava, CMAME 389, 2022) : elles conservent le signe et s'annulent sur la frontière, ce qui est tout ce qu'utilisent les prédicats de domaine de la page 3. La propriété de la dérivée importe pour les fonctions distance servant à imposer exactement les conditions aux limites dans un ansatz de réseau de neurones.</p>
+<p lang="en"><code>SignedDistance</code> is a <code>DomainMapping</code> from \(\RR^d\) to \(\RR^1\) whose map is the abstract <code>_sdf_pointwise</code>; <code>sdf</code> is its batched <code>evaluate</code>, \((N,d)\to(N,1)\), and <code>sdf_pointwise</code> the pointwise one. Gradients and Hessians of \(\phi\) therefore come from the same <code>jacfwd</code> machinery as any mapping (page 1).</p>
+<p lang="fr"><code>SignedDistance</code> est un <code>DomainMapping</code> de \(\RR^d\) dans \(\RR^1\) dont l'application est la méthode abstraite <code>_sdf_pointwise</code> ; <code>sdf</code> est son <code>evaluate</code> vectorisé, \((N,d)\to(N,1)\), et <code>sdf_pointwise</code> la version ponctuelle. Les gradients et hessiennes de \(\phi\) proviennent donc de la même mécanique <code>jacfwd</code> que pour toute application (page 1).</p>
+<p lang="en">Each SDF also stores a <code>threshold</code> \(\tau\ge0\), read by the inside test of the domain: a point is inside when \(\phi(x)\lt -\tau\) (page 3). It is 0 everywhere except the polygon (0.01 by default).</p>
+<p lang="fr">Chaque SDF stocke aussi un <code>threshold</code> \(\tau\ge0\), lu par le test d'intériorité du domaine : un point est à l'intérieur lorsque \(\phi(x)\lt -\tau\) (page 3). Il vaut 0 partout sauf pour le polygone (0,01 par défaut).</p>
+<div lang="en" class="warn">Fixed (2026-10-31, docstring). The class docstring of <code>SignedDistance</code> stated "\(f>0\) outside" together with "the derivative with respect to the outward normal is \(-1\)", which are incompatible, and described the threshold test as <code>signedDistance(x) &lt; threshold</code>. It now says what the code does: negative inside, outward normal derivative \(+1\), interior test \(\phi\lt -\tau\).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, docstring). La docstring de la classe <code>SignedDistance</code> affirmait « \(f>0\) à l'extérieur » avec « la dérivée par rapport à la normale sortante vaut \(-1\) », ce qui est incompatible, et décrivait le test de seuil comme <code>signedDistance(x) &lt; threshold</code>. Elle dit maintenant ce que fait le code : négative à l'intérieur, dérivée normale sortante \(+1\), test d'intériorité \(\phi\lt -\tau\).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class</span><span lang="fr">la classe de base</span></td><td><code>SignedDistance</code></td><td><a href="../sdf.py"><code>domains/sdf.py:11</code></a></td></tr><tr><td><span lang="en">\(\phi(x)\) at one point</span><span lang="fr">\(\phi(x)\) en un point</span></td><td><code>SignedDistance._sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:46</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="exact">
+<div class="path">domains/sdf.py · boxes and disks</div>
+<h1 lang="en">2. Exact distances: boxes and balls</h1>
+<h1 lang="fr">2. Distances exactes : pavés et boules</h1>
+<p lang="en">For the box \(\prod_i[a_i,b_i]\), with centre \(m=(a+b)/2\), half-widths \(h=(b-a)/2\) and \(q=|x-m|-h\) componentwise,</p>
+<p lang="fr">Pour le pavé \(\prod_i[a_i,b_i]\), de centre \(m=(a+b)/2\), de demi-largeurs \(h=(b-a)/2\) et avec \(q=|x-m|-h\) composante par composante,</p>
+<div class="math">\[ \phi(x)=\big\|\max(q,0)\big\|_2+\min\Big(\max_i q_i,\;0\Big). \]</div>
+<p lang="en">Outside, the first term is the Euclidean distance to the box (the clipped components are the distances to the slabs the point is out of); inside, the second term is minus the distance to the nearest face. This is the exact signed distance, used by <code>Square2D</code> and <code>HypercubeND</code>. It is Lipschitz with constant 1 but not differentiable on the medial axis (the diagonals of the square) and at the corners.</p>
+<p lang="fr">À l'extérieur, le premier terme est la distance euclidienne au pavé (les composantes tronquées sont les distances aux dalles dont le point est sorti) ; à l'intérieur, le second terme est l'opposé de la distance à la face la plus proche. C'est la distance signée exacte, utilisée par <code>Square2D</code> et <code>HypercubeND</code>. Elle est lipschitzienne de constante 1 mais non différentiable sur l'axe médian (les diagonales du carré) et aux coins.</p>
+<p lang="en">For the ball \(B(c,R)\), \(\phi(x)=\|x-c\|-R\), exact, used by <code>Disk2D</code> and <code>BallND</code>.</p>
+<p lang="fr">Pour la boule \(B(c,R)\), \(\phi(x)=\|x-c\|-R\), exacte, utilisée par <code>Disk2D</code> et <code>BallND</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">2D box</span><span lang="fr">pavé 2D</span></td><td><code>Square2DSignedDistance._sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:233</code></a></td></tr><tr><td><span lang="en">box in \(\RR^d\)</span><span lang="fr">pavé dans \(\RR^d\)</span></td><td><code>BoxNDSignedDistance._sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:260</code></a></td></tr><tr><td><span lang="en">disk, ball</span><span lang="fr">disque, boule</span></td><td><code>Disk2DSignedDistance._sdf_pointwise / DiskNDSignedDistance._sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:282, 305</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="sukumar">
+<div class="path">domains/sdf.py · circles, segments, arcs</div>
+<h1 lang="en">3. Normalised approximations</h1>
+<h1 lang="fr">3. Approximations normalisées</h1>
+<h2 lang="en">3.1 Circle</h2>
+<h2 lang="fr">3.1 Cercle</h2>
+<p lang="en">The squared-distance form, normalised so that its gradient on the circle is the unit outward normal (Sukumar eq. 7, with the sign of this code):</p>
+<p lang="fr">La forme en distance au carré, normalisée de sorte que son gradient sur le cercle soit la normale unitaire sortante (éq. 7 de Sukumar, avec le signe de ce code) :</p>
+<div class="math" lang="en">\[ \phi(x)=\frac{\|x-c\|^2-R^2}{2R},\qquad \nabla\phi=\frac{x-c}{R}=\mathbf n \ \text{ on } \|x-c\|=R . \]</div>
+<div class="math" lang="fr">\[ \phi(x)=\frac{\|x-c\|^2-R^2}{2R},\qquad \nabla\phi=\frac{x-c}{R}=\mathbf n \ \text{ sur } \|x-c\|=R . \]</div>
+<p lang="en">It is smooth everywhere (a polynomial), first order accurate in the distance. Used for <code>Circle2D.get_sdf</code>; <code>CircleNDSignedDistance</code> is the same formula in \(\RR^d\).</p>
+<p lang="fr">Elle est lisse partout (un polynôme) et précise à l'ordre un en distance. Utilisée pour <code>Circle2D.get_sdf</code> ; <code>CircleNDSignedDistance</code> est la même formule dans \(\RR^d\).</p>
+<h2 lang="en">3.2 Trimmed segment</h2>
+<h2 lang="fr">3.2 Segment tronqué</h2>
+<p lang="en">For the segment \([p_1,p_2]\) of length \(L\) and midpoint \(x_c\), two functions: the signed distance to its line and a trimming function, positive on the disk of diameter \([p_1,p_2]\),</p>
+<p lang="fr">Pour le segment \([p_1,p_2]\) de longueur \(L\) et de milieu \(x_c\), deux fonctions : la distance signée à sa droite support et une fonction de troncature, positive sur le disque de diamètre \([p_1,p_2]\),</p>
+<div class="math">\[ f(x)=\frac{(x-p_1)\times(p_2-p_1)}{L},\qquad t(x)=\frac{1}{L}\Big(\Big(\frac L2\Big)^2-\|x-x_c\|^2\Big), \]</div>
+<p lang="en">(\(a\times b=a_1b_2-a_2b_1\)) combined as in Sukumar eq. 5:</p>
+<p lang="fr">(\(a\times b=a_1b_2-a_2b_1\)) combinées comme dans l'éq. 5 de Sukumar :</p>
+<div class="math">\[ \varphi=\sqrt{t^2+f^4},\qquad \phi(x)=\sqrt{f^2+\Big(\frac{\varphi-t}{2}\Big)^2}. \]</div>
+<p lang="en">On the segment \(f=0\) and \(t\ge0\), so \(\varphi=t\) and \(\phi=0\); elsewhere \(\phi>0\). This is an <em>unsigned</em> distance to an open curve: \(\phi\ge0\) everywhere. It is returned by <code>Segment2D.get_sdf</code> (a boundary piece), and is meant for the distance factors of boundary conditions; the inside tests of a domain never use it.</p>
+<p lang="fr">Sur le segment, \(f=0\) et \(t\ge0\), donc \(\varphi=t\) et \(\phi=0\) ; ailleurs \(\phi>0\). C'est une distance <em>non signée</em> à une courbe ouverte : \(\phi\ge0\) partout. Elle est renvoyée par <code>Segment2D.get_sdf</code> (un morceau de frontière), et sert aux facteurs de distance des conditions aux limites ; les tests d'intériorité d'un domaine ne l'utilisent jamais.</p>
+<h2 lang="en">3.3 Arc of a circle</h2>
+<h2 lang="fr">3.3 Arc de cercle</h2>
+<p lang="en"><code>ArcCircle2DSignedDistance</code> uses the same trimmed combination with \(t\) the signed distance to the chord \([p_1,p_2]\) of the arc and \(f\) meant to be the normalised circle function of 3.1, \(f=(R^2-\|x-c\|^2)/(2R)\).</p>
+<p lang="fr"><code>ArcCircle2DSignedDistance</code> utilise la même combinaison tronquée, avec \(t\) la distance signée à la corde \([p_1,p_2]\) de l'arc et \(f\) censée être la fonction cercle normalisée de 3.1, \(f=(R^2-\|x-c\|^2)/(2R)\).</p>
+<div lang="en" class="warn">Fixed (2026-10-31). The code used to write <code>self.radius**2 - sum((x - c)**2) / (2 * self.radius)</code>, which by precedence is \(R^2-\|x-c\|^2/(2R)\) and vanishes on the circle of radius \(\sqrt{2R^3}\) (equal to \(R\) only for \(R=1/2\)). It now computes \((R^2-\|x-c\|^2)/(2R)\); <code>test_arc_circle_2d_sdf_vanishes_on_arc_any_radius</code> checks \(R=2\).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31). Le code écrivait <code>self.radius**2 - sum((x - c)**2) / (2 * self.radius)</code>, ce qui, par priorité des opérateurs, vaut \(R^2-\|x-c\|^2/(2R)\) et s'annule sur le cercle de rayon \(\sqrt{2R^3}\) (égal à \(R\) seulement pour \(R=1/2\)). Il calcule maintenant \((R^2-\|x-c\|^2)/(2R)\) ; <code>test_arc_circle_2d_sdf_vanishes_on_arc_any_radius</code> vérifie \(R=2\).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\((\|x-c\|^2-R^2)/(2R)\)</td><td><code>Circle2DSignedDistance._sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:163</code></a></td></tr><tr><td><span lang="en">same, in \(\RR^d\)</span><span lang="fr">idem, dans \(\RR^d\)</span></td><td><code>CircleNDSignedDistance._sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:334</code></a></td></tr><tr><td><span lang="en">\(f\), \(t\) and their combination</span><span lang="fr">\(f\), \(t\) et leur combinaison</span></td><td><code>Segment2DSignedDistance._func_f / _func_t / _sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:127, 131, 137</code></a></td></tr><tr><td><span lang="en">arc: circle function, chord, combination</span><span lang="fr">arc : fonction cercle, corde, combinaison</span></td><td><code>ArcCircle2DSignedDistance._func_f / _func_t / _sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:204, 209, 213</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="polygon">
+<div class="path">domains/sdf.py · PolygonalApproxSignedDistance</div>
+<h1 lang="en">4. Polygons: the mean value potential</h1>
+<h1 lang="fr">4. Polygones : le potentiel de valeur moyenne</h1>
+<p lang="en">For a polygon with vertices \(v_1,\dots,v_n\) (closed by \(v_{n+1}=v_1\)), write \(r_i=v_i-x\), \(d_i=\|r_i\|\) and \(\theta_i\) the angle seen from \(x\) between \(r_i\) and \(r_{i+1}\). With \(\tan(\theta_i/2)=\dfrac{r_i\times r_{i+1}}{r_i\cdot r_{i+1}+d_id_{i+1}}\), the code computes (Sukumar eq. 13, with \(d=2\))</p>
+<p lang="fr">Pour un polygone de sommets \(v_1,\dots,v_n\) (fermé par \(v_{n+1}=v_1\)), posons \(r_i=v_i-x\), \(d_i=\|r_i\|\) et \(\theta_i\) l'angle sous lequel on voit depuis \(x\) l'écart entre \(r_i\) et \(r_{i+1}\). Avec \(\tan(\theta_i/2)=\dfrac{r_i\times r_{i+1}}{r_i\cdot r_{i+1}+d_id_{i+1}}\), le code calcule (éq. 13 de Sukumar, avec \(d=2\))</p>
+<div class="math">\[ W(x)=\sum_{i=1}^{n}\Big(\frac1{d_i}+\frac1{d_{i+1}}\Big)\tan\frac{\theta_i}{2},\qquad \phi(x)=-\frac{2}{W(x)} . \]</div>
+<p lang="en">\(W\) is the sum of the mean value weights; it blows up like \(2/\text{dist}\) near an edge, so \(\phi\) tends to 0 on the boundary with \(|\nabla\phi|\to1\) away from the vertices. For a counter-clockwise polygon and \(x\) inside, every \(\tan(\theta_i/2)>0\), so \(W>0\) and \(\phi\lt 0\).</p>
+<p lang="fr">\(W\) est la somme des poids de valeur moyenne ; elle explose comme \(2/\text{dist}\) près d'une arête, de sorte que \(\phi\) tend vers 0 sur la frontière avec \(|\nabla\phi|\to1\) loin des sommets. Pour un polygone orienté dans le sens trigonométrique et \(x\) à l'intérieur, chaque \(\tan(\theta_i/2)>0\), donc \(W>0\) et \(\phi\lt 0\).</p>
+<div lang="en" class="warn">The sign depends on the orientation of the vertices. Nothing checks it: a clockwise vertex list makes \(\phi>0\) inside, every inside test of the domain fails, and the edges of <code>Polygon2D.full_bc_domain</code> then carry inward normals (page 3). The vertex list must be counter-clockwise. The constant 2 in \(-2/W\) is <code>self.dim</code>, which the constructor forces to 2.</div>
+<div lang="fr" class="warn">Le signe dépend de l'orientation des sommets. Rien ne la vérifie : une liste de sommets dans le sens horaire donne \(\phi>0\) à l'intérieur, tous les tests d'intériorité du domaine échouent, et les arêtes de <code>Polygon2D.full_bc_domain</code> portent alors des normales rentrantes (page 3). La liste de sommets doit être dans le sens trigonométrique. La constante 2 dans \(-2/W\) est <code>self.dim</code>, que le constructeur force à 2.</div>
+<p lang="en">This function is singular at the vertices (\(d_i=0\)) and is only an approximation in between, hence the default threshold \(\tau=0.01\): the inside test \(\phi\lt -0.01\) keeps the sampled points a little away from the edges, where the approximation is worst.</p>
+<p lang="fr">Cette fonction est singulière aux sommets (\(d_i=0\)) et n'est qu'une approximation entre eux, d'où le seuil par défaut \(\tau=0.01\) : le test d'intériorité \(\phi\lt -0.01\) garde les points échantillonnés un peu à l'écart des arêtes, là où l'approximation est la moins bonne.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(-2/W\)</td><td><code>PolygonalApproxSignedDistance._sdf_pointwise</code></td><td><a href="../sdf.py"><code>domains/sdf.py:92</code></a></td></tr><tr><td><span lang="en">cross and dot products of the \(r_i\)</span><span lang="fr">produits vectoriel et scalaire des \(r_i\)</span></td><td><code>PolygonalApproxSignedDistance._vectorial_product / _dot_product</code></td><td><a href="../sdf.py"><code>domains/sdf.py:86, 89</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="levelsets">
+<div class="path">domains/meshless_domains/examples_domains.py · LevelSet2DSignedDistance</div>
+<h1 lang="en">5. Level sets</h1>
+<h1 lang="fr">5. Ensembles de niveau</h1>
+<p lang="en">The example domains of page 4 give a level-set function \(\phi\) with \(\Omega=\{\phi\lt 0\}\) and wrap it, unchanged, in <code>LevelSet2DSignedDistance</code>. Such a \(\phi\) is neither a distance nor normalised (\(|\nabla\phi|\ne1\) in general; for the annulus it is quadratic in the distance). It is enough for the inside and outside tests; boundary detection by \(|\phi|\lt \text{tol}\) then measures a band whose width depends on \(|\nabla\phi|\), and a distance factor built from it carries no unit-normal property.</p>
+<p lang="fr">Les domaines d'exemple de la page 4 fournissent une fonction d'ensemble de niveau \(\phi\) avec \(\Omega=\{\phi\lt 0\}\) et l'enveloppent, inchangée, dans <code>LevelSet2DSignedDistance</code>. Un tel \(\phi\) n'est ni une distance ni normalisé (\(|\nabla\phi|\ne1\) en général ; pour l'anneau il est quadratique en la distance). Cela suffit pour les tests d'intérieur et d'extérieur ; la détection de frontière par \(|\phi|\lt \text{tol}\) mesure alors une bande dont la largeur dépend de \(|\nabla\phi|\), et un facteur de distance construit à partir de lui ne possède pas la propriété de normale unitaire.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\phi\) used as is</span><span lang="fr">\(\phi\) utilisé tel quel</span></td><td><code>LevelSet2DSignedDistance._sdf_pointwise</code></td><td><a href="../meshless_domains/examples_domains.py"><code>domains/meshless_domains/examples_domains.py:44</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/domains/doc_math</code> from the repository root).<br>
+Sources: <a href="../sdf.py">sdf.py</a>, <a href="../meshless_domains/examples_domains.py">meshless_domains/examples_domains.py</a>; tests in <code>tests/test_jax/domains/test_sdf.py</code>. Reference: N. Sukumar and A. Srivastava, Exact imposition of boundary conditions with distance functions in physics-informed deep neural networks, Comput. Methods Appl. Mech. Engrg. 389 (2022) 114333.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/domains/doc_math</code> depuis la racine du dépôt).<br>
+Sources : <a href="../sdf.py">sdf.py</a>, <a href="../meshless_domains/examples_domains.py">meshless_domains/examples_domains.py</a> ; tests dans <code>tests/test_jax/domains/test_sdf.py</code>. Référence : N. Sukumar et A. Srivastava, Exact imposition of boundary conditions with distance functions in physics-informed deep neural networks, Comput. Methods Appl. Mech. Engrg. 389 (2022) 114333.</span>
+</footer>
+</div>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Homogénéisation périodique de l'élasticité linéaire">
+<title>Periodic homogenisation of linear elasticity</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · fem · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · fem · documentation mathématique</span></div>
+<h1 lang="en" class="site">Periodic homogenisation of linear elasticity</h1>
+<h1 lang="fr" class="site">Homogénéisation périodique de l'élasticité linéaire</h1>
+<p lang="en">The effective stiffness of a periodic cell with voids, from six unit macroscopic strains, a periodic DOF map and the scheme's own residual. Reproduces the octet-truss case of EasyFEA's <code>Homog5</code> on hexahedra.</p>
+<p lang="fr">La rigidité effective d'une cellule périodique à vides, à partir de six déformations macroscopiques unitaires, d'une numérotation périodique des DOFs et du résidu du schéma lui-même. Reproduit le cas du treillis octet de <code>Homog5</code> d'EasyFEA sur des hexaèdres.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_residual_and_lifting.html"><span lang="en">1 · Residual and lifting</span><span lang="fr">1 · Résidu et relèvement</span></a>
+<a class="tab" href="02_element_matrices.html"><span lang="en">2 · Element matrices</span><span lang="fr">2 · Matrices élémentaires</span></a>
+<a class="tab" href="03_fast_assembly.html"><span lang="en">3 · Fast assembly</span><span lang="fr">3 · Assemblage rapide</span></a>
+<a class="tab" href="04_sum_factorisation.html"><span lang="en">4 · Sum factorisation</span><span lang="fr">4 · Factorisation par sommes</span></a>
+<a class="tab" href="05_multipatch.html"><span lang="en">5 · Multi-patch spaces</span><span lang="fr">5 · Espaces multi-patchs</span></a>
+<a class="tab on" aria-current="page" href="06_periodic_homogenisation.html"><span lang="en">6 · Periodic homogenisation</span><span lang="fr">6 · Homogénéisation périodique</span></a>
+</nav>
+<section id="problem">
+<div class="path">examples_jax/fem/solve/classical_approach/elasticity/solve_3d_homogenisation_octet_truss.py</div>
+<h1 lang="en">1. The cell problem</h1>
+<h1 lang="fr">1. Le problème de cellule</h1>
+<p lang="en">Let \(Y\) be the periodic cell, \(\Omega_s\subset Y\) its solid (the voids are not meshed), \(\sigma(u)=2\mu\,\varepsilon(u)+\lambda\,\mathrm{tr}\,\varepsilon(u)\,I\). For a constant symmetric macroscopic strain \(E\) the displacement is \(u=Ex+\tilde u\) with \(\tilde u\) periodic, and the cell problem is</p>
+<p lang="fr">Soit \(Y\) la cellule périodique, \(\Omega_s\subset Y\) son solide (les vides ne sont pas maillés), \(\sigma(u)=2\mu\,\varepsilon(u)+\lambda\,\mathrm{tr}\,\varepsilon(u)\,I\). Pour une déformation macroscopique constante symétrique \(E\), le déplacement est \(u=Ex+\tilde u\) avec \(\tilde u\) périodique, et le problème de cellule est</p>
+<div class="math">\[ \int_{\Omega_s}\sigma(\tilde u):\varepsilon(v)\,dx \;=\; -\int_{\Omega_s}\sigma(E):\varepsilon(v)\,dx\qquad \forall v\ \text{periodic}. \]</div>
+<p lang="en">The traction-free surface of the voids is natural: it needs no boundary term. The right-hand side is the weak form's <code>macro_strain</code> load \(l(v)=-\sigma(E):\varepsilon(v)\). With the six unit strains of the Mandel (Kelvin) basis, \(E_{1,2,3}=e_ie_i^T\) and \(E_{4,5,6}=(e_ie_j^T+e_je_i^T)/\sqrt2\) for \((ij)=(12),(13),(23)\), orthonormal for \(A:B\), the effective stiffness is the symmetric \(6\times6\) Mandel matrix</p>
+<p lang="fr">La surface libre des vides est naturelle : elle ne demande aucun terme de bord. Le second membre est la charge <code>macro_strain</code> de la forme faible, \(l(v)=-\sigma(E):\varepsilon(v)\). Avec les six déformations unitaires de la base de Mandel (Kelvin), \(E_{1,2,3}=e_ie_i^T\) et \(E_{4,5,6}=(e_ie_j^T+e_je_i^T)/\sqrt2\) pour \((ij)=(12),(13),(23)\), orthonormée pour \(A:B\), la rigidité effective est la matrice de Mandel \(6\times6\) symétrique</p>
+<div class="math">\[ C^{\mathrm{hom}}_{ab}=\frac1{|Y|}\int_{\Omega_s}\big(E_a+\varepsilon(\tilde u_a)\big):\mathbb C:\big(E_b+\varepsilon(\tilde u_b)\big)\,dx , \]</div>
+<p lang="en">with \(|Y|\) the volume of the whole cell, voids included (the bounding box). The shear entries \(C_{44},C_{55},C_{66}\) are twice the engineering moduli.</p>
+<p lang="fr">où \(|Y|\) est le volume de la cellule entière, vides compris (la boîte englobante). Les termes de cisaillement \(C_{44},C_{55},C_{66}\) valent le double des modules d'ingénieur.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody><tr><td><span lang="en">macro-strain load</span><span lang="fr">charge de déformation macroscopique</span></td><td><code>LinearElasticityWeakForm(macro_strain=...)</code></td><td><a href="../../../../physical_models/classical_weakform/linear_elasticity_weak_form.py"><code>physical_models/classical_weakform/linear_elasticity_weak_form.py</code></a></td></tr><tr><td><span lang="en">Mandel basis, isotropic Mandel stiffness</span><span lang="fr">base de Mandel, rigidité de Mandel isotrope</span></td><td><code>mandel_basis</code>, <code>isotropic_mandel_stiffness</code></td><td><a href="../../../../physical_models/classical_weakform/linear_elasticity_weak_form.py"><code>physical_models/classical_weakform/linear_elasticity_weak_form.py</code></a></td></tr><tr><td><span lang="en">whole study (the case)</span><span lang="fr">étude complète (le cas)</span></td><td><code>solve_cells</code></td><td><a href="../../../../../../examples/examples_jax/fem/solve/classical_approach/elasticity/solve_3d_homogenisation_octet_truss.py"><code>examples/examples_jax/fem/solve/classical_approach/elasticity/solve_3d_homogenisation_octet_truss.py</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="residual">
+<div class="path">examples_jax/fem/solve/classical_approach/elasticity/solve_3d_homogenisation_octet_truss.py</div>
+<h1 lang="en">2. The stiffness from the residual</h1>
+<h1 lang="fr">2. La rigidité à partir du résidu</h1>
+<p lang="en">Let \(\mathbf g_a=R(\mathbf 0)\) be the scheme's residual at zero displacement for the strain \(E_a\): by the sign of the load, \((\mathbf g_a)_i=\int\sigma(E_a):\varepsilon(\varphi_i)\). Since the bilinear form is symmetric, \(\int\sigma(\tilde u_b):E_a=\int\sigma(E_a):\varepsilon(\tilde u_b)=\mathbf g_a\cdot\mathbf u_b\), and the cell problem gives \(\int\sigma(\tilde u_b):\varepsilon(\tilde u_a)=-\mathbf g_b\cdot \mathbf u_a\). Expanding the product above (the \(E_a:\mathbb C:\varepsilon(\tilde u_b)\) cross terms and the energy term collapse to one),</p>
+<p lang="fr">Soit \(\mathbf g_a=R(\mathbf 0)\) le résidu du schéma en déplacement nul pour la déformation \(E_a\) : par le signe de la charge, \((\mathbf g_a)_i=\int\sigma(E_a):\varepsilon(\varphi_i)\). La forme bilinéaire étant symétrique, \(\int\sigma(\tilde u_b):E_a=\int\sigma(E_a):\varepsilon(\tilde u_b)=\mathbf g_a\cdot\mathbf u_b\), et le problème de cellule donne \(\int\sigma(\tilde u_b):\varepsilon(\tilde u_a)=-\mathbf g_b\cdot \mathbf u_a\). En développant le produit ci-dessus (les termes croisés \(E_a:\mathbb C:\varepsilon(\tilde u_b)\) et le terme d'énergie se réduisent à un seul),</p>
+<div class="math">\[ C^{\mathrm{hom}}_{ab}=\frac{1}{|Y|}\Big(|\Omega_s|\,E_a:\mathbb C:E_b+\mathbf g_a\cdot\mathbf u_b\Big). \]</div>
+<p lang="en">No post-processing integral is needed: one assembled residual and one solve per strain, then a \(6\times6\) product. The result is symmetrised (the asymmetry is the Krylov tolerance). For a homogeneous cell \(\mathbf g_a=0\), \(\tilde u=0\) and \(C^{\mathrm{hom}}=\mathbb C\) to round-off; for a solid slab stacked with void along \(z\) the fields are affine, Q1 holds them exactly, and \(C_{11}=f(M-\lambda^2/M)\), \(C_{12}=f(\lambda-\lambda^2/M)\), \(C_{44}=2f\mu\) with \(M=\lambda+2\mu\) and \(f\) the slab fraction (both are unit tests).</p>
+<p lang="fr">Aucune intégrale de post-traitement n'est nécessaire : un résidu assemblé et une résolution par déformation, puis un produit \(6\times6\). Le résultat est symétrisé (l'asymétrie est la tolérance de Krylov). Pour une cellule homogène, \(\mathbf g_a=0\), \(\tilde u=0\) et \(C^{\mathrm{hom}}=\mathbb C\) à l'arrondi près ; pour une dalle pleine empilée avec du vide selon \(z\), les champs sont affines, Q1 les représente exactement, et \(C_{11}=f(M-\lambda^2/M)\), \(C_{12}=f(\lambda-\lambda^2/M)\), \(C_{44}=2f\mu\) avec \(M=\lambda+2\mu\) et \(f\) la fraction de dalle (deux tests unitaires).</p>
+<div class="warn"><span lang="en">The periodic system is singular: the rigid translations are in its kernel. The load is orthogonal to them (\(\varepsilon\) of a translation is zero), so CG on the consistent system converges and nothing has to be pinned; \(\varepsilon(\tilde u)\), the only thing \(C^{\mathrm{hom}}\) reads, does not see the translation.</span><span lang="fr">Le système périodique est singulier : les translations rigides sont dans son noyau. La charge leur est orthogonale (\(\varepsilon\) d'une translation est nul), donc le CG sur le système compatible converge et rien n'est à fixer ; \(\varepsilon(\tilde u)\), seul objet lu par \(C^{\mathrm{hom}}\), ne voit pas la translation.</span></div>
+</section>
+<section id="periodic">
+<div class="path">basis/dof_map.py</div>
+<h1 lang="en">3. Periodic DOF map on an unstructured mesh</h1>
+<h1 lang="fr">3. Numérotation périodique sur un maillage non structuré</h1>
+<p lang="en">The mesh keeps its own nodes on both faces of the box (a periodic Gmsh mesh: each node of a face has its translate on the opposite one). Only the numbering is glued. The DOFs of <code>UnstructuredNodalDofMap</code> are placed (the image of their reference node); a position is wrapped, \(x_a\leftarrow o_a+L_a\,(t-\lfloor t+\epsilon\rfloor)\) with \(t=(x_a-o_a)/L_a\), along each periodic axis, which sends the far face onto the near one; two DOFs whose wrapped positions lie within <code>merge_tolerance</code> times the mesh extent are one class (a k-d tree and connected components). The tolerance is \(10^{-5}\): the twin nodes of a CAD-made mesh are \(3\cdot10^{-7}\) apart (the OCC geometry tolerance), real nodes are never that close.</p>
+<p lang="fr">Le maillage garde ses propres nœuds sur les deux faces de la boîte (un maillage Gmsh périodique : chaque nœud d'une face a son translaté sur la face opposée). Seule la numérotation est recollée. Les DOFs de <code>UnstructuredNodalDofMap</code> sont placés (image de leur nœud de référence) ; une position est repliée, \(x_a\leftarrow o_a+L_a\,(t-\lfloor t+\epsilon\rfloor)\) avec \(t=(x_a-o_a)/L_a\), le long de chaque axe périodique, ce qui envoie la face lointaine sur la proche ; deux DOFs dont les positions repliées sont à moins de <code>merge_tolerance</code> fois l'étendue du maillage forment une classe (arbre k-d et composantes connexes). La tolérance est \(10^{-5}\) : les nœuds jumeaux d'un maillage issu de la CAO sont distants de \(3\cdot10^{-7}\) (tolérance de la géométrie OCC), des nœuds réels ne sont jamais si proches.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody><tr><td><span lang="en">periodic gluing</span><span lang="fr">recollement périodique</span></td><td><code>PeriodicUnstructuredNodalDofMap.build</code></td><td><a href="../../../basis/dof_map.py"><code>linear_approximation/basis/dof_map.py</code></a></td></tr><tr><td><span lang="en">class factory</span><span lang="fr">fabrique de classe</span></td><td><code>periodic_unstructured_nodal_dof_map</code></td><td><a href="../../../basis/dof_map.py"><code>linear_approximation/basis/dof_map.py</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="octet">
+<div class="path">meshes/gmsh_shapes.py</div>
+<h1 lang="en">4. The octet-truss cell</h1>
+<h1 lang="fr">4. La cellule en treillis octet</h1>
+<p lang="en">The unit cell has the 8 corners and the 6 face centres of the cube as nodes and a strut between any two nodes at distance \(1/\sqrt2\) (12 edges of the octahedron of face centres, 24 corner-to-face-centre half diagonals). <code>gmsh_hex_octet_truss</code> makes a cylinder of radius \(r\) on each, fuses them, intersects with the cube, declares each face of the cube periodic with its opposite (<code>setPeriodic</code> on the matching surfaces), meshes with tetrahedra and splits each into four hexahedra (<code>Mesh.SubdivisionAlgorithm=2</code> then <code>refine</code>): all-hexahedral, the faces named <code>xmin, xmax, ...</code>. The geometry reference is microgen's octet-truss example (radii 0.1 on the octahedron edges and 0.05 on the face diagonals, unit cell); the EasyFEA mesh is a TETRA4 mesh of the same family, so the gap to its numbers (a few percent) is a different element and mesh. The benchmark <code>benchmarks_jax/homogenisation</code> gives the refinement study.</p>
+<p lang="fr">La cellule unité a pour nœuds les 8 coins et les 6 centres de faces du cube, et un montant entre deux nœuds à distance \(1/\sqrt2\) (12 arêtes de l'octaèdre des centres de faces, 24 demi-diagonales coin-centre de face). <code>gmsh_hex_octet_truss</code> fait un cylindre de rayon \(r\) sur chacun, les fusionne, intersecte avec le cube, déclare chaque face du cube périodique avec sa face opposée (<code>setPeriodic</code> sur les surfaces homologues), maille en tétraèdres et découpe chacun en quatre hexaèdres (<code>Mesh.SubdivisionAlgorithm=2</code> puis <code>refine</code>) : tout en hexaèdres, faces nommées <code>xmin, xmax, ...</code>. La référence géométrique est l'exemple de treillis octet de microgen (rayons 0,1 sur les arêtes de l'octaèdre et 0,05 sur les diagonales de faces, cellule unité) ; le maillage d'EasyFEA est un maillage TETRA4 de la même famille, l'écart (quelques pour cent) à ses valeurs est donc un autre élément et un autre maillage. Le benchmark <code>benchmarks_jax/homogenisation</code> donne l'étude de raffinement.</p>
+</section>
+<section id="solver">
+<div class="path">transfer/sparse.py · solvers/multigrid.py</div>
+<h1 lang="en">5. The solver: six strains, one batched multigrid-preconditioned CG</h1>
+<h1 lang="fr">5. Le solveur : six déformations, un seul CG préconditionné par multigrille, en lot</h1>
+<p lang="en">The six cell problems share the operator \(\bA\) and differ by their loads \(-\bg_a\). They are solved as one <code>vmap</code> of a preconditioned CG over the six right-hand sides, with one operator (the element matrices of the finest level) and one preconditioner: one compiled loop, which runs until the slowest strain has converged. The stopping test is \(\|\br_a\|\le \mathrm{rtol}\,\max_b\|\bg_b\|\), one scale for the six: a load that vanishes by symmetry (in-plane shear of a slab) would otherwise ask for a residual below round-off.</p>
+<p lang="fr">Les six problèmes de cellule partagent l'opérateur \(\bA\) et ne diffèrent que par leurs charges \(-\bg_a\). Ils sont résolus par un seul <code>vmap</code> d'un CG préconditionné sur les six seconds membres, avec un opérateur (les matrices élémentaires du niveau fin) et un préconditionneur : une seule boucle compilée, qui tourne jusqu'à convergence de la déformation la plus lente. Le test d'arrêt est \(\|\br_a\|\le \mathrm{rtol}\,\max_b\|\bg_b\|\), une seule échelle pour les six : une charge nulle par symétrie (cisaillement plan d'une dalle) demanderait sinon un résidu sous l'arrondi.</p>
+<h2 lang="en">A coarse space nested in a mesh that refines nothing</h2>
+<h2 lang="fr">Un espace grossier emboîté dans un maillage qui ne raffine rien</h2>
+<p lang="en">The hexahedra come from splitting each tetrahedron \(T\) into four: the hexahedron of vertex \(v_i\) has the corners \(\mathrm{mean}(S)\) for the vertex sets \(S\ni v_i\) (vertex, edge midpoints, face centroids, centroid). No coarser hexahedral mesh is refined into this one, and none can be obtained by refining a Gmsh mesh: the struts fix the cell count (about \(10^4\) hexahedra for any mesh size from 0.3 to 0.15). But an affine function on \(T\) is in isoparametric \(Q_1\) on each of its hexahedra (the trilinear map is built from the same shape functions), so</p>
+<p lang="fr">Les hexaèdres viennent du découpage de chaque tétraèdre \(T\) en quatre : l'hexaèdre du sommet \(v_i\) a pour coins les \(\mathrm{mean}(S)\) des ensembles de sommets \(S\ni v_i\) (sommet, milieux d'arêtes, centres de faces, centre). Aucun maillage hexaédrique plus grossier ne se raffine en celui-ci, et on ne peut pas en obtenir en raffinant un maillage Gmsh : les montants fixent le nombre de mailles (environ \(10^4\) hexaèdres pour toute taille de 0,3 à 0,15). Mais une fonction affine sur \(T\) appartient à \(Q_1\) isoparamétrique sur chacun de ses hexaèdres (l'application trilinéaire est construite avec les mêmes fonctions de forme), donc</p>
+<div class="math">\[ V_H=P_1(\mathcal T_H)\subset V_h=Q_1(\mathcal H_h),\qquad (\bP\bu_H)_x=\sum_{j=0}^{3}\lambda_j^{T(x)}(x)\,u_H(v_j), \]</div>
+<p lang="en">with \(\lambda^{T}\) the barycentric coordinates in the parent tetrahedron of the node \(x\). The coarse operator is the Galerkin product \(\bA_H=\bP^T\bA\bP\), assembled on the host from the fine triplets (no coarse mesh, no coarse element: the level is a matrix). It has about 1/16 of the DOFs and is factorised densely. Gmsh smooths the split nodes after its <code>refine</code>, so the parent is found topologically (the one tet-vertex corner of the hexahedron, then the tetrahedron holding it in which the hexahedron centre is the deepest) and \(\lambda\) is read at the actual positions, clipped: \(\bP\) keeps the constants exactly and the affine fields up to that smoothing.</p>
+<p lang="fr">avec \(\lambda^{T}\) les coordonnées barycentriques dans le tétraèdre parent du nœud \(x\). L'opérateur grossier est le produit de Galerkin \(\bA_H=\bP^T\bA\bP\), assemblé sur l'hôte à partir des triplets fins (ni maillage ni élément grossier : le niveau est une matrice). Il a environ 1/16 des DOFs et se factorise en dense. Gmsh lisse les nœuds du découpage après son <code>refine</code> ; le parent est donc trouvé topologiquement (l'unique coin sommet-de-tétraèdre de l'hexaèdre, puis le tétraèdre qui le contient et où le centre de l'hexaèdre est le plus profond) et \(\lambda\) est lu aux positions réelles, tronqué : \(\bP\) conserve exactement les constantes, et les champs affines au lissage près.</p>
+<h2 lang="en">The kernel on the coarse level</h2>
+<h2 lang="fr">Le noyau au niveau grossier</h2>
+<p lang="en">\(\bA_H\) keeps the three translations \(\bZ\) in its kernel (P1 reproduces constants). The coarse LU factorises \(\bA_H+s\,\bZ\bZ^T\), \(s\) the mean diagonal over the node count. A restricted residual is orthogonal to \(\bZ\), since \(\bZ^T\bP^T\br=(\bP\bZ)^T\br\) and \(\bP\bZ\) is a fine translation, orthogonal to the consistent residual. On such a right-hand side \(\bZ^T(\bA_H+s\bZ\bZ^T)\bx=s\,\bZ^T\bZ\,\bZ^T\bx=0\), so \(\bZ^T\bx=0\) and \(\bA_H\bx=\bb\): the coarse solve is exact with zero mean.</p>
+<p lang="fr">\(\bA_H\) garde les trois translations \(\bZ\) dans son noyau (P1 reproduit les constantes). La LU grossière factorise \(\bA_H+s\,\bZ\bZ^T\), \(s\) la diagonale moyenne divisée par le nombre de nœuds. Un résidu restreint est orthogonal à \(\bZ\), car \(\bZ^T\bP^T\br=(\bP\bZ)^T\br\) et \(\bP\bZ\) est une translation fine, orthogonale au résidu compatible. Sur un tel second membre \(\bZ^T(\bA_H+s\bZ\bZ^T)\bx=s\,\bZ^T\bZ\,\bZ^T\bx=0\), donc \(\bZ^T\bx=0\) et \(\bA_H\bx=\bb\) : la résolution grossière est exacte, à moyenne nulle.</p>
+<h2 lang="en">The cycle and what it gives</h2>
+<h2 lang="fr">Le cycle et ce qu'il donne</h2>
+<p lang="en">A V-cycle on two levels, Chebyshev-Jacobi smoothing of degree 3 on the interval \([0.1\,\lambda_{\max},1.1\,\lambda_{\max}]\) (degree 2 on \([0.3,1.1]\): 35-38 iterations; degree 3 on \([0.1,1.1]\): 23-25, the cheapest). Measured on the octet truss (radii 0.1 and 0.05, six strains, \(\mathrm{rtol}=10^{-8}\)):</p>
+<p lang="fr">Un V-cycle à deux niveaux, lissage Chebyshev-Jacobi de degré 3 sur l'intervalle \([0{,}1\,\lambda_{\max},1{,}1\,\lambda_{\max}]\) (degré 2 sur \([0{,}3;1{,}1]\) : 35-38 itérations ; degré 3 sur \([0{,}1;1{,}1]\) : 23-25, le moins cher). Mesuré sur le treillis octet (rayons 0,1 et 0,05, six déformations, \(\mathrm{rtol}=10^{-8}\)) :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Solver (mesh size 0.15)</span><span lang="fr">Solveur (taille de maille 0,15)</span></th><th><span lang="en">Iterations per strain</span><span lang="fr">Itérations par déformation</span></th><th><span lang="en">Time (s)</span><span lang="fr">Temps (s)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">plain CG</span><span lang="fr">CG sans préconditionneur</span></td><td>3714</td><td>43</td></tr>
+<tr><td><span lang="en">CG + two-level MG, six strains batched</span><span lang="fr">CG + MG à deux niveaux, six déformations en lot</span></td><td>23–25</td><td>3.4</td></tr>
+</tbody></table></div>
+<p class="caption"><span lang="en">Same \(C_{\mathrm{hom}}\) on both rows (commit 79eee07be, 2026-11-16). The solve time is flat at 3.4–3.7 s from Chebyshev degree 2 on.</span><span lang="fr">Même \(C_{\mathrm{hom}}\) sur les deux lignes (commit 79eee07be, 2026-11-16). Le temps de résolution est plat, 3,4–3,7 s, dès le degré de Chebyshev 2.</span></p>
+<p lang="en">The limit of two levels: the coarse level grows with the mesh and its LU is dense. A third level would need a coarser tetrahedral mesh (not nested) or an algebraic coarsening. A nested hierarchy given as <code>mesh</code> (<code>unstructured_mesh_hierarchy</code>) gives the geometric cycle instead (Galerkin levels), with the same kernel treatment.</p>
+<p lang="fr">La limite des deux niveaux : le niveau grossier croît avec le maillage et sa LU est dense. Un troisième niveau demanderait un maillage tétraédrique plus grossier (non emboîté) ou un grossissement algébrique. Une hiérarchie emboîtée donnée comme <code>mesh</code> (<code>unstructured_mesh_hierarchy</code>) donne le cycle géométrique à la place (niveaux de Galerkin), avec le même traitement du noyau.</p>
+<h2 lang="en">The example on the user API</h2>
+<h2 lang="fr">L'exemple sur l'API utilisateur</h2>
+<p lang="en">The study is the example <code>solve_3d_homogenisation_octet_truss.py</code>, written with the user API only (2026-11-21: the library module <code>periodic_homogenisation.py</code>, its <code>homogenise_elasticity</code> and its hand-written batched PCG are gone; a case lives in its example, the model in <code>physical_models</code>). One weak form per unit strain, <code>LinearElasticityWeakForm(macro_strain=E)</code>, an <code>EllipticFEscheme</code> on the periodic \(Q_1\) space, the loads \(\bg_E=R_E(0)\) read off the scheme's residual, and one solver, <code>LinearKrylov</code> CG preconditioned by the two-level <code>MG</code> (<code>level_from_scheme</code>, <code>simplex_coarse_transfer</code>, <code>galerkin_matrix_level</code>, <code>ChebyshevSmoother(lower_fraction=0.1)</code>, \(\nu=3+3\), <code>coarse_kernel="constants"</code>). The macroscopic strain is a traceable leaf (<code>xp</code>) of <code>LinearElasticityWeakForm</code>: the operator does not depend on it, so the scheme and the multigrid are shared, and the six strains are the batched leaves of one <code>EllipticFEscheme.solve_pure_batch</code> under <code>scimba.jit</code>, one compilation for the six: 1.40 s against 1.57 s for the former hand-written batched CG, same \(C_{\mathrm{hom}}\), about 24 iterations per strain. The general pieces stayed in the library: <code>mandel_basis</code> and <code>isotropic_mandel_stiffness</code> next to the weak form, <code>mesh_node_dofs</code> (mesh node to DOF, periodic twins sharing one DOF) next to the periodic DOF maps.</p>
+<p lang="fr">L'étude est l'exemple <code>solve_3d_homogenisation_octet_truss.py</code>, écrit avec la seule API utilisateur (2026-11-21 : le module de bibliothèque <code>periodic_homogenisation.py</code>, sa fonction <code>homogenise_elasticity</code> et son PCG en lot écrit à la main ont disparu ; un cas vit dans son exemple, le modèle dans <code>physical_models</code>). Une forme faible par déformation unitaire, <code>LinearElasticityWeakForm(macro_strain=E)</code>, un <code>EllipticFEscheme</code> sur l'espace \(Q_1\) périodique, les charges \(\bg_E=R_E(0)\) lues sur le résidu du schéma, et un seul solveur, un CG <code>LinearKrylov</code> préconditionné par la <code>MG</code> à deux niveaux (<code>level_from_scheme</code>, <code>simplex_coarse_transfer</code>, <code>galerkin_matrix_level</code>, <code>ChebyshevSmoother(lower_fraction=0.1)</code>, \(\nu=3+3\), <code>coarse_kernel="constants"</code>). La déformation macroscopique est une feuille traçable (<code>xp</code>) de <code>LinearElasticityWeakForm</code> : l'opérateur n'en dépend pas, donc le schéma et la multigrille sont partagés, et les six déformations sont les feuilles en lot d'un seul <code>EllipticFEscheme.solve_pure_batch</code> sous <code>scimba.jit</code>, une compilation pour les six : 1,40 s contre 1,57 s pour l'ancien CG en lot écrit à la main, même \(C_{\mathrm{hom}}\), environ 24 itérations par déformation. Les morceaux généraux sont restés dans la bibliothèque : <code>mandel_basis</code> et <code>isotropic_mandel_stiffness</code> à côté de la forme faible, <code>mesh_node_dofs</code> (nœud de maillage vers DOF, les jumeaux périodiques partageant un DOF) à côté des cartes de DOF périodiques.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody>
+<tr><td><span lang="en">batched solve (example, user API)</span><span lang="fr">résolution en lot (exemple, API utilisateur)</span></td><td><code>Galerkin.solve_pure_batch</code></td><td><a href="../../galerkin.py"><code>linear_approximation/galerkin/galerkin.py</code></a></td></tr>
+<tr><td><span lang="en">mesh node to DOF</span><span lang="fr">nœud de maillage vers DOF</span></td><td><code>mesh_node_dofs</code></td><td><a href="../../../basis/dof_map.py"><code>linear_approximation/basis/dof_map.py</code></a></td></tr>
+<tr><td><span lang="en">P1 to Q1 prolongation</span><span lang="fr">prolongement P1 vers Q1</span></td><td><code>simplex_coarse_transfer</code></td><td><a href="../../../transfer/sparse.py"><code>linear_approximation/transfer/sparse.py</code></a></td></tr>
+<tr><td><span lang="en">coarse level as a matrix</span><span lang="fr">niveau grossier comme matrice</span></td><td><code>galerkin_matrix_level</code>, <code>MatrixLevel</code></td><td><a href="../../../transfer/sparse.py"><code>linear_approximation/transfer/sparse.py</code></a></td></tr>
+<tr><td><span lang="en">kernel lift</span><span lang="fr">relèvement du noyau</span></td><td><code>MG(coarse_kernel="constants")</code>, <code>_lift_constants</code></td><td><a href="../../../solvers/multigrid.py"><code>linear_approximation/solvers/multigrid.py</code></a></td></tr>
+<tr><td><span lang="en">the tetrahedra kept</span><span lang="fr">les tétraèdres conservés</span></td><td><code>GmshMesh.simplices</code></td><td><a href="../../../meshes/gmsh_shapes.py"><code>linear_approximation/meshes/gmsh_shapes.py</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Design notes: <a href="../NOTES.md">fem/NOTES.md</a>, "Periodic homogenisation".</span>
+<span lang="fr">Notes de conception : <a href="../NOTES.md">fem/NOTES.md</a>, « Periodic homogenisation ».</span>
+</footer>
+</div>
+</html>

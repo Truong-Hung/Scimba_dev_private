@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Multigrid · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="mesh-based-solvers.html">← Back to Mesh-based solvers</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Multigrid</h1>
+    <p>
+      Without a preconditioner, a Krylov solve gets slower as the mesh is
+      refined, for two reasons: there are more unknowns, and each iteration
+      reduces the error less. A multigrid preconditioner addresses the second
+      issue. It solves a coarser version of the same problem to correct the
+      smooth part of the error at a low cost, and uses a simple local sweep
+      (a smoother) to reduce the remaining error.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row stacked">
+      <div>
+        <h3>Hierarchy, smoother and Krylov solve</h3>
+        <p class="equation">\(u \leftarrow u + \omega\, D^{-1}(f - Au)\)</p>
+        <p>
+          The update above is a damped Jacobi sweep, with
+          <code>omega=2/3</code>. This smoother quickly reduces the
+          oscillatory part of the error, and leaves the smooth part, which is
+          cheaper to correct on the coarser level.
+          <code>build_hierarchy_structured</code> builds a sequence of the same
+          discretization at coarser and coarser resolutions, together with
+          the operators that transfer a solution or a residual between two
+          consecutive levels. <code>MG</code> combines this hierarchy with a
+          smoother (here <code>DampedJacobiSmoother</code>) into a single
+          object, which is given to <code>LinearKrylov</code> like any other
+          preconditioner.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-mg-hierarchy">Copy</button>
+        <pre id="code-mg-hierarchy"><code class="hl">{{ code.hierarchy }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>Shifted Laplacian preconditioner for the Helmholtz equation</h3>
+        <p class="equation">\(M = -\Delta - (k^2 + i\,\varepsilon),\quad \varepsilon = 2k\)</p>
+        <p>
+          For an indefinite operator, multigrid cannot efficiently correct
+          the smooth part of the error. The cycle is therefore applied to a
+          shifted operator, damped by <code>i&#8239;&epsilon;</code>, and is
+          used to precondition BiCGSTAB on the original problem.
+          <code>shifted_laplacian_solver</code> builds this preconditioner
+          from a single factory of the problem, with an additive shift of
+          order <code>k</code>, two levels and a damped Jacobi smoother. The
+          classical shift <code>&beta;k&sup2;</code> stalls at
+          <code>k = 100</code>, and at this wavenumber three levels amplify
+          the error instead of reducing it, since the coarsest grid no longer
+          resolves the wave. With two levels, the coarse level is a quarter of
+          the fine one, and its dense LU factorization dominates the cost:
+          9&#8239;s to factorize, then 100&#8239;ms per cycle. This cost is amortized
+          over a batch of right-hand sides: four sources under
+          <code>jax.vmap</code> cost 1.15 times as much as one.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-mg-helmholtz">Copy</button>
+        <pre id="code-mg-helmholtz"><code class="hl">{{ code.helmholtz }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>Coarse levels, smoothers and coarse solves</h3>
+        <p>
+          The hierarchy builders use Galerkin coarse operators <code>P<sup>T</sup>AP</code> by default when a projector exists, and a rediscretisation otherwise (required by FAS). Hierarchies are nested refinements of an unstructured mesh, or knot insertion for spline spaces. When no smoother is given, <code>default_smoother</code> picks a Chebyshev-accelerated one suited to the space (fast diagonalisation for tensor-product splines and high-degree Lagrange spaces). <code>BlockJacobiSmoother</code> and <code>BlockGaussSeidelSmoother</code> serve DG, and <code>HiptmairSmoother</code> serves H(curl) and H(div).
+        </p>
+        <p>
+          The coarsest level can be solved by a dense LU, by a sparse LU (<code>coarse="sparse"</code>) or by smoother sweeps. The sparse direct solver factorises with SuperLU, and with the optional compiled library <code>scimba-native</code> the factor is applied inside compiled programs on the CPU, and on an NVIDIA GPU through cuDSS when it was built. It batches under <code>vmap</code> and is differentiable in the right-hand side. For a new operator with the same structure (a time loop, a Newton sequence), <code>MG.refreshed</code> gives the new cycle in one compiled call without recompilation.
+        </p>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>Schwarz domain decomposition</h3>
+        <p>
+          <code>Schwarz</code> solves overlapping local problems exactly and combines them additively, in restricted form (RAS) or multiplicatively. The same class is a smoother, a preconditioner and a solver. Patches come from rules such as <code>Subdomains</code>, <code>VertexStars</code> or <code>SplineSupportStars</code>. Optimized transmission conditions (ORAS) are set with <code>transmission=</code>, which is what makes the method efficient for wave problems, and coarse spaces (<code>GeometricCoarse</code>, <code>NicolaidesCoarse</code>, <code>GenEOCoarse</code>, <code>GDSWCoarse</code>) keep the iteration count independent of the number of subdomains. Local problems can be factorised densely or by the sparse direct solver. The <a href="gallery.html#helmholtz">high-frequency Helmholtz example</a> uses it.
+        </p>
+      </div>
+    </div>
+
+    <p style="color: var(--color-text-muted);">
+      The multigrid presented here is linear: it preconditions a fixed
+      operator. When the operator changes at every iteration, two other
+      methods build on it. The
+      <a href="nonlinear-solvers.html">Nonlinear solvers</a> page presents
+      Newton preconditioned by a multigrid that follows the Jacobian, and
+      FAS, a nonlinear multigrid that does not require the Jacobian.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

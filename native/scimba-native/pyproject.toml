@@ -1,0 +1,33 @@
+[build-system]
+# jaxlib for the XLA FFI headers (jax.ffi.include_dir()) at build time only,
+# pinned to the OLDEST jax scimba supports (jax>=0.10). XLA accepts a handler
+# built against older FFI headers (0.10.2: API 0.3) and refuses a newer one:
+# built against jaxlib 0.12 (API 0.5), the handlers failed to register on the
+# CI's jaxlib 0.10.2. Built against 0.10.2, the sparse-direct tests pass on
+# jax 0.10.2 and 0.12.0.1. Raise the pin only with scimba's lower bound.
+requires = ["scikit-build-core>=0.10", "jax==0.10.2", "jaxlib==0.10.2"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "scimba-native"
+version = "0.1.0"
+description = "Compiled kernels of scimba: a SuperLU sparse direct solver as XLA FFI calls"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["numpy"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+]
+
+[tool.scikit-build]
+cmake.version = ">=3.24"
+cmake.build-type = "Release"
+wheel.packages = ["python/scimba_native"]
+# The library has no Python C API: one wheel per platform, any Python 3.
+wheel.py-api = "py3"
+sdist.exclude = ["build", "*.so", "*.dylib"]
+wheel.exclude = ["**/.gitignore"]

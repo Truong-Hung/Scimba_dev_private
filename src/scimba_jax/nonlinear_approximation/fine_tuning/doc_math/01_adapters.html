@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Adaptateurs : mécanisme, LoRA, PiSSA">
+<title>Adapters: mechanism, LoRA, PiSSA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · fine-tuning · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · fine-tuning · documentation mathématique</span></div>
+<h1 lang="en" class="site">Adapters: mechanism, LoRA and PiSSA</h1>
+<h1 lang="fr" class="site">Adaptateurs : mécanisme, LoRA et PiSSA</h1>
+<p lang="en">A pre-trained network is fine-tuned through a few parameters added to its linear layers, while the pre-trained weights are frozen. This page gives the mechanism, the parametrisation of the two low-rank families (LoRA, PiSSA), their parameter counts, their initialisation, the exact identity at initialisation, the merge, and the gauge that second-order optimisers must know about.</p>
+<p lang="fr">Un réseau pré-entraîné est affiné par quelques paramètres ajoutés à ses couches linéaires, alors que les poids pré-entraînés sont gelés. Cette page donne le mécanisme, le paramétrage des deux familles de faible rang (LoRA, PiSSA), leur nombre de paramètres, leur initialisation, l'identité exacte à l'initialisation, la fusion, et la jauge que les optimiseurs du second ordre doivent connaître.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" aria-current="page" href="01_adapters.html"><span lang="en">1 · Adapters: mechanism, LoRA, PiSSA</span><span lang="fr">1 · Adaptateurs : mécanisme, LoRA, PiSSA</span></a>
+<a class="tab" href="02_adapter_families.html"><span lang="en">2 · Families: DoRA, LoKr, SVF, VeRA, OFT, diag, bias</span><span lang="fr">2 · Familles : DoRA, LoKr, SVF, VeRA, OFT, diag, bias</span></a>
+<a class="tab" href="03_spectral_adapters.html"><span lang="en">3 · Adapters of the spectral weights (FNO)</span><span lang="fr">3 · Adaptateurs des poids spectraux (FNO)</span></a>
+<a class="tab" href="04_second_order.html"><span lang="en">4 · Second-order fine-tuning</span><span lang="fr">4 · Fine-tuning du second ordre</span></a>
+<a class="tab" href="05_test_cases.html"><span lang="en">5 · Test cases: unrolled ODE flow, FNO, 3D PINN transfer</span><span lang="fr">5 · Cas tests : flot d'EDO déroulé, FNO, transfert d'un PINN 3D</span></a>
+<a class="tab" href="06_parametric_pinn.html"><span lang="en">6 · Parametric PINN specialised at one parameter</span><span lang="fr">6 · PINN paramétrique spécialisé en un paramètre</span></a>
+<a class="tab" href="07_boundary_layer.html"><span lang="en">7 · Boundary layer: pre-train, then specialise</span><span lang="fr">7 · Couche limite : pré-entraîner puis spécialiser</span></a>
+</nav>
+<section id="mechanism">
+<div class="path">fine_tuning/api.py · networks/linear.py</div>
+<h1 lang="en">1. The mechanism: an optional field, a per-instance freeze</h1>
+<h1 lang="fr">1. Le mécanisme : un champ optionnel, un gel par instance</h1>
+<p lang="en">A <code>Linear</code> layer stores <code>weight</code> \(W\in\RR^{\text{out}\times\text{in}}\) (note the order: all the other layers of scimba store \((\text{in},\text{out})\)) and <code>bias</code> \(b\). With an adapter \(\Delta\) in <code>Linear.adapter</code>, the layer computes</p>
+<p lang="fr">Une couche <code>Linear</code> stocke <code>weight</code> \(W\in\RR^{\text{out}\times\text{in}}\) (attention à l'ordre : toutes les autres couches de scimba stockent \((\text{in},\text{out})\)) et <code>bias</code> \(b\). Avec un adaptateur \(\Delta\) dans <code>Linear.adapter</code>, la couche calcule</p>
+<div class="math">\[ y = x\,W^{\top} + \Delta(x) + b,\qquad \Delta(x)=x\,(\Delta W)^{\top}. \]</div>
+<p lang="en">The design keeps the models without adapter exactly as they were:</p>
+<p lang="fr">Le dessin laisse les modèles sans adaptateur exactement comme avant :</p>
+<ul>
+<li lang="en"><strong>Optional field.</strong> <code>Linear.adapter = None</code> is a plain class attribute, not a declared field. A layer without adapter has the same treedef, the same \(n_\theta\), the same checkpoints and pickles as before; the only cost is one Python test <code>self.adapter is not None</code> at trace time.</li>
+<li lang="fr"><strong>Champ optionnel.</strong> <code>Linear.adapter = None</code> est un simple attribut de classe, pas un champ déclaré. Une couche sans adaptateur a le même treedef, le même \(n_\theta\), les mêmes checkpoints et pickles qu'avant ; le seul coût est un test Python <code>self.adapter is not None</code> à la trace.</li>
+<li lang="en"><strong>The adapter declares its own fields.</strong> <code>A</code> and <code>B</code> are <code>trainable(True)</code> in the adapter class. The traversal from <code>Linear</code> is free (an undeclared field is traversed), and the adapter node decides again with its own declarations.</li>
+<li lang="fr"><strong>L'adaptateur déclare ses propres champs.</strong> <code>A</code> et <code>B</code> sont <code>trainable(True)</code> dans la classe de l'adaptateur. La traversée depuis <code>Linear</code> est libre (un champ non déclaré est parcouru), et le nœud adaptateur décide à nouveau avec ses propres déclarations.</li>
+<li lang="en"><strong>Freezing the rest.</strong> By default (<code>freeze_others=True</code>) <code>fine_tune</code> sets <code>trainable(node, False, field=name)</code> on every trainable field of every node of the model: weight and bias of all <code>Linear</code> layers (targeted or not), stacked weights of a <code>ScannedMLP</code>, and any other parameter, so that only the adapter parameters are active. With <code>freeze_others=False</code> only the weight and bias of the targeted layers are frozen (an adapter plus a free \(W\) is redundant and only adds gauge): every other trainable field keeps its role and is trained together with the adapters. The previous role of each touched field is recorded on its node, so that <code>merge_adapters</code> removes only what <code>fine_tune</code> added. The role is a per-instance role stored in the <code>aux_data</code>, the arrays stay plain arrays (a barrier set on the array itself would be lost at the first <code>tree_map</code> or <code>jit</code>). The treedef changes only in fine-tuning mode, so entering or leaving the mode recompiles once, and nothing recompiles inside a mode.</li>
+<li lang="fr"><strong>Gel du reste.</strong> Par défaut (<code>freeze_others=True</code>), <code>fine_tune</code> pose <code>trainable(node, False, field=nom)</code> sur chaque champ entraînable de chaque nœud du modèle : poids et biais de toutes les couches <code>Linear</code> (ciblées ou non), poids empilés d'un <code>ScannedMLP</code> et tout autre paramètre, de sorte que seuls les paramètres des adaptateurs sont actifs. Avec <code>freeze_others=False</code>, seuls le poids et le biais des couches ciblées sont gelés (un adaptateur plus un \(W\) libre est redondant et ne fait qu'ajouter de la jauge) : tout autre champ entraînable garde son rôle et est entraîné avec les adaptateurs. Le rôle précédent de chaque champ touché est noté sur son nœud, de sorte que <code>merge_adapters</code> ne retire que ce que <code>fine_tune</code> a ajouté. Le rôle est un rôle par instance, rangé dans l'<code>aux_data</code>, les tableaux restant de simples tableaux (une barrière posée sur le tableau lui-même serait perdue au premier <code>tree_map</code> ou <code>jit</code>). Le treedef ne change qu'en mode fine-tuning : entrer dans le mode ou le quitter recompile une fois, et rien ne recompile à l'intérieur d'un mode.</li>
+<li lang="en"><strong>Functional API.</strong> <code>fine_tune(model, adapter, targets, **cfg)</code> returns a new model (the input is never modified), <code>merge_adapters(model)</code> returns a classic model (there is nothing to disable: the original model is still held by the caller). The walk is a structural copy of the model followed by an in-place edit of the copy, so no network class has to know about it. Targets: all <code>Linear</code> by default, the last \(k\), a path name (<code>layers.1</code>), an index or a predicate; ICNN and the invertible / symplectic nets read <code>weight</code> directly (convexity, symplecticity) and are never adapted; their layers are frozen.</li>
+<li lang="fr"><strong>API fonctionnelle.</strong> <code>fine_tune(model, adapter, targets, **cfg)</code> renvoie un nouveau modèle (l'entrée n'est jamais modifiée), <code>merge_adapters(model)</code> renvoie un modèle classique (il n'y a rien à désactiver : l'appelant conserve le modèle d'origine). Le parcours est une copie structurelle du modèle suivie d'une modification en place de la copie : aucune classe de réseau n'a besoin de le connaître. Cibles : toutes les <code>Linear</code> par défaut, les \(k\) dernières, un nom de chemin (<code>layers.1</code>), un indice ou un prédicat ; les ICNN et les réseaux inversibles / symplectiques lisent <code>weight</code> directement (convexité, symplecticité) et ne sont jamais adaptés ; leurs couches sont gelées.</li>
+</ul>
+<p lang="en">Hence, with \(L\) adapted layers, the optimiser vector is the concatenation of the adapter parameters only,</p>
+<p lang="fr">Ainsi, avec \(L\) couches adaptées, le vecteur de l'optimiseur est la concaténation des seuls paramètres des adaptateurs,</p>
+<div class="math">\[ n_\theta=\sum_{\ell=1}^{L} \texttt{n\_params}(\Delta_\ell), \]</div>
+<p lang="en">which is what <code>auto_partition</code> extracts (the <code>Projector</code> and the optimisers use <code>auto_partition</code> by default, so nothing has to be passed; see section 8).</p>
+<p lang="fr">ce que <code>auto_partition</code> extrait (le <code>Projector</code> et les optimiseurs utilisent <code>auto_partition</code> par défaut, rien à passer ; voir la section 8).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the optional field and the hook</span><span lang="fr">le champ optionnel et le crochet</span></td><td><code>Linear.__call__</code></td><td><a href="../../networks/linear.py"><code>scimba_jax/nonlinear_approximation/networks/linear.py:62</code></a></td></tr><tr><td><span lang="en">enter the mode</span><span lang="fr">entrer dans le mode</span></td><td><code>fine_tune</code></td><td><a href="../api.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/api.py:285</code></a></td></tr><tr><td><span lang="en">leave the mode</span><span lang="fr">quitter le mode</span></td><td><code>merge_adapters</code></td><td><a href="../api.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/api.py:403</code></a></td></tr><tr><td><span lang="en">the adapter interface</span><span lang="fr">l'interface d'un adaptateur</span></td><td><code>Adapter</code></td><td><a href="../adapter.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/adapter.py:20</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="lowrank">
+<div class="path">fine_tuning/low_rank.py</div>
+<h1 lang="en">2. Low-rank parametrisation, counts and gauge</h1>
+<h1 lang="fr">2. Paramétrage de faible rang, nombres et jauge</h1>
+<p lang="en">Both families use the same object. For a layer \(W\in\RR^{o\times i}\) and a rank \(r\le\min(o,i)\),</p>
+<p lang="fr">Les deux familles utilisent le même objet. Pour une couche \(W\in\RR^{o\times i}\) et un rang \(r\le\min(o,i)\),</p>
+<div class="math">\[ \Delta W = s\,B A,\qquad A\in\RR^{r\times i},\quad B\in\RR^{o\times r},\quad s\in\RR\ \text{frozen}, \]</div>
+<p lang="en">and the layer applies it without forming \(BA\): \(\Delta(x)=s\,(xA^{\top})B^{\top}\), a cost \(r(i+o)\) per sample instead of \(io\). The number of trainable scalars of the layer is</p>
+<p lang="fr">et la couche l'applique sans former \(BA\) : \(\Delta(x)=s\,(xA^{\top})B^{\top}\), soit un coût \(r(i+o)\) par échantillon au lieu de \(io\). Le nombre de scalaires entraînables de la couche est</p>
+<div class="math">\[ \texttt{n\_params}=r\,(i+o). \]</div>
+<p lang="en">Example: an MLP \(2\to4\to4\to1\) has 37 parameters; with \(r=2\) (clipped to \(\min(o,i)\) per layer, so \(r=1\) for the last layer) the adapters hold \(2\cdot 6+2\cdot 8+1\cdot 5=33\) parameters. The saving appears for wide layers: \(r(i+o)\ll io\).</p>
+<p lang="fr">Exemple : un MLP \(2\to4\to4\to1\) a 37 paramètres ; avec \(r=2\) (limité à \(\min(o,i)\) par couche, donc \(r=1\) pour la dernière) les adaptateurs portent \(2\cdot 6+2\cdot 8+1\cdot 5=33\) paramètres. Le gain apparaît pour les couches larges : \(r(i+o)\ll io\).</p>
+<div class="warn"><span lang="en"><strong>Gauge.</strong> For every invertible \(G\in GL_r\), \((A,B)\mapsto(GA,\,BG^{-1})\) leaves \(\Delta W\) unchanged. The map \((A,B)\mapsto\Delta W\) therefore has fibres of dimension \(r^2\) per layer, and the Gram matrix \(J^{\top}J\) of any residual that depends on the layer only through \(\Delta W\) has a kernel of dimension at least \(r^2\) per layer (\(L\,r^2\) in total). A Cholesky of the Gram without damping fails; a damped or pseudo-inverse method (ENG with <code>matrix_regularization</code>, ANaGRAM, RATATAM-LM) is required, and the dense BFGS inverse is harmless because it never inverts the Gram. The kernel is exactly the tangent space of the gauge orbit, \(\{(\xi A,\,-B\xi):\xi\in\RR^{r\times r}\}\). Not removing the gauge (by orthonormalising \(A\), say) is deliberate: it would break the exact identity and the batching of the pytree.</span><span lang="fr"><strong>Jauge.</strong> Pour tout \(G\in GL_r\) inversible, \((A,B)\mapsto(GA,\,BG^{-1})\) laisse \(\Delta W\) inchangé. L'application \((A,B)\mapsto\Delta W\) a donc des fibres de dimension \(r^2\) par couche, et la matrice de Gram \(J^{\top}J\) de tout résidu qui ne dépend de la couche que par \(\Delta W\) a un noyau de dimension au moins \(r^2\) par couche (\(L\,r^2\) au total). Une Cholesky du Gram sans amortissement échoue ; une méthode amortie ou à pseudo-inverse (ENG avec <code>matrix_regularization</code>, ANaGRAM, RATATAM-LM) est nécessaire, et l'inverse dense de BFGS est inoffensif car il n'inverse jamais le Gram. Le noyau est exactement l'espace tangent de l'orbite de jauge, \(\{(\xi A,\,-B\xi):\xi\in\RR^{r\times r}\}\). Ne pas fixer la jauge (en orthonormalisant \(A\), par exemple) est volontaire : cela casserait l'identité exacte et le batching du pytree.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\Delta W = sBA\), apply, merge, count</span><span lang="fr">\(\Delta W = sBA\), application, fusion, nombre</span></td><td><code>LowRankAdapter</code></td><td><a href="../low_rank.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/low_rank.py:11</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="identity">
+<div class="path">fine_tuning/lora.py · fine_tuning/pissa.py</div>
+<h1 lang="en">3. Exact identity at initialisation: the frozen residual</h1>
+<h1 lang="fr">3. Identité exacte à l'initialisation : le résidu gelé</h1>
+<p lang="en">Starting from the pre-trained \(W_0\), the adapted layer must compute the same function as the original. Instead of forcing \(B_0=0\) (which makes the Gram degenerate at the start: the gradient with respect to \(A\) vanishes), both families choose a non-zero pair \((A_0,B_0)\) and let the layer keep the frozen residual</p>
+<p lang="fr">À partir du \(W_0\) pré-entraîné, la couche adaptée doit calculer la même fonction que l'originale. Au lieu d'imposer \(B_0=0\) (ce qui dégénère le Gram au départ : le gradient en \(A\) s'annule), les deux familles choisissent un couple \((A_0,B_0)\) non nul et la couche garde le résidu gelé</p>
+<div class="math">\[ W_{\text{res}} = W_0 - s\,B_0A_0\quad\Longrightarrow\quad W_{\text{res}}+s\,B_0A_0=W_0. \]</div>
+<p lang="en">The output at initialisation is \(xW_{\text{res}}^{\top}+s\,(xA_0^{\top})B_0^{\top}+b=xW_0^{\top}+b\) up to rounding (about \(10^{-16}\) in float64). The layer stores \(W_{\text{res}}\) in <code>weight</code>, so <code>Linear.weight</code> of an adapted layer is not the pre-trained weight: a code that reads <code>weight</code> directly (ICNN, symplectic layers) must not be adapted, which is why they are excluded.</p>
+<p lang="fr">La sortie à l'initialisation vaut \(xW_{\text{res}}^{\top}+s\,(xA_0^{\top})B_0^{\top}+b=xW_0^{\top}+b\) à l'arrondi près (environ \(10^{-16}\) en float64). La couche stocke \(W_{\text{res}}\) dans <code>weight</code> : le <code>Linear.weight</code> d'une couche adaptée n'est donc pas le poids pré-entraîné, et un code qui lit <code>weight</code> directement (ICNN, couches symplectiques) ne doit pas être adapté, d'où leur exclusion.</p>
+</section>
+<section id="lora">
+<div class="path">fine_tuning/lora.py · LoRA.init</div>
+<h1 lang="en">4. LoRA</h1>
+<h1 lang="fr">4. LoRA</h1>
+<p lang="en">Options: rank <code>r</code>, scaling numerator <code>alpha</code> (default \(r\)), <code>rs</code>, and <code>init_scale</code> \(\varepsilon\). The scale is</p>
+<p lang="fr">Options : rang <code>r</code>, numérateur d'échelle <code>alpha</code> (défaut \(r\)), <code>rs</code> et <code>init_scale</code> \(\varepsilon\). L'échelle vaut</p>
+<div class="math">\[ s=\alpha/r\quad(\text{classic}),\qquad s=\alpha/\sqrt r\quad(\texttt{rs=True},\ \text{rank-stabilised}), \]</div>
+<p lang="en">and the initial factors are independent Gaussians,</p>
+<p lang="fr">et les facteurs initiaux sont des gaussiennes indépendantes,</p>
+<div class="math">\[ A_0\sim\mathcal N(0,\,1/i)^{r\times i},\qquad B_0=\varepsilon\,\mathcal N(0,1)^{o\times r}. \]</div>
+<p lang="en">The classic LoRA starts with \(B_0=0\); the small non-zero \(B_0\) here (default \(\varepsilon=10^{-2}\)) keeps the gradients of both factors non-zero at the first step and costs nothing, because the frozen residual restores the identity. \(s\) is a frozen scalar leaf of the adapter, not a parameter. The key is split per layer with <code>fold_in(key, layer_index)</code>. The parameter count is \(r(i+o)\).</p>
+<p lang="fr">Le LoRA classique démarre avec \(B_0=0\) ; le petit \(B_0\) non nul ici (défaut \(\varepsilon=10^{-2}\)) garde non nuls les gradients des deux facteurs dès le premier pas et ne coûte rien, car le résidu gelé rétablit l'identité. \(s\) est une feuille scalaire gelée de l'adaptateur, pas un paramètre. La clé est dérivée par couche avec <code>fold_in(key, indice_de_couche)</code>. Le nombre de paramètres est \(r(i+o)\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">LoRA initialisation and residual</span><span lang="fr">initialisation de LoRA et résidu</span></td><td><code>LoRA.init</code></td><td><a href="../lora.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/lora.py:22</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="pissa">
+<div class="path">fine_tuning/pissa.py · PiSSA.init</div>
+<h1 lang="en">5. PiSSA (default)</h1>
+<h1 lang="fr">5. PiSSA (défaut)</h1>
+<p lang="en">With the thin SVD \(W_0=U\Sigma V^{\top}\) and \(U_r,\Sigma_r,V_r\) the \(r\) leading triplets (\(r\) clipped to \(\min(o,i)\)),</p>
+<p lang="fr">Avec la SVD fine \(W_0=U\Sigma V^{\top}\) et \(U_r,\Sigma_r,V_r\) les \(r\) premiers triplets (\(r\) limité à \(\min(o,i)\)),</p>
+<div class="math">\[ B_0=U_r\Sigma_r^{1/2},\qquad A_0=\Sigma_r^{1/2}V_r^{\top},\qquad s=1,\qquad W_{\text{res}}=W_0-B_0A_0=\sum_{k>r}\sigma_k u_kv_k^{\top}. \]</div>
+<p lang="en">By the Eckart-Young theorem \(B_0A_0\) is the best rank-\(r\) approximation of \(W_0\), with \(\|W_{\text{res}}\|_F^2=\sum_{k>r}\sigma_k^2\): the trainable part starts on the dominant subspace of the weight, where a small change moves the layer most, and the frozen part holds the small singular values. The construction is deterministic (the key is unused) and the identity at initialisation is exact up to rounding. The balanced split \(\Sigma_r^{1/2}\) on both sides gives factors of equal norm, which conditions the gauge orbit better than putting \(\Sigma_r\) on one side. The count is \(r(i+o)\), as for LoRA.</p>
+<p lang="fr">Par le théorème d'Eckart-Young, \(B_0A_0\) est la meilleure approximation de rang \(r\) de \(W_0\), avec \(\|W_{\text{res}}\|_F^2=\sum_{k>r}\sigma_k^2\) : la partie entraînable démarre sur le sous-espace dominant du poids, où une petite variation déplace le plus la couche, et la partie gelée garde les petites valeurs singulières. La construction est déterministe (la clé est inutilisée) et l'identité à l'initialisation est exacte à l'arrondi près. Le partage équilibré \(\Sigma_r^{1/2}\) de chaque côté donne des facteurs de même norme, ce qui conditionne mieux l'orbite de jauge qu'un \(\Sigma_r\) d'un seul côté. Le nombre de paramètres est \(r(i+o)\), comme pour LoRA.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">PiSSA initialisation (SVD) and residual</span><span lang="fr">initialisation de PiSSA (SVD) et résidu</span></td><td><code>PiSSA.init</code></td><td><a href="../pissa.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/pissa.py:22</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="merge">
+<div class="path">fine_tuning/api.py · merge_adapters</div>
+<h1 lang="en">6. Merge and leaving the mode</h1>
+<h1 lang="fr">6. Fusion et sortie du mode</h1>
+<p lang="en">Fusing the adapter into the weight gives a classic layer with the same output,</p>
+<p lang="fr">Fusionner l'adaptateur dans le poids donne une couche classique de même sortie,</p>
+<div class="math">\[ W_{\text{merged}}=W_{\text{res}}+s\,BA,\qquad y=x\,W_{\text{merged}}^{\top}+b. \]</div>
+<p lang="en"><code>merge_adapters</code> also restores the per-field roles as they were before <code>fine_tune</code> (a field the user had frozen stays frozen; the roles added by <code>fine_tune</code> are removed), so the result has the original treedef and \(n_\theta\) of the classic model. Because the adapted layers hold \(W_{\text{res}}\), simply dropping an adapter would change the model: leaving the mode is the merge. Merging costs one matrix product \(BA\) per layer and can be repeated after further fine-tuning.</p>
+<p lang="fr"><code>merge_adapters</code> rétablit aussi les rôles par champ tels qu'ils étaient avant <code>fine_tune</code> (un champ gelé par l'utilisateur reste gelé ; les rôles ajoutés par <code>fine_tune</code> sont retirés) : le résultat a le treedef et le \(n_\theta\) d'origine du modèle classique. Comme les couches adaptées contiennent \(W_{\text{res}}\), retirer simplement un adaptateur changerait le modèle : quitter le mode, c'est fusionner. Fusionner coûte un produit \(BA\) par couche et peut être répété après un nouveau fine-tuning.</p>
+</section>
+<section id="batch">
+<div class="path">tests/test_jax/nonlinear_approximation/fine_tuning/test_fine_tuning.py</div>
+<h1 lang="en">7. Batching and compilation</h1>
+<h1 lang="fr">7. Batching et compilation</h1>
+<p lang="en">A fine-tuned model is a pytree whose structure (ranks, targets) is static and whose values are children: a stack of adapted models (for example one adapter per parameter \(\mu\), made with <code>stack_pytrees</code>) is mapped by <code>vmap</code> as one program, and new values of the adapters or of the frozen weights do not recompile. Only the change of mode (adding or removing the adapters) changes the treedef.</p>
+<p lang="fr">Un modèle affiné est un pytree dont la structure (rangs, cibles) est statique et dont les valeurs sont des enfants : une pile de modèles adaptés (par exemple un adaptateur par paramètre \(\mu\), faite avec <code>stack_pytrees</code>) est envoyée par <code>vmap</code> comme un seul programme, et de nouvelles valeurs des adaptateurs ou des poids gelés ne recompilent pas. Seul le changement de mode (ajouter ou retirer les adaptateurs) change le treedef.</p>
+</section>
+<section id="projector">
+<div class="path">fine_tuning/api.py · numerical_solvers/projectors.py · examples/examples_jax/fine_tuning/api_tour_pinn.py</div>
+<h1 lang="en">8. Usage with a projector</h1>
+<h1 lang="fr">8. Utilisation avec un projecteur</h1>
+<p lang="en">The user path is the usual one, with two calls added around the second-order training:</p>
+<p lang="fr">Le chemin utilisateur est le chemin habituel, avec deux appels ajoutés autour de l'entraînement du second ordre :</p>
+<ol>
+<li lang="en">build the approximation space and the <code>Projector</code> (PDE, sampler) and pre-train with a first-order optimiser (<code>optimizer="Adam"</code>);</li>
+<li lang="fr">construire l'espace d'approximation et le <code>Projector</code> (EDP, échantillonneur) et pré-entraîner avec un optimiseur du premier ordre (<code>optimizer="Adam"</code>) ;</li>
+<li lang="en"><code>adapted = fine_tune(pre.space, "pissa", r=4)</code>: it works on the whole space (the networks are found in it), the output is unchanged;</li>
+<li lang="fr"><code>adapted = fine_tune(pre.space, "pissa", r=4)</code> : il travaille sur l'espace entier (les réseaux y sont trouvés), la sortie est inchangée ;</li>
+<li lang="en">rebuild the projector on the adapted space, the standard way, <code>Projector(model, adapted, sampler, optimizer="SS-BFGS")</code> (or the default <code>"ENG"</code>), and call <code>project</code>. The optimiser takes its active parameters from <code>auto_partition</code>, the default partition of the projector: its <code>n_theta</code> is the adapter parameter count of the formula above, the base \(W\) and \(b\) are not moved (bit for bit) and the Gram of ENG sees only the adapter directions (use a damped Gram, see the gauge in section 2);</li>
+<li lang="fr">reconstruire le projecteur sur l'espace adapté, de la façon standard, <code>Projector(model, adapted, sampler, optimizer="SS-BFGS")</code> (ou <code>"ENG"</code> par défaut), puis appeler <code>project</code>. L'optimiseur prend ses paramètres actifs dans <code>auto_partition</code>, la partition par défaut du projecteur : son <code>n_theta</code> est le nombre de paramètres des adaptateurs de la formule ci-dessus, les \(W\) et \(b\) de base ne bougent pas (bit à bit) et le Gram d'ENG ne voit que les directions des adaptateurs (utiliser un Gram amorti, voir la jauge section 2) ;</li>
+<li lang="en"><code>merged = merge_adapters(trained.space)</code>: a classic space with the output of the adapted one (measured difference \(6\cdot10^{-17}\) in float64).</li>
+<li lang="fr"><code>merged = merge_adapters(trained.space)</code> : un espace classique de même sortie que l'adapté (écart mesuré \(6\cdot10^{-17}\) en float64).</li>
+</ol>
+<p lang="en">Measured on the example (2D Poisson, MLP \(2\to32\to32\to1\), \(r=4\)): trainable parameters 1185 \(\to\) 357, relative \(L^2\) error 0.117 after Adam, 0.050 after 100 SS-BFGS epochs on the adapters only. The test <code>test_projector_path.py</code> checks \(n_\theta\), the frozen base, the decrease of the loss and the merge, for SS-BFGS and ENG.</p>
+<p lang="fr">Mesuré sur l'exemple (Poisson 2D, MLP \(2\to32\to32\to1\), \(r=4\)) : paramètres entraînables 1185 \(\to\) 357, erreur \(L^2\) relative 0,117 après Adam, 0,050 après 100 époques de SS-BFGS sur les seuls adaptateurs. Le test <code>test_projector_path.py</code> vérifie \(n_\theta\), la base gelée, la décroissance de la perte et la fusion, pour SS-BFGS et ENG.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">default partition of the projector</span><span lang="fr">partition par défaut du projecteur</span></td><td><code>Projector.__init__</code></td><td><a href="../../numerical_solvers/projectors.py"><code>scimba_jax/nonlinear_approximation/numerical_solvers/projectors.py:705</code></a></td></tr><tr><td><span lang="en">active / frozen split</span><span lang="fr">partition actif / gelé</span></td><td><code>auto_partition</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>scimba_jax/nonlinear_approximation/numerical_solvers/partition_parameters.py:254</code></a></td></tr><tr><td><span lang="en">enter the mode</span><span lang="fr">entrer dans le mode</span></td><td><code>fine_tune</code></td><td><a href="../api.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/api.py:285</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources at the time of writing; the function names are the stable reference (refresh with <code>python docs/scripts/update_doc_math_refs.py</code>). Sources: <a href="../api.py">fine_tuning/api.py</a>, <a href="../low_rank.py">low_rank.py</a>, <a href="../lora.py">lora.py</a>, <a href="../pissa.py">pissa.py</a>, <a href="../../networks/linear.py">networks/linear.py</a>. References: Hu et al., LoRA (2021); Meng et al., PiSSA (2024).</span><span lang="fr">Les numéros de ligne des tableaux renvoient aux sources à la date d'écriture ; les noms de fonctions sont la référence stable (rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>). Sources : <a href="../api.py">fine_tuning/api.py</a>, <a href="../low_rank.py">low_rank.py</a>, <a href="../lora.py">lora.py</a>, <a href="../pissa.py">pissa.py</a>, <a href="../../networks/linear.py">networks/linear.py</a>. Références : Hu et al., LoRA (2021) ; Meng et al., PiSSA (2024).</span>
+</footer>
+</div>
+</html>

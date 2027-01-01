@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Ce qui est appris">
+<title>What is learned</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · networks · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · réseaux · documentation mathématique</span></div>
+<h1 lang="en" class="site">What is learned: the trainable rule</h1>
+<h1 lang="fr" class="site">Ce qui est appris : la règle des paramètres entraînables</h1>
+<p lang="en">Every object of scimba (a network, a space, a scheme, a mesh) is a pytree, and an optimiser works on a flat vector \(\theta\) extracted from it. This page states which leaves go into \(\theta\), how the split is computed, and what it means for the networks, the spaces and the inverse problems built on them. The rule is in <code>CLAUDE.md</code> (section on <code>trainable</code>); the code is in <code>utils/scimba_pytree.py</code> and <code>numerical_solvers/partition_parameters.py</code>.</p>
+<p lang="fr">Chaque objet de scimba (un réseau, un espace, un schéma, un maillage) est un pytree, et un optimiseur travaille sur un vecteur plat \(\theta\) extrait de celui-ci. Cette page précise quelles feuilles entrent dans \(\theta\), comment la répartition est calculée, et ce qu'elle implique pour les réseaux, les espaces et les problèmes inverses construits sur eux. La règle figure dans <code>CLAUDE.md</code> (section sur <code>trainable</code>) ; le code se trouve dans <code>utils/scimba_pytree.py</code> et <code>numerical_solvers/partition_parameters.py</code>.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_networks_and_activations.html"><span lang="en">1 · Networks and activations</span><span lang="fr">1 · Réseaux et activations</span></a>
+<a class="tab on" href="02_what_is_learned.html" aria-current="page"><span lang="en">2 · What is learned</span><span lang="fr">2 · Ce qui est appris</span></a>
+<a class="tab" href="03_invertible_and_symplectic.html"><span lang="en">3 · Invertible and symplectic nets</span><span lang="fr">3 · Réseaux inversibles et symplectiques</span></a>
+</nav>
+
+<section id="rule">
+<div class="path">utils/scimba_pytree.py · trainable</div>
+<h1 lang="en">1. The rule: a door, opened only by a field</h1>
+<h1 lang="fr">1. La règle : une porte, ouverte seulement par un champ</h1>
+<p lang="en">Write the leaves of a pytree \(\mathcal T\) as \(\ell_1,\dots,\ell_M\). The optimiser's vector is the concatenation of the active leaves,</p>
+<p lang="fr">Les feuilles d'un pytree \(\mathcal T\) sont notées \(\ell_1,\dots,\ell_M\). Le vecteur de l'optimiseur est la concaténation des feuilles actives,</p>
+<div class="math">\[ \theta=\operatorname{ravel}\big(\{\ell_m:\ \ell_m \text{ active}\}\big)\in\RR^{P},\qquad P=n_\theta=\sum_{\ell_m\ \text{active}}\operatorname{size}(\ell_m), \]</div>
+<p lang="en">and a leaf is active <strong>if and only if</strong> the field that holds it is declared trainable, with no frozen barrier above it:</p>
+<p lang="fr">et une feuille est active <strong>si et seulement si</strong> le champ qui la contient est déclaré entraînable, sans barrière gelée au-dessus d'elle :</p>
+<ol>
+<li lang="en"><strong>Declaration.</strong> A class declares a field with <code>w = trainable(True)</code> (or <code>trainable(False)</code> to freeze it). Nothing else activates a leaf: neither the type of the node, nor being an array, nor the enclosing object. The default is frozen.</li>
+<li lang="fr"><strong>Déclaration.</strong> Une classe déclare un champ avec <code>w = trainable(True)</code> (ou <code>trainable(False)</code> pour le geler). Rien d'autre n'active une feuille : ni le type du nœud, ni le fait d'être un tableau, ni l'objet englobant. Par défaut, le champ est gelé.</li>
+<li lang="en"><strong>Free traversal.</strong> An undeclared field is traversed, and every pytree node met below decides again from its own declarations. A bare container (list, tuple, dict) is transparent and carries the declaration of the field that holds it: <code>w = trainable(True)</code> on a list of arrays activates the whole list.</li>
+<li lang="fr"><strong>Parcours libre.</strong> Un champ non déclaré est parcouru, et chaque nœud de pytree rencontré en dessous décide à nouveau à partir de ses propres déclarations. Un conteneur nu (liste, tuple, dictionnaire) est transparent et porte la déclaration du champ qui le contient : <code>w = trainable(True)</code> sur une liste de tableaux active toute la liste.</li>
+<li lang="en"><strong>Barrier.</strong> <code>trainable(obj, False)</code> on an instance freezes its whole subtree, whatever it declares below, and the descent stops there.</li>
+<li lang="fr"><strong>Barrière.</strong> <code>trainable(obj, False)</code> sur une instance gèle tout son sous-arbre, quelles que soient les déclarations en dessous, et la descente s'arrête là.</li>
+<li lang="en"><strong>No instance activation.</strong> <code>trainable(obj, True)</code> on an instance selects nothing (it only lifts an earlier barrier on that instance). The dangerous direction, activating what nobody declared, cannot be expressed.</li>
+<li lang="fr"><strong>Pas d'activation par instance.</strong> <code>trainable(obj, True)</code> sur une instance ne sélectionne rien (il lève seulement une barrière antérieure sur cette instance). La direction dangereuse, activer ce que personne n'a déclaré, ne peut pas s'exprimer.</li>
+<li lang="en"><strong>Per-instance field role.</strong> <code>trainable(obj, value, field="name")</code> sets the role of one field of one instance, for a role fixed by a constructor argument.</li>
+<li lang="fr"><strong>Rôle par champ et par instance.</strong> <code>trainable(obj, value, field="name")</code> fixe le rôle d'un champ d'une instance, pour un rôle fixé par un argument du constructeur.</li>
+</ol>
+<p lang="en">Consequently a network placed in any class needs no declaration: its <code>Linear.weight</code> and <code>Linear.bias</code> are found through the free traversal, while the neighbouring geometry, a step size or the DOFs of a scheme are never picked up.</p>
+<p lang="fr">Par conséquent, un réseau placé dans une classe quelconque n'a besoin d'aucune déclaration : ses <code>Linear.weight</code> et <code>Linear.bias</code> sont trouvés par le parcours libre, alors que la géométrie voisine, un pas de discrétisation ou les DOFs d'un schéma ne sont jamais pris en compte.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">declare a field, freeze an instance, per-field role</span><span lang="fr">déclarer un champ, geler une instance, rôle par champ</span></td><td><code>trainable</code></td><td><a href="../../../utils/scimba_pytree.py"><code>scimba_jax/utils/scimba_pytree.py:356</code></a></td></tr><tr><td><span lang="en">the walk: barrier, named fields, transparent containers</span><span lang="fr">le parcours : barrière, champs nommés, conteneurs transparents</span></td><td><code>_leaf_status</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:104</code></a></td></tr><tr><td><span lang="en">a field and its child, by name</span><span lang="fr">un champ et son enfant, par nom</span></td><td><code>_named_children</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:83</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="partition">
+<div class="path">numerical_solvers/partition_parameters.py · auto_partition</div>
+<h1 lang="en">2. Partition and recombination</h1>
+<h1 lang="fr">2. Partition et recomposition</h1>
+<p lang="en">The optimisers and the spaces differentiate a function of the whole pytree through a split</p>
+<p lang="fr">Les optimiseurs et les espaces différentient une fonction de tout le pytree à travers une scission</p>
+<div class="math">\[ \mathcal T \;\xrightarrow{\ \texttt{auto\_partition}\ }\; (\text{active},\ \text{frozen}) \;\xrightarrow{\ \texttt{auto\_combine}\ }\; \mathcal T, \qquad \theta\mapsto \Lambda\big(\texttt{auto\_combine}(\text{unravel}(\theta),\text{frozen})\big), \]</div>
+<p lang="en">the frozen part being a pytree whose children are the frozen arrays and whose static data are the tree structure and the slot of every leaf. The same object may not appear twice among the active leaves: a pytree cannot keep that sharing through <code>jit</code> (two independent tracers), and \(n_\theta\) would differ inside and outside the traced code; the split raises. Every derivative in \(\theta\) of these pages uses this pair, including \(dw/d\theta\) of the spaces (approximation spaces docs, page 1, section 4), which must use the optimiser's own partition so that the columns agree.</p>
+<p lang="fr">la partie gelée étant un pytree dont les enfants sont les tableaux gelés et dont les données statiques sont la structure d'arbre et l'emplacement de chaque feuille. Un même objet ne peut pas apparaître deux fois parmi les feuilles actives : un pytree ne peut pas conserver ce partage à travers <code>jit</code> (deux traceurs indépendants), et \(n_\theta\) différerait à l'intérieur et à l'extérieur du code tracé ; la scission lève alors une erreur. Chaque dérivée en \(\theta\) de ces pages utilise ce couple, y compris \(dw/d\theta\) des espaces (docs des espaces d'approximation, page 1, section 4), qui doit utiliser la partition propre à l'optimiseur afin que les colonnes coïncident.</p>
+<p lang="en"><strong>Acceptance criterion</strong> (CLAUDE.md): \(n_\theta\) equals the sum of the sizes of the declared fields, exactly. A frozen array that enters \(\theta\) costs \(O(P^3)\) in a Gram matrix and is an exact null direction (Cholesky returns NaN).</p>
+<p lang="fr"><strong>Critère d'acceptation</strong> (CLAUDE.md) : \(n_\theta\) est égal, exactement, à la somme des tailles des champs déclarés. Un tableau gelé qui entre dans \(\theta\) coûte \(O(P^3)\) dans une matrice de Gram et constitue une direction nulle exacte (Cholesky renvoie NaN).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">(active, frozen)</span><span lang="fr">(actives, gelées)</span></td><td><code>auto_partition</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:254</code></a></td></tr><tr><td><span lang="en">back to the pytree</span><span lang="fr">retour au pytree</span></td><td><code>auto_combine</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:286</code></a></td></tr><tr><td>\(n_\theta\)</td><td><code>n_trainable</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:271</code></a></td></tr><tr><td><span lang="en">no shared active leaf</span><span lang="fr">aucune feuille active partagée</span></td><td><code>_reject_shared_active_leaves</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:227</code></a></td></tr><tr><td><span lang="en">the frozen part as a pytree</span><span lang="fr">la partie gelée comme pytree</span></td><td><code>_FrozenPart</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:156</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="axes">
+<div class="path">utils/scimba_pytree.py · dynamic · static</div>
+<h1 lang="en">3. Role, location and batch: three different axes</h1>
+<h1 lang="fr">3. Rôle, emplacement et lot : trois axes différents</h1>
+<p lang="en">The role (trainable or frozen) is independent of where a field is stored. A field goes to the pytree <code>children</code> when it holds a <code>scimba.xp</code> array and to the static <code>aux_data</code> otherwise; <code>dynamic()</code> forces the children (a float that must vary across a batch, a container empty at construction), <code>static()</code> forces the static data and is a last resort. A frozen array is still a child. The question that decides the location is the batch one: may two models of the same batch hold different values? A value in <code>aux_data</code> is a compile-time constant, one compilation per distinct value. The one known exception is <code>DataResidual.data_args</code>, kept as numpy in <code>aux_data</code> so that a batch shares one copy of the observation points.</p>
+<p lang="fr">Le rôle (entraînable ou gelé) est indépendant de l'endroit où un champ est stocké. Un champ va dans les <code>children</code> du pytree lorsqu'il contient un tableau <code>scimba.xp</code>, et dans les données statiques <code>aux_data</code> sinon ; <code>dynamic()</code> force les enfants (un flottant qui doit varier d'un lot à l'autre, un conteneur vide à la construction), <code>static()</code> force les données statiques et constitue un dernier recours. Un tableau gelé reste un enfant. La question qui décide de l'emplacement est celle du lot : deux modèles d'un même lot peuvent-ils porter des valeurs différentes ? Une valeur dans <code>aux_data</code> est une constante de compilation, avec une compilation par valeur distincte. La seule exception connue est <code>DataResidual.data_args</code>, gardé en numpy dans <code>aux_data</code> afin qu'un lot partage une seule copie des points d'observation.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">force the children</span><span lang="fr">forcer les enfants</span></td><td><code>dynamic</code></td><td><a href="../../../utils/scimba_pytree.py"><code>scimba_jax/utils/scimba_pytree.py:295</code></a></td></tr><tr><td><span lang="en">force the static data</span><span lang="fr">forcer les données statiques</span></td><td><code>static</code></td><td><a href="../../../utils/scimba_pytree.py"><code>scimba_jax/utils/scimba_pytree.py:322</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="declarations">
+<div class="path">networks/ · approximation_spaces/</div>
+<h1 lang="en">4. The declarations of these modules</h1>
+<h1 lang="fr">4. Les déclarations de ces modules</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Class</span><span lang="fr">Classe</span></th><th><span lang="en">Declared</span><span lang="fr">Déclaré</span></th><th><span lang="en">Role</span><span lang="fr">Rôle</span></th></tr></thead>
+<tbody>
+<tr><td><code>Linear</code></td><td><code>weight</code>, <code>bias</code></td><td><span lang="en">trainable</span><span lang="fr">entraînable</span></td></tr>
+<tr><td><code>ScalarParam</code></td><td><code>value</code></td><td><span lang="en">trainable</span><span lang="fr">entraînable</span></td></tr>
+<tr><td><code>PirateNetBlock</code></td><td><code>alpha</code></td><td><span lang="en">trainable</span><span lang="fr">entraînable</span></td></tr>
+<tr><td><code>AdaptativeTanh</code>, <code>Swish</code>, <code>IsotropicRadial</code>, <code>AnisotropicRadial</code>, <code>Rational</code></td><td><code>a</code>, <code>beta</code>, <code>sig</code>, <code>A</code>, <code>p0..p3, q0..q2</code></td><td><span lang="en">trainable</span><span lang="fr">entraînable</span></td></tr>
+<tr><td><code>FourierEmbedding</code></td><td><span lang="en"><code>frequencies_sin</code>, <code>frequencies_cos</code> (per instance)</span><span lang="fr"><code>frequencies_sin</code>, <code>frequencies_cos</code> (par instance)</span></td><td><span lang="en">the <code>learnable</code> argument</span><span lang="fr">l'argument <code>learnable</code></span></td></tr>
+<tr><td><code>PSymplecticLayer</code></td><td><code>poly_coeffs</code></td><td><span lang="en">trainable</span><span lang="fr">entraînable</span></td></tr>
+<tr><td><code>PeriodicGradPotentialSymplecticLayer</code></td><td><code>b1</code>, <code>b2</code>; <code>L</code></td><td><span lang="en">trainable; frozen (the period, geometry)</span><span lang="fr">entraînable ; gelé (la période, la géométrie)</span></td></tr>
+<tr><td><code>PeriodicGSymplecticNet</code>, <code>PeriodicGSymplecticLayer</code></td><td><code>period</code></td><td><span lang="en">frozen</span><span lang="fr">gelé</span></td></tr>
+<tr><td><span lang="en">flow spaces (<code>idx_current_flow</code>)</span><span lang="fr">espaces de flux (<code>idx_current_flow</code>)</span></td><td><span lang="en">instance barrier on every model except the current one</span><span lang="fr">barrière d'instance sur chaque modèle sauf le courant</span></td><td><span lang="en">frozen</span><span lang="fr">gelé</span></td></tr>
+</tbody></table></div>
+<p lang="en">The spaces declare nothing about their models: <code>ApproximationSpace.models</code>, <code>MLP.layers</code>, the assemblers of a Galerkin space are traversed. The periodic symplectic nets freeze their period because the same object is held by the network and its layers (a shared leaf, which would be refused if active) and because it is geometry; the NOTES of <code>structure_preserving_nets</code> give the history.</p>
+<p lang="fr">Les espaces ne déclarent rien sur leurs modèles : <code>ApproximationSpace.models</code>, <code>MLP.layers</code> et les assembleurs d'un espace de Galerkin sont parcourus. Les réseaux symplectiques périodiques gèlent leur période parce que le même objet est détenu par le réseau et par ses couches (une feuille partagée, qui serait refusée si elle était active) et parce qu'elle relève de la géométrie ; les NOTES de <code>structure_preserving_nets</code> donnent l'historique.</p>
+<p lang="en"><strong>Bounded parameters.</strong> No layer of this folder bounds a parameter. When a coefficient must stay in an interval, CLAUDE.md records that a bare learned scalar moves poorly and should be bounded by a sigmoid (as the learned SIPG flux does): learn an unconstrained \(\vartheta\) and use, for instance, \(c=c_{\min}+(c_{\max}-c_{\min})\,\mathrm{sigmoid}(\vartheta)\) in the class that needs \(c\).</p>
+<p lang="fr"><strong>Paramètres bornés.</strong> Aucune couche de ce dossier ne borne un paramètre. Lorsqu'un coefficient doit rester dans un intervalle, CLAUDE.md note qu'un scalaire appris nu se déplace mal et doit être borné par une sigmoïde (comme le fait le flux SIPG appris) : on apprend un \(\vartheta\) sans contrainte et on utilise, par exemple, \(c=c_{\min}+(c_{\max}-c_{\min})\,\mathrm{sigmoid}(\vartheta)\) dans la classe qui a besoin de \(c\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">barrier on the frozen flows</span><span lang="fr">barrière sur les flux gelés</span></td><td><code>AbstractFlowsApproxSpace._declare_current_flow</code></td><td><a href="../../approximation_spaces/flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:261</code></a></td></tr><tr><td><span lang="en">per-instance field role</span><span lang="fr">rôle par champ et par instance</span></td><td><code>FourierEmbedding.__init__</code></td><td><a href="../embeddings.py"><code>networks/embeddings.py:264</code></a></td></tr><tr><td><span lang="en">frozen period</span><span lang="fr">période gelée</span></td><td><code>PeriodicGSymplecticNet</code></td><td><a href="../structure_preserving_nets/symplectic_nets.py"><code>networks/structure_preserving_nets/symplectic_nets.py:53</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="counts">
+<div class="path">networks/scimba_module.py · numerical_solvers/partition_parameters.py</div>
+<h1 lang="en">5. Two counts</h1>
+<h1 lang="fr">5. Deux comptages</h1>
+<p lang="en"><code>ScimbaModule.ndof()</code> is the size of every array leaf of a module, frozen ones included; <code>n_trainable</code> is \(n_\theta\). They coincide for a plain <code>MLP</code> and differ as soon as a module holds a frozen array (frozen Fourier frequencies, a symplectic net's period). The spaces report <code>ndof</code> from the first (or from the model's own <code>ndof</code>), while the optimiser uses the second; <code>_model_ndof</code> of the flow spaces falls back on <code>n_trainable</code> for a model without <code>ndof</code>.</p>
+<p lang="fr"><code>ScimbaModule.ndof()</code> est la taille de chaque feuille tableau d'un module, gelées comprises ; <code>n_trainable</code> est \(n_\theta\). Elles coïncident pour un <code>MLP</code> simple et diffèrent dès qu'un module contient un tableau gelé (fréquences de Fourier gelées, période d'un réseau symplectique). Les espaces donnent <code>ndof</code> à partir de la première (ou du <code>ndof</code> propre du modèle), tandis que l'optimiseur utilise la seconde ; <code>_model_ndof</code> des espaces de flux se rabat sur <code>n_trainable</code> pour un modèle sans <code>ndof</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">size of every array leaf</span><span lang="fr">taille de chaque feuille tableau</span></td><td><code>ScimbaModule.ndof</code></td><td><a href="../scimba_module.py"><code>networks/scimba_module.py:13</code></a></td></tr><tr><td>\(n_\theta\)</td><td><code>n_trainable</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:271</code></a></td></tr><tr><td><span lang="en">flow spaces: <code>ndof</code> or \(n_\theta\)</span><span lang="fr">espaces de flux : <code>ndof</code> ou \(n_\theta\)</span></td><td><code>_model_ndof</code></td><td><a href="../../approximation_spaces/flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:100</code></a></td></tr></tbody></table></div></div>
+<div lang="en" class="warn">Fixed (2026-10-31, NOTES). Two places where the rule and the code disagreed. <code>ScannedMLP</code> left its stacked interior layers undeclared, so they were frozen; they are declared now (page 1, section 2). <code>DensityFlowFieldsApproximationSpace</code> calls <code>trainable(field_model, True)</code> on its field networks, and its NOTES described this as declaring them trainable; by rule 4 the call selects nothing (it only lifts a freeze a caller may have set), and the field networks are trained because their own <code>Linear</code> fields are declared. The NOTES and the comment now say so.</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, NOTES). Deux endroits où la règle et le code divergeaient. <code>ScannedMLP</code> laissait ses couches intérieures empilées non déclarées, donc gelées ; elles sont déclarées maintenant (page 1, section 2). <code>DensityFlowFieldsApproximationSpace</code> appelle <code>trainable(field_model, True)</code> sur ses réseaux de champ, et ses NOTES décrivaient cela comme une déclaration entraînable ; par la règle 4, l'appel ne sélectionne rien (il lève seulement un gel posé par un appelant), et les réseaux de champ sont entraînés parce que leurs propres couches <code>Linear</code> sont déclarées. Les NOTES et le commentaire le disent maintenant.</div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code> from the repository root).<br>
+Sources: <a href="../../../utils/scimba_pytree.py">utils/scimba_pytree.py</a>, <a href="../../numerical_solvers/partition_parameters.py">numerical_solvers/partition_parameters.py</a>; the rule in <code>CLAUDE.md</code> (sections "Gelé par défaut" and "Ce qui s'apprend"); notes in <a href="../NOTES.md">networks/NOTES.md</a>, <a href="../structure_preserving_nets/NOTES.md">structure_preserving_nets/NOTES.md</a>, <a href="../../approximation_spaces/NOTES.md">approximation_spaces/NOTES.md</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code> depuis la racine du dépôt).<br>
+Sources : <a href="../../../utils/scimba_pytree.py">utils/scimba_pytree.py</a>, <a href="../../numerical_solvers/partition_parameters.py">numerical_solvers/partition_parameters.py</a> ; la règle dans <code>CLAUDE.md</code> (sections "Gelé par défaut" et "Ce qui s'apprend") ; notes dans <a href="../NOTES.md">networks/NOTES.md</a>, <a href="../structure_preserving_nets/NOTES.md">structure_preserving_nets/NOTES.md</a>, <a href="../../approximation_spaces/NOTES.md">approximation_spaces/NOTES.md</a>.</span>
+</footer>
+</div>
+</html>

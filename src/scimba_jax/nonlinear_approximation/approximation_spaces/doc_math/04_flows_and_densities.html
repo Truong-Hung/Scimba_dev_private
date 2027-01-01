@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Flots et densités">
+<title>Flows and densities</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · approximation spaces · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · espaces d'approximation · documentation mathématique</span></div>
+<h1 lang="en" class="site">Flows, transported densities and bilevel fields</h1>
+<h1 lang="fr" class="site">Flots, densités transportées et champs biniveaux</h1>
+<p lang="en">Spaces whose variables are built by iterating or composing maps: discrete ODE flows trained on rollouts, densities written as the transport of a reference density by learned maps (one map per time interval, trained in sequence), kinetic densities with their velocity moments and fields, and the bilevel space where the fields solve an inner problem and are differentiated through its minimiser.</p>
+<p lang="fr">Espaces dont les variables sont construites en itérant ou en composant des applications : flots d'EDO discrets entraînés sur des déroulements, densités écrites comme transport d'une densité de référence par des applications apprises (une par intervalle de temps, entraînées en séquence), densités cinétiques avec leurs moments de vitesse et leurs champs, et espace biniveau où les champs résolvent un problème interne et sont différentiés à travers son minimiseur.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_spaces_and_variables.html"><span lang="en">1 · Spaces and variables</span><span lang="fr">1 · Espaces et variables</span></a>
+<a class="tab" href="02_structured_neural_spaces.html"><span lang="en">2 · Windows, shocks, operators</span><span lang="fr">2 · Fenêtres, chocs, opérateurs</span></a>
+<a class="tab" href="03_learned_bases_through_a_solve.html"><span lang="en">3 · Learned bases through a solve</span><span lang="fr">3 · Bases apprises par une résolution</span></a>
+<a class="tab on" href="04_flows_and_densities.html" aria-current="page"><span lang="en">4 · Flows and densities</span><span lang="fr">4 · Flots et densités</span></a>
+<a class="tab" href="05_inverse_problems.html"><span lang="en">5 · Inverse problems</span><span lang="fr">5 · Problèmes inverses</span></a>
+<a class="tab" href="06_interpolation_spaces.html"><span lang="en">6 · Interpolation spaces</span><span lang="fr">6 · Espaces d'interpolation</span></a>
+</nav>
+
+<section id="flows">
+<div class="path">approximation_spaces/flow_approximation_spaces.py</div>
+<h1 lang="en">1. Discrete ODE flows</h1>
+<h1 lang="fr">1. Flots d'EDO discrets</h1>
+<p lang="en">A flow model is a one-step map \(\Phi_\theta\) of the state \(y\in\RR^{d}\), possibly conditioned on a time and a parameter. Its space produces the <strong>training rollout</strong>: from \(y_0\), \(r\) applications, the states after each one concatenated,</p>
+<p lang="fr">Un modèle de flot est une application à un pas \(\Phi_\theta\) de l'état \(y\in\RR^{d}\), éventuellement conditionnée par un temps et un paramètre. Son espace produit le <strong>déroulement d'entraînement</strong> : à partir de \(y_0\), \(r\) applications, les états après chacune étant concaténés,</p>
+<div class="math">\[ y_{n+1}=\Phi_\theta(y_n,\,t_n,\,\mu),\qquad u_\theta(y_0,t_0,\mu)=\big(y_1,\dots,y_r\big)\in\RR^{r d} \quad(r=\texttt{rollout}), \]</div>
+<p lang="en">so that a rollout loss supervises every intermediate step. The flat layout is the one <code>ParamVecFunction.self_compose_traj</code> returns, and the one the optimisers expect from a variable of declared size. Two kinds of models, with two meanings of \(t\):</p>
+<p lang="fr">de sorte qu'une perte de déroulement supervise chaque pas intermédiaire. La disposition plate est celle que renvoie <code>ParamVecFunction.self_compose_traj</code>, et celle qu'attendent les optimiseurs d'une variable de taille déclarée. Deux familles de modèles, avec deux sens de \(t\) :</p>
+<ul>
+<li lang="en">A model with a <code>.step</code> (a <code>ParamVecFunction</code> written in the calculus of page 1: RK4, symplectic Euler, Adams-Bashforth...). \(t\) is the current time and advances by the model's <code>dt</code>, \(t_{n+1}=t_n+\Delta t\). The composition is a <code>lax.scan</code>, so the compiled graph does not grow with \(r\).</li>
+<li lang="fr">Un modèle disposant d'une <code>.step</code> (une <code>ParamVecFunction</code> écrite dans le calcul de la page 1 : RK4, Euler symplectique, Adams-Bashforth...). \(t\) est le temps courant et avance de la <code>dt</code> du modèle, \(t_{n+1}=t_n+\Delta t\). La composition est un <code>lax.scan</code>, si bien que le graphe compilé ne grandit pas avec \(r\).</li>
+<li lang="en">A raw callable (a network for the flow itself). \(t\) is a conditioning input, the same at every call; the model reads \([y,t,\mu]\).</li>
+<li lang="fr">Un appelable brut (un réseau pour le flot lui-même). \(t\) est une entrée de conditionnement, la même à chaque appel ; le modèle lit \([y,t,\mu]\).</li>
+</ul>
+<p lang="en">The state variable is the single non-reserved name of <code>model_type</code> (<code>"u"</code> in the default <code>"u_mu"</code>, <code>"x"</code> in <code>"x_mu"</code>), an optional velocity slot <code>"v"</code> being either merged into it or kept apart (kinetic layout <code>"x_v_t"</code>). <code>rollout_trajectory(space, y0, mu, n_steps)</code> simulates with one model call per step, whatever \(r\), and returns the \(n+1\) states from \(y_0\); it is compiled once per space structure and step count.</p>
+<p lang="fr">La variable d'état est l'unique nom non réservé de <code>model_type</code> (<code>"u"</code> dans le défaut <code>"u_mu"</code>, <code>"x"</code> dans <code>"x_mu"</code>), un emplacement optionnel de vitesse <code>"v"</code> étant soit fusionné dans celui-ci, soit gardé à part (disposition cinétique <code>"x_v_t"</code>). <code>rollout_trajectory(space, y0, mu, n_steps)</code> simule avec un appel de modèle par pas, quel que soit \(r\), et renvoie les \(n+1\) états à partir de \(y_0\) ; elle est compilée une fois par structure d'espace et par nombre de pas.</p>
+<p lang="en"><strong>Variants.</strong> <code>MultistepFlowsApproxSpace</code> exposes a window of \(k=2\) or 3 named states \((u_n,u_{n-1}[,u_{n-2}])\); a scheme computes \(u_{n+1}\) from them and the space shifts the window, \((u_n,u_{n-1})\leftarrow(u_{n+1},u_n)\). <code>PhaseSpaceFlowApproximationSpace</code> keeps position and momentum as two names (default <code>"q_p_mu"</code>, same dimension), the step returning \([q_{n+1},p_{n+1}]\). <code>MultistepPhaseSpaceApproxSpace</code> combines both (variational integrators).</p>
+<p lang="fr"><strong>Variantes.</strong> <code>MultistepFlowsApproxSpace</code> expose une fenêtre de \(k=2\) ou 3 états nommés \((u_n,u_{n-1}[,u_{n-2}])\) ; un schéma calcule \(u_{n+1}\) à partir d'eux, et l'espace décale la fenêtre, \((u_n,u_{n-1})\leftarrow(u_{n+1},u_n)\). <code>PhaseSpaceFlowApproximationSpace</code> garde la position et l'impulsion comme deux noms (par défaut <code>"q_p_mu"</code>, même dimension), le pas renvoyant \([q_{n+1},p_{n+1}]\). <code>MultistepPhaseSpaceApproxSpace</code> combine les deux (intégrateurs variationnels).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>FlowsApproximationSpace</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:311</code></a></td></tr><tr><td><span lang="en">rollout of a raw model, \(t\) fixed</span><span lang="fr">déroulement d'un modèle brut, \(t\) fixé</span></td><td><code>FlowsApproximationSpace.rolled_fn</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:371</code></a></td></tr><tr><td><span lang="en">\((y_1,\dots,y_r)\) as the variable</span><span lang="fr">\((y_1,\dots,y_r)\) comme variable</span></td><td><code>FlowsApproximationSpace.create_variables</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:452</code></a></td></tr><tr><td><span lang="en">simulation, \(t\) advanced by <code>dt</code></span><span lang="fr">simulation, \(t\) avancé de <code>dt</code></span></td><td><code>FlowsApproximationSpace.rollout_trajectory / _rollout</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:399, 427</code></a></td></tr><tr><td><span lang="en"><code>.step</code> composed \(r\) times</span><span lang="fr"><code>.step</code> composé \(r\) fois</span></td><td><code>_FlowSpace._rolled_step_variable</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:198</code></a></td></tr><tr><td><span lang="en">scan with \(y_0\) prepended (rollout engine)</span><span lang="fr">scan avec \(y_0\) placé en tête (moteur de déroulement)</span></td><td><code>rollout_steps</code></td><td><a href="../../../utils/rollout.py"><code>utils/rollout.py:94</code></a></td></tr><tr><td><span lang="en">one compiled rollout per structure</span><span lang="fr">un déroulement compilé par structure</span></td><td><code>_jit_rollout</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:114</code></a></td></tr><tr><td><span lang="en">scan of a step, \(t\) carried</span><span lang="fr">scan d'un pas, \(t\) porté</span></td><td><code>ParamVecFunction.self_compose_traj</code></td><td><a href="../../model_class/funcparam_matrix.py"><code>model_class/funcparam_matrix.py:451</code></a></td></tr><tr><td><span lang="en">window shift</span><span lang="fr">décalage de fenêtre</span></td><td><code>MultistepFlowsApproxSpace._rollout</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:565</code></a></td></tr><tr><td><span lang="en">\((q,p)\) split</span><span lang="fr">découpage \((q,p)\)</span></td><td><code>PhaseSpaceFlowApproximationSpace._rollout</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:695</code></a></td></tr></tbody></table></div></div>
+<div lang="en" class="warn"><code>FlowsApproximationSpace.__init__</code> accepts <code>velocity_dim</code> but does not forward it to <code>AbstractFlowsApproxSpace.__init__</code>, so the velocity slot of this space is always 0. NOTES also records as open that its <code>size_models</code> is \(\dim+\dim\mu\) while the rollout has \(r\,d\) entries.</div>
+<div lang="fr" class="warn"><code>FlowsApproximationSpace.__init__</code> accepte <code>velocity_dim</code> mais ne le transmet pas à <code>AbstractFlowsApproxSpace.__init__</code>, si bien que l'emplacement de vitesse de cet espace vaut toujours 0. NOTES signale aussi comme ouvert que son <code>size_models</code> vaut \(\dim+\dim\mu\) alors que le déroulement a \(r\,d\) entrées.</div>
+</section>
+
+<section id="transport">
+<div class="path">approximation_spaces/densityflow_approximation_spaces.py</div>
+<h1 lang="en">2. A density as the transport of a reference density</h1>
+<h1 lang="fr">2. Une densité comme transport d'une densité de référence</h1>
+<p lang="en">If \(X_0\sim\rho_0\) and \(X=T(X_0)\) with \(T\) a diffeomorphism, the density of \(X\) is the push-forward \(\rho=T_\#\rho_0\):</p>
+<p lang="fr">Si \(X_0\sim\rho_0\) et \(X=T(X_0)\) avec \(T\) un difféomorphisme, la densité de \(X\) est l'image directe \(\rho=T_\#\rho_0\) :</p>
+<div class="math">\[ \rho(x)\;=\;\rho_0\big(T^{-1}(x)\big)\,\big|\det DT^{-1}(x)\big| \;=\; \frac{\rho_0\big(T^{-1}(x)\big)}{\big|\det DT\big(T^{-1}(x)\big)\big|}. \]</div>
+<p lang="en">Two spaces use the two forms.</p>
+<p lang="fr">Deux espaces utilisent les deux formes.</p>
+<ul>
+<li lang="en"><strong>Invertible maps</strong> (<code>DensityFlowInvertibleApproximationSpace</code>). The models are invertible networks \(T\) with an exact <code>backward</code> and an analytic determinant (networks docs, page 3). The variables are \(T\), \(T^{-1}\) and \(\rho\), the second form above: the point is pulled back, then the determinant of the forward map is taken there.</li>
+<li lang="fr"><strong>Applications inversibles</strong> (<code>DensityFlowInvertibleApproximationSpace</code>). Les modèles sont des réseaux inversibles \(T\) avec un <code>backward</code> exact et un déterminant analytique (docs des réseaux, page 3). Les variables sont \(T\), \(T^{-1}\) et \(\rho\), la seconde forme ci-dessus : le point est ramené en arrière, puis le déterminant de l'application directe y est pris.</li>
+<li lang="en"><strong>Backward maps only</strong> (<code>DensityFlowApproximationSpace</code>). The models represent \(S=T^{-1}\) directly, \(S(x)=N_\theta(x)\) or, with <code>add_id</code>, \(S(x)=x+h\,N_\theta(x)\). The variables are \(S\) and \(\rho(x)=\rho_0(S(x))\,|\det DS(x)|\). The determinant is the model's analytic <code>abs_det_jacobian</code> when the model is the map (<code>add_id=False</code> and the method exists), otherwise \(|\det|\) of the forward-mode Jacobian (the state dimension is small).</li>
+<li lang="fr"><strong>Applications rétrogrades seulement</strong> (<code>DensityFlowApproximationSpace</code>). Les modèles représentent directement \(S=T^{-1}\), \(S(x)=N_\theta(x)\) ou, avec <code>add_id</code>, \(S(x)=x+h\,N_\theta(x)\). Les variables sont \(S\) et \(\rho(x)=\rho_0(S(x))\,|\det DS(x)|\). Le déterminant est le <code>abs_det_jacobian</code> analytique du modèle lorsque celui-ci est l'application (<code>add_id=False</code> et la méthode existe), sinon \(|\det|\) de la jacobienne en mode direct (la dimension de l'état est petite).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DensityFlowInvertibleApproximationSpace</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:331</code></a></td></tr><tr><td>\(\rho_0(T^{-1}x)/|\det DT(T^{-1}x)|\)</td><td><code>compute_density_classic</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:697</code></a></td></tr><tr><td>\(T\), \(T^{-1}\), \(\rho\)</td><td><code>create_variables</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:718</code></a></td></tr><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DensityFlowApproximationSpace</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:747</code></a></td></tr><tr><td><span lang="en">\(S=N_\theta\) or \(x+hN_\theta\)</span><span lang="fr">\(S=N_\theta\) ou \(x+hN_\theta\)</span></td><td><code>_apply_model</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:816</code></a></td></tr><tr><td><span lang="en">\(|\det DS|\), analytic or jacfwd</span><span lang="fr">\(|\det DS|\), analytique ou jacfwd</span></td><td><code>_abs_det_jac_wrt_x</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:825</code></a></td></tr><tr><td>\(\rho_0(S(x))|\det DS(x)|\)</td><td><code>compute_density_classic</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:1155</code></a></td></tr><tr><td>\(S\), \(\rho\)</td><td><code>create_variables</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:1192</code></a></td></tr></tbody></table></div></div>
+<div lang="en" class="warn">In <code>DensityFlowInvertibleApproximationSpace.compute_density_classic</code> the determinant is always the continuous one (<code>abs_det_jacobian_compose_continuous</code>), where the backward-only space goes through the dispatcher <code>abs_det_compose_jacobian</code>. In both spaces the initial density is called as <code>initial_density(x_back, *args[dim:])</code>, a slice of the tuple of inputs by the state dimension, so the extra arguments it receives depend on \(d\). The default \(\rho_0\) ignores them.</div>
+<div lang="fr" class="warn">Dans <code>DensityFlowInvertibleApproximationSpace.compute_density_classic</code>, le déterminant est toujours le continu (<code>abs_det_jacobian_compose_continuous</code>), alors que l'espace rétrograde seul passe par le répartiteur <code>abs_det_compose_jacobian</code>. Dans les deux espaces, la densité initiale est appelée comme <code>initial_density(x_back, *args[dim:])</code>, une tranche du tuple des entrées selon la dimension de l'état, si bien que les arguments supplémentaires qu'elle reçoit dépendent de \(d\). La \(\rho_0\) par défaut les ignore.</div>
+</section>
+
+<section id="sequential">
+<div class="path">approximation_spaces/densityflow_approximation_spaces.py · flow_approximation_spaces.py</div>
+<h1 lang="en">3. One map per time interval, trained in sequence</h1>
+<h1 lang="fr">3. Une application par intervalle de temps, entraînées en séquence</h1>
+<p lang="en">A time-dependent density is covered by \(n\) maps on consecutive intervals \([t^s_i,t^e_i]\), \(i=0,\dots,n-1\). Map \(i\) is trained after maps \(0,\dots,i-1\), which stay fixed: setting <code>space.idx_current_flow = i</code> declares model \(i\) trainable and the others frozen (<code>trainable(model, i == idx)</code>, a barrier on the frozen ones). All the models stay pytree children, so the compiled graph does not depend on which one is trained. At a time \(t\) in interval \(i\), the backward map is the composition, current map first,</p>
+<p lang="fr">Une densité dépendant du temps est couverte par \(n\) applications sur des intervalles consécutifs \([t^s_i,t^e_i]\), \(i=0,\dots,n-1\). L'application \(i\) est entraînée après les applications \(0,\dots,i-1\), qui restent fixes : poser <code>space.idx_current_flow = i</code> déclare le modèle \(i\) entraînable et les autres gelés (<code>trainable(model, i == idx)</code>, une barrière sur les gelés). Tous les modèles restent des enfants du pytree, si bien que le graphe compilé ne dépend pas de celui qui est entraîné. En un temps \(t\) de l'intervalle \(i\), l'application rétrograde est la composition, l'application courante en premier,</p>
+<div class="math">\[ S(x,t) \;=\; S_0\big(\cdot,\tau_0\big)\circ\cdots\circ S_{i-1}\big(\cdot,\tau_{i-1}\big)\circ S_i\big(x,\,t-t^s_i\big), \qquad \tau_j=t^e_j-t^s_j , \]</div>
+<p lang="en">each map evaluated at its <strong>local</strong> time, the frozen ones at the end of their interval. With \(x_i=x\) and \(x_{j-1}=S_j(x_j,\cdot)\), the determinant is the product along the chain,</p>
+<p lang="fr">chaque application évaluée à son temps <strong>local</strong>, les gelées à la fin de leur intervalle. Avec \(x_i=x\) et \(x_{j-1}=S_j(x_j,\cdot)\), le déterminant est le produit le long de la chaîne,</p>
+<div class="math">\[ \big|\det D_xS(x,t)\big| \;=\; \prod_{j=i}^{0}\big|\det D S_j(x_j,\cdot)\big|, \qquad \rho(x,t)=\rho_0\big(S(x,t)\big)\,\big|\det D_xS(x,t)\big| . \]</div>
+<p lang="en">The local time matters for the symplectic nets, whose time scaling \(\texttt{scaling}(t)\) is linear without bias, so that the map is the identity at \(t=0\) when \(t\) is the only conditioning input.</p>
+<p lang="fr">Le temps local compte pour les réseaux symplectiques, dont la mise à l'échelle en temps \(\texttt{scaling}(t)\) est linéaire sans biais, si bien que l'application est l'identité en \(t=0\) lorsque \(t\) est la seule entrée de conditionnement.</p>
+<p lang="en"><strong>Inference.</strong> In training the index \(i\) is the static <code>idx_current_flow</code>. In inference mode it is read from \(t\),</p>
+<p lang="fr"><strong>Inférence.</strong> À l'entraînement, l'indice \(i\) est le <code>idx_current_flow</code> statique. En mode inférence, il est lu à partir de \(t\),</p>
+<div class="math">\[ i(t) \;=\; \min\Big(\#\{\,j:\ t\ge t^e_j\,\},\ n-1\Big), \]</div>
+<p lang="en">which is traced, so the composition is either a <code>lax.switch</code> over \(n\) unrolled branches or, when the maps share their architecture and <code>scan_frozen_flows=True</code>, one masked <code>lax.scan</code> over all maps in the order \(n-1,\dots,0\), map \(j\) acting only when \(j\le i(t)\). The same stacking (<code>stack_flows_for_scan</code>) turns the training composition of the frozen maps into one scan, an \(O(1)\) traced graph per stage.</p>
+<p lang="fr">ce qui est tracé : la composition est donc soit un <code>lax.switch</code> sur \(n\) branches déroulées, soit, lorsque les applications partagent leur architecture et que <code>scan_frozen_flows=True</code>, un seul <code>lax.scan</code> masqué sur toutes les applications dans l'ordre \(n-1,\dots,0\), l'application \(j\) n'agissant que si \(j\le i(t)\). Le même empilement (<code>stack_flows_for_scan</code>) transforme la composition d'entraînement des applications gelées en un seul scan, un graphe tracé en \(O(1)\) par étape.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DensityFlowApproximationSpace</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:747</code></a></td></tr><tr><td><span lang="en">\(S(x,t)\), local times</span><span lang="fr">\(S(x,t)\), temps locaux</span></td><td><code>compute_flow_backward_compose_continuous</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:895</code></a></td></tr><tr><td>\(\prod_j|\det DS_j|\)</td><td><code>abs_det_jacobian_compose_continuous</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:969</code></a></td></tr><tr><td>\(i(t)\)</td><td><code>_DensityFlowDispatch._get_flow_idx_from_t</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:115</code></a></td></tr><tr><td><span lang="en">switch or masked scan</span><span lang="fr">switch ou scan masqué</span></td><td><code>compute_flow_backward_compose_continuous_inference / abs_det_jacobian_compose_continuous_inference</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:1022, 1086</code></a></td></tr><tr><td><span lang="en">which map is trained</span><span lang="fr">quelle application est entraînée</span></td><td><code>AbstractFlowsApproxSpace.idx_current_flow / _declare_current_flow</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:243, 261</code></a></td></tr><tr><td><span lang="en">stack maps for a scan</span><span lang="fr">empiler les applications pour un scan</span></td><td><code>stack_flows_for_scan</code></td><td><a href="../flow_approximation_spaces.py"><code>approximation_spaces/flow_approximation_spaces.py:47</code></a></td></tr></tbody></table></div></div>
+<div lang="en" class="warn">The local time \(t-t^s_j\) is used by <code>DensityFlowApproximationSpace</code> and <code>DensityFlowFieldsApproximationSpace</code>. <code>DensityFlowInvertibleApproximationSpace</code> and <code>DensityFlowBiLevelApproximationSpace</code> pass the absolute time \(t\) to the current map and \(t^e_j\) to the frozen ones.</div>
+<div lang="fr" class="warn">Le temps local \(t-t^s_j\) est utilisé par <code>DensityFlowApproximationSpace</code> et <code>DensityFlowFieldsApproximationSpace</code>. <code>DensityFlowInvertibleApproximationSpace</code> et <code>DensityFlowBiLevelApproximationSpace</code> passent le temps absolu \(t\) à l'application courante et \(t^e_j\) aux gelées.</div>
+<p lang="en"><strong>A second function: sub-flows fitted on data (2026-11-18).</strong> Next to this Lagrangian-PINN path (unchanged), <code>space.sub_flows(base)</code> returns the same maps STACKED with a DYNAMIC index <code>n_fitted</code> (a <code>SubFlows</code> state, evaluated by the masked scan above with \(i&lt;n_{\text{fitted}}\)), and <code>space.fit_trajectories(trajectories, flows)</code> trains the next map on a window of trajectories: the regression of the direct flow (deterministic window) or the likelihood of the samples (stochastic window), every window being the same compiled program. The maps are <code>GatedCouplingFlow</code> (exact inverse and log-determinant, the identity at the start of the interval). <code>space.fit_trajectories_adaptive(trajectories, step, tol)</code> chooses the windows on one recording (a window grows while the current map's own training loss stays below <code>tol</code>).</p>
+<p lang="fr"><strong>Une seconde fonction : des sous-flots ajustés sur des données (2026-11-18).</strong> À côté de ce chemin de PINN lagrangien (inchangé), <code>space.sub_flows(base)</code> renvoie les mêmes applications EMPILÉES avec un indice DYNAMIQUE <code>n_fitted</code> (un état <code>SubFlows</code>, évalué par le scan masqué ci-dessus avec \(i&lt;n_{\text{fitted}}\)), et <code>space.fit_trajectories(trajectories, flows)</code> entraîne l'application suivante sur une fenêtre de trajectoires : la régression du flot direct (fenêtre déterministe) ou la vraisemblance des échantillons (fenêtre stochastique), chaque fenêtre étant le même programme compilé. Les applications sont des <code>GatedCouplingFlow</code> (inverse et log-déterminant exacts, l'identité au début de l'intervalle). <code>space.fit_trajectories_adaptive(trajectories, step, tol)</code> choisit les fenêtres sur un seul enregistrement (une fenêtre grandit tant que la perte d'entraînement de l'application courante reste sous <code>tol</code>).</p>
+</section>
+
+<section id="kinetic">
+<div class="path">approximation_spaces/densityflowfields_approximation_spaces.py · DensityFlowFieldsApproximationSpace</div>
+<h1 lang="en">4. Kinetic densities, moments and learned fields</h1>
+<h1 lang="fr">4. Densités cinétiques, moments et champs appris</h1>
+<p lang="en">In phase space \((x,v)\) (<code>model_type</code> <code>"x_v[_t][_mu]"</code>), the distribution is transported in the same way, \(f(x,v,t)=f_0\big(S(x,v,t)\big)\,|\det DS(x,v,t)|\), with <code>add_id</code> meaning \(S=(x,v)+N_\theta\) here. The default \(f_0\) is \(\exp(-|(x,v)|^2/2)\), position included and not normalised. Field networks \(E_\phi(x,t)\) (a potential, an electric field) are additional variables, learned jointly with the current map. With a velocity quadrature \((v_q,w_q)\), the moments are</p>
+<p lang="fr">Dans l'espace des phases \((x,v)\) (<code>model_type</code> <code>"x_v[_t][_mu]"</code>), la distribution est transportée de la même façon, \(f(x,v,t)=f_0\big(S(x,v,t)\big)\,|\det DS(x,v,t)|\), avec <code>add_id</code> signifiant ici \(S=(x,v)+N_\theta\). La \(f_0\) par défaut est \(\exp(-|(x,v)|^2/2)\), position comprise et non normalisée. Les réseaux de champ \(E_\phi(x,t)\) (un potentiel, un champ électrique) sont des variables supplémentaires, apprises conjointement avec l'application courante. Avec une quadrature en vitesse \((v_q,w_q)\), les moments valent</p>
+<div class="math">\[ \rho(x)=\sum_q w_q f(x,v_q),\qquad u(x)=\frac{1}{\rho}\sum_q w_q f(x,v_q)\,v_q,\qquad T(x)=\frac{1}{d_v\,\rho}\sum_q w_q f(x,v_q)\,|v_q-u|^2, \]</div>
+<p lang="en">exposed as three more variables of the field signature when <code>moment_computation=True</code> (a <code>lax.scan</code> or a <code>vmap</code> over the quadrature points).</p>
+<p lang="fr">exposés comme trois variables supplémentaires de la signature des champs lorsque <code>moment_computation=True</code> (un <code>lax.scan</code> ou un <code>vmap</code> sur les points de quadrature).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DensityFlowFieldsApproximationSpace</code></td><td><a href="../densityflowfields_approximation_spaces.py"><code>approximation_spaces/densityflowfields_approximation_spaces.py:47</code></a></td></tr><tr><td>\(f_0(S)\,|\det DS|\)</td><td><code>_ConditionedDensityFlow.compute_density_classic</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:244</code></a></td></tr><tr><td><span lang="en">\((\rho,u,T)\) by quadrature in \(v\)</span><span lang="fr">\((\rho,u,T)\) par quadrature en \(v\)</span></td><td><code>_ConditionedDensityFlow.compute_moments</code></td><td><a href="../densityflow_approximation_spaces.py"><code>approximation_spaces/densityflow_approximation_spaces.py:282</code></a></td></tr><tr><td><span lang="en">backward map, density, fields, moments</span><span lang="fr">application rétrograde, densité, champs, moments</span></td><td><code>create_variables</code></td><td><a href="../densityflowfields_approximation_spaces.py"><code>approximation_spaces/densityflowfields_approximation_spaces.py:429</code></a></td></tr><tr><td><span lang="en">Maxwellian \(f_0\)</span><span lang="fr">Maxwellienne \(f_0\)</span></td><td><code>default_initial_density</code></td><td><a href="../densityflowfields_approximation_spaces.py"><code>approximation_spaces/densityflowfields_approximation_spaces.py:34</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="bilevel">
+<div class="path">approximation_spaces/densityflowbilevel_approximation_spaces.py · DensityFlowBiLevelApproximationSpace</div>
+<h1 lang="en">5. Bilevel: fields as the minimiser of an inner problem</h1>
+<h1 lang="fr">5. Biniveau : champs comme minimiseur d'un problème interne</h1>
+<p lang="en">In <code>DensityFlowBiLevelApproximationSpace</code> the fields are not learned with the map: they solve a field problem (Poisson, Maxwell) whose source is a moment of the current distribution. With \(\theta_f\) the parameters of the kinetic map and \(w\) those of the field space,</p>
+<p lang="fr">Dans <code>DensityFlowBiLevelApproximationSpace</code>, les champs ne sont pas appris avec l'application : ils résolvent un problème de champ (Poisson, Maxwell) dont la source est un moment de la distribution courante. Avec \(\theta_f\) les paramètres de l'application cinétique et \(w\) ceux de l'espace des champs,</p>
+<div class="math">\[ w^*(\theta_f)\;=\;\arg\min_w\ E(w;\theta_f), \]</div>
+<p lang="en">where \(E\) is the loss of an inner projector (<code>field_solver</code>) whose residual is wired to the density by the abstract <code>moment_to_fields_solver</code> (for Poisson, \(\rho=\int f\,dv\)). The inner problem is solved by <code>field_epochs</code> epochs of <code>project_scan</code> (a <code>lax.scan</code>), and \(w^*\) is the intermediate value, passed flat to the field variables as their last argument (symbol <code>dofsl</code>, not batched).</p>
+<p lang="fr">où \(E\) est la perte d'un projecteur interne (<code>field_solver</code>) dont le résidu est relié à la densité par l'abstraite <code>moment_to_fields_solver</code> (pour Poisson, \(\rho=\int f\,dv\)). Le problème interne est résolu par <code>field_epochs</code> époques de <code>project_scan</code> (un <code>lax.scan</code>), et \(w^*\) est la valeur intermédiaire, passée à plat aux variables de champ comme dernier argument (symbole <code>dofsl</code>, non vectorisé).</p>
+<p lang="en"><strong>The gradient through the minimiser.</strong> At the minimum \(\nabla_wE(w^*;\theta_f)=0\). Differentiating it, with \(H=\nabla^2_{ww}E\) and \(g=\partial L/\partial w^*\) the incoming cotangent,</p>
+<p lang="fr"><strong>Le gradient à travers le minimiseur.</strong> Au minimum \(\nabla_wE(w^*;\theta_f)=0\). En la différentiant, avec \(H=\nabla^2_{ww}E\) et \(g=\partial L/\partial w^*\) le cotangent entrant,</p>
+<div class="math">\[ \frac{dw^*}{d\theta_f}=-H^{-1}\,\nabla^2_{w\theta_f}E, \qquad \frac{dL}{d\theta_f} \;=\; -\,\frac{\partial}{\partial\theta_f}\Big[v\cdot\nabla_wE(w^*;\theta_f)\Big], \qquad Hv=g , \]</div>
+<p lang="en">(Eq. 9 of Hao et al., ICLR 2023, cited in NOTES). \(v\) is computed by conjugate gradient (20 iterations) on Hessian-vector products, each one forward-over-reverse pass, so the Hessian (which would involve fourth derivatives when \(E\) contains a Laplacian) is never formed. The bracket is then differentiated with respect to the kinetic space only, \(w^*\) held fixed by <code>stop_gradient</code>.</p>
+<p lang="fr">(éq. 9 de Hao et al., ICLR 2023, cité dans NOTES). \(v\) est calculé par gradient conjugué (20 itérations) sur des produits hessien-vecteur, chacun étant une passe avant-sur-arrière, si bien que la hessienne (qui ferait intervenir des dérivées quatrièmes lorsque \(E\) contient un laplacien) n'est jamais formée. Le crochet est ensuite différentié par rapport au seul espace cinétique, \(w^*\) étant maintenu fixe par <code>stop_gradient</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DensityFlowBiLevelApproximationSpace</code></td><td><a href="../densityflowbilevel_approximation_spaces.py"><code>approximation_spaces/densityflowbilevel_approximation_spaces.py:44</code></a></td></tr><tr><td><span lang="en">\(w^*(\theta_f)\), flat</span><span lang="fr">\(w^*(\theta_f)\), à plat</span></td><td><code>DensityFlowBiLevelApproximationSpace.get_intermediate_values</code></td><td><a href="../densityflowbilevel_approximation_spaces.py"><code>approximation_spaces/densityflowbilevel_approximation_spaces.py:156</code></a></td></tr><tr><td><span lang="en">source wired to the density</span><span lang="fr">source reliée à la densité</span></td><td><code>DensityFlowBiLevelApproximationSpace.moment_to_fields_solver</code></td><td><a href="../densityflowbilevel_approximation_spaces.py"><code>approximation_spaces/densityflowbilevel_approximation_spaces.py:144</code></a></td></tr><tr><td><span lang="en">inner solve</span><span lang="fr">résolution interne</span></td><td><code>_field_solve_impl</code></td><td><a href="../densityflowbilevel_approximation_spaces.py"><code>approximation_spaces/densityflowbilevel_approximation_spaces.py:422</code></a></td></tr><tr><td><span lang="en">\(Hv=g\) by CG on HVPs</span><span lang="fr">\(Hv=g\) par CG sur des HVP</span></td><td><code>_solve_implicit_system</code></td><td><a href="../densityflowbilevel_approximation_spaces.py"><code>approximation_spaces/densityflowbilevel_approximation_spaces.py:458</code></a></td></tr><tr><td>\(-\partial_{\theta_f}[v\cdot\nabla_wE]\)</td><td><code>_field_solve_bwd</code></td><td><a href="../densityflowbilevel_approximation_spaces.py"><code>approximation_spaces/densityflowbilevel_approximation_spaces.py:466</code></a></td></tr><tr><td><span lang="en">field variables in the kinetic signature</span><span lang="fr">variables de champ dans la signature cinétique</span></td><td><code>DensityFlowBiLevelApproximationSpace.create_variables</code></td><td><a href="../densityflowbilevel_approximation_spaces.py"><code>approximation_spaces/densityflowbilevel_approximation_spaces.py:328</code></a></td></tr></tbody></table></div></div>
+<div lang="en" class="warn">Choices to know when reading <code>_field_solve_bwd</code>: the Hessian is the one of <code>field_solver.losses_function</code> (the solver held by the space, before <code>moment_to_fields_solver</code> wires the current density into it), on a fresh sample of 1000 points; the key is <code>key(0)</code> at every call (a TODO in <code>get_intermediate_values</code>); \(w\) is the ravel of the whole field space, frozen leaves included; the formula assumes \(w^*\) is a minimiser, while the inner loop runs a fixed number of epochs. In <code>create_variables</code> the field time is read as the last <code>dims["t"]</code> entries of the inputs, which are the \(\mu\) entries when <code>parametric_dependence=True</code>.</div>
+<div lang="fr" class="warn">Choix à connaître pour lire <code>_field_solve_bwd</code> : la hessienne est celle de <code>field_solver.losses_function</code> (le solveur détenu par l'espace, avant que <code>moment_to_fields_solver</code> y branche la densité courante), sur un échantillon neuf de 1000 points ; la clé est <code>key(0)</code> à chaque appel (un TODO dans <code>get_intermediate_values</code>) ; \(w\) est le ravel de tout l'espace des champs, feuilles gelées comprises ; la formule suppose que \(w^*\) est un minimiseur, alors que la boucle interne exécute un nombre fixe d'époques. Dans <code>create_variables</code>, le temps du champ est lu comme les dernières entrées <code>dims["t"]</code> des entrées, qui sont les entrées \(\mu\) lorsque <code>parametric_dependence=True</code>.</div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code> from the repository root).<br>
+Sources: <a href="../flow_approximation_spaces.py">flow_approximation_spaces.py</a>, <a href="../densityflow_approximation_spaces.py">densityflow_approximation_spaces.py</a>, <a href="../densityflowfields_approximation_spaces.py">densityflowfields_approximation_spaces.py</a>, <a href="../densityflowbilevel_approximation_spaces.py">densityflowbilevel_approximation_spaces.py</a>; design notes in <a href="../NOTES.md">approximation_spaces/NOTES.md</a>; the invertible and symplectic maps in <a href="../../networks/doc_math/03_invertible_and_symplectic.html">networks docs, page 3</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code> depuis la racine du dépôt).<br>
+Sources : <a href="../flow_approximation_spaces.py">flow_approximation_spaces.py</a>, <a href="../densityflow_approximation_spaces.py">densityflow_approximation_spaces.py</a>, <a href="../densityflowfields_approximation_spaces.py">densityflowfields_approximation_spaces.py</a>, <a href="../densityflowbilevel_approximation_spaces.py">densityflowbilevel_approximation_spaces.py</a> ; notes de conception dans <a href="../NOTES.md">approximation_spaces/NOTES.md</a> ; les applications inversibles et symplectiques dans <a href="../../networks/doc_math/03_invertible_and_symplectic.html">networks docs, page 3</a>.</span>
+</footer>
+</div>
+</html>

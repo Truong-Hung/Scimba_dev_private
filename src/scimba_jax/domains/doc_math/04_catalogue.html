@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Catalogue de domaines">
+<title>Catalogue of domains</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · domains · mathematical documentation</span><span lang="fr">scimba · jax · domains · documentation mathématique</span></div>
+<h1 lang="en" class="site">Catalogue of domains</h1>
+<h1 lang="fr" class="site">Catalogue de domaines</h1>
+<p lang="en">The concrete domains of the module: their SDFs, boxes, boundary pieces, parametrisations and the orientation of their normals.</p>
+<p lang="fr">Les domaines concrets du module : leurs SDF, leurs boîtes, leurs morceaux de frontière, leurs paramétrisations et l'orientation de leurs normales.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_domain_mappings.html"><span lang="en">1 · Domain mappings</span><span lang="fr">1 · Applications de domaine</span></a>
+<a class="tab" href="02_signed_distances.html"><span lang="en">2 · Signed distances</span><span lang="fr">2 · Distances signées</span></a>
+<a class="tab" href="03_domains.html"><span lang="en">3 · Domains, boundaries, normals</span><span lang="fr">3 · Domaines, frontières, normales</span></a>
+<a class="tab on" href="04_catalogue.html" aria-current="page"><span lang="en">4 · Catalogue of domains</span><span lang="fr">4 · Catalogue de domaines</span></a>
+</nav>
+<section id="basic">
+<div class="path">domains/meshless_domains/domains_1d.py · domains_2d.py · domains_nd.py</div>
+<h1 lang="en">1. Basic domains</h1>
+<h1 lang="fr">1. Domaines de base</h1>
+<p lang="en">Each class is a <code>VolumetricDomain</code> (an SDF, a box, <code>full_bc_domain</code>) or a <code>SurfacicDomain</code> (a parametrisation \(\gamma\) of a parametric domain \(P\)). The tables give the formulas the code uses.</p>
+<p lang="fr">Chaque classe est un <code>VolumetricDomain</code> (une SDF, une boîte, <code>full_bc_domain</code>) ou un <code>SurfacicDomain</code> (une paramétrisation \(\gamma\) d'un domaine paramétrique \(P\)). Les tableaux donnent les formules utilisées par le code.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Volumetric</span><span lang="fr">Volumique</span></th><th><span lang="en">\(\Omega\), SDF</span><span lang="fr">\(\Omega\), SDF</span></th><th><span lang="en">Pieces of <code>full_bc_domain</code></span><span lang="fr">Morceaux de <code>full_bc_domain</code></span></th></tr></thead>
+<tbody>
+<tr><td><code>Segment1D((a, b))</code></td><td><span lang="en">\(\phi=|x-m|-h\), \(m=\frac{a+b}2\), \(h=\frac{b-a}2\), exact</span><span lang="fr">\(\phi=|x-m|-h\), \(m=\frac{a+b}2\), \(h=\frac{b-a}2\), exacte</span></td><td><span lang="en"><code>Point1D(a)</code> "left", <code>Point1D(b)</code> "right"</span><span lang="fr"><code>Point1D(a)</code> « left », <code>Point1D(b)</code> « right »</span></td></tr>
+<tr><td><code>Square2D(bounds)</code></td><td><span lang="en">box, exact SDF (page 2)</span><span lang="fr">pavé, SDF exacte (page 2)</span></td><td><span lang="en">4 <code>Segment2D</code>, counter-clockwise: south \(v_0v_1\), east \(v_1v_2\), north \(v_2v_3\), west \(v_3v_0\)</span><span lang="fr">4 <code>Segment2D</code>, dans le sens trigonométrique : sud \(v_0v_1\), est \(v_1v_2\), nord \(v_2v_3\), ouest \(v_3v_0\)</span></td></tr>
+<tr><td><code>Disk2D(c, R)</code></td><td><span lang="en">\(\|x-c\|-R\), exact</span><span lang="fr">\(\|x-c\|-R\), exacte</span></td><td><span lang="en">one <code>Circle2D(c, R)</code></span><span lang="fr">un <code>Circle2D(c, R)</code></span></td></tr>
+<tr><td><code>Polygon2D(vertices)</code></td><td><span lang="en">mean value approximation, \(\tau=0.01\) (page 2)</span><span lang="fr">approximation de valeur moyenne, \(\tau=0.01\) (page 2)</span></td><td><span lang="en">one <code>Segment2D</code> per edge \(v_iv_{i+1}\), "edge \(i\)"</span><span lang="fr">un <code>Segment2D</code> par arête \(v_iv_{i+1}\), « edge \(i\) »</span></td></tr>
+<tr><td><code>HypercubeND(bounds)</code></td><td><span lang="en">box in \(\RR^d\), exact</span><span lang="fr">pavé dans \(\RR^d\), exacte</span></td><td><span lang="en">\(2d\) faces <code>HypersquareND</code>, "\(k\)-low", "\(k\)-up" (two <code>Point1D</code> for \(d=1\))</span><span lang="fr">\(2d\) faces <code>HypersquareND</code>, « \(k\)-low », « \(k\)-up » (deux <code>Point1D</code> pour \(d=1\))</span></td></tr>
+<tr><td><code>BallND(c, R)</code></td><td><span lang="en">\(\|x-c\|-R\), exact</span><span lang="fr">\(\|x-c\|-R\), exacte</span></td><td><span lang="en">one <code>SphereND</code> (two <code>Point1D</code> for \(d=1\))</span><span lang="fr">une <code>SphereND</code> (deux <code>Point1D</code> pour \(d=1\))</span></td></tr>
+<tr><td><code>CartesianProduct([D_1, ...])</code></td><td><span lang="en">\(\phi=\max_k\phi_k(x^{(k)})\) on the blocks \(x^{(k)}\) of the coordinates</span><span lang="fr">\(\phi=\max_k\phi_k(x^{(k)})\) sur les blocs \(x^{(k)}\) des coordonnées</span></td><td><span lang="en">none (raises)</span><span lang="fr">aucun (lève une erreur)</span></td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Surfacic</span><span lang="fr">Surfacique</span></th><th>\(P\)</th><th>\(\gamma\)</th><th>\(\mathbf n\)</th></tr></thead>
+<tbody>
+<tr><td><code>Point1D(v, low)</code></td><td><span lang="en">\([\mp v-10^{-6},\mp v+10^{-6}]\), dimension forced to 0</span><span lang="fr">\([\mp v-10^{-6},\mp v+10^{-6}]\), dimension forcée à 0</span></td><td><span lang="en">\(-t\) (low end) or \(t\) (high end)</span><span lang="fr">\(-t\) (extrémité basse) ou \(t\) (extrémité haute)</span></td><td><span lang="en">\(-1\) or \(+1\)</span><span lang="fr">\(-1\) ou \(+1\)</span></td></tr>
+<tr><td><code>Segment2D(p_1, p_2)</code></td><td>\([0,1]\)</td><td>\(p_1+s(p_2-p_1)\)</td><td><span lang="en">right of \(p_2-p_1\)</span><span lang="fr">à droite de \(p_2-p_1\)</span></td></tr>
+<tr><td><code>Circle2D(c, R)</code></td><td>\([0,2\pi]\)</td><td>\(c+R(\cos\theta,\sin\theta)\)</td><td>\((x-c)/R\)</td></tr>
+<tr><td><code>ArcCircle2D(c, R, (\theta_0, \theta_1))</code></td><td>\([\theta_0,\theta_1]\)</td><td><span lang="en">same</span><span lang="fr">idem</span></td><td>\((x-c)/R\)</td></tr>
+<tr><td><code>HypersquareND(o, basis)</code></td><td>\([0,1]^{d-1}\)</td><td>\(o+\sum_k s_kb_k\)</td><td><span lang="en">by the orientation rule of page 3</span><span lang="fr">par la règle d'orientation de la page 3</span></td></tr>
+<tr><td><code>SphereND(c, R)</code></td><td>\([0,\pi]^{d-2}\times[0,2\pi]\)</td><td><span lang="en">hyperspherical (page 1)</span><span lang="fr">hypersphérique (page 1)</span></td><td><span lang="en">outward</span><span lang="fr">sortante</span></td></tr>
+</tbody></table></div>
+<p lang="en"><strong>Faces of the hypercube.</strong> For axis \(k\) and the side \(\sigma=\mp1\) (low, up), the tangent vectors are \(L_ie_i\) for \(i\neq k\) (\(L_i=b_i-a_i\)); the first one is multiplied by \(\alpha=\sigma(-1)^k\), and when \(\alpha\lt 0\) the origin moves to the far end of that first tangent axis so the face is unchanged. This sign is what makes the parametric orientation of page 3 give the outward normal on every face (checked in 2D and 3D: the low face \(x_0=a_0\) in 2D is run from \((a_0,b_1)\) down to \((a_0,a_1)\), normal \(-e_0\)).</p>
+<p lang="fr"><strong>Faces de l'hypercube.</strong> Pour l'axe \(k\) et le côté \(\sigma=\mp1\) (bas, haut), les vecteurs tangents sont \(L_ie_i\) pour \(i\neq k\) (\(L_i=b_i-a_i\)) ; le premier est multiplié par \(\alpha=\sigma(-1)^k\), et lorsque \(\alpha\lt 0\) l'origine est déplacée à l'extrémité opposée de ce premier axe tangent afin que la face reste inchangée. Ce signe fait que l'orientation paramétrique de la page 3 donne la normale sortante sur chaque face (vérifié en 2D et 3D : la face basse \(x_0=a_0\) en 2D est parcourue de \((a_0,b_1)\) vers \((a_0,a_1)\), normale \(-e_0\)).</p>
+<p lang="en"><strong>Cartesian product.</strong> The max of the SDFs is the SDF of the intersection of the cylinders \(\{x:\ x^{(k)}\in D_k\}\), which is the product set; it is exact away from the "corners" where two factors are active. <code>is_inside</code> and <code>is_outside</code> are overridden to combine the factors' own tests (so their thresholds apply). The box is the concatenation of the factors' <em>post-map</em> boxes.</p>
+<p lang="fr"><strong>Produit cartésien.</strong> Le max des SDF est la SDF de l'intersection des cylindres \(\{x:\ x^{(k)}\in D_k\}\), qui est l'ensemble produit ; elle est exacte hors des « coins » où deux facteurs sont actifs. <code>is_inside</code> et <code>is_outside</code> sont redéfinies pour combiner les tests propres des facteurs (leurs seuils s'appliquent donc). La boîte est la concaténation des boîtes <em>après transformation</em> des facteurs.</p>
+<div lang="en" class="warn"><code>CartesianProduct</code> takes its box from the factors' <code>bounds_postmap</code> but tests points with the factors' pre-map predicates (<code>domain.is_inside(xi)</code>), and requires invertible mappings without using the inverses. For a mapped factor the sampler then draws in the physical box and tests in the reference coordinates: the two only agree for unmapped factors.</div>
+<div lang="fr" class="warn"><code>CartesianProduct</code> prend sa boîte dans les <code>bounds_postmap</code> des facteurs mais teste les points avec les prédicats avant transformation des facteurs (<code>domain.is_inside(xi)</code>), et exige des applications inversibles sans utiliser les inverses. Pour un facteur transformé, l'échantillonneur tire alors dans la boîte physique et teste en coordonnées de référence : les deux ne coïncident que pour des facteurs non transformés.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">segment and its end points</span><span lang="fr">segment et ses extrémités</span></td><td><code>Segment1D.full_bc_domain</code></td><td><a href="../meshless_domains/domains_1d.py"><code>domains/meshless_domains/domains_1d.py:67</code></a></td></tr><tr><td><span lang="en">end point as a 0-dimensional surface</span><span lang="fr">extrémité comme surface de dimension 0</span></td><td><code>Point1D</code></td><td><a href="../meshless_domains/domains_1d.py"><code>domains/meshless_domains/domains_1d.py:90</code></a></td></tr><tr><td><span lang="en">square, polygon, disk boundaries</span><span lang="fr">frontières de carré, polygone, disque</span></td><td><code>Square2D.full_bc_domain / Polygon2D.full_bc_domain / Disk2D.full_bc_domain</code></td><td><a href="../meshless_domains/domains_2d.py"><code>domains/meshless_domains/domains_2d.py:214, 301, 368</code></a></td></tr><tr><td><span lang="en">segment, circle, arc and their SDFs</span><span lang="fr">segment, cercle, arc et leurs SDF</span></td><td><code>Segment2D.get_sdf / Circle2D.get_sdf / ArcCircle2D.get_sdf</code></td><td><a href="../meshless_domains/domains_2d.py"><code>domains/meshless_domains/domains_2d.py:72, 117, 165</code></a></td></tr><tr><td><span lang="en">oriented faces of the box</span><span lang="fr">faces orientées du pavé</span></td><td><code>HypercubeND.full_bc_domain</code></td><td><a href="../meshless_domains/domains_nd.py"><code>domains/meshless_domains/domains_nd.py:116</code></a></td></tr><tr><td><span lang="en">ball and sphere</span><span lang="fr">boule et sphère</span></td><td><code>BallND.full_bc_domain / SphereND</code></td><td><a href="../meshless_domains/domains_nd.py"><code>domains/meshless_domains/domains_nd.py:300, 201</code></a></td></tr><tr><td><span lang="en">product: tests per factor</span><span lang="fr">produit : tests par facteur</span></td><td><code>CartesianProduct.is_inside / is_outside</code></td><td><a href="../meshless_domains/domains_nd.py"><code>domains/meshless_domains/domains_nd.py:400, 415</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="examples">
+<div class="path">domains/meshless_domains/examples_domains.py</div>
+<h1 lang="en">2. Example level-set domains</h1>
+<h1 lang="fr">2. Domaines exemples à ensemble de niveau</h1>
+<p lang="en">Nine 2D shapes for tests and examples, each a level set \(\phi\) wrapped in <code>LevelSet2DSignedDistance</code> (page 2, section 5) with a box and explicit boundary curves. Polar boundaries go through <code>PolarCurve2D</code>, \(\gamma(\theta)=c+r(\theta)(\cos\theta,\sin\theta)\) on \([0,2\pi]\), run counter-clockwise. \((r,\theta)\) are the polar coordinates about the centre.</p>
+<p lang="fr">Neuf formes 2D pour les tests et les exemples, chacune un ensemble de niveau \(\phi\) enveloppé dans <code>LevelSet2DSignedDistance</code> (page 2, section 5), avec une boîte et des courbes de frontière explicites. Les frontières polaires passent par <code>PolarCurve2D</code>, \(\gamma(\theta)=c+r(\theta)(\cos\theta,\sin\theta)\) sur \([0,2\pi]\), parcourue dans le sens trigonométrique. \((r,\theta)\) sont les coordonnées polaires autour du centre.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Class</span><span lang="fr">Classe</span></th><th>\(\phi\) (\(\Omega=\{\phi\lt 0\}\))</th><th><span lang="en">Boundary curves</span><span lang="fr">Courbes de frontière</span></th></tr></thead>
+<tbody>
+<tr><td><code>Flower2D</code></td><td>\(r-(R+a\cos n\theta)\)</td><td><span lang="en">polar, \(r(\theta)=R+a\cos n\theta\)</span><span lang="fr">polaire, \(r(\theta)=R+a\cos n\theta\)</span></td></tr>
+<tr><td><code>Star2D</code></td><td>\(r-(R+a\cos^2 n\theta)\)</td><td><span lang="en">polar</span><span lang="fr">polaire</span></td></tr>
+<tr><td><code>Rosette2D</code></td><td><span lang="en">\(r-R|\cos n\theta|\), or \(r-R\cos^2n\theta\) with <code>smooth=True</code></span><span lang="fr">\(r-R|\cos n\theta|\), ou \(r-R\cos^2n\theta\) avec <code>smooth=True</code></span></td><td><span lang="en">polar about the origin</span><span lang="fr">polaire autour de l'origine</span></td></tr>
+<tr><td><code>Ellipse2D</code></td><td>\(\big(\frac{x-x_0}{a}\big)^2+\big(\frac{y-y_0}{b}\big)^2-1\)</td><td><span lang="en">polar, \(r(\theta)=\big(\cos^2\theta/a^2+\sin^2\theta/b^2\big)^{-1/2}\)</span><span lang="fr">polaire, \(r(\theta)=\big(\cos^2\theta/a^2+\sin^2\theta/b^2\big)^{-1/2}\)</span></td></tr>
+<tr><td><code>Squircle2D</code></td><td>\(|x/a|^p+|y/b|^p-1\)</td><td>\(\big(a\,\mathrm{sgn}(\cos t)|\cos t|^{2/p},\ b\,\mathrm{sgn}(\sin t)|\sin t|^{2/p}\big)\)</td></tr>
+<tr><td><code>Heart2D</code></td><td>\(\hat x^2+(\hat y-|\hat x|^p)^2-1\), \((\hat x,\hat y)=(x,y)/R\)</td><td><span lang="en">\(R\big(\sin t,\ |\sin t|^p+\cos t\big)\), exact</span><span lang="fr">\(R\big(\sin t,\ |\sin t|^p+\cos t\big)\), exacte</span></td></tr>
+<tr><td><code>Annulus2D</code></td><td>\((r-r_m)^2-h^2\), \(r_m=\frac{r_i+r_o}2\), \(h=\frac{r_o-r_i}2\)</td><td><span lang="en">two <code>Circle2D</code>, "inner" and "outer"</span><span lang="fr">deux <code>Circle2D</code>, « inner » et « outer »</span></td></tr>
+<tr><td><code>Batman2D</code></td><td><span lang="en">\(\max\big(y-u(x),\ \ell(x)-y\big)\), in units scaled by \(1/7\)</span><span lang="fr">\(\max\big(y-u(x),\ \ell(x)-y\big)\), en unités mises à l'échelle \(1/7\)</span></td><td><span lang="en">five pieces of the upper graph and one of the lower graph</span><span lang="fr">cinq morceaux du graphe supérieur et un du graphe inférieur</span></td></tr>
+<tr><td><code>Fish2D</code></td><td><span lang="en">\(\max\big(y-u(x),\ \ell(x)-y\big)\), \(u\), \(\ell\) sums of ellipse arcs and tents</span><span lang="fr">\(\max\big(y-u(x),\ \ell(x)-y\big)\), \(u\), \(\ell\) sommes d'arcs d'ellipse et de tentes</span></td><td><span lang="en">upper and lower graphs</span><span lang="fr">graphes supérieur et inférieur</span></td></tr>
+</tbody></table></div>
+<p lang="en">The graph domains (Batman, Fish) are the region between two graphs \(\ell(x)\le y\le u(x)\); the max of the two signed vertical gaps is negative exactly there. For the fish, \(u\) is body + tail + dorsal fin, \(\ell\) is minus (body + tail + pelvic fin): the tail bump is in both, so the tail fin is symmetric (NOTES, "Example domains").</p>
+<p lang="fr">Les domaines à graphes (Batman, Fish) sont la région comprise entre deux graphes \(\ell(x)\le y\le u(x)\) ; le max des deux écarts verticaux signés est négatif exactement là. Pour le poisson, \(u\) est corps + queue + nageoire dorsale, \(\ell\) est moins (corps + queue + nageoire pelvienne) : la bosse de la queue figure dans les deux, donc la nageoire caudale est symétrique (NOTES, « Example domains »).</p>
+<p lang="en"><code>Rosette2D(smooth=True)</code> uses \(\cos^2\), always nonnegative: a single region whose boundary is smooth everywhere, better for sampling normals than the \(|\cos|\) form, whose boundary has corners (NOTES).</p>
+<p lang="fr"><code>Rosette2D(smooth=True)</code> utilise \(\cos^2\), toujours positif ou nul : une seule région dont la frontière est lisse partout, meilleure pour échantillonner les normales que la forme en \(|\cos|\), dont la frontière a des coins (NOTES).</p>
+<h2 lang="en">2.1 Orientation of the example boundaries</h2>
+<h2 lang="fr">2.1 Orientation des frontières des exemples</h2>
+<p lang="en">The normal of a boundary piece follows its parametrisation (page 3, section 3). Every piece of the catalogue points out of \(\Omega\): polar curves, <code>Squircle2D</code>, <code>Heart2D</code> (\(t\mapsto R(-\sin t,|\sin t|^p+\cos t)\)), <code>Fish2D</code> and <code>Batman2D</code> are run counter-clockwise (upper graphs towards \(-x\), lower graphs towards \(+x\)), and the inner circle of <code>Annulus2D</code> is <code>Circle2D(...).reversed()</code>, \(\mathbf n=-(x-c)/r_i\), towards the centre. <code>test_boundary_normals_outward.py</code> checks \(\phi(x+10^{-3}\mathbf n)>0\) on sampled points of every piece of every domain.</p>
+<p lang="fr">La normale d'un morceau de frontière suit sa paramétrisation (page 3, section 3). Chaque morceau du catalogue pointe hors de \(\Omega\) : les courbes polaires, <code>Squircle2D</code>, <code>Heart2D</code> (\(t\mapsto R(-\sin t,|\sin t|^p+\cos t)\)), <code>Fish2D</code> et <code>Batman2D</code> sont parcourus dans le sens trigonométrique (graphes supérieurs vers \(-x\), graphes inférieurs vers \(+x\)), et le cercle intérieur de <code>Annulus2D</code> est <code>Circle2D(...).reversed()</code>, \(\mathbf n=-(x-c)/r_i\), vers le centre. <code>test_boundary_normals_outward.py</code> vérifie \(\phi(x+10^{-3}\mathbf n)>0\) sur des points échantillonnés de chaque morceau de chaque domaine.</p>
+<div lang="en" class="warn">Fixed (2026-10-31). <code>Heart2D</code> (run clockwise from the top), <code>Fish2D</code> "upper" and every <code>Batman2D</code> piece (graphs run in the clockwise direction) and the <code>Annulus2D</code> inner circle had inward normals, so a Neumann or Robin residual written with the outward normal had the wrong sign there. The parametrisations are now counter-clockwise and the inner circle reversed. The body bump of <code>Fish2D</code> also had a NaN derivative where it vanishes (square root of a clipped zero), hence NaN normals on the tail; it is now evaluated with a double <code>where</code>.</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31). <code>Heart2D</code> (parcouru dans le sens horaire depuis le haut), <code>Fish2D</code> « upper » et chaque morceau de <code>Batman2D</code> (graphes parcourus dans le sens horaire) ainsi que le cercle intérieur de <code>Annulus2D</code> avaient des normales rentrantes, si bien qu'un résidu de Neumann ou de Robin écrit avec la normale sortante avait le mauvais signe à ces endroits. Les paramétrisations sont maintenant dans le sens trigonométrique et le cercle intérieur est inversé. La bosse du corps de <code>Fish2D</code> avait aussi une dérivée NaN là où elle s'annule (racine carrée d'un zéro tronqué), d'où des normales NaN sur la queue ; elle est désormais évaluée avec un double <code>where</code>.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">polar boundary curve</span><span lang="fr">courbe de frontière polaire</span></td><td><code>PolarCurve2D</code></td><td><a href="../meshless_domains/examples_domains.py"><code>domains/meshless_domains/examples_domains.py:48</code></a></td></tr><tr><td><span lang="en">flower, star, rosette, ellipse</span><span lang="fr">fleur, étoile, rosace, ellipse</span></td><td><code>Flower2D / Star2D / Rosette2D / Ellipse2D</code></td><td><a href="../meshless_domains/examples_domains.py"><code>domains/meshless_domains/examples_domains.py:87, 415, 343, 285</code></a></td></tr><tr><td><span lang="en">heart, squircle, annulus</span><span lang="fr">cœur, superellipse, anneau</span></td><td><code>Heart2D.full_bc_domain / Squircle2D.full_bc_domain / Annulus2D.full_bc_domain</code></td><td><a href="../meshless_domains/examples_domains.py"><code>domains/meshless_domains/examples_domains.py:195, 261, 515</code></a></td></tr><tr><td><span lang="en">Batman graphs</span><span lang="fr">graphes de Batman</span></td><td><code>_batman_upper / _batman_lower / Batman2D.full_bc_domain</code></td><td><a href="../meshless_domains/examples_domains.py"><code>domains/meshless_domains/examples_domains.py:533, 557, 625</code></a></td></tr><tr><td><span lang="en">fish bumps and graphs</span><span lang="fr">bosses et graphes du poisson</span></td><td><code>_bump_ellipse / _bump_tent / Fish2D.full_bc_domain</code></td><td><a href="../meshless_domains/examples_domains.py"><code>domains/meshless_domains/examples_domains.py:690, 706, 774</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="tubes">
+<div class="path">meshless_domains/domains_3d.py</div>
+<h1 lang="en">3. Tubes of variable radius</h1>
+<h1 lang="fr">3. Tubes de rayon variable</h1>
+<p lang="en"><code>VariableRadiusTube3D(L, R, c)</code> is the tube \(\Omega=\{(x,y,z):\ \|(x,y)-c(z)\|&lt;R(z),\ 0&lt;z&lt;L\}\), \(R&gt;0\) and \(c\) (the section centre, 0 by default) functions of \(z\). Its signed distance is</p>
+<p lang="fr"><code>VariableRadiusTube3D(L, R, c)</code> est le tube \(\Omega=\{(x,y,z):\ \|(x,y)-c(z)\|&lt;R(z),\ 0&lt;z&lt;L\}\), \(R&gt;0\) et \(c\) (le centre de la section, nul par défaut) fonctions de \(z\). Sa distance signée est</p>
+<div class="math">\[ \phi(x)=\max\Big(\frac{\rho-R(z)}{\sqrt{1+R'(z)^2}},\,-z,\,z-L\Big),\qquad \rho=\|(x,y)-c(z)\|, \]</div>
+<p lang="en">exact on the end planes and on a straight wall, the distance to the tangent cone (first order) on a curved one; its sign is exact, which is what <code>is_inside</code> and the sampler read. The interior is sampled by rejection in the bounding box, hence uniformly in volume. A cube mapped onto the tube would not be: the sampler draws in the pre-map box, so the density would be \(1/\det J\), smaller in the bulge (\(\propto R^{-2}\)) where the flow separates.</p>
+<p lang="fr">exacte sur les plans d'extrémité et sur une paroi droite, la distance au cône tangent (premier ordre) sur une paroi courbe ; son signe est exact, et c'est ce que lisent <code>is_inside</code> et l'échantillonneur. L'intérieur est échantillonné par rejet dans la boîte englobante, donc uniformément en volume. Un cube envoyé sur le tube ne le serait pas : l'échantillonneur tire dans la boîte avant l'application, la densité serait \(1/\det J\), plus faible dans le renflement (\(\propto R^{-2}\)) là où l'écoulement décolle.</p>
+<p lang="en">Boundary pieces: "wall", \((\theta,z)\in[0,2\pi]\times[0,L]\mapsto(c(z)+R(z)(\cos\theta,\sin\theta),z)\), whose normal \(\partial_\theta\gamma\times\partial_z\gamma\propto(\cos\theta,\sin\theta,-R')\) points out; "inlet" and "outlet", the disks \(z=0\) (reversed, normal \(-\mathbf e_z\)) and \(z=L\). The wall is uniform in \((\theta,z)\), hence a density \(1/(R\sqrt{1+R'^2})\) per unit area. <code>set_boundaries_dict(TUBE_BOUNDARIES)</code> makes three groups, one per piece.</p>
+<p lang="fr">Morceaux de frontière : « wall », \((\theta,z)\in[0,2\pi]\times[0,L]\mapsto(c(z)+R(z)(\cos\theta,\sin\theta),z)\), dont la normale \(\partial_\theta\gamma\times\partial_z\gamma\propto(\cos\theta,\sin\theta,-R')\) pointe vers l'extérieur ; « inlet » et « outlet », les disques \(z=0\) (inversé, normale \(-\mathbf e_z\)) et \(z=L\). La paroi est uniforme en \((\theta,z)\), d'où une densité \(1/(R\sqrt{1+R'^2})\) par unité d'aire. <code>set_boundaries_dict(TUBE_BOUNDARIES)</code> crée trois groupes, un par morceau.</p>
+<p lang="en"><code>FusiformAneurysm3D</code> is the tube of radius</p>
+<p lang="fr"><code>FusiformAneurysm3D</code> est le tube de rayon</p>
+<div class="math">\[ R(z)=r_0\big(1+\beta g(z)\big),\qquad g(z)=e^{-\left(\frac{z-z_c}{\lambda w}\right)^2},\qquad c(z)=(\text{offset}\;\beta r_0\,g(z),\,0), \]</div>
+<p lang="en">defaults \(r_0=1\), \(L=12\), \(\beta=0.6\), \(z_c=5\), \(w=1.25\), \(\lambda=1\), offset 0. The stretch \(\lambda\) widens the bulge alone: the tube length, the end planes and the inlet radius are those of \(\lambda=1\), so two geometries differ by the bulge only. Offset 1 keeps the wall at \(x=-r_0\) on the bulge's middle plane (a one-sided bulge). <code>radius</code> and <code>center</code> accept NumPy and JAX arrays: the FEM mesh of the same vessel (<code>macro_mesh_ogrid_tube</code>, mapping documentation, page 2) is built from them.</p>
+<p lang="fr">par défaut \(r_0=1\), \(L=12\), \(\beta=0.6\), \(z_c=5\), \(w=1.25\), \(\lambda=1\), décalage 0. L'étirement \(\lambda\) élargit le renflement seul : la longueur du tube, les plans d'extrémité et le rayon d'entrée sont ceux de \(\lambda=1\), donc deux géométries ne diffèrent que par le renflement. Un décalage de 1 garde la paroi en \(x=-r_0\) dans le plan médian du renflement (renflement d'un seul côté). <code>radius</code> et <code>center</code> acceptent des tableaux NumPy et JAX : le maillage FEM du même vaisseau (<code>macro_mesh_ogrid_tube</code>, documentation des mappings, page 2) est construit à partir d'eux.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">signed distance</span><span lang="fr">distance signée</span></td><td><code>TubeSignedDistance</code></td><td><a href="../meshless_domains/domains_3d.py"><code>domains/meshless_domains/domains_3d.py:52</code></a></td></tr><tr><td><span lang="en">the tube and its pieces</span><span lang="fr">le tube et ses morceaux</span></td><td><code>VariableRadiusTube3D</code></td><td><a href="../meshless_domains/domains_3d.py"><code>domains/meshless_domains/domains_3d.py:88</code></a></td></tr><tr><td><span lang="en">the aneurysm</span><span lang="fr">l'anévrisme</span></td><td><code>FusiformAneurysm3D</code></td><td><a href="../meshless_domains/domains_3d.py"><code>domains/meshless_domains/domains_3d.py:221</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/domains/doc_math</code> from the repository root).<br>
+Sources: <a href="../meshless_domains/domains_1d.py">domains_1d.py</a>, <a href="../meshless_domains/domains_2d.py">domains_2d.py</a>, <a href="../meshless_domains/domains_nd.py">domains_nd.py</a>, <a href="../meshless_domains/examples_domains.py">examples_domains.py</a>; tests in <code>tests/test_jax/domains/test_domains_1d.py</code>, <code>test_domains_2d.py</code>, <code>test_domains_nd.py</code>, <code>test_examples_domains.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/domains/doc_math</code> depuis la racine du dépôt).<br>
+Sources : <a href="../meshless_domains/domains_1d.py">domains_1d.py</a>, <a href="../meshless_domains/domains_2d.py">domains_2d.py</a>, <a href="../meshless_domains/domains_nd.py">domains_nd.py</a>, <a href="../meshless_domains/examples_domains.py">examples_domains.py</a> ; tests dans <code>tests/test_jax/domains/test_domains_1d.py</code>, <code>test_domains_2d.py</code>, <code>test_domains_nd.py</code>, <code>test_examples_domains.py</code>.</span>
+</footer>
+</div>
+</html>

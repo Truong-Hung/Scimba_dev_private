@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Le résidu DG et ses blocs">
+<title>The DG residual and its blocks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · dg · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · dg · documentation mathématique</span></div>
+<h1 lang="en" class="site">The DG residual and its blocks</h1>
+<h1 lang="fr" class="site">Le résidu DG et ses blocs</h1>
+<p lang="en">How <code>EllipticDGscheme</code> assembles the residual of a broken space: volume terms from the weak form, interior faces from the numerical flux, Dirichlet data as a ghost state handed to the flux, Neumann and Robin through their boundary weak form. Then the block structure of the Jacobian (one block per cell, two couplings per interior face), its product, triplets and coarsening, and the periodic faces.</p>
+<p lang="fr">Comment <code>EllipticDGscheme</code> assemble le résidu d'un espace brisé : termes volumiques issus de la forme faible, faces intérieures issues du flux numérique, donnée de Dirichlet fournie au flux comme état fantôme, Neumann et Robin par leur forme faible de bord. Puis la structure par blocs du jacobien (un bloc par cellule, deux couplages par face intérieure), son produit, ses triplets et son grossissement, et les faces périodiques.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" aria-current="page" href="01_dg_residual.html"><span lang="en">1 · DG residual and blocks</span><span lang="fr">1 · Résidu DG et blocs</span></a>
+<a class="tab" href="02_fluxes.html"><span lang="en">2 · Numerical fluxes</span><span lang="fr">2 · Flux numériques</span></a>
+<a class="tab" href="03_extensions.html"><span lang="en">3 · Time, viscosity, enrichment</span><span lang="fr">3 · Temps, viscosité, enrichissement</span></a>
+<a class="tab" href="04_limiters.html"><span lang="en">4 · Limiters</span><span lang="fr">4 · Limiteurs</span></a>
+</nav>
+<section id="space">
+<div class="path">galerkin/dg/elliptic_dg_scheme.py</div>
+<h1 lang="en">1. The broken space</h1>
+<h1 lang="fr">1. L'espace brisé</h1>
+<p lang="en">Each cell owns its coefficients: the DOF array of a space is \((n_{\text{cells}},n,o)\) and the expansion on cell \(K\) reads <code>dofsl[K]</code> only (<a href="../../../variables/doc_math/01_spaces_and_dofs.html">variables page 1</a>). There is no connectivity and no DOF on the boundary. As in FEM, a scheme may hold several spaces on one mesh (one basis per variable), equation \(k\) is tested by space <code>equation_spaces[k]</code>, and <code>EllipticDGscheme(pde, variables, flux)</code> with one space returns <code>EllipticDGschemeMonoSpace</code>, which keeps the single-array API. A numerical flux is required.</p>
+<p lang="fr">Chaque cellule possède ses propres coefficients : le tableau de DOFs d'un espace est \((n_{\text{cells}},n,o)\) et le développement sur la cellule \(K\) ne lit que <code>dofsl[K]</code> (<a href="../../../variables/doc_math/01_spaces_and_dofs.html">page 1 des variables</a>). Il n'y a ni connectivité ni DOF sur le bord. Comme en EF, un schéma peut porter plusieurs espaces sur un même maillage (une base par variable), l'équation \(k\) est testée par l'espace <code>equation_spaces[k]</code>, et <code>EllipticDGscheme(pde, variables, flux)</code> avec un seul espace renvoie <code>EllipticDGschemeMonoSpace</code>, qui conserve l'API à tableau unique. Un flux numérique est requis.</p>
+<p lang="en">The weak form receives one function per space. The flux receives the whole state at a face: every space's trace concatenated, with a test function nonzero on the equation's space only, so one formula writes every equation (<code>StokesDGFlux</code>). With one space it receives that space's trace (a scalar's gradient rather than a \((1,d)\) Jacobian). The flux of equation \(s\) is <code>flux.for_space(s)</code>; <code>PerSpaceFlux</code> gives one per space.</p>
+<p lang="fr">La forme faible reçoit une fonction par espace. Le flux reçoit l'état complet sur une face : la trace de chaque espace, concaténées, avec une fonction test non nulle sur l'espace de l'équation seulement, de sorte qu'une seule formule écrit toutes les équations (<code>StokesDGFlux</code>). Avec un seul espace, il reçoit la trace de cet espace (le gradient d'un scalaire plutôt qu'un jacobien \((1,d)\)). Le flux de l'équation \(s\) est <code>flux.for_space(s)</code> ; <code>PerSpaceFlux</code> en donne un par espace.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the DG scheme</span><span lang="fr">le schéma DG</span></td><td><code>EllipticDGscheme</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:558</code></a></td></tr><tr><td><span lang="en">one space without a list gives the one-space class</span><span lang="fr">un espace sans liste donne la classe à un espace</span></td><td><code>SpaceList.__new__</code></td><td><a href="../../../scheme_api.py"><code>linear_approximation/scheme_api.py:134</code></a></td></tr><tr><td><span lang="en">construction checks (flux, boundary keys, ghost data on every space)</span><span lang="fr">vérifications à la construction (flux, clés de bord, données fantômes sur chaque espace)</span></td><td><code>EllipticDGscheme.__init__</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:630</code></a></td></tr><tr><td><span lang="en">the one-space API</span><span lang="fr">l'API à un espace</span></td><td><code>EllipticDGschemeMonoSpace</code></td><td><a href="../elliptic_dg_scheme_mono_space.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme_mono_space.py:38</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="residual">
+<div class="path">galerkin/dg/elliptic_dg_scheme.py</div>
+<h1 lang="en">2. The residual</h1>
+<h1 lang="fr">2. Le résidu</h1>
+<p lang="en">For a test function \(\varphi\) supported on cell \(K\), the row is the sum of three kinds of terms:</p>
+<p lang="fr">Pour une fonction test \(\varphi\) à support dans la cellule \(K\), la ligne est la somme de trois types de termes :</p>
+<div class="math" lang="en">\[ F_{K,\varphi}(\bu) \;=\; \int_K\big[a(u_h,\varphi)-l(\varphi)\big] \;+\; \sum_{F\subset\partial K\ \text{interior}}\int_F \Phi_K\big(u_h^K,u_h^{K'};\varphi\big) \;+\; \sum_{F\subset\partial K\cap\partial\Omega} s_F\int_F B_F(u_h;\varphi), \]</div>
+<div class="math" lang="fr">\[ F_{K,\varphi}(\bu) \;=\; \int_K\big[a(u_h,\varphi)-l(\varphi)\big] \;+\; \sum_{F\subset\partial K\ \text{intérieure}}\int_F \Phi_K\big(u_h^K,u_h^{K'};\varphi\big) \;+\; \sum_{F\subset\partial K\cap\partial\Omega} s_F\int_F B_F(u_h;\varphi), \]</div>
+<p lang="en">\(\Phi_K\) the side-\(K\) output of the numerical flux, \(B_F\) the boundary contribution of the condition on \(F\) and \(s_F\) its scale. Every term is assembled by the derivative-in-test-coefficients device (<a href="../../doc_math/01_discrete_problem.html">Galerkin page 1</a>), so a flux returns its contribution <em>with the test function included</em>: a flux that ignores \(v\) differentiates to zero rows, without any error.</p>
+<p lang="fr">\(\Phi_K\) est la sortie côté \(K\) du flux numérique, \(B_F\) la contribution de bord de la condition sur \(F\) et \(s_F\) son échelle. Chaque terme est assemblé par le procédé de dérivation par rapport aux coefficients de test (<a href="../../doc_math/01_discrete_problem.html">page 1 de Galerkin</a>), de sorte qu'un flux renvoie sa contribution <em>avec la fonction test incluse</em> : un flux qui ignore \(v\) se dérive en lignes nulles, sans aucune erreur.</p>
+<h2 lang="en">2.1 Interior faces</h2>
+<h2 lang="fr">2.1 Faces intérieures</h2>
+<p lang="en">At each point of an interior face with left cell \(L\), right cell \(R\) and unit normal \(\bn_L\) pointing out of \(L\), each side's value, gradient, test value and test gradient are read in its own cell, and the flux is called as</p>
+<p lang="fr">En chaque point d'une face intérieure de cellule gauche \(L\), de cellule droite \(R\) et de normale unitaire \(\bn_L\) sortante de \(L\), la valeur, le gradient, la valeur test et le gradient test de chaque côté sont lus dans sa propre cellule, et le flux est appelé comme</p>
+<div class="math">\[ (\Phi_L,\Phi_R) = \mathtt{flux}\big((u_L,v_L,\nabla u_L,\nabla v_L,\bn_L,\mathcal F_L),\ (u_R,v_R,\nabla u_R,\nabla v_R,-\bn_L,\mathcal F_R)\big), \]</div>
+<p lang="en">\(\mathcal F\) the weak form's fields (a diffusion tensor <code>"A"</code>, an advection <code>"b"</code>...) evaluated in each side's cell at the point pushed by \(10^{-6}\) into that cell (a coefficient with a jump across a material interface is read on its own side), plus the face length</p>
+<p lang="fr">\(\mathcal F\) les champs de la forme faible (un tenseur de diffusion <code>"A"</code>, une advection <code>"b"</code>...) évalués dans la cellule de chaque côté au point poussé de \(10^{-6}\) dans cette cellule (un coefficient présentant un saut à travers une interface matérielle est lu de son propre côté), plus la longueur de la face</p>
+<div class="math">\[ h_F = \frac{\min(|K_L|,|K_R|)}{|F|}, \]</div>
+<p lang="en">the height of the cell across the face: \(h\) on a square or a cube, and it follows a stretched cell where \(|K|^{1/d}\) (the geometric mean of the sides) would make the penalty too weak across the thin direction (NOTES). The cell measures come from the cells' quadrature weights (they carry the mapping's Jacobian) and are hoisted out of the face loop. \(\Phi_L\) is added to cell \(L\)'s rows, \(\Phi_R\) to \(R\)'s.</p>
+<p lang="fr">la hauteur de la cellule de l'autre côté de la face : \(h\) sur un carré ou un cube, et elle suit une cellule étirée là où \(|K|^{1/d}\) (la moyenne géométrique des côtés) rendrait la pénalité trop faible dans la direction mince (NOTES). Les mesures des cellules proviennent des poids de quadrature des cellules (qui portent le jacobien de l'application) et sont sorties de la boucle sur les faces. \(\Phi_L\) est ajouté aux lignes de la cellule \(L\), \(\Phi_R\) à celles de \(R\).</p>
+<h2 lang="en">2.2 Boundary faces</h2>
+<h2 lang="fr">2.2 Faces de bord</h2>
+<ul>
+<li lang="en"><strong>Dirichlet</strong> goes through the numerical flux, against a ghost state: \(B_F=\mathtt{flux.boundary\_call}\big((u,v,\nabla u,\nabla v,\mathcal F),\bn,u_{\text{ghost}}(x)\big)\), with \(h_F=|K|/|F|\). The way a datum is imposed is the flux's (SIPG and NIPG disagree on a sign). In a system the ghost is the system's: on a face, each space with a Dirichlet condition there gives its datum, the others their interior trace; when one condition covers every face of the batch, its datum alone is used. Hence, in a system, either every space carries a Dirichlet datum or none (the flux may ignore one).</li>
+<li lang="fr"><strong>Dirichlet</strong> passe par le flux numérique, contre un état fantôme : \(B_F=\mathtt{flux.boundary\_call}\big((u,v,\nabla u,\nabla v,\mathcal F),\bn,u_{\text{ghost}}(x)\big)\), avec \(h_F=|K|/|F|\). La manière d'imposer une donnée est celle du flux (SIPG et NIPG diffèrent par un signe). Dans un système, le fantôme est celui du système : sur une face, chaque espace portant une condition de Dirichlet y donne sa donnée, les autres leur trace intérieure ; quand une même condition couvre toutes les faces du lot, seule sa donnée est utilisée. Ainsi, dans un système, soit chaque espace porte une donnée de Dirichlet, soit aucun (le flux peut en ignorer une).</li>
+<li lang="en"><strong>Neumann, Robin</strong> are prescribed fluxes, the same for every numerical flux: the face integral of the condition's own weak form \(a_\Gamma(u,v)-l_\Gamma(v)\) on the equation's space.</li>
+<li lang="fr"><strong>Neumann, Robin</strong> sont des flux prescrits, identiques pour tout flux numérique : l'intégrale sur la face de la forme faible propre de la condition \(a_\Gamma(u,v)-l_\Gamma(v)\) sur l'espace de l'équation.</li>
+</ul>
+<p lang="en">Sides whose conditions have the same pytree structure (the same traced body) are merged into one batch, each face keeping its own scale: four Dirichlet sides compile as one body (NOTES: four copies tripled the compile time). The scale is a dynamic 0 or 1, so two patches that differ by which side is a boundary share a traced signature; it multiplies the residual, the Jacobian, the JVP and the blocks alike, so that \(\bJ\) stays the derivative of \(\bF\).</p>
+<p lang="fr">Les côtés dont les conditions ont la même structure de pytree (le même corps tracé) sont fusionnés en un lot, chaque face gardant sa propre échelle : quatre côtés de Dirichlet se compilent comme un seul corps (NOTES : quatre copies triplaient le temps de compilation). L'échelle est un 0 ou un 1 dynamique, de sorte que deux patchs qui diffèrent par le côté qui est un bord partagent une signature tracée ; elle multiplie de la même façon le résidu, le jacobien, le JVP et les blocs, afin que \(\bJ\) reste la dérivée de \(\bF\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the residual: volume, interior faces, boundary batches</span><span lang="fr">le résidu : volume, faces intérieures, lots de bord</span></td><td><code>EllipticDGscheme._assembly_scheme_pure</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1661</code></a></td></tr><tr><td><span lang="en">volume rows: fast engine or cell by cell</span><span lang="fr">lignes volumiques : moteur rapide ou cellule par cellule</span></td><td><code>EllipticDGscheme._volume_rows_eq</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1700</code></a></td></tr><tr><td><span lang="en">one interior face, both sides' rows</span><span lang="fr">une face intérieure, les lignes des deux côtés</span></td><td><code>EllipticDGscheme._assembly_local_interior_flux_face_pure</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1320</code></a></td></tr><tr><td><span lang="en">the paired flux, also for periodic wraps</span><span lang="fr">le flux apparié, aussi pour les raccords périodiques</span></td><td><code>EllipticDGscheme._paired_face_flux_pure</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1214</code></a></td></tr><tr><td><span lang="en">the flux call from the two sides' values</span><span lang="fr">l'appel du flux à partir des valeurs des deux côtés</span></td><td><code>_flux_pair</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:141</code></a></td></tr><tr><td><span lang="en">a face's geometry, the pushed points</span><span lang="fr">la géométrie d'une face, les points poussés</span></td><td><code>interior_face_geometry</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:85</code></a></td></tr><tr><td>\(h_F=\min\lvert K\rvert/\lvert F\rvert\)</td><td><code>_face_length</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:79</code></a></td></tr><tr><td><span lang="en">\(\lvert K\rvert\) from the weights</span><span lang="fr">\(\lvert K\rvert\) à partir des poids</span></td><td><code>_cell_measure</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:69</code></a></td></tr><tr><td><span lang="en">one side's values, through the bases</span><span lang="fr">les valeurs d'un côté, à travers les bases</span></td><td><code>EllipticDGscheme._side_values</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:859</code></a></td></tr><tr><td><span lang="en">one boundary face, one condition</span><span lang="fr">une face de bord, une condition</span></td><td><code>EllipticDGscheme._assembly_local_boundary_flux_face_pure</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1364</code></a></td></tr><tr><td><span lang="en">the system's ghost state</span><span lang="fr">l'état fantôme du système</span></td><td><code>EllipticDGscheme._ghost_state / EllipticDGscheme._ghost_masks</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:966, 933</code></a></td></tr><tr><td><span lang="en">conditions merged by structure, scale per face</span><span lang="fr">conditions fusionnées par structure, échelle par face</span></td><td><code>boundary_batches</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:215</code></a></td></tr><tr><td><span lang="en">added to the rows, scaled</span><span lang="fr">ajouté aux lignes, mis à l'échelle</span></td><td><code>EllipticDGscheme._boundary_rows_scaled</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1529</code></a></td></tr></tbody></table></div></div>
+<h2 lang="en">2.3 Interior faces read by jets</h2>
+<h2 lang="fr">2.3 Faces intérieures lues par jets</h2>
+<p lang="en">With one scalar basis per space (one component, trial basis = test basis, no post-processing), the interior faces are read like the cells of the fast engine (<a href="../../doc_math/02_pointwise_jets.html">Galerkin page 2</a>): trace tables \(\bT^{L},\bT^{R}\) of each side's basis (value and gradient) at the face points are evaluated once; at each point the flux is differentiated with respect to the jets, giving each side's coefficients of its test jet,</p>
+<p lang="fr">Avec une base scalaire par espace (une composante, base d'essai = base test, sans post-traitement), les faces intérieures sont lues comme les cellules du moteur rapide (<a href="../../doc_math/02_pointwise_jets.html">page 2 de Galerkin</a>) : les tables de traces \(\bT^{L},\bT^{R}\) de la base de chaque côté (valeur et gradient) aux points de la face sont évaluées une fois ; en chaque point, le flux est dérivé par rapport aux jets, ce qui donne les coefficients de son jet test pour chaque côté,</p>
+<div class="math">\[ \bN_F(q)\in\RR^{2\times(1+d)},\qquad \mathbf r^{L}_F=\sum_q w_q\,\bT^{L}(q)^T\bN_F(q)_{L},\quad \mathbf r^{R}_F=\sum_q w_q\,\bT^{R}(q)^T\bN_F(q)_{R}, \]</div>
+<p lang="en">and their tangent with respect to both sides' trial jets for the four blocks \(LL,LR,RL,RR\). The flux receives exactly what the general path gives it, through the same <code>_flux_pair</code>. Boundary faces always take the general path.</p>
+<p lang="fr">et leur tangente par rapport aux jets d'essai des deux côtés pour les quatre blocs \(LL,LR,RL,RR\). Le flux reçoit exactement ce que lui donne le chemin général, via le même <code>_flux_pair</code>. Les faces de bord empruntent toujours le chemin général.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the flux at one point, read by jets</span><span lang="fr">le flux en un point, lu par jets</span></td><td><code>_face_point_program</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:378</code></a></td></tr><tr><td><span lang="en">a side's values from jets</span><span lang="fr">les valeurs d'un côté à partir des jets</span></td><td><code>jet_side_values</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:349</code></a></td></tr><tr><td><span lang="en">rows and blocks of all interior faces from the tables</span><span lang="fr">lignes et blocs de toutes les faces intérieures à partir des tables</span></td><td><code>_fast_face_rows_and_blocks</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:469</code></a></td></tr><tr><td><span lang="en">rows from \(\bN\)</span><span lang="fr">lignes à partir de \(\bN\)</span></td><td><code>_face_rows</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:432</code></a></td></tr><tr><td><span lang="en">blocks from \(\bD\)</span><span lang="fr">blocs à partir de \(\bD\)</span></td><td><code>_face_blocks</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:439</code></a></td></tr><tr><td><span lang="en">trace tables of the interior faces</span><span lang="fr">tables de traces des faces intérieures</span></td><td><code>_face_tables / _interior_face_tables</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:322, 294</code></a></td></tr><tr><td><span lang="en">when the faces are read by jets</span><span lang="fr">quand les faces sont lues par jets</span></td><td><code>EllipticDGscheme._faces_fast_eligible</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:752</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="blocks">
+<div class="path">galerkin/dg/elliptic_dg_scheme.py</div>
+<h1 lang="en">3. Blocks, product, triplets</h1>
+<h1 lang="fr">3. Blocs, produit, triplets</h1>
+<p lang="en">A DG Jacobian has one diagonal block per cell and, per interior face, one coupling block in each direction. For each (equation, space) pair the scheme stores</p>
+<p lang="fr">Un jacobien DG a un bloc diagonal par cellule et, par face intérieure, un bloc de couplage dans chaque sens. Pour chaque couple (équation, espace), le schéma stocke</p>
+<ul>
+<li lang="en"><code>cells[eq][t]</code>, \((n_{\text{cells}},n_s,o_s,n_t,o_t)\): what a cell's rows owe to its own coefficients (volume, its side \(LL\) or \(RR\) of every interior face, its boundary faces times their scale);</li>
+<li lang="fr"><code>cells[eq][t]</code>, \((n_{\text{cells}},n_s,o_s,n_t,o_t)\) : ce que les lignes d'une cellule doivent à ses propres coefficients (volume, son côté \(LL\) ou \(RR\) de chaque face intérieure, ses faces de bord fois leur échelle) ;</li>
+<li lang="en"><code>couplings[eq][t]</code>: \(\big((L,R,\bA_{LR}),(R,L,\bA_{RL})\big)\), the rows of one cell against the coefficients of its neighbour across each face, the cell indices numpy (topology).</li>
+<li lang="fr"><code>couplings[eq][t]</code> : \(\big((L,R,\bA_{LR}),(R,L,\bA_{RL})\big)\), les lignes d'une cellule contre les coefficients de sa voisine à travers chaque face, les indices de cellules étant en numpy (topologie).</li>
+</ul>
+<p lang="en">Each block is the local term the residual assembles, differentiated with respect to the coefficients of the one or two cells it reads (a face term sees <code>dofsl[cell]</code> answered from its two cells' blocks, a selection on a traced index), the residual being the primal of the same reverse pass. The product is</p>
+<p lang="fr">Chaque bloc est le terme local que le résidu assemble, dérivé par rapport aux coefficients de la ou des deux cellules qu'il lit (un terme de face voit <code>dofsl[cell]</code> répondu à partir des blocs de ses deux cellules, une sélection sur un indice tracé), le résidu étant le primal de la même passe inverse. Le produit est</p>
+<div class="math">\[ (\bJ\bx)_K = \sum_t\Big(\bA^{(t)}_{KK}\,\bx^{(t)}_K + \sum_{F=(K,K')}\bA^{(t)}_{KK'}\,\bx^{(t)}_{K'}\Big), \]</div>
+<p lang="en">with no constrained rows: Dirichlet is weak and already in the blocks. The triplets are each cell block as a dense square of the per-cell numbering and each coupling as its rectangle. <code>interior_face_blocks</code> returns each face's \([[LL,LR],[RL,RR]]\) before \(LL\), \(RR\) are folded into the cells (what a Schwarz subdomain's local Neumann problem takes away on the faces it cuts).</p>
+<p lang="fr">sans lignes contraintes : Dirichlet est faible et déjà dans les blocs. Les triplets sont chaque bloc de cellule comme un carré dense de la numérotation par cellule et chaque couplage comme son rectangle. <code>interior_face_blocks</code> renvoie le \([[LL,LR],[RL,RR]]\) de chaque face avant que \(LL\), \(RR\) soient repliés dans les cellules (ce que le problème de Neumann local d'un sous-domaine de Schwarz retire sur les faces qu'il coupe).</p>
+<p lang="en"><strong>Coarse levels.</strong> A DG prolongation is local by cell, so each fine block lands in one coarse block (<a href="../../doc_math/03_containers_and_time.html">Galerkin page 3</a>). The result is the coarse SIPG operator with the penalty doubled on the coarse faces (a fine face carries \(\sigma/h_f\) where the coarse scheme would write \(\sigma/(2h_f)\)).</p>
+<p lang="fr"><strong>Niveaux grossiers.</strong> Une prolongation DG est locale par cellule, de sorte que chaque bloc fin tombe dans un seul bloc grossier (<a href="../../doc_math/03_containers_and_time.html">page 3 de Galerkin</a>). Le résultat est l'opérateur SIPG grossier avec la pénalité doublée sur les faces grossières (une face fine porte \(\sigma/h_f\) là où le schéma grossier écrirait \(\sigma/(2h_f)\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">blocks and residual from one trace</span><span lang="fr">blocs et résidu à partir d'une trace</span></td><td><code>EllipticDGscheme.element_matrices_and_residual</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1871</code></a></td></tr><tr><td><span lang="en">the blocks alone</span><span lang="fr">les blocs seuls</span></td><td><code>EllipticDGscheme.element_matrices</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1853</code></a></td></tr><tr><td><span lang="en">interior faces: rows and blocks against both cells</span><span lang="fr">faces intérieures : lignes et blocs contre les deux cellules</span></td><td><code>_interior_face_blocks</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:514</code></a></td></tr><tr><td><span lang="en">a term's view of the cells it reads</span><span lang="fr">vue d'un terme sur les cellules qu'il lit</span></td><td><code>_CellDofs</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:190</code></a></td></tr><tr><td>\(\bJ\bx\)</td><td><code>EllipticDGscheme._block_apply</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:2070</code></a></td></tr><tr><td><span lang="en">one equation, some spaces</span><span lang="fr">une équation, quelques espaces</span></td><td><code>EllipticDGscheme.block_row_apply</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:2090</code></a></td></tr><tr><td><span lang="en">triplets</span><span lang="fr">triplets</span></td><td><code>EllipticDGscheme.coo_from_blocks</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:2126</code></a></td></tr><tr><td><span lang="en">each face's four blocks</span><span lang="fr">les quatre blocs de chaque face</span></td><td><code>EllipticDGscheme.interior_face_blocks</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1993</code></a></td></tr><tr><td><span lang="en">residual and stored operator</span><span lang="fr">résidu et opérateur stocké</span></td><td><code>EllipticDGscheme._linearize_scheme</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:2191</code></a></td></tr><tr><td><span lang="en">dense Jacobian, local terms</span><span lang="fr">jacobien dense, termes locaux</span></td><td><code>EllipticDGscheme._local_jacobian</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1741</code></a></td></tr><tr><td><span lang="en">JVP through the general local terms</span><span lang="fr">JVP à travers les termes locaux généraux</span></td><td><code>EllipticDGscheme._jacobian_vector_product</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1753</code></a></td></tr><tr><td><span lang="en">coarse blocks</span><span lang="fr">blocs grossiers</span></td><td><code>EllipticDGscheme.galerkin_projector</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:2025</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="periodic">
+<div class="path">galerkin/dg/periodic_dg_scheme.py</div>
+<h1 lang="en">4. Periodic faces</h1>
+<h1 lang="fr">4. Faces périodiques</h1>
+<p lang="en">A periodic domain has no Dirichlet datum: the value at \(x=0\) is the solution's own trace at \(x=1\), which is what an interior-face flux computes from two live traces. Periodicity is therefore one more interior face per transverse row and axis, pairing the two boundary sides of that axis, which the mesh does not know about. <code>PeriodicEllipticDGscheme</code> adds those wrap pairs with the flux's ordinary call (never <code>boundary_call</code>), through the same paired-face building block; the only difference with an ordinary face is that its two sides are two distinct physical points. Every linearisation includes the wrap faces (residual, dense Jacobian, JVP, blocks: two more couplings per axis), and the model registers no Dirichlet condition. Cartesian meshes only: the pairing is by index along the boundary groups.</p>
+<p lang="fr">Un domaine périodique n'a pas de donnée de Dirichlet : la valeur en \(x=0\) est la trace propre de la solution en \(x=1\), ce que calcule un flux de face intérieure à partir de deux traces vivantes. La périodicité est donc une face intérieure de plus par ligne transverse et par axe, appariant les deux côtés de bord de cet axe, que le maillage ne connaît pas. <code>PeriodicEllipticDGscheme</code> ajoute ces paires de raccord avec l'appel ordinaire du flux (jamais <code>boundary_call</code>), via le même élément de construction de face appariée ; la seule différence avec une face ordinaire est que ses deux côtés sont deux points physiques distincts. Toute linéarisation inclut les faces de raccord (résidu, jacobien dense, JVP, blocs : deux couplages de plus par axe), et le modèle n'enregistre aucune condition de Dirichlet. Maillages cartésiens seulement : l'appariement se fait par indice le long des groupes de bord.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the periodic scheme</span><span lang="fr">le schéma périodique</span></td><td><code>PeriodicEllipticDGscheme</code></td><td><a href="../periodic_dg_scheme.py"><code>linear_approximation/galerkin/dg/periodic_dg_scheme.py:23</code></a></td></tr><tr><td><span lang="en">the two faces of each wrap pair</span><span lang="fr">les deux faces de chaque paire de raccord</span></td><td><code>PeriodicEllipticDGscheme._axis_pairs</code></td><td><a href="../periodic_dg_scheme.py"><code>linear_approximation/galerkin/dg/periodic_dg_scheme.py:64</code></a></td></tr><tr><td><span lang="en">wrap faces of one axis</span><span lang="fr">faces de raccord d'un axe</span></td><td><code>PeriodicEllipticDGscheme._axis_wrap_faces_pure</code></td><td><a href="../periodic_dg_scheme.py"><code>linear_approximation/galerkin/dg/periodic_dg_scheme.py:75</code></a></td></tr><tr><td><span lang="en">residual, Jacobian, blocks, JVP with the wraps</span><span lang="fr">résidu, jacobien, blocs, JVP avec les raccords</span></td><td><code>PeriodicEllipticDGscheme._assembly_scheme_pure / PeriodicEllipticDGscheme._jacobian_scheme / PeriodicEllipticDGscheme.element_matrices_and_residual / PeriodicEllipticDGscheme._jacobian_vector_product</code></td><td><a href="../periodic_dg_scheme.py"><code>linear_approximation/galerkin/dg/periodic_dg_scheme.py:108, 128, 165, 247</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">dg/NOTES.md</a> (sections "The scheme", "The one-space scheme", <code>periodic_dg_scheme.py</code>).</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">dg/NOTES.md</a> (sections "The scheme", "The one-space scheme", <code>periodic_dg_scheme.py</code>).</span>
+</footer>
+</div>
+</html>

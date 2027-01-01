@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Mise en place en parallèle">
+<title>Parallel set-up</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Parallel set-up of a multigrid hierarchy</h1>
+<h1 lang="fr" class="site">Mise en place en parallèle d'une hiérarchie multigrille</h1>
+<p lang="en">The set-up of a glued multigrid hierarchy is a graph of tasks: per level the constraint rows, the extraction \(\bE_\ell\) (a nested dissection, numpy and LAPACK), the container, then the finest blocks, the transfers, the Galerkin products \(\bP^T\bA\bP\), and per level the smoother and the coarse factorisation. This page says which of these tasks run concurrently, why the result is the same bit for bit, and what runs where on a given machine.</p>
+<p lang="fr">La mise en place d'une hiérarchie multigrille recollée est un graphe de tâches : par niveau les lignes de contraintes, l'extraction \(\bE_\ell\) (une dissection emboîtée, numpy et LAPACK), le conteneur, puis les blocs du niveau fin, les transferts, les produits de Galerkin \(\bP^T\bA\bP\), et par niveau le lisseur et la factorisation grossière. Cette page dit lesquelles de ces tâches tournent en même temps, pourquoi le résultat est le même au bit près, et ce qui tourne où sur une machine donnée.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab" href="06_batches.html"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab on" href="07_parallel_setup.html" aria-current="page"><span lang="en">7 · Parallel set-up</span><span lang="fr">7 · Mise en place en parallèle</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+
+<section id="graph">
+<div class="path">basis/continuity.py, transfer/hierarchy.py, solvers/multigrid.py</div>
+<h1 lang="en">1. The task graph and its three overlaps</h1>
+<h1 lang="fr">1. Le graphe des tâches et ses trois recouvrements</h1>
+<p lang="en">Write \(\mathcal C_\ell\) for the constraint rows of level \(\ell\), \(\mathcal D_\ell\) for the dissection that gives \(\bE_\ell\) from them, \(\mathcal K_\ell\) for the container, \(\mathcal B\) for the finest blocks, \(\mathcal T\) for the transfers and \(\mathcal S_\ell\) for the smoother of level \(\ell\) (\(\mathcal S_0\): the coarse LU). The dependencies are \(\mathcal C_\ell\to\mathcal D_\ell\to\mathcal K_\ell\), \(\mathcal K_L\to\mathcal B\), \(\mathcal K_\ell,\mathcal K_{\ell+1}\to\mathcal T_\ell\), \(\mathcal B,\mathcal T\to\bA_\ell=\bP_\ell^T\bA_{\ell+1}\bP_\ell\to\mathcal S_\ell\). No \(\mathcal D_\ell\) reads another level, \(\mathcal B\) does not read \(\mathcal T\), and the \(\mathcal S_\ell\) do not read one another. Three overlaps follow:</p>
+<p lang="fr">On note \(\mathcal C_\ell\) les lignes de contraintes du niveau \(\ell\), \(\mathcal D_\ell\) la dissection qui en tire \(\bE_\ell\), \(\mathcal K_\ell\) le conteneur, \(\mathcal B\) les blocs du niveau fin, \(\mathcal T\) les transferts et \(\mathcal S_\ell\) le lisseur du niveau \(\ell\) (\(\mathcal S_0\) : la LU grossière). Les dépendances sont \(\mathcal C_\ell\to\mathcal D_\ell\to\mathcal K_\ell\), \(\mathcal K_L\to\mathcal B\), \(\mathcal K_\ell,\mathcal K_{\ell+1}\to\mathcal T_\ell\), \(\mathcal B,\mathcal T\to\bA_\ell=\bP_\ell^T\bA_{\ell+1}\bP_\ell\to\mathcal S_\ell\). Aucune \(\mathcal D_\ell\) ne lit un autre niveau, \(\mathcal B\) ne lit pas \(\mathcal T\), et les \(\mathcal S_\ell\) ne se lisent pas entre elles. Trois recouvrements en découlent :</p>
+<ul>
+<li lang="en">every \(\mathcal D_\ell\) in a host worker process, started as soon as \(\mathcal C_\ell\) is made (the finest first, the longest), while the main thread makes the other levels' rows and the containers;</li>
+<li lang="fr">chaque \(\mathcal D_\ell\) dans un processus de travail, lancée dès que \(\mathcal C_\ell\) est faite (la plus fine d'abord, la plus longue), pendant que le fil principal fait les lignes des autres niveaux et les conteneurs ;</li>
+<li lang="en">\(\mathcal B\) (one assembly program: trace, compilation, run) in a thread while \(\mathcal T\) is built;</li>
+<li lang="fr">\(\mathcal B\) (un programme d'assemblage : trace, compilation, exécution) dans un fil pendant que \(\mathcal T\) se construit ;</li>
+<li lang="en">the \(\mathcal S_\ell\) in a thread each, the finest first and alone (its memory).</li>
+<li lang="fr">les \(\mathcal S_\ell\) dans un fil chacune, la plus fine d'abord et seule (sa mémoire).</li>
+</ul>
+<p lang="en">A dissection is half Python: in threads, the three MAST-U levels took 6.7 s against 8.2 s in order; in processes 4.95 s, the finest alone. The compilations and the device runs of \(\mathcal B\) and \(\mathcal S_\ell\) release the GIL, so threads suffice there.</p>
+<p lang="fr">Une dissection est pour moitié du Python : en fils, les trois niveaux de MAST-U prenaient 6,7 s contre 8,2 s en séquence ; en processus 4,95 s, le niveau fin seul. Les compilations et les exécutions sur le dispositif de \(\mathcal B\) et des \(\mathcal S_\ell\) libèrent le GIL, des fils suffisent donc là.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">a dissection in a worker</span><span lang="fr">une dissection dans un processus</span></td><td><code>continuity_extraction</code></td><td><a href="../../basis/continuity.py"><code>basis/continuity.py:2448</code></a></td></tr><tr><td><span lang="en">finest blocks beside the transfers</span><span lang="fr">blocs fins à côté des transferts</span></td><td><code>_finest_beside</code></td><td><a href="../../transfer/hierarchy.py"><code>transfer/hierarchy.py:1255</code></a></td></tr><tr><td><span lang="en">levels set up in threads</span><span lang="fr">niveaux mis en place en fils</span></td><td><code>MG.setup</code></td><td><a href="../multigrid.py"><code>solvers/multigrid.py:336</code></a></td></tr><tr><td><span lang="en">the workers</span><span lang="fr">les processus de travail</span></td><td><code>submit</code></td><td><a href="../../../utils/host_workers.py"><code>utils/host_workers.py:206</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="bitwise">
+<div class="path">utils/host_workers.py</div>
+<h1 lang="en">2. Why the result does not depend on the schedule</h1>
+<h1 lang="fr">2. Pourquoi le résultat ne dépend pas de l'ordonnancement</h1>
+<p lang="en">Each task is a function of its inputs only: the same code on the same arrays. A dissection in a worker runs the same numpy and LAPACK on the same C-ordered arrays as in the caller, so \(\bE_\ell\) and its masters are the same bit for bit; the a posteriori check \(|\bC^{\rm fresh}\bE_\ell|\) is made in the caller. No reduction is split across threads (no sum whose order would depend on the schedule). Checked on JET and MAST-U g1 r2 (three levels): \(\bE_\ell\), the masters, the solution vector, the iterations and L2/H1 identical between the code before, everything in order (<code>SCIMBA_HOST_WORKERS=0</code>, <code>SCIMBA_SETUP_THREADS=0</code>), one worker, and three workers twice.</p>
+<p lang="fr">Chaque tâche est fonction de ses seules entrées : le même code sur les mêmes tableaux. Une dissection dans un processus exécute le même numpy et le même LAPACK sur les mêmes tableaux en ordre C que dans l'appelant, donc \(\bE_\ell\) et ses maîtres sont les mêmes au bit près ; la vérification a posteriori \(|\bC^{\rm fresh}\bE_\ell|\) est faite dans l'appelant. Aucune réduction n'est partagée entre fils (aucune somme dont l'ordre dépendrait de l'ordonnancement). Vérifié sur JET et MAST-U g1 r2 (trois niveaux) : \(\bE_\ell\), les maîtres, le vecteur solution, les itérations et L2/H1 identiques entre le code d'avant, tout en séquence (<code>SCIMBA_HOST_WORKERS=0</code>, <code>SCIMBA_SETUP_THREADS=0</code>), un processus, et trois processus deux fois.</p>
+<div class="warn"><p lang="en">Shared Python objects are read by several threads (the model, the patch schemes): their flatten writes caches into their <code>__dict__</code>. The slow flatten iterates over a snapshot of it, and the fast path gives up (slow flatten) if the dict changed meanwhile; an intermittent "dictionary changed size during iteration" was found that way.</p><p lang="fr">Des objets Python partagés sont lus par plusieurs fils (le modèle, les schémas des patchs) : leur aplatissement écrit des caches dans leur <code>__dict__</code>. L'aplatissement lent parcourt un instantané de celui-ci, et le chemin rapide renonce (aplatissement lent) si le dictionnaire a changé entre-temps ; une erreur intermittente « dictionary changed size during iteration » a été trouvée ainsi.</p></div>
+</section>
+
+<section id="machines">
+<div class="path">utils/host_workers.py</div>
+<h1 lang="en">3. On a given machine</h1>
+<h1 lang="fr">3. Sur une machine donnée</h1>
+<ul>
+<li lang="en">Workers: \(\min(3, n_{\rm cores}-1)\), \(n_{\rm cores}\) the cores this process may run on (<code>os.sched_getaffinity</code>: a Slurm job's allocation; <code>os.cpu_count</code> on macOS); none on one core, none on Windows. <code>SCIMBA_HOST_WORKERS</code> overrides.</li>
+<li lang="fr">Processus : \(\min(3, n_{\rm coeurs}-1)\), \(n_{\rm coeurs}\) les cœurs sur lesquels ce processus peut tourner (<code>os.sched_getaffinity</code> : l'allocation d'un job Slurm ; <code>os.cpu_count</code> sur macOS) ; aucun sur un cœur, aucun sous Windows. <code>SCIMBA_HOST_WORKERS</code> l'impose.</li>
+<li lang="en">A worker is a fresh interpreter, never a fork (a process running JAX's threads) and never an import of the caller's <code>__main__</code> (what <code>multiprocessing</code>'s <code>spawn</code> does, rerunning an unguarded script).</li>
+<li lang="fr">Un processus de travail est un interpréteur neuf, jamais un fork (un processus qui fait tourner les fils de JAX) et jamais un import du <code>__main__</code> de l'appelant (ce que fait le <code>spawn</code> de <code>multiprocessing</code>, qui relance un script non protégé).</li>
+<li lang="en">GPU machines: the caller stays on its backend; a worker's JAX is on the CPU with no device visible (<code>JAX_PLATFORMS=cpu</code>, <code>CUDA_VISIBLE_DEVICES</code> and <code>HIP_VISIBLE_DEVICES</code> empty, no preallocation).</li>
+<li lang="fr">Machines à GPU : l'appelant reste sur son backend ; le JAX d'un processus de travail est sur le CPU sans dispositif visible (<code>JAX_PLATFORMS=cpu</code>, <code>CUDA_VISIBLE_DEVICES</code> et <code>HIP_VISIBLE_DEVICES</code> vides, pas de préallocation).</li>
+<li lang="en">Failures: a worker that cannot start disables the workers; a worker that dies hands its jobs back, and the caller runs them inline at <code>result()</code>, with the same result bit for bit (<code>test_host_workers.py</code> kills one).</li>
+<li lang="fr">Échecs : un processus qui ne peut pas démarrer désactive les processus ; un processus qui meurt rend ses tâches, que l'appelant exécute en ligne à <code>result()</code>, avec le même résultat au bit près (<code>test_host_workers.py</code> en tue un).</li>
+<li lang="en">Memory (peak footprint of the caller and the workers at the same instant): JET g1 r2 1.92 GB, MAST-U 2.53 GB. The finest level's smoother is set up first, alone, then the other levels and the coarse factorisation in threads (side by side, MAST-U peaked 0.6 GB higher).</li>
+<li lang="fr">Mémoire (empreinte maximale de l'appelant et des processus au même instant) : JET g1 r2 1,92 Go, MAST-U 2,53 Go. Le lisseur du niveau fin est mis en place d'abord, seul, puis les autres niveaux et la factorisation grossière en fils (côte à côte, MAST-U montait 0,6 Go plus haut).</li>
+<li lang="en">The torch backend and traced set-ups (a multigrid set up inside a solve) stay in order.</li>
+<li lang="fr">Le backend torch et les mises en place tracées (un multigrille mis en place dans une résolution) restent en séquence.</li>
+</ul>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Design notes: utils/NOTES.md ("Host workers"), transfer/NOTES.md ("Finest level beside the transfers"), solvers/NOTES.md ("Levels set up in threads").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Notes de conception : utils/NOTES.md (« Host workers »), transfer/NOTES.md (« Finest level beside the transfers »), solvers/NOTES.md (« Levels set up in threads »).</span>
+</footer>
+</div>
+</html>

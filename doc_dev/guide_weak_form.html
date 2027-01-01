@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Guide : une nouvelle forme faible">
+<title>Guide: a new weak form</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · developer guide · physical_models</span><span lang="fr">scimba · jax · guide du développeur · physical_models</span></div>
+<h1 lang="en" class="site">Guide: a new weak form</h1>
+<h1 lang="fr" class="site">Guide : une nouvelle forme faible</h1>
+<p lang="en">How to add a residual or a weak form to scimba: the mathematics of the pointwise flux, the contract of <code>AbstractWeakForm</code>, a complete example that runs on FEM, B-splines and DG, where it plugs in, a checklist and the known traps.</p>
+<p lang="fr">Comment ajouter un résidu ou une forme faible à scimba : les mathématiques du flux ponctuel, le contrat de <code>AbstractWeakForm</code>, un exemple complet qui s'exécute en EF, B-splines et DG, où il se branche, une liste de contrôle et les pièges connus.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="#maths"><span lang="en">1. Mathematics</span><span lang="fr">1. Mathématiques</span></a>
+<a class="tab" href="#contract"><span lang="en">2. Contract</span><span lang="fr">2. Contrat</span></a>
+<a class="tab" href="#example"><span lang="en">3. Worked example</span><span lang="fr">3. Exemple complet</span></a>
+<a class="tab" href="#plugs"><span lang="en">4. Where it plugs</span><span lang="fr">4. Où ça se branche</span></a>
+<a class="tab" href="#checklist"><span lang="en">5. Checklist</span><span lang="fr">5. Liste de contrôle</span></a>
+<a class="tab" href="#pitfalls"><span lang="en">6. Pitfalls</span><span lang="fr">6. Pièges</span></a>
+</nav>
+<section id="maths">
+<div class="path">abstract_weak_form.py · galerkin/pointwise.py</div>
+<h1 lang="en">1. What a weak form is</h1>
+<h1 lang="fr">1. Ce qu'est une forme faible</h1>
+<p lang="en">A weak form is the pointwise part of a Galerkin residual. For the model problem \(-\nabla\!\cdot(A\nabla u)+c\,u=f\) in \(\Omega\) one multiplies by a test function \(v\), integrates by parts and obtains</p>
+<p lang="fr">Une forme faible est la partie ponctuelle d'un résidu de Galerkin. Pour le problème modèle \(-\nabla\!\cdot(A\nabla u)+c\,u=f\) dans \(\Omega\), on multiplie par une fonction test \(v\), on intègre par parties et on obtient</p>
+<div class="math">\[ a(u,v)=\int_\Omega (A\nabla u)\cdot\nabla v + c\,u\,v\,dx,\qquad l(v)=\int_\Omega f\,v\,dx,\qquad a(u,v)=l(v)\ \ \forall v. \]</div>
+<p lang="en">In scimba the user writes only the <strong>integrands</strong> <code>bilinear_form(u, v)</code> and <code>linear_form(v)</code>, as expressions of <code>ParamFunction</code> objects. They are values at one point \(x\): no integral, no loop and no index. The scheme chooses the quadrature, the cells and the basis. With the basis \(\varphi_1,\dots,\varphi_N\) and \(u_h=\sum_k u_k\varphi_k\), the residual of the \(j\)-th row is</p>
+<p lang="fr">Dans scimba l'utilisateur n'écrit que les <strong>intégrandes</strong> <code>bilinear_form(u, v)</code> et <code>linear_form(v)</code>, comme expressions d'objets <code>ParamFunction</code>. Ce sont des valeurs en un point \(x\) : ni intégrale, ni boucle, ni indice. Le schéma choisit la quadrature, les cellules et la base. Avec la base \(\varphi_1,\dots,\varphi_N\) et \(u_h=\sum_k u_k\varphi_k\), le résidu de la ligne \(j\) est</p>
+<div class="math">\[ r_j(u_h)=\sum_{K}\sum_{q} w_q\,\big[a(u_h,\varphi_j)-l(\varphi_j)\big](x_q)\;+\;(\text{boundary and face terms}). \]</div>
+<h2 lang="en">The pointwise flux and its tangent</h2>
+<h2 lang="fr">Le flux ponctuel et sa tangente</h2>
+<p lang="en">At a quadrature point the test function enters only through its <em>jet</em> \(\hat v=(v,\nabla v)\in\mathbb R^{1+d}\), and the integrand is linear in \(\hat v\). Its coefficient is the <strong>flux</strong> \(N\), and its derivative with respect to the trial jet \(\hat u=(u,\nabla u)\) is the <strong>tangent</strong> \(D\):</p>
+<p lang="fr">En un point de quadrature la fonction test n'intervient que par son <em>jet</em> \(\hat v=(v,\nabla v)\in\mathbb R^{1+d}\), et l'intégrande est linéaire en \(\hat v\). Son coefficient est le <strong>flux</strong> \(N\), et sa dérivée par rapport au jet trial \(\hat u=(u,\nabla u)\) est la <strong>tangente</strong> \(D\) :</p>
+<div class="math">\[ a(u,v)-l(v)=N(x,\hat u)\cdot\hat v,\qquad D=\frac{\partial N}{\partial \hat u},\qquad r_j=\sum_{q} w_q\,N(x_q,\hat u_h)\cdot\hat\varphi_j(x_q),\qquad J_{jk}=\sum_q w_q\,\hat\varphi_j^{T}D\,\hat\varphi_k. \]</div>
+<p lang="en">For the model form, \(N=(c\,u-f,\;A\nabla u)\) and \(D=\mathrm{diag}(c,A)\) (a \((1+d)\times(1+d)\) block matrix). The fast assembly reads exactly these two objects through the jet probes, and the guide's test checks them against the coefficients at the quadrature points. A scheme never needs the basis inside the form.</p>
+<p lang="fr">Pour la forme modèle, \(N=(c\,u-f,\;A\nabla u)\) et \(D=\mathrm{diag}(c,A)\) (matrice par blocs \((1+d)\times(1+d)\)). L'assemblage rapide lit exactement ces deux objets par les sondes de jet, et le test du guide les compare aux coefficients aux points de quadrature. Un schéma n'a jamais besoin de la base à l'intérieur de la forme.</p>
+<h2 lang="en">Nonlinear forms, time, strong form</h2>
+<h2 lang="fr">Formes non linéaires, temps, forme forte</h2>
+<p lang="en">Nothing requires \(a\) to be linear in \(u\): <code>bilinear_form</code> is the name of the linear case, and a nonlinear integrand gives a Newton solve whose Jacobian is derived by automatic differentiation (\(D\) above). For an evolution problem the same form is the spatial operator of \(m(\partial_t u,v)+a(u,v)-l(v)=0\), where \(m\) is the pairing given by the class attribute <code>mass_form(u, v)</code> (the plain \(L^2\) pairing \(u\,v\) when it is <code>None</code>; a weighted measure such as \(R\,u\,v\) in toroidal coordinates otherwise).</p>
+<p lang="fr">Rien n'impose que \(a\) soit linéaire en \(u\) : <code>bilinear_form</code> est le nom du cas linéaire, et un intégrande non linéaire donne une résolution de Newton dont la jacobienne est obtenue par différentiation automatique (\(D\) ci-dessus). Pour un problème d'évolution la même forme est l'opérateur spatial de \(m(\partial_t u,v)+a(u,v)-l(v)=0\), où \(m\) est l'appariement donné par l'attribut de classe <code>mass_form(u, v)</code> (l'appariement \(L^2\) simple \(u\,v\) s'il vaut <code>None</code> ; une mesure pondérée comme \(R\,u\,v\) en coordonnées toroïdales sinon).</p>
+<p lang="en">Residual methods (PINNs, collocation) do not integrate: they consume the <em>strong</em> operator \(\mathcal R(u)=-\nabla\!\cdot(A\nabla u)+c\,u\), kept apart from the right-hand side \(f\) (<code>InteriorResidual.construct_residual</code> and <code>f_rhs</code>, see the model guide). The two forms are written separately; nothing converts one into the other. What they share is the fields \(A,c,f\), and the example writes the strong residual on the same <code>get_fields()</code>, so that a test can check \(\mathcal R(u_{ex})-f=0\) with the very coefficients of the weak form.</p>
+<p lang="fr">Les méthodes à résidu (PINN, collocation) n'intègrent pas : elles consomment l'opérateur <em>fort</em> \(\mathcal R(u)=-\nabla\!\cdot(A\nabla u)+c\,u\), séparé du second membre \(f\) (<code>InteriorResidual.construct_residual</code> et <code>f_rhs</code>, voir le guide des modèles). Les deux formes s'écrivent séparément ; rien ne convertit l'une en l'autre. Elles partagent les champs \(A,c,f\), et l'exemple écrit le résidu fort sur les mêmes <code>get_fields()</code>, de sorte qu'un test vérifie \(\mathcal R(u_{ex})-f=0\) avec les coefficients mêmes de la forme faible.</p>
+<h2 lang="en">Discretisation changes, the form does not</h2>
+<h2 lang="fr">La discrétisation change, la forme non</h2>
+<p lang="en">The form fixes the integrand. The method fixes how the sum over \(K\) and \(q\) is organised: continuous Lagrange elements, B-splines, Hermite-Bezier elements and learned or random-network bases all go through <code>EllipticFEscheme</code> (the basis and its <code>dof_map</code> are the only difference); DG adds the face terms of a numerical flux to the same volume integrand; a time scheme wraps the form into stage forms. A variational crime is a discretisation error the form cannot see: quadrature too low for the product \(c\,u\,v\) with a variable \(c\), a discontinuous \(A\) smoothed by the quadrature (use <code>per_region</code>), a strongly imposed boundary datum interpolated at nodes.</p>
+<p lang="fr">La forme fixe l'intégrande. La méthode fixe l'organisation de la somme sur \(K\) et \(q\) : éléments de Lagrange continus, B-splines, éléments d'Hermite-Bézier et bases apprises ou à réseau aléatoire passent tous par <code>EllipticFEscheme</code> (la base et son <code>dof_map</code> sont la seule différence) ; le DG ajoute à ce même intégrande volumique les termes de face d'un flux numérique ; un schéma en temps enveloppe la forme dans des formes d'étage. Un crime variationnel est une erreur de discrétisation que la forme ne voit pas : quadrature trop basse pour le produit \(c\,u\,v\) avec \(c\) variable, un \(A\) discontinu lissé par la quadrature (utiliser <code>per_region</code>), une donnée de bord imposée fortement et interpolée aux nœuds.</p>
+</section>
+
+<section id="contract">
+<div class="path">abstract_weak_form.py · abstract_field_model.py · abstract_residuals.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+<p lang="en">A weak form is a subclass of <code>AbstractWeakForm</code> (itself an <code>AbstractFieldModel</code>, itself a <code>ScimbaPytree</code>). You implement two methods and one constructor; everything else is inherited.</p>
+<p lang="fr">Une forme faible est une sous-classe de <code>AbstractWeakForm</code> (elle-même <code>AbstractFieldModel</code>, elle-même <code>ScimbaPytree</code>). On implémente deux méthodes et un constructeur ; le reste est hérité.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Signature and meaning</span><span lang="fr">Signature et sens</span></th></tr></thead><tbody>
+<tr><td><code>__init__(self, dim, ...)</code></td><td><span lang="en">Call <code>super().__init__(dim=dim)</code>. Every public attribute (no leading underscore) is a <strong>field</strong>: a callable <code>x -&gt; value</code>, an approximation space, or data.</span><span lang="fr">Appeler <code>super().__init__(dim=dim)</code>. Tout attribut public (sans underscore initial) est un <strong>champ</strong> : fonction <code>x -&gt; valeur</code>, espace d'approximation ou donnée.</span></td></tr>
+<tr><td><code>bilinear_form(self, u, v)</code></td><td><span lang="en">Returns the integrand of \(a(u,v)\) as a <code>ParamFunction</code> built from <code>u</code>, <code>v</code> and the fields. Linear in <code>v</code>, any dependence on <code>u</code>. For a system, one scalar per equation, joined by <code>ParamVecFunction.cat([...])</code>: equation \(k\) is the form tested against the \(k\)-th test component alone.</span><span lang="fr">Renvoie l'intégrande de \(a(u,v)\) comme <code>ParamFunction</code> construite sur <code>u</code>, <code>v</code> et les champs. Linéaire en <code>v</code>, dépendance quelconque en <code>u</code>. Pour un système, un scalaire par équation, assemblés par <code>ParamVecFunction.cat([...])</code> : l'équation \(k\) est la forme testée contre la seule \(k\)-ième composante test.</span></td></tr>
+<tr><td><code>linear_form(self, v)</code></td><td><span lang="en">Integrand of \(l(v)\). Must contain <code>v</code>; an absent source is <code>0.0 * v</code>. The assembled row is \(a(u,\varphi_j)-l(\varphi_j)\).</span><span lang="fr">Intégrande de \(l(v)\). Doit contenir <code>v</code> ; une source absente s'écrit <code>0.0 * v</code>. La ligne assemblée est \(a(u,\varphi_j)-l(\varphi_j)\).</span></td></tr>
+<tr><td><code>mass_form = None</code></td><td><span lang="en">Class attribute. <code>(u, v) -&gt; ParamFunction</code> pairing \(\partial_t u\) with \(v\) in a time scheme; <code>None</code> means \(u\,v\). Mass lumping refuses a form that defines one.</span><span lang="fr">Attribut de classe. <code>(u, v) -&gt; ParamFunction</code> apparie \(\partial_t u\) à \(v\) dans un schéma en temps ; <code>None</code> veut dire \(u\,v\). La condensation de masse refuse une forme qui en définit un.</span></td></tr>
+<tr><td><code>get_fields()</code></td><td><span lang="en">Dictionary <code>name -&gt; ParamFunction</code> of the fields. The type follows the output shape found by <code>eval_shape</code>: matrix (<code>ParamMatrixFunction</code>), a vector of length <code>dim</code> (<code>ParamFieldFunction</code>, has div and curl), another vector (<code>ParamVecFunction</code>), else scalar. A callable of two required arguments <code>(x, u_val)</code> is a state-dependent field (DG fluxes). An <code>AbstractApproxSpace</code> attribute is read through its network.</span><span lang="fr">Dictionnaire <code>nom -&gt; ParamFunction</code> des champs. Le type suit la forme de sortie trouvée par <code>eval_shape</code> : matrice (<code>ParamMatrixFunction</code>), vecteur de longueur <code>dim</code> (<code>ParamFieldFunction</code>, avec div et rot), autre vecteur (<code>ParamVecFunction</code>), sinon scalaire. Un appelable à deux arguments requis <code>(x, u_val)</code> est un champ dépendant de l'état (flux DG). Un attribut <code>AbstractApproxSpace</code> est lu à travers son réseau.</span></td></tr>
+<tr><td><code>known_field(variables, dofsl)</code></td><td><span lang="en">A DOF array already solved on <code>variables</code>, as a function of <code>x</code> (previous stage, linearisation point). Read in the current cell, so no point location. Hessians of a known field are refused by the jet engine.</span><span lang="fr">Un tableau de DOFs déjà résolu sur <code>variables</code>, comme fonction de <code>x</code> (étage précédent, point de linéarisation). Lu dans la cellule courante, sans localisation de point. Les hessiennes d'un champ connu sont refusées par le moteur de jets.</span></td></tr>
+<tr><td><code>pre_computed(name)</code>, <code>per_region</code>, <code>in_region</code>, <code>RegionValue</code></td><td><span lang="en">Values of the whole solution computed by the model's <code>pre_computation_without_diff</code>; coefficients per labelled cell region (<code>mesh.label_cells</code>), read at the cell being assembled.</span><span lang="fr">Valeurs de la solution entière calculées par <code>pre_computation_without_diff</code> du modèle ; coefficients par région de cellules étiquetée (<code>mesh.label_cells</code>), lus dans la cellule assemblée.</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">Argument types, shapes, traced or host</h2>
+<h2 lang="fr">Types des arguments, formes, tracé ou hôte</h2>
+<ul>
+<li lang="en"><code>u</code> and <code>v</code> take the type of the space: <code>ParamScalarFunction</code> for a <code>"scalar"</code> basis, <code>ParamFieldFunction</code> for <code>"field"</code> (divergence, curl), <code>ParamVecFunction</code> for <code>"vec"</code> (<code>.components()</code>). With several spaces the form receives one argument per space, in the order of the scheme's <code>variables_list</code>.</li>
+<li lang="fr"><code>u</code> et <code>v</code> prennent le type de l'espace : <code>ParamScalarFunction</code> pour une base <code>"scalar"</code>, <code>ParamFieldFunction</code> pour <code>"field"</code> (divergence, rotationnel), <code>ParamVecFunction</code> pour <code>"vec"</code> (<code>.components()</code>). Avec plusieurs espaces la forme reçoit un argument par espace, dans l'ordre de <code>variables_list</code> du schéma.</li>
+<li lang="en">Operators available on them: <code>gradient("x")</code>, <code>divergence</code>, <code>curl</code>, <code>laplacian</code>, <code>.dot</code>, <code>@</code>, <code>jacobian</code>, <code>advection</code>, arithmetic with other <code>ParamFunction</code>s and with floats.</li>
+<li lang="fr">Opérateurs disponibles : <code>gradient("x")</code>, <code>divergence</code>, <code>curl</code>, <code>laplacian</code>, <code>.dot</code>, <code>@</code>, <code>jacobian</code>, <code>advection</code>, arithmétique avec d'autres <code>ParamFunction</code> et avec des flottants.</li>
+<li lang="en"><strong>Traced.</strong> <code>bilinear_form</code> and <code>linear_form</code> are called while the assembly is traced, once per program, and the returned function is evaluated under <code>vmap</code> over quadrature points. No Python <code>if</code> on a value, no <code>numpy</code> on a field value, no <code>x ** p</code> with a traced exponent (NaN gradient under <code>vmap</code>). A Python <code>if self.c is not None</code> on the form's own construction data is fine: that is structure.</li>
+<li lang="fr"><strong>Tracé.</strong> <code>bilinear_form</code> et <code>linear_form</code> sont appelées pendant la trace de l'assemblage, une fois par programme, et la fonction renvoyée est évaluée sous <code>vmap</code> sur les points de quadrature. Pas de <code>if</code> Python sur une valeur, pas de <code>numpy</code> sur une valeur de champ, pas de <code>x ** p</code> avec exposant tracé (gradient NaN sous <code>vmap</code>). Un <code>if self.c is not None</code> Python sur les données de construction de la forme est correct : c'est de la structure.</li>
+<li lang="en"><strong>Host.</strong> The constructor, the choice of fields and anything that fixes shapes. A field's output shape is probed once per function on the host and cached.</li>
+<li lang="fr"><strong>Hôte.</strong> Le constructeur, le choix des champs et tout ce qui fixe des formes. La forme de sortie d'un champ est sondée une fois par fonction sur l'hôte et mise en cache.</li>
+<li lang="en"><strong>Pytree rule.</strong> A field goes to <code>children</code> if it carries a <code>scimba.xp</code> array (a leaf: batchable, differentiable, no recompilation when its value changes) and to <code>aux_data</code> otherwise (a Python float, a string, a plain function: part of the compilation key). Two forms built alike must compare equal: define coefficient functions once at module level, or take them from <code>_constant_coefficients.py</code>.</li>
+<li lang="fr"><strong>Règle pytree.</strong> Un champ va dans <code>children</code> s'il porte un tableau <code>scimba.xp</code> (une feuille : batchable, dérivable, pas de recompilation quand sa valeur change) et dans <code>aux_data</code> sinon (flottant Python, chaîne, fonction ordinaire : partie de la clé de compilation). Deux formes construites à l'identique doivent être égales : définir les fonctions de coefficient une fois au niveau du module, ou les prendre dans <code>_constant_coefficients.py</code>.</li>
+</ul>
+<h2 lang="en">Strong-form residual (PINN side)</h2>
+<h2 lang="fr">Résidu fort (côté PINN)</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Meaning</span><span lang="fr">Sens</span></th></tr></thead><tbody>
+<tr><td><code>InteriorResidual(domain, size, model_type, f_rhs)</code></td><td><span lang="en"><code>size</code> scalar equations; <code>model_type</code> lists the symbols (<code>"x"</code>, <code>"x_mu"</code>, <code>"t_x"</code>); <code>f_rhs</code> is <code>None</code>, a callable, a <code>FixedFunction</code>, a <code>ParametricField</code> or an <code>AbstractFunctionalField</code>.</span><span lang="fr"><code>size</code> équations scalaires ; <code>model_type</code> liste les symboles (<code>"x"</code>, <code>"x_mu"</code>, <code>"t_x"</code>) ; <code>f_rhs</code> vaut <code>None</code>, une fonction, une <code>FixedFunction</code>, un <code>ParametricField</code> ou un <code>AbstractFunctionalField</code>.</span></td></tr>
+<tr><td><code>construct_residual(self, *rho)</code></td><td><span lang="en">Returns \(\mathcal R(u)\) as a <code>ParamFunction</code>, <em>without</em> the right-hand side (the loss subtracts <code>f_rhs</code>). Add the keyword <code>precomputed</code> to read the model's pre-computed values.</span><span lang="fr">Renvoie \(\mathcal R(u)\) comme <code>ParamFunction</code>, <em>sans</em> le second membre (la perte retranche <code>f_rhs</code>). Ajouter le mot-clé <code>precomputed</code> pour lire les valeurs pré-calculées du modèle.</span></td></tr>
+<tr><td><code>BoundaryResidual</code></td><td><span lang="en">The model type gains <code>n</code> and <code>with_normals()</code> is applied to the variables, so that <code>rho.gradient("x").dot(n)</code> is available.</span><span lang="fr">Le type de modèle gagne <code>n</code> et <code>with_normals()</code> est appliqué aux variables, de sorte que <code>rho.gradient("x").dot(n)</code> est disponible.</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_weak_form.py</div>
+<h1 lang="en">3. A complete example that runs</h1>
+<h1 lang="fr">3. Un exemple complet qui s'exécute</h1>
+<p lang="en">The example is the model problem written from scratch, with a variable tensor \(A(x)=\begin{pmatrix}1+x_0&0.3\\0.3&1+x_1\end{pmatrix}\), a variable reaction \(c(x)=2+x_0x_1\) and the manufactured solution \(u=\sin(\pi x_0)\sin(\pi x_1)\); the source is computed from \(u\) by automatic differentiation, so no hand-derived formula can be wrong. File: <code>tests/test_jax/dev_guides/test_guide_weak_form.py</code>.</p>
+<p lang="fr">L'exemple est le problème modèle écrit de zéro, avec un tenseur variable \(A(x)=\begin{pmatrix}1+x_0&0.3\\0.3&1+x_1\end{pmatrix}\), une réaction variable \(c(x)=2+x_0x_1\) et la solution fabriquée \(u=\sin(\pi x_0)\sin(\pi x_1)\) ; la source se calcule à partir de \(u\) par différentiation automatique, aucune formule dérivée à la main ne peut donc être fausse. Fichier : <code>tests/test_jax/dev_guides/test_guide_weak_form.py</code>.</p>
+<h2 lang="en">Step 1: the form</h2>
+<h2 lang="fr">Étape 1 : la forme</h2>
+<pre><code>class DiffusionReactionWeakForm(AbstractWeakForm):
+    &quot;&quot;&quot;``a(u, v) = (A grad u) . grad v + c u v``,  ``l(v) = f v``.
+
+    The attribute names ``A``, ``c`` and ``f`` are the form&#x27;s FIELDS: plain
+    functions of ``x``. ``get_fields()`` turns each into a ParamFunction whose
+    type follows its output shape (matrix for ``A``, scalar for ``c`` and ``f``).
+    The name ``A`` is the one the DG interior-penalty flux reads.
+    &quot;&quot;&quot;
+
+    def __init__(self, dim, A, c, f):  # noqa: N803
+        super().__init__(dim=dim)
+        self.A = A
+        self.c = c
+        self.f = f
+
+    def bilinear_form(self, u, v):
+        fields = self.get_fields()
+        return v.gradient(&quot;x&quot;).dot(fields[&quot;A&quot;] @ u.gradient(&quot;x&quot;)) + fields[&quot;c&quot;] * u * v
+
+    def linear_form(self, v):
+        return self.get_fields()[&quot;f&quot;] * v
+
+    def strong_residual(self, u):
+        &quot;&quot;&quot;``-div(A grad u) + c u - f``: the same fields, one level up.&quot;&quot;&quot;
+        fields = self.get_fields()
+        return (
+            -(fields[&quot;A&quot;] @ u.gradient(&quot;x&quot;)).divergence(&quot;x&quot;)
+            + fields[&quot;c&quot;] * u
+            - (fields[&quot;f&quot;])
+        )</code></pre>
+<p lang="en">Reading it line by line. <code>fields["A"] @ u.gradient("x")</code> is the vector \(A\nabla u\) at the point; <code>v.gradient("x").dot(...)</code> contracts it with \(\nabla v\). <code>fields["c"] * u * v</code> is \(c\,u\,v\). The attribute is called <code>A</code> because the DG interior-penalty flux reads <code>fields["A"]</code>; with another name the same form would work in FEM and fail in DG. <code>strong_residual</code> reuses the same fields one level up: <code>(A @ grad u).divergence("x")</code> is \(\nabla\!\cdot(A\nabla u)\).</p>
+<p lang="fr">Lecture ligne à ligne. <code>fields["A"] @ u.gradient("x")</code> est le vecteur \(A\nabla u\) au point ; <code>v.gradient("x").dot(...)</code> le contracte avec \(\nabla v\). <code>fields["c"] * u * v</code> est \(c\,u\,v\). L'attribut s'appelle <code>A</code> parce que le flux de pénalité intérieure DG lit <code>fields["A"]</code> ; sous un autre nom la même forme marcherait en EF et échouerait en DG. <code>strong_residual</code> réutilise les mêmes champs un niveau plus haut : <code>(A @ grad u).divergence("x")</code> est \(\nabla\!\cdot(A\nabla u)\).</p>
+<h2 lang="en">Step 2: data, model and discretisations</h2>
+<h2 lang="fr">Étape 2 : données, modèle et discrétisations</h2>
+<pre><code>def u_exact(x):
+    return xp.sin(xp.pi * x[..., 0:1]) * xp.sin(xp.pi * x[..., 1:2])
+
+
+def coeff_a(x):
+    return xp.array([[1.0 + x[0], 0.3], [0.3, 1.0 + x[1]]])
+
+
+def coeff_c(x):
+    return 2.0 + x[0] * x[1]
+
+
+def _scalar_u(x):
+    return u_exact(x)[0]
+
+
+def source(x):
+    &quot;&quot;&quot;``f = -div(A grad u) + c u`` by autodiff of the exact solution.&quot;&quot;&quot;
+    flux = lambda y: coeff_a(y) @ scimba.grad(_scalar_u)(y)  # noqa: E731
+    return -xp.trace(scimba.jacfwd(flux)(x)) + coeff_c(x) * _scalar_u(x)
+
+
+def make_form():
+    return DiffusionReactionWeakForm(DIM, coeff_a, coeff_c, source)
+
+
+def make_model():
+    return AbstractPhysicalWeakModel.from_weak_form(make_form(), dirichlet=u_exact)</code></pre>
+<pre><code>def fem_scheme(n, order, kind=&quot;lagrange&quot;):
+    mesh = cartesian_mesh((n, n), quad_order=order + 2)
+    if kind == &quot;lagrange&quot;:
+        basis = AnalyticBasis(
+            nb_basis=(order + 1) ** DIM,
+            out_dim=1,
+            mesh=mesh,
+            basis_type=&quot;scalar&quot;,
+            local_basis=lambda y, i, m: local_lagrange_basis(
+                y, i, m, order=order, out_dim=1
+            ),
+        )
+        variables = VariablesFE(basis=basis, nb_variables=1)
+    else:  # C^(order-1) B-splines
+        basis = AnalyticBasis(
+            nb_basis=(order + 1) ** DIM,
+            out_dim=1,
+            mesh=mesh,
+            basis_type=&quot;scalar&quot;,
+            local_basis=lambda y, i, m: local_bspline_basis(
+                y, i, m, order=order, regularity=order - 1, out_dim=1
+            ),
+            spline_regularity=order - 1,
+        )
+        variables = VariablesFE(basis=basis, nb_variables=1, dof_map=BSplineDofMap)
+    return EllipticFEscheme(make_model(), variables)
+
+
+def dg_scheme(n, order):
+    mesh = cartesian_mesh((n, n), quad_order=order + 2)
+    basis = AnalyticBasis(
+        nb_basis=(order + 1) ** DIM,
+        out_dim=1,
+        mesh=mesh,
+        basis_type=&quot;scalar&quot;,
+        local_basis=lambda y, i, m: local_taylor_basis(y, i, m, order=order, out_dim=1),
+    )
+    flux = SIPGFlux(sigma=4.0 * order * (order + 1))  # h from each face
+    return EllipticDGscheme(make_model(), VariablesDG(basis, nb_variables=1), flux)</code></pre>
+<p lang="en">The coefficients are module-level functions: one object, one treedef, one compilation however many forms are built. <code>from_weak_form</code> wraps the form and a Dirichlet datum into the physical model every scheme takes. Only <code>fem_scheme</code> and <code>dg_scheme</code> differ between the discretisations; the Lagrange and B-spline variants differ by the local basis and the <code>dof_map</code>.</p>
+<p lang="fr">Les coefficients sont des fonctions de niveau module : un objet, un treedef, une compilation quel que soit le nombre de formes construites. <code>from_weak_form</code> enveloppe la forme et une donnée de Dirichlet dans le modèle physique que prend tout schéma. Seuls <code>fem_scheme</code> et <code>dg_scheme</code> diffèrent entre les discrétisations ; les variantes Lagrange et B-splines diffèrent par la base locale et le <code>dof_map</code>.</p>
+<h2 lang="en">Step 3: the checks</h2>
+<h2 lang="fr">Étape 3 : les vérifications</h2>
+<pre><code>def test_strong_residual_vanishes_on_the_exact_solution():
+    &quot;&quot;&quot;The strong form reuses the weak form&#x27;s fields: zero up to rounding.&quot;&quot;&quot;
+    form = make_form()
+    u = ParamScalarFunction({&quot;x&quot;: DIM, &quot;mu&quot;: 0}, lambda _p, x: _scalar_u(x), &quot;x&quot;)
+    residual = scimba.vmap(form.strong_residual(u), in_axes=(None, 0))
+    x = scimba.random.uniform(scimba.random.key(0), (8, DIM))
+    assert float(xp.max(xp.abs(residual(None, x)))) &lt; 1e-10
+
+
+def test_pointwise_flux_and_tangent_are_the_coefficients():
+    &quot;&quot;&quot;At the quadrature points: ``D = [[c, 0], [0, A]]``, ``N(0) = (-f, 0)``.
+
+    ``a(u, v) - l(v)`` depends on the test jet ``(v, grad v)`` through the
+    flux ``N`` and on the trial jet ``(u, grad u)`` through ``D = dN/djet(u)``.
+    &quot;&quot;&quot;
+    scheme = fem_scheme(2, 1)
+    tangents = pointwise(scheme)  # linearised at the zero DOFs
+    (n_flux, (d_tan,)) = tangents.values[tangents.kind(&quot;cells&quot;)[0]]
+    mesh = scheme.variables.mesh
+    _, x_q = mesh._local_weights_points(1)  # the quadrature points of cell 1
+    n1, d1 = np.asarray(n_flux[1, :, 0]), np.asarray(d_tan[1, :, 0])
+    for q in range(x_q.shape[0]):
+        x = x_q[q]
+        assert np.allclose(d1[q, 0, 0], coeff_c(x))
+        assert np.allclose(d1[q, 1:, 1:], coeff_a(x))
+        assert np.allclose(d1[q, 0, 1:], 0.0) and np.allclose(d1[q, 1:, 0], 0.0)
+        assert np.allclose(n1[q, 0], -source(x))
+        assert np.allclose(n1[q, 1:], 0.0)
+
+
+@pytest.mark.parametrize(
+    &quot;kind, order, expected&quot;, [(&quot;lagrange&quot;, 1, 2.0), (&quot;lagrange&quot;, 2, 3.0)]
+)
+def test_fem_converges_at_the_optimal_rate(kind, order, expected):
+    errors = [solve_error(fem_scheme(n, order, kind)) for n in (4, 8)]
+    assert rates(errors)[0] &gt; expected - 0.2, (errors, rates(errors))
+
+
+def test_bspline_space_reads_the_same_form():
+    errors = [solve_error(fem_scheme(n, 2, &quot;bspline&quot;)) for n in (4, 8)]
+    assert rates(errors)[0] &gt; 2.8, (errors, rates(errors))
+
+
+def test_dg_sipg_reads_the_same_form():
+    errors = [solve_error(dg_scheme(n, 1)) for n in (4, 8)]
+    assert rates(errors)[0] &gt; 1.8, (errors, rates(errors))</code></pre>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Discretisation</span><span lang="fr">Discrétisation</span></th><th><span lang="en">L2 error, 4 and 8 cells</span><span lang="fr">Erreur L2, 4 et 8 mailles</span></th><th><span lang="en">Rate</span><span lang="fr">Taux</span></th></tr></thead><tbody>
+<tr><td>Lagrange Q1</td><td>2.9e-2, 7.2e-3</td><td>2.01</td></tr>
+<tr><td>Lagrange Q2</td><td>1.9e-3, 2.5e-4</td><td>2.98</td></tr>
+<tr><td>B-spline p=2, C1</td><td>2.3e-3, 2.6e-4</td><td>3.17</td></tr>
+<tr><td>DG SIPG, Q1</td><td>2.8e-2, 7.1e-3</td><td>1.95</td></tr>
+</tbody></table></div>
+<p lang="en">The pointwise test calls <code>pointwise(scheme)</code> at the zero DOFs: \(N(0)=(-f,0)\) and \(D=\mathrm{diag}(c,A)\) at the quadrature points, as in section 1. The whole file runs in about 6 s (<code>pytest -n 0</code>) and passes on the torch backend as well.</p>
+<p lang="fr">Le test ponctuel appelle <code>pointwise(scheme)</code> aux DOFs nuls : \(N(0)=(-f,0)\) et \(D=\mathrm{diag}(c,A)\) aux points de quadrature, comme en section 1. Le fichier entier s'exécute en 6 s environ (<code>pytest -n 0</code>) et passe aussi sur le backend torch.</p>
+</section>
+
+<section id="plugs">
+<div class="path">physical_models/ · linear_approximation/galerkin/</div>
+<h1 lang="en">4. Where it plugs in</h1>
+<h1 lang="fr">4. Où elle se branche</h1>
+<p lang="en">There is no registry to edit: a weak form is a plain object handed to a physical model, and the model to a scheme. What reads it:</p>
+<p lang="fr">Il n'y a aucun registre à modifier : une forme faible est un objet ordinaire donné à un modèle physique, et le modèle à un schéma. Qui la lit :</p>
+<div class="code-ref"><div class="tablewrap"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">base class and its assembly wrappers</span><span lang="fr">classe de base et ses enveloppes d'assemblage</span></td><td><code>AbstractWeakForm</code></td><td><span class="path">physical_models/abstract_weak_form.py:407</span></td></tr>
+<tr><td><span lang="en">fields to ParamFunctions</span><span lang="fr">champs vers ParamFunction</span></td><td><code>AbstractFieldModel.get_fields</code></td><td><span class="path">physical_models/abstract_field_model.py:207</span></td></tr>
+<tr><td><span lang="en">model holding forms and boundary conditions</span><span lang="fr">modèle portant formes et conditions aux limites</span></td><td><code>AbstractPhysicalWeakModel</code></td><td><span class="path">physical_models/abstract_physical_weak_model.py:23</span></td></tr>
+<tr><td><span lang="en">CG-FEM: cell integrals by differentiation in the test coefficients</span><span lang="fr">EF continus : intégrales de cellule par dérivation en les coefficients test</span></td><td><code>EllipticFEscheme._volume_cell_integrals</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_fe_scheme.py:837</span></td></tr>
+<tr><td><span lang="en">CG-FEM: rows, fast engine or general path</span><span lang="fr">EF continus : lignes, moteur rapide ou chemin général</span></td><td><code>EllipticFEscheme._volume_rows_eq</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1185</span></td></tr>
+<tr><td><span lang="en">fast engine: the form read through jets</span><span lang="fr">moteur rapide : la forme lue par jets</span></td><td><code>FastAssembly._fast_rows</code></td><td><span class="path">linear_approximation/galerkin/fem/fast_assembly.py:2140</span></td></tr>
+<tr><td><span lang="en">jet probes</span><span lang="fr">sondes de jet</span></td><td><code>probe_param_function</code></td><td><span class="path">linear_approximation/galerkin/jet_probe.py:278</span></td></tr>
+<tr><td><span lang="en">N and D at every quadrature point</span><span lang="fr">N et D à chaque point de quadrature</span></td><td><code>pointwise</code></td><td><span class="path">linear_approximation/galerkin/pointwise.py:863</span></td></tr>
+<tr><td><span lang="en">DG: same volume integrand, plus face fluxes</span><span lang="fr">DG : même intégrande volumique, plus flux de face</span></td><td><code>EllipticDGscheme._assembly_scheme_pure</code></td><td><span class="path">linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1930</span></td></tr>
+<tr><td><span lang="en">time scheme: the form inside a stage form</span><span lang="fr">schéma en temps : la forme dans une forme d'étage</span></td><td><code>_RKStageWeakForm</code></td><td><span class="path">linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:130</span></td></tr>
+<tr><td><span lang="en">mass_form read by the time scheme</span><span lang="fr">mass_form lu par le schéma en temps</span></td><td><code>_has_mass_form</code></td><td><span class="path">linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:88</span></td></tr>
+<tr><td><span lang="en">PINN side: residual base classes</span><span lang="fr">côté PINN : classes de base des résidus</span></td><td><code>InteriorResidual</code></td><td><span class="path">physical_models/abstract_residuals.py:190</span></td></tr>
+</tbody></table></div>
+</div>
+<p lang="en">Existing forms to copy from: <code>physical_models/classical_weakform/</code> (<code>EllipticWeakForm</code>, <code>DiagonalReactionDiffusionWeakForm</code> for a system, <code>StokesWeakForm</code> for several spaces, <code>NavierStokesWeakForm</code> for a nonlinear convection). Their pages are in <code>physical_models/doc_math/03_elliptic.html</code> and the following ones.</p>
+<p lang="fr">Formes existantes à copier : <code>physical_models/classical_weakform/</code> (<code>EllipticWeakForm</code>, <code>DiagonalReactionDiffusionWeakForm</code> pour un système, <code>StokesWeakForm</code> pour plusieurs espaces, <code>NavierStokesWeakForm</code> pour une convection non linéaire). Leurs pages sont dans <code>physical_models/doc_math/03_elliptic.html</code> et les suivantes.</p>
+<h2 lang="en">Linearisation and what it asks of the form</h2>
+<h2 lang="fr">Linéarisation et ce qu'elle demande à la forme</h2>
+<ul>
+<li lang="en"><code>linearization="blocks"</code> (default): the element matrices are the derivative of the cell residual with respect to the DOFs, assembled once per linearisation and stored; a Krylov product then reads them. <code>"jvp"</code> recomputes the quadrature at every product and stores nothing (memory limit only). Both differentiate your form: it must be differentiable in <code>u</code> at every point of its domain (guard <code>sqrt</code>, <code>log</code>, <code>where</code> branches that divide by zero).</li>
+<li lang="fr"><code>linearization="blocks"</code> (défaut) : les matrices élémentaires sont la dérivée du résidu de cellule par rapport aux DOFs, assemblées une fois par linéarisation et stockées ; un produit de Krylov les lit ensuite. <code>"jvp"</code> recalcule la quadrature à chaque produit et ne stocke rien (limite mémoire seulement). Les deux dérivent votre forme : elle doit être dérivable en <code>u</code> en tout point de son domaine (protéger <code>sqrt</code>, <code>log</code>, les branches de <code>where</code> qui divisent par zéro).</li>
+<li lang="en">A form that takes a second derivative of the unknown (a Laplacian of <code>u</code>, a Hessian of a known field) needs the order-2 probe or the general path; the fast engine raises <code>SecondDerivativeError</code> and falls back. Correct, slower. Write the form with integrated-by-parts first derivatives when you can.</li>
+<li lang="fr">Une forme qui prend une dérivée seconde de l'inconnue (laplacien de <code>u</code>, hessienne d'un champ connu) demande la sonde d'ordre 2 ou le chemin général ; le moteur rapide lève <code>SecondDerivativeError</code> et bascule. Correct, plus lent. Écrire la forme avec des dérivées premières, après intégration par parties, quand c'est possible.</li>
+<li lang="en">A value the model pre-computes from the whole solution (<code>pre_computed</code>) is frozen in a block linearisation; a differentiated <code>pre_computation</code> needs <code>"jvp"</code> for an exact Newton, and blocks are then refused.</li>
+<li lang="fr">Une valeur que le modèle pré-calcule à partir de la solution entière (<code>pre_computed</code>) est gelée dans une linéarisation par blocs ; un <code>pre_computation</code> dérivé demande <code>"jvp"</code> pour un Newton exact, et les blocs sont alors refusés.</li>
+<li lang="en">A Picard coefficient (the unknown's value without its derivative) is <code>u.freeze("dofsl")</code>.</li>
+<li lang="fr">Un coefficient de Picard (la valeur de l'inconnue sans sa dérivée) s'écrit <code>u.freeze("dofsl")</code>.</li>
+</ul>
+</section>
+
+<section id="checklist">
+<div class="path">tests/ · NOTES.md · doc_math/</div>
+<h1 lang="en">5. Checklist before merging</h1>
+<h1 lang="fr">5. Liste de contrôle avant fusion</h1>
+<ul>
+<li lang="en"><strong>Tests.</strong> A strong-form check on a manufactured solution (zero up to rounding), the pointwise check of \(N\) and \(D\) on one or two cells, a convergence rate on two or three coarse meshes (4, 8, 16), and one DG run if the form has a diffusion tensor. Smallest sizes that still fail when the code is broken; measure first, then fix the threshold with a margin, and write the measured values next to it.</li>
+<li lang="fr"><strong>Tests.</strong> Une vérification de forme forte sur une solution fabriquée (zéro à l'arrondi près), la vérification ponctuelle de \(N\) et \(D\) sur une ou deux cellules, un taux de convergence sur deux ou trois maillages grossiers (4, 8, 16), et une exécution DG si la forme a un tenseur de diffusion. Les plus petites tailles qui échouent encore quand le code est cassé ; mesurer d'abord, fixer ensuite le seuil avec une marge, et écrire les valeurs mesurées à côté.</li>
+<li lang="en"><strong>Torch smoke.</strong> <code>SCIMBA_BACKEND=torch pytest -n 0 &lt;file&gt;</code>. Forms written with <code>scimba.xp</code> and <code>ParamFunction</code> run unchanged; skip with a reason what is JAX-only (compilation counts, some <code>vmap</code> of solves).</li>
+<li lang="fr"><strong>Test torch.</strong> <code>SCIMBA_BACKEND=torch pytest -n 0 &lt;fichier&gt;</code>. Les formes écrites avec <code>scimba.xp</code> et <code>ParamFunction</code> s'exécutent inchangées ; sauter avec une raison ce qui est propre à JAX (comptes de compilation, certains <code>vmap</code> de résolutions).</li>
+<li lang="en"><strong>Performance rules.</strong> Coefficients defined once at module level (one treedef); data that a batch may change is a <code>jnp</code> leaf; no Python loop over cells or quadrature points; wrap eager array arithmetic of the set-up in a named <code>jit</code>; check the number of compiled programs does not grow with the mesh.</li>
+<li lang="fr"><strong>Règles de performance.</strong> Coefficients définis une fois au niveau du module (un treedef) ; une donnée qu'un lot peut changer est une feuille <code>jnp</code> ; pas de boucle Python sur les cellules ou les points de quadrature ; envelopper l'arithmétique eager du set-up dans un <code>jit</code> nommé ; vérifier que le nombre de programmes compilés ne croît pas avec le maillage.</li>
+<li lang="en"><strong>doc_math.</strong> A new form with new mathematics ships a bilingual EN/FR page in <code>physical_models/doc_math/</code> (<code>docs/scripts/update_doc_math_refs.py</code> refreshes the line references, <code>build_doc_math_index.py</code> the index).</li>
+<li lang="fr"><strong>doc_math.</strong> Une nouvelle forme à mathématiques nouvelles livre une page bilingue EN/FR dans <code>physical_models/doc_math/</code> (<code>docs/scripts/update_doc_math_refs.py</code> rafraîchit les références de ligne, <code>build_doc_math_index.py</code> l'index).</li>
+<li lang="en"><strong>NOTES.</strong> A decision that cost a debugging session goes to <code>physical_models/classical_weakform/NOTES.md</code> with the figures and the date. Docstrings: Google style, imperative summary, <code>Args</code> and <code>Returns</code> (pydoclint); no em-dash.</li>
+<li lang="fr"><strong>NOTES.</strong> Une décision qui a coûté une séance de debug va dans <code>physical_models/classical_weakform/NOTES.md</code> avec les chiffres et la date. Docstrings : style Google, résumé à l'impératif, <code>Args</code> et <code>Returns</code> (pydoclint) ; pas de tiret cadratin.</li>
+<li lang="en"><strong>Before the commit.</strong> <code>pre-commit run ruff</code> and <code>pre-commit run pydoclint</code> on the new files.</li>
+<li lang="fr"><strong>Avant le commit.</strong> <code>pre-commit run ruff</code> et <code>pre-commit run pydoclint</code> sur les nouveaux fichiers.</li>
+</ul>
+</section>
+
+<section id="pitfalls">
+<div class="path">NOTES.md</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<ul>
+<li lang="en"><strong>A closure over a traced value.</strong> <code>f=lambda x: a * source(x)</code> with a traced <code>a</code> is a static field holding a tracer: differentiating through the solve raises <em>custom_vjp: differentiation with respect to a closed-over value</em>. Use <code>ParametricField(func, params)</code> (<code>func(params, x)</code> at module level) so that <code>params</code> is a leaf.</li>
+<li lang="fr"><strong>Fermeture sur une valeur tracée.</strong> <code>f=lambda x: a * source(x)</code> avec un <code>a</code> tracé est un champ statique portant un traceur : dériver à travers la résolution lève <em>custom_vjp: differentiation with respect to a closed-over value</em>. Utiliser <code>ParametricField(func, params)</code> (<code>func(params, x)</code> au niveau du module) pour que <code>params</code> soit une feuille.</li>
+<li lang="en"><strong>Python floats are static.</strong> Three values of a scalar written as a float give three compilations, and <code>create_batch</code> keeps the first member's value for the whole batch without a word. Write <code>jnp</code> for a value a batch may vary (measured in the model guide: a batch of three models silently solved the first model's source three times).</li>
+<li lang="fr"><strong>Les flottants Python sont statiques.</strong> Trois valeurs d'un scalaire écrit en flottant donnent trois compilations, et <code>create_batch</code> garde la valeur du premier membre pour tout le lot sans rien dire. Écrire <code>jnp</code> pour une valeur qu'un lot peut faire varier (mesuré dans le guide des modèles : un lot de trois modèles a résolu trois fois, en silence, la source du premier).</li>
+<li lang="en"><strong>Fresh lambdas as fields.</strong> A lambda rebuilt at each construction is a new object in <code>aux_data</code>: two identical forms have different treedefs and the scheme recompiles (3 rebuilds of an 8x8 Q2 Laplacian: 3 compilations before the cached factories, 1 after). Define once.</li>
+<li lang="fr"><strong>Lambdas neuves comme champs.</strong> Une lambda reconstruite à chaque construction est un nouvel objet dans <code>aux_data</code> : deux formes identiques ont des treedefs différents et le schéma recompile (3 reconstructions d'un laplacien Q2 8x8 : 3 compilations avant les fabriques en cache, 1 après). Définir une fois.</li>
+<li lang="en"><strong>A flux or a form that ignores <code>v</code>.</strong> The assembly recovers each row by differentiating with respect to the test coefficients; a term without <code>v</code> differentiates to nothing and contributes zero, with no error (the centred DG flux was exactly zero for this reason).</li>
+<li lang="fr"><strong>Un flux ou une forme qui ignore <code>v</code>.</strong> L'assemblage retrouve chaque ligne en dérivant par rapport aux coefficients test ; un terme sans <code>v</code> se dérive en rien et contribue zéro, sans erreur (le flux centré DG était exactement nul pour cette raison).</li>
+<li lang="en"><strong>Sign convention.</strong> The row is \(a(u,\varphi)-l(\varphi)\): a source enters <code>linear_form</code> with the sign of the right-hand side, and a natural boundary datum (Neumann) is a boundary linear term.</li>
+<li lang="fr"><strong>Convention de signe.</strong> La ligne est \(a(u,\varphi)-l(\varphi)\) : une source entre dans <code>linear_form</code> avec le signe du second membre, et une donnée de bord naturelle (Neumann) est un terme linéaire de bord.</li>
+<li lang="en"><strong>Field names read by fluxes.</strong> <code>SIPGFlux</code> reads <code>fields["A"]</code> and <code>fields["h_face"]</code> (supplied by the assembly); <code>DiagonalSIPGFlux</code> reads <code>fields["D"]</code>; a missing name is a <code>KeyError</code> at assembly time.</li>
+<li lang="fr"><strong>Noms de champs lus par les flux.</strong> <code>SIPGFlux</code> lit <code>fields["A"]</code> et <code>fields["h_face"]</code> (fourni par l'assemblage) ; <code>DiagonalSIPGFlux</code> lit <code>fields["D"]</code> ; un nom absent est un <code>KeyError</code> à l'assemblage.</li>
+<li lang="en"><strong>Dirichlet lifting.</strong> CG-FEM imposes <code>Dirichlet</code> by lifting (data substituted into the constrained DOFs), not by overwriting rows: the matrix stays symmetric and the matrix-free CG stays right for \(g\neq0\). A nonlinear form is evaluated at the lifted DOFs.</li>
+<li lang="fr"><strong>Relèvement de Dirichlet.</strong> Les EF continus imposent <code>Dirichlet</code> par relèvement (donnée substituée dans les DOFs contraints) et non en écrasant des lignes : la matrice reste symétrique et le CG sans matrice reste juste pour \(g\neq0\). Une forme non linéaire est évaluée aux DOFs relevés.</li>
+<li lang="en"><strong>Variational crimes.</strong> A discontinuous coefficient read at the quadrature points smears the interface; with <code>per_region</code> each cell reads its own value. Quadrature lower than the degree of <code>c u v</code> caps the rate. Spline coefficients are not point values, so a strong Dirichlet datum interpolated at Greville abscissae caps a p=3 solve at order 2 while Robin or Nitsche keeps order 4.</li>
+<li lang="fr"><strong>Crimes variationnels.</strong> Un coefficient discontinu lu aux points de quadrature étale l'interface ; avec <code>per_region</code> chaque cellule lit sa valeur. Une quadrature plus basse que le degré de <code>c u v</code> plafonne le taux. Les coefficients de spline ne sont pas des valeurs ponctuelles : une donnée de Dirichlet forte interpolée aux abscisses de Greville plafonne une résolution p=3 à l'ordre 2, alors que Robin ou Nitsche garde l'ordre 4.</li>
+<li lang="en"><strong>Post-processed unknown.</strong> With <code>u = Op(sum_i dof_i phi_i)</code>, CG-FEM imposes Dirichlet on the DOFs, so it needs <code>Op^{-1}(g)</code>; giving <code>g</code> solves another problem without an error.</li>
+<li lang="fr"><strong>Inconnue post-traitée.</strong> Avec <code>u = Op(sum_i dof_i phi_i)</code>, les EF continus imposent Dirichlet sur les DOFs, il faut donc <code>Op^{-1}(g)</code> ; donner <code>g</code> résout un autre problème sans erreur.</li>
+<li lang="en"><strong>Stokes-like systems.</strong> Equation \(k\) must be the form tested against test component \(k\) alone; the continuity row of Stokes is written \(-(\nabla\!\cdot u,q)\) to keep the matrix symmetric (MINRES applies).</li>
+<li lang="fr"><strong>Systèmes de type Stokes.</strong> L'équation \(k\) doit être la forme testée contre la seule composante test \(k\) ; la ligne de continuité de Stokes s'écrit \(-(\nabla\!\cdot u,q)\) pour garder la matrice symétrique (MINRES s'applique).</li>
+</ul>
+<div class="warn" lang="en">Source of these notes: <code>physical_models/NOTES.md</code>, <code>physical_models/classical_weakform/NOTES.md</code>, <code>linear_approximation/galerkin/NOTES.md</code>, <code>galerkin/dg/NOTES.md</code> and the traps section of <code>CLAUDE.md</code>.</div>
+<div class="warn" lang="fr">Source de ces notes : <code>physical_models/NOTES.md</code>, <code>physical_models/classical_weakform/NOTES.md</code>, <code>linear_approximation/galerkin/NOTES.md</code>, <code>galerkin/dg/NOTES.md</code> et la section des pièges de <code>CLAUDE.md</code>.</div>
+</section>
+
+<footer>
+<span lang="en">Every code block of section 3 is the text of the test file named there, run by <code>pytest -n 0</code> in a few seconds.</span>
+<span lang="fr">Chaque bloc de code de la section 3 est le texte du fichier de test cité, exécuté par <code>pytest -n 0</code> en quelques secondes.</span>
+</footer>
+</div>
+</html>

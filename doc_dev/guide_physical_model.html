@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Guide : un nouveau modèle physique">
+<title>Guide: a new physical model</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · developer guide · physical_models</span><span lang="fr">scimba · jax · guide du développeur · physical_models</span></div>
+<h1 lang="en" class="site">Guide: a new physical model</h1>
+<h1 lang="fr" class="site">Guide : un nouveau modèle physique</h1>
+<p lang="en">How to add a physical model: the weak and the strong description of one problem, boundary conditions by label, parameters and batches through functional fields, a two-equation example that runs, where it plugs in, a checklist and the traps.</p>
+<p lang="fr">Comment ajouter un modèle physique : la description faible et la description forte d'un même problème, les conditions aux limites par étiquette, paramètres et lots par les champs fonctionnels, un exemple à deux équations qui s'exécute, où il se branche, une liste de contrôle et les pièges.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="#maths"><span lang="en">1. Mathematics</span><span lang="fr">1. Mathématiques</span></a>
+<a class="tab" href="#contract"><span lang="en">2. Contract</span><span lang="fr">2. Contrat</span></a>
+<a class="tab" href="#example"><span lang="en">3. Worked example</span><span lang="fr">3. Exemple complet</span></a>
+<a class="tab" href="#plugs"><span lang="en">4. Where it plugs</span><span lang="fr">4. Où ça se branche</span></a>
+<a class="tab" href="#checklist"><span lang="en">5. Checklist</span><span lang="fr">5. Liste de contrôle</span></a>
+<a class="tab" href="#pitfalls"><span lang="en">6. Pitfalls</span><span lang="fr">6. Pièges</span></a>
+</nav>
+<section id="maths">
+<div class="path">physical_models/</div>
+<h1 lang="en">1. What a physical model is</h1>
+<h1 lang="fr">1. Ce qu'est un modèle physique</h1>
+<p lang="en">A physical model is the whole problem: the equations inside the domain, the conditions on its boundary, the parameters, and (for residual methods) the data. Take the steady two-species system with diffusivities \(d=(d_1,d_2)\) and a nonlinear reaction \(R(u,v)=u\,v^2\):</p>
+<p lang="fr">Un modèle physique est le problème entier : les équations dans le domaine, les conditions au bord, les paramètres et (pour les méthodes à résidu) les données. Prenons le système stationnaire à deux espèces, de diffusivités \(d=(d_1,d_2)\) et de réaction non linéaire \(R(u,v)=u\,v^2\) :</p>
+<div class="math">\[ -d_1\Delta u+R(u,v)=f_1,\qquad -d_2\Delta v-R(u,v)+v=f_2\quad\text{in }\Omega,\qquad B(u,v)=g\ \text{on }\partial\Omega. \]</div>
+<h2 lang="en">Two descriptions of one problem</h2>
+<h2 lang="fr">Deux descriptions d'un même problème</h2>
+<p lang="en">A Galerkin method consumes the <strong>weak</strong> description: test with \((\phi,\psi)\), integrate by parts,</p>
+<p lang="fr">Une méthode de Galerkin consomme la description <strong>faible</strong> : tester avec \((\phi,\psi)\), intégrer par parties,</p>
+<div class="math">\[ \int_\Omega d_1\nabla u\!\cdot\!\nabla\phi+R\,\phi\;+\;d_2\nabla v\!\cdot\!\nabla\psi+(v-R)\,\psi\;-\;f_1\phi-f_2\psi\;dx\;+\;\text{boundary terms}=0. \]</div>
+<p lang="en">A residual method consumes the <strong>strong</strong> description, a residual per label evaluated at collocation points and driven to zero in least squares:</p>
+<p lang="fr">Une méthode à résidu consomme la description <strong>forte</strong>, un résidu par étiquette évalué aux points de collocation et amené à zéro aux moindres carrés :</p>
+<div class="math">\[ \mathcal L(\theta)=\sum_{\ell}\lambda_\ell\,\frac1{|X_\ell|}\sum_{x\in X_\ell}\big\|\mathcal R_\ell(u_\theta)(x)-f_\ell(x)\big\|^2 ,\qquad \ell\in\{\text{interior},\ \text{one per boundary}\}. \]</div>
+<p lang="en">The physics (here \(R\)) is written once as a function of <code>ParamFunction</code> arguments and called by both descriptions; the two models are two classes (<code>AbstractPhysicalWeakModel</code> and <code>AbstractPhysicalModel</code>) built around it.</p>
+<p lang="fr">La physique (ici \(R\)) s'écrit une fois comme fonction d'arguments <code>ParamFunction</code> et se trouve appelée par les deux descriptions ; les deux modèles sont deux classes (<code>AbstractPhysicalWeakModel</code> et <code>AbstractPhysicalModel</code>) bâties autour d'elle.</p>
+<h2 lang="en">Boundary conditions</h2>
+<h2 lang="fr">Conditions aux limites</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Condition</span><span lang="fr">Condition</span></th><th><span lang="en">Mathematics</span><span lang="fr">Mathématiques</span></th><th><span lang="en">Galerkin (weak model)</span><span lang="fr">Galerkin (modèle faible)</span></th><th><span lang="en">PINN (strong model)</span><span lang="fr">PINN (modèle fort)</span></th></tr></thead><tbody>
+<tr><td>Dirichlet</td><td>\(u=g\)</td><td><span lang="en"><code>Dirichlet(g)</code>: a constraint. CG-FEM fixes the boundary DOFs (lifting); DG builds a ghost state in the numerical flux; <code>Nitsche</code> imposes it weakly.</span><span lang="fr"><code>Dirichlet(g)</code> : une contrainte. Les EF continus fixent les DOFs de bord (relèvement) ; le DG construit un état fantôme dans le flux numérique ; <code>Nitsche</code> l'impose faiblement.</span></td><td><span lang="en"><code>DirichletResidual</code>: the residual is \(u\) itself, compared to <code>f_rhs</code>; or strong, built into the network (no residual).</span><span lang="fr"><code>DirichletResidual</code> : le résidu est \(u\) lui-même, comparé à <code>f_rhs</code> ; ou fort, intégré au réseau (aucun résidu).</span></td></tr>
+<tr><td>Neumann</td><td>\(A\nabla u\cdot n=g\)</td><td><span lang="en"><code>Neumann(g)</code>: natural, the linear term \(\int g\,v\). Same in FEM and DG.</span><span lang="fr"><code>Neumann(g)</code> : naturelle, le terme linéaire \(\int g\,v\). Identique en EF et DG.</span></td><td><span lang="en"><code>NeumannResidual</code>: \(\nabla u\cdot n\) with <code>with_normals()</code>.</span><span lang="fr"><code>NeumannResidual</code> : \(\nabla u\cdot n\) avec <code>with_normals()</code>.</span></td></tr>
+<tr><td>Robin</td><td>\(\alpha A\nabla u\cdot n+\beta u=g\)</td><td><span lang="en"><code>Robin(beta, g, alpha=1)</code>: contributes \((\beta/\alpha)\,u\,v\) and \((g/\alpha)\,v\), so it enters the Jacobian. \(\alpha=0\) is refused (use Dirichlet or Nitsche).</span><span lang="fr"><code>Robin(beta, g, alpha=1)</code> : contribue \((\beta/\alpha)\,u\,v\) et \((g/\alpha)\,v\), donc entre dans la jacobienne. \(\alpha=0\) est refusé (utiliser Dirichlet ou Nitsche).</span></td><td><span lang="en"><code>RobinResidual</code> with the same names <code>alpha</code>, <code>beta</code>.</span><span lang="fr"><code>RobinResidual</code> avec les mêmes noms <code>alpha</code>, <code>beta</code>.</span></td></tr>
+</tbody></table></div>
+<p lang="en">A condition states the physics ("\(u=g\)") and nothing about how a method enforces it. The conditions of a Galerkin model are registered under the name of the boundary piece they act on, as a PINN registers its residuals under the label of the boundary.</p>
+<p lang="fr">Une condition énonce la physique ("\(u=g\)") et rien sur la façon dont une méthode l'impose. Les conditions d'un modèle de Galerkin s'enregistrent sous le nom du morceau de bord où elles agissent, comme un PINN enregistre ses résidus sous l'étiquette du bord.</p>
+<h2 lang="en">Parameters and batches</h2>
+<h2 lang="fr">Paramètres et lots</h2>
+<p lang="en">A family of problems \(p_\mu\) (here \(d=d(\mu)\)) is solved as one program: the models of the family are stacked leaf by leaf into one model whose leaves have a leading batch axis, and the solve is <code>vmap</code>-ed. What varies between members must therefore be a pytree <em>leaf</em>; what is the same for all members is structure (function identity, integers, strings) and is shared. A functional coefficient that varies is either a <code>ParametricField</code> (one function, per-member parameters, evaluated once for the batch) or an <code>AbstractFunctionalField</code> (a registry of different functions selected by a traced index, <code>lax.switch</code>, which under <code>vmap</code> computes every branch).</p>
+<p lang="fr">Une famille de problèmes \(p_\mu\) (ici \(d=d(\mu)\)) se résout comme un seul programme : les modèles de la famille sont empilés feuille par feuille en un modèle dont les feuilles ont un axe de lot en tête, et la résolution est passée par <code>vmap</code>. Ce qui varie entre membres doit donc être une <em>feuille</em> du pytree ; ce qui est identique pour tous est de la structure (identité de fonction, entiers, chaînes) et se partage. Un coefficient fonctionnel qui varie est soit un <code>ParametricField</code> (une fonction, des paramètres par membre, évaluée une fois pour le lot), soit un <code>AbstractFunctionalField</code> (un registre de fonctions différentes choisies par un indice tracé, <code>lax.switch</code>, qui sous <code>vmap</code> calcule toutes les branches).</p>
+</section>
+
+<section id="contract">
+<div class="path">abstract_physical_weak_model.py · abstract_physical_model.py · weak_boundary_conditions.py · utils/functional_fields.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+<h2 lang="en">Weak model: AbstractPhysicalWeakModel</h2>
+<h2 lang="fr">Modèle faible : AbstractPhysicalWeakModel</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Contract</span><span lang="fr">Contrat</span></th></tr></thead><tbody>
+<tr><td><code>__init__(self, dim)</code></td><td><span lang="en"><code>dim</code> static; <code>weak_forms</code> and <code>boundary_conditions</code> are empty dictionaries declared <code>dynamic()</code> (their contents are pytree children, so a leaf anywhere inside keeps its gradient and its batch axis).</span><span lang="fr"><code>dim</code> statique ; <code>weak_forms</code> et <code>boundary_conditions</code> sont des dictionnaires vides déclarés <code>dynamic()</code> (leur contenu est enfant du pytree, donc une feuille située n'importe où à l'intérieur garde son gradient et son axe de lot).</span></td></tr>
+<tr><td><code>add_weak_form(label, form)</code></td><td><span lang="en">Interior form, integrated over the cells. One form per label; a system on one space is one form returning one scalar per equation (<code>ParamVecFunction.cat</code>). A scheme that needs exactly one reads <code>model.weak_form</code>.</span><span lang="fr">Forme intérieure, intégrée sur les cellules. Une forme par étiquette ; un système sur un espace est une forme renvoyant un scalaire par équation (<code>ParamVecFunction.cat</code>). Un schéma qui en exige exactement une lit <code>model.weak_form</code>.</span></td></tr>
+<tr><td><code>add_boundary_condition(label, condition)</code></td><td><span lang="en"><code>Dirichlet</code> (a constraint) or an <code>AbstractBoundaryWeakForm</code> (<code>Neumann</code>, <code>Robin</code>, <code>Nitsche</code>, <code>ComplexRobin</code>, your own). The label is the key: <code>"boundary"</code> (all), <code>"west"/"east"</code> (axis 0), <code>"south"/"north"</code> (axis 1), <code>"bottom"/"top"</code> (axis 2), <code>"axis{i}-"/"axis{i}+"</code>; with several spaces <code>"&lt;i&gt;/&lt;side&gt;"</code>.</span><span lang="fr"><code>Dirichlet</code> (une contrainte) ou une <code>AbstractBoundaryWeakForm</code> (<code>Neumann</code>, <code>Robin</code>, <code>Nitsche</code>, <code>ComplexRobin</code>, la vôtre). L'étiquette est la clé : <code>"boundary"</code> (tout), <code>"west"/"east"</code> (axe 0), <code>"south"/"north"</code> (axe 1), <code>"bottom"/"top"</code> (axe 2), <code>"axis{i}-"/"axis{i}+"</code> ; avec plusieurs espaces <code>"&lt;i&gt;/&lt;side&gt;"</code>.</span></td></tr>
+<tr><td><code>from_weak_form(form, dirichlet=None)</code></td><td><span lang="en">The common case in one call: label <code>"main"</code>, and <code>"boundary"</code> for the Dirichlet datum.</span><span lang="fr">Le cas courant en un appel : étiquette <code>"main"</code>, et <code>"boundary"</code> pour la donnée de Dirichlet.</span></td></tr>
+<tr><td><code>pre_computation_without_diff(field, samples=None)</code>, <code>pre_computation</code></td><td><span lang="en">Optional hooks: functionals of the whole solution (<code>psi_axis</code>) as a dictionary of arrays, read by the forms through <code>pre_computed(name)</code>.</span><span lang="fr">Crochets optionnels : fonctionnelles de la solution entière (<code>psi_axis</code>) sous forme de dictionnaire de tableaux, lues par les formes via <code>pre_computed(name)</code>.</span></td></tr>
+<tr><td><code>create_batch(model_list)</code></td><td><span lang="en">Class method. Flattens each model, stacks the leaves with <code>xp.stack</code>, rebuilds with the treedef <strong>of the first model</strong>. All models must be instances of the class.</span><span lang="fr">Méthode de classe. Aplatit chaque modèle, empile les feuilles par <code>xp.stack</code>, reconstruit avec le treedef <strong>du premier modèle</strong>. Tous les modèles doivent être des instances de la classe.</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">Boundary weak forms</h2>
+<h2 lang="fr">Formes faibles de bord</h2>
+<p lang="en">A boundary condition other than <code>Dirichlet</code> is an <code>AbstractBoundaryWeakForm</code>: the same interface as an interior form (<code>bilinear_form(u, v)</code>, <code>linear_form(v)</code>, each possibly <code>None</code>), contributing \(a_b(u,v)-l_b(v)\) on the faces of its side. The trial and test functions carry the normal: <code>u.gradient("x").dot(self.normal(u))</code> is \(\nabla u\cdot n\), exactly the line of a PINN <code>BoundaryResidual</code>. <code>self.local_size(u)</code> gives the local mesh size \(h\) (stop-gradient). The boundary data are plain callables or floats, frozen by default.</p>
+<p lang="fr">Une condition de bord autre que <code>Dirichlet</code> est une <code>AbstractBoundaryWeakForm</code> : même interface qu'une forme intérieure (<code>bilinear_form(u, v)</code>, <code>linear_form(v)</code>, chacune pouvant valoir <code>None</code>), contribuant \(a_b(u,v)-l_b(v)\) sur les faces de son côté. Les fonctions trial et test portent la normale : <code>u.gradient("x").dot(self.normal(u))</code> est \(\nabla u\cdot n\), exactement la ligne d'un <code>BoundaryResidual</code> de PINN. <code>self.local_size(u)</code> donne la taille locale de maille \(h\) (stop-gradient). Les données de bord sont des fonctions ou flottants ordinaires, gelés par défaut.</p>
+<h2 lang="en">Strong model: AbstractPhysicalModel</h2>
+<h2 lang="fr">Modèle fort : AbstractPhysicalModel</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Contract</span><span lang="fr">Contrat</span></th></tr></thead><tbody>
+<tr><td><code>__init__(main_domain, time_domain=None)</code></td><td><span lang="en">The domain must be a main domain. <code>physical_residuals</code> and <code>data_residuals</code> (dictionaries <code>label -&gt; residual</code>, <code>dynamic()</code>) start empty. The interior label is <code>main_domain.get_label()</code>; boundary labels come from <code>get_all_boundaries()</code>.</span><span lang="fr">Le domaine doit être un domaine principal. <code>physical_residuals</code> et <code>data_residuals</code> (dictionnaires <code>étiquette -&gt; résidu</code>, <code>dynamic()</code>) démarrent vides. L'étiquette intérieure est <code>main_domain.get_label()</code> ; les étiquettes de bord viennent de <code>get_all_boundaries()</code>.</span></td></tr>
+<tr><td><code>add_on_every_boundary(cls, **kw)</code>, <code>add_initial_condition(cls, **kw)</code></td><td><span lang="en">Register <code>cls(domain=boundary, **kw)</code> under each boundary label; the initial condition under <code>"ic " + label</code> at \(t_0\).</span><span lang="fr">Enregistrent <code>cls(domain=boundary, **kw)</code> sous chaque étiquette de bord ; la condition initiale sous <code>"ic " + étiquette</code> à \(t_0\).</span></td></tr>
+<tr><td><code>InteriorResidual</code> / <code>BoundaryResidual</code></td><td><span lang="en">Subclass and implement <code>construct_residual(self, *rho)</code>; see the weak-form guide, section 2. <code>size</code> equations, <code>model_type</code> symbols, <code>f_rhs</code> right-hand side. A parameter stored as <code>xp.asarray(...)</code> on the residual is a leaf.</span><span lang="fr">Sous-classer et implémenter <code>construct_residual(self, *rho)</code> ; voir le guide des formes faibles, section 2. <code>size</code> équations, <code>model_type</code> symboles, <code>f_rhs</code> second membre. Un paramètre stocké en <code>xp.asarray(...)</code> sur le résidu est une feuille.</span></td></tr>
+<tr><td><code>create_batch(model_list)</code></td><td><span lang="en">Same stacking rule as the weak model.</span><span lang="fr">Même règle d'empilement que le modèle faible.</span></td></tr>
+<tr><td><code>bc="weak"</code> or <code>"strong"</code> (provided models)</td><td><span lang="en">Weak adds the boundary residuals to the loss; strong adds none and leaves the condition to the approximation space (a multiplier built into the network).</span><span lang="fr">Faible ajoute les résidus de bord à la perte ; fort n'en ajoute aucun et laisse la condition à l'espace d'approximation (un multiplicateur intégré au réseau).</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">Functional fields</h2>
+<h2 lang="fr">Champs fonctionnels</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Class</span><span lang="fr">Classe</span></th><th><span lang="en">Use</span><span lang="fr">Usage</span></th></tr></thead><tbody>
+<tr><td><code>FixedFunction(func)</code></td><td><span lang="en">One function, no leaf; equal when the function object is the same.</span><span lang="fr">Une fonction, aucune feuille ; égale quand l'objet fonction est le même.</span></td></tr>
+<tr><td><code>ParametricField(func, params)</code></td><td><span lang="en"><code>func(params, *args)</code>; <code>func</code> static (share the object across the family), <code>params</code> a pytree of arrays: leaves. The batch is evaluated once under <code>vmap</code>. Python numbers and numpy arrays in <code>params</code> are converted to array leaves by the constructor (before 2026-11-13 they were not leaves, and <code>create_batch</code> silently kept member 0&#x27;s value).</span><span lang="fr"><code>func(params, *args)</code> ; <code>func</code> statique (partager l'objet dans la famille), <code>params</code> un pytree de tableaux : des feuilles. Le lot est évalué une fois sous <code>vmap</code>. Les nombres Python et tableaux numpy de <code>params</code> sont convertis en feuilles par le constructeur (avant le 2026-11-13 ils n'en étaient pas, et <code>create_batch</code> gardait silencieusement la valeur du membre 0).</span></td></tr>
+<tr><td><code>AbstractFunctionalField</code> (<code>make_functional_field_class</code>)</td><td><span lang="en">A registry of unrelated functions, selected by a traced integer. Under <code>vmap</code> every branch is computed: prefer <code>ParametricField</code> when the members differ by data.</span><span lang="fr">Un registre de fonctions sans rapport, choisies par un entier tracé. Sous <code>vmap</code> toutes les branches sont calculées : préférer <code>ParametricField</code> quand les membres diffèrent par des données.</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_physical_model.py</div>
+<h1 lang="en">3. A two-equation model that runs</h1>
+<h1 lang="fr">3. Un modèle à deux équations qui s'exécute</h1>
+<p lang="en">The example is the system of section 1 with the manufactured solution \(u=1+\sin\pi x_0\sin\pi x_1\), \(v=\tfrac12+x_0x_1(1-\sin\pi x_0\sin\pi x_1)\) on the unit square, \(d=(0.7,1.3)\); the sources come from automatic differentiation of the exact fields. File: <code>tests/test_jax/dev_guides/test_guide_physical_model.py</code>.</p>
+<p lang="fr">L'exemple est le système de la section 1 avec la solution fabriquée \(u=1+\sin\pi x_0\sin\pi x_1\), \(v=\tfrac12+x_0x_1(1-\sin\pi x_0\sin\pi x_1)\) sur le carré unité, \(d=(0.7,1.3)\) ; les sources viennent de la différentiation automatique des champs exacts. Fichier : <code>tests/test_jax/dev_guides/test_guide_physical_model.py</code>.</p>
+<h2 lang="en">Step 1: the physics, once</h2>
+<h2 lang="fr">Étape 1 : la physique, une fois</h2>
+<pre><code>def reaction(u, v):
+    &quot;&quot;&quot;``R(u, v) = u v^2``: works on any ParamScalarFunction pair.&quot;&quot;&quot;
+    return u * v * v</code></pre>
+<h2 lang="en">Step 2: the weak form, with the diffusivities as a leaf</h2>
+<h2 lang="fr">Étape 2 : la forme faible, diffusivités en feuille</h2>
+<pre><code>class Diffusivities(ScimbaPytree):
+    &quot;&quot;&quot;``x -&gt; (d1, d2)``: a callable pytree whose values are a leaf.
+
+    Named ``D`` in the form because ``DiagonalSIPGFlux`` (DG) reads
+    ``fields[&quot;D&quot;]``.
+    &quot;&quot;&quot;
+
+    def __init__(self, values):
+        self.values = xp.asarray(values)
+
+    def __call__(self, x):
+        return self.values
+
+
+class TwoSpeciesWeakForm(AbstractWeakForm):
+    &quot;&quot;&quot;One &quot;vec&quot; space with two components; one scalar integrand per equation.&quot;&quot;&quot;
+
+    def __init__(self, d, source):
+        super().__init__(dim=DIM)
+        self.D = Diffusivities(d)  # a leaf inside: batchable, no recompilation
+        self.source = source  # ParametricField or plain callable, (2,)-valued
+
+    def bilinear_form(self, u, v):
+        u1, u2 = u.components()
+        v1, v2 = v.components()
+        d = self.get_fields()[&quot;D&quot;].components()
+        r = reaction(u1, u2)
+        return ParamVecFunction.cat(
+            [
+                d[0] * u1.gradient(&quot;x&quot;).dot(v1.gradient(&quot;x&quot;)) + r * v1,
+                d[1] * u2.gradient(&quot;x&quot;).dot(v2.gradient(&quot;x&quot;)) + (u2 - r) * v2,
+            ]
+        )
+
+    def linear_form(self, v):
+        f = self.get_fields()[&quot;source&quot;]
+        f1, f2 = f.components()
+        v1, v2 = v.components()
+        return ParamVecFunction.cat([f1 * v1, f2 * v2])</code></pre>
+<p lang="en"><code>Diffusivities</code> is a callable pytree: its array is a leaf (batchable, no recompilation), and its field name <code>D</code> is the name <code>DiagonalSIPGFlux</code> reads in DG. A bare <code>self.d = jnp.array(...)</code> would be a leaf too but is not a field, so the DG flux would raise <code>KeyError: 'D'</code>. The form returns one scalar per equation, joined by <code>cat</code>.</p>
+<p lang="fr"><code>Diffusivities</code> est un pytree appelable : son tableau est une feuille (batchable, sans recompilation), et son nom de champ <code>D</code> est celui que lit <code>DiagonalSIPGFlux</code> en DG. Un simple <code>self.d = jnp.array(...)</code> serait aussi une feuille mais n'est pas un champ, et le flux DG lèverait <code>KeyError: 'D'</code>. La forme renvoie un scalaire par équation, assemblés par <code>cat</code>.</p>
+<h2 lang="en">Step 3: the strong residual and the PINN model</h2>
+<h2 lang="fr">Étape 3 : le résidu fort et le modèle PINN</h2>
+<pre><code>class TwoSpeciesResidual(InteriorResidual):
+    &quot;&quot;&quot;``(-d1 lap u + R, -d2 lap v - R + v)``; ``f_rhs`` is compared by the loss.&quot;&quot;&quot;
+
+    def __init__(self, domain, d, f_rhs=None):
+        super().__init__(domain=domain, size=2, model_type=&quot;x&quot;, f_rhs=f_rhs)
+        self.d = xp.asarray(d)
+
+    def construct_residual(self, rho):
+        u1, u2 = rho.components()
+        r = reaction(u1, u2)
+        return ParamVecFunction.cat(
+            [
+                -self.d[0] * u1.laplacian(&quot;x&quot;) + r,
+                -self.d[1] * u2.laplacian(&quot;x&quot;) + u2 - r,
+            ]
+        )
+
+
+class TwoSpeciesPINN(AbstractPhysicalModel):
+    def __init__(self, domain, d, f_rhs=None, g=None):
+        super().__init__(main_domain=domain)
+        self.physical_residuals = {
+            domain.get_label(): TwoSpeciesResidual(domain, d, f_rhs)
+        }
+        # one boundary residual per boundary label: physical_residuals[label]
+        self.add_on_every_boundary(DirichletResidual, size=2, model_type=&quot;x&quot;, f_rhs=g)</code></pre>
+<h2 lang="en">Step 4: the weak model, boundary conditions by side name</h2>
+<h2 lang="fr">Étape 4 : le modèle faible, conditions de bord par nom de côté</h2>
+<pre><code>class TwoSpeciesModel(AbstractPhysicalWeakModel):
+    def __init__(self, d, mixed=False):
+        super().__init__(dim=DIM)
+        # jnp, not a tuple of floats: a Python float stored as a model attribute
+        # is static data, and create_batch would keep the first member&#x27;s value
+        # (a ParametricField converts its own parameters, a plain attribute not)
+        d = xp.asarray(d)
+        # the manufactured source depends on d: a ParametricField, whose
+        # parameters are leaves (a closure over d would be shared by a batch)
+        self.add_weak_form(&quot;main&quot;, TwoSpeciesWeakForm(d, ParametricField(_source, d)))
+        if not mixed:
+            self.add_boundary_condition(&quot;boundary&quot;, Dirichlet(exact))
+        else:
+            for side in (&quot;west&quot;, &quot;east&quot;):
+                self.add_boundary_condition(side, Dirichlet(exact))
+            for side in (&quot;south&quot;, &quot;north&quot;):
+                self.add_boundary_condition(
+                    side, Neumann(ParametricField(_flux, (d, sign(side))))
+                )
+
+
+def exact(x):
+    &quot;&quot;&quot;``(u, v)``, vanishing nowhere in particular; not polynomial.&quot;&quot;&quot;
+    s = xp.sin(xp.pi * x[0]) * xp.sin(xp.pi * x[1])
+    return xp.stack([1.0 + s, 0.5 + x[0] * x[1] * (1.0 - s)])
+
+
+def _source(d, x):
+    &quot;&quot;&quot;``f = (-d1 lap u + R, -d2 lap v - R + v)`` by autodiff of ``exact``.&quot;&quot;&quot;
+    u = lambda y: exact(y)[0]  # noqa: E731
+    v = lambda y: exact(y)[1]  # noqa: E731
+    lap = lambda fn: xp.trace(scimba.jacfwd(scimba.grad(fn))(x))  # noqa: E731
+    r = u(x) * v(x) ** 2
+    return xp.stack([-d[0] * lap(u) + r, -d[1] * lap(v) + v(x) - r])
+
+
+def sign(side):
+    &quot;&quot;&quot;Outward normal ``n_y`` of the south (-1) and north (+1) sides.&quot;&quot;&quot;
+    return xp.asarray(-1.0 if side == &quot;south&quot; else 1.0)
+
+
+def _flux(params, x):
+    &quot;&quot;&quot;Outward normal flux ``d_i du_i/dn`` on a south or north side.&quot;&quot;&quot;
+    d, n_y = params
+    return d * n_y * scimba.jacfwd(exact)(x)[:, 1]  # (2, 2): component, direction</code></pre>
+<p lang="en">With <code>mixed=True</code> the model has Dirichlet on <code>west</code> and <code>east</code> and Neumann on <code>south</code> and <code>north</code>; the flux datum is a <code>ParametricField</code> whose parameters \((d,n_y)\) are leaves. The source is a <code>ParametricField</code> too: it depends on <code>d</code>, and a closure over <code>d</code> would be shared by every member of a batch.</p>
+<p lang="fr">Avec <code>mixed=True</code> le modèle a Dirichlet sur <code>west</code> et <code>east</code> et Neumann sur <code>south</code> et <code>north</code> ; la donnée de flux est un <code>ParametricField</code> dont les paramètres \((d,n_y)\) sont des feuilles. La source en est un aussi : elle dépend de <code>d</code>, et une fermeture sur <code>d</code> serait partagée par tous les membres d'un lot.</p>
+<h2 lang="en">Step 5: two discretisations of the same model, and a batch</h2>
+<h2 lang="fr">Étape 5 : deux discrétisations du même modèle, et un lot</h2>
+<pre><code>def fem_scheme(model, n, order=2):
+    mesh = cartesian_mesh((n, n), quad_order=order + 2)
+    basis = AnalyticBasis(
+        nb_basis=(order + 1) ** DIM,
+        out_dim=2,
+        mesh=mesh,
+        basis_type=&quot;vec&quot;,
+        local_basis=lambda y, i, m: local_lagrange_basis(
+            y, i, m, order=order, out_dim=2
+        ),
+    )
+    return EllipticFEscheme(model, VariablesFE(basis=basis, nb_variables=2))
+
+
+def dg_scheme(model, n, order=1):
+    mesh = cartesian_mesh((n, n), quad_order=order + 2)
+    basis = AnalyticBasis(
+        nb_basis=(order + 1) ** DIM,
+        out_dim=2,
+        mesh=mesh,
+        basis_type=&quot;vec&quot;,
+        local_basis=lambda y, i, m: local_taylor_basis(y, i, m, order=order, out_dim=2),
+    )
+    return EllipticDGscheme(
+        model,
+        VariablesDG(basis, nb_variables=2),
+        DiagonalSIPGFlux(sigma=8.0 * order * (order + 1)),
+    )</code></pre>
+<pre><code>def test_weak_model_registration_and_accessors():
+    model = TwoSpeciesModel(D)
+    assert list(model.get_weak_forms()) == [&quot;main&quot;]
+    assert list(model.get_boundary_conditions()) == [&quot;boundary&quot;]
+    assert model.weak_form is model.weak_forms[&quot;main&quot;]
+    assert len(model.dirichlet_conditions()) == 1
+
+
+def test_fem_system_converges():
+    errors = [exact_error(fem_scheme(TwoSpeciesModel(D), n)) for n in (4, 8)]
+    assert float(np.log2(errors[0] / errors[1])) &gt; 2.7, errors
+
+
+def test_mixed_boundary_conditions_by_side_name():
+    &quot;&quot;&quot;Dirichlet west/east, Neumann south/north: the scheme chooses how.&quot;&quot;&quot;
+    model = TwoSpeciesModel(D, mixed=True)
+    assert sorted(model.boundary_conditions) == [&quot;east&quot;, &quot;north&quot;, &quot;south&quot;, &quot;west&quot;]
+    errors = [
+        exact_error(fem_scheme(TwoSpeciesModel(D, mixed=True), n)) for n in (4, 8)
+    ]
+    assert float(np.log2(errors[0] / errors[1])) &gt; 2.7, errors
+
+
+def test_the_same_model_runs_in_dg():
+    errors = [exact_error(dg_scheme(TwoSpeciesModel(D), n)) for n in (4, 8)]
+    assert float(np.log2(errors[0] / errors[1])) &gt; 1.7, errors
+
+
+def test_strong_residual_shares_the_reaction_law():
+    domain = Square2D([(0.0, 1.0), (0.0, 1.0)], is_main_domain=True)
+    pinn = TwoSpeciesPINN(domain, D)
+    labels = sorted(pinn.physical_residuals)
+    assert len(labels) == 1 + len(domain.get_all_boundaries())
+    residual = pinn.physical_residuals[domain.get_label()]
+    rho = ParamVecFunction(2, {&quot;x&quot;: DIM, &quot;mu&quot;: 0}, lambda _p, x, *_: exact(x), &quot;x&quot;)
+    res = scimba.vmap(residual.construct_residual(rho), in_axes=(None, 0, 0))
+    x = scimba.random.uniform(scimba.random.key(1), (6, DIM))
+    got = res(None, x, xp.zeros((6, 0)))
+    want = scimba.vmap(lambda y: _source(xp.asarray(D), y))(x)
+    assert np.allclose(got, want, atol=1e-8)
+
+
+def test_a_batch_of_models_is_one_program():
+    &quot;&quot;&quot;``create_batch`` stacks the leaves; ``d`` varies, the structure does not.&quot;&quot;&quot;
+    models = [TwoSpeciesModel((0.5 + 0.2 * k, 1.0 + 0.1 * k)) for k in range(3)]
+    batch = TwoSpeciesModel.create_batch(models)
+    assert batch.weak_forms[&quot;main&quot;].D.values.shape == (3, 2)
+
+    mesh = cartesian_mesh((4, 4), quad_order=4)
+    basis = AnalyticBasis(
+        nb_basis=9,
+        out_dim=2,
+        mesh=mesh,
+        basis_type=&quot;vec&quot;,
+        local_basis=lambda y, i, m: local_lagrange_basis(y, i, m, order=2, out_dim=2),
+    )
+    space = VariablesFE(basis=basis, nb_variables=2)
+
+    def solve_one(model):
+        scheme = EllipticFEscheme(model, space)
+        return EllipticFEscheme.solve_pure(scheme, max_iter=12, matrix_free=False)[0]
+
+    batched = scimba.jit(scimba.vmap(solve_one))(batch)
+    for k, model in enumerate(models):
+        assert np.allclose(batched[k], solve_one(model), atol=1e-9)
+    # d reached the assembly of each member: the discretisation error depends on
+    # it (the source follows d, so the continuous solutions coincide)
+    assert float(xp.max(xp.abs(batched[0] - batched[2]))) &gt; 1e-6
+
+
+def test_python_floats_become_leaves():
+    &quot;&quot;&quot;Python floats are converted to array leaves, so a batch stacks them.&quot;&quot;&quot;
+    as_floats = ParametricField(_source, (0.5, 1.0))
+    as_array = ParametricField(_source, xp.asarray([0.5, 1.0]))
+    assert len(scimba.tree_util.tree_leaves(as_floats)) == 2
+    assert len(scimba.tree_util.tree_leaves(as_array)) == 1
+    batch = scimba.tree_util.tree_map(
+        lambda *a: xp.stack(a),
+        ParametricField(_source, (0.5, 1.0)),
+        ParametricField(_source, (0.7, 2.0)),
+    )
+    assert np.allclose(batch.params[0], [0.5, 0.7])
+    assert np.allclose(batch.params[1], [1.0, 2.0])</code></pre>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Check</span><span lang="fr">Vérification</span></th><th><span lang="en">Result</span><span lang="fr">Résultat</span></th></tr></thead><tbody>
+<tr><td><span lang="en">CG-FEM Q2, 4 and 8 cells</span><span lang="fr">EF continus Q2, 4 et 8 mailles</span></td><td>L2 2.2e-3, 2.8e-4, rate 2.97</td></tr>
+<tr><td><span lang="en">DG Q1 with <code>DiagonalSIPGFlux</code></span><span lang="fr">DG Q1 avec <code>DiagonalSIPGFlux</code></span></td><td>L2 3.4e-2, 8.7e-3, rate 1.96</td></tr>
+<tr><td><span lang="en">strong residual on the exact field</span><span lang="fr">résidu fort sur le champ exact</span></td><td><span lang="en">equals the source (autodiff) to 1e-8</span><span lang="fr">égale la source (autodiff) à 1e-8</span></td></tr>
+<tr><td><span lang="en">batch of 3 models, one vmapped solve</span><span lang="fr">lot de 3 modèles, une résolution vmappée</span></td><td><span lang="en">equals the 3 single solves to 1e-9</span><span lang="fr">égale les 3 résolutions seules à 1e-9</span></td></tr>
+</tbody></table></div>
+<p lang="en">The file runs in about 9 s with <code>pytest -n 0</code> and passes on the torch backend.</p>
+<p lang="fr">Le fichier s'exécute en 9 s environ avec <code>pytest -n 0</code> et passe sur le backend torch.</p>
+</section>
+
+<section id="plugs">
+<div class="path">physical_models/ · linear_approximation/galerkin/ · nonlinear_approximation/numerical_solvers/</div>
+<h1 lang="en">4. Where it plugs in</h1>
+<h1 lang="fr">4. Où il se branche</h1>
+<p lang="en">A model is data: there is no registry. A scheme or a projector reads the dictionaries.</p>
+<p lang="fr">Un modèle est une donnée : il n'y a pas de registre. Un schéma ou un projecteur lit les dictionnaires.</p>
+<div class="code-ref"><div class="tablewrap"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">weak model</span><span lang="fr">modèle faible</span></td><td><code>AbstractPhysicalWeakModel</code></td><td><span class="path">physical_models/abstract_physical_weak_model.py:23</span></td></tr>
+<tr><td><span lang="en">batch stacking (weak)</span><span lang="fr">empilement de lot (faible)</span></td><td><code>AbstractPhysicalWeakModel.create_batch</code></td><td><span class="path">physical_models/abstract_physical_weak_model.py:167</span></td></tr>
+<tr><td><span lang="en">strong model</span><span lang="fr">modèle fort</span></td><td><code>AbstractPhysicalModel</code></td><td><span class="path">physical_models/abstract_physical_model.py:18</span></td></tr>
+<tr><td><span lang="en">boundary registration</span><span lang="fr">enregistrement des bords</span></td><td><code>add_on_every_boundary</code></td><td><span class="path">physical_models/abstract_physical_model.py:100</span></td></tr>
+<tr><td><span lang="en">boundary weak forms</span><span lang="fr">formes faibles de bord</span></td><td><code>AbstractBoundaryWeakForm</code></td><td><span class="path">physical_models/weak_boundary_conditions.py:67</span></td></tr>
+<tr><td><span lang="en">key splitting</span><span lang="fr">découpage des clés</span></td><td><code>split_space_key</code></td><td><span class="path">physical_models/weak_boundary_conditions.py:432</span></td></tr>
+<tr><td><span lang="en">per-condition scale</span><span lang="fr">facteur par condition</span></td><td><code>BoundaryScale</code></td><td><span class="path">physical_models/weak_boundary_conditions.py:473</span></td></tr>
+<tr><td><span lang="en">Galerkin base: the model is held here</span><span lang="fr">base Galerkin : le modèle est tenu ici</span></td><td><code>Galerkin.__init__</code></td><td><span class="path">linear_approximation/galerkin/galerkin.py:622</span></td></tr>
+<tr><td><span lang="en">CG-FEM: Dirichlet constraint on boundary DOFs</span><span lang="fr">EF continus : contrainte de Dirichlet sur les DOFs de bord</span></td><td><code>EllipticFEscheme.__init__</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_fe_scheme.py:278</span></td></tr>
+<tr><td><span lang="en">CG-FEM: key to (space, side)</span><span lang="fr">EF continus : clé vers (espace, côté)</span></td><td><code>_resolve_key</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_fe_scheme.py:2304</span></td></tr>
+<tr><td><span lang="en">DG: Dirichlet as a ghost state</span><span lang="fr">DG : Dirichlet comme état fantôme</span></td><td><code>_dirichlet_value_fn</code></td><td><span class="path">linear_approximation/galerkin/dg/elliptic_dg_scheme.py:191</span></td></tr>
+<tr><td><span lang="en">functional fields</span><span lang="fr">champs fonctionnels</span></td><td><code>ParametricField</code></td><td><span class="path">utils/functional_fields.py:109</span></td></tr>
+<tr><td><span lang="en">PINN: residuals read by label</span><span lang="fr">PINN : résidus lus par étiquette</span></td><td><code>projector loop over physical_residuals</code></td><td><span class="path">nonlinear_approximation/numerical_solvers/projectors.py:445</span></td></tr>
+<tr><td><span lang="en">residual loss assembly</span><span lang="fr">assemblage de la perte de résidus</span></td><td><code>evaluators</code></td><td><span class="path">nonlinear_approximation/numerical_solvers/evaluators.py:154</span></td></tr>
+</tbody></table></div>
+</div>
+<p lang="en"><strong>One model, several discretisations.</strong> The same <code>AbstractPhysicalWeakModel</code> object goes to <code>EllipticFEscheme</code> (Lagrange, B-splines, Hermite-Bezier, vector elements, learned bases), <code>EllipticDGscheme</code>, the multi-patch containers (which own <em>one</em> shared model), the time-discrete wrappers and the saddle-point scheme. The scheme alone decides how a <code>Dirichlet</code> is imposed. The strong model is shared the same way by every residual method (PINN, collocation, neural operators) through its dictionaries.</p>
+<p lang="fr"><strong>Un modèle, plusieurs discrétisations.</strong> Le même objet <code>AbstractPhysicalWeakModel</code> va à <code>EllipticFEscheme</code> (Lagrange, B-splines, Hermite-Bézier, éléments vectoriels, bases apprises), <code>EllipticDGscheme</code>, aux conteneurs multi-patchs (qui possèdent <em>un</em> modèle partagé), aux enveloppes en temps et au schéma de point selle. Le schéma seul décide comment un <code>Dirichlet</code> est imposé. Le modèle fort est partagé de la même façon par toutes les méthodes à résidu (PINN, collocation, opérateurs neuronaux) à travers ses dictionnaires.</p>
+<p lang="en">Existing models to copy: <code>elliptic_pde/laplacians.py</code> (strong, with <code>bc</code> weak or strong), <code>classical_weakform/diagonal_reaction_diffusion_weak_form.py</code> and <code>gray_scott_weak_form.py</code> (systems), <code>temporal_pde/gray_scott.py</code> (strong, time-dependent).</p>
+<p lang="fr">Modèles existants à copier : <code>elliptic_pde/laplacians.py</code> (fort, avec <code>bc</code> faible ou fort), <code>classical_weakform/diagonal_reaction_diffusion_weak_form.py</code> et <code>gray_scott_weak_form.py</code> (systèmes), <code>temporal_pde/gray_scott.py</code> (fort, dépendant du temps).</p>
+</section>
+
+<section id="checklist">
+<div class="path">tests/ · NOTES.md · doc_math/</div>
+<h1 lang="en">5. Checklist before merging</h1>
+<h1 lang="fr">5. Liste de contrôle avant fusion</h1>
+<ul>
+<li lang="en"><strong>Tests.</strong> The strong residual of the manufactured solution equals the source to rounding; the weak model converges at the optimal rate on two coarse meshes in FEM and, if it has a diffusion, in DG; a batch of two or three models equals the loop of single solves; the two spellings of a parameter (leaf or Python float) are not confused.</li>
+<li lang="fr"><strong>Tests.</strong> Le résidu fort de la solution fabriquée égale la source à l'arrondi près ; le modèle faible converge au taux optimal sur deux maillages grossiers en EF et, s'il a une diffusion, en DG ; un lot de deux ou trois modèles égale la boucle de résolutions seules ; les deux écritures d'un paramètre (feuille ou flottant Python) ne sont pas confondues.</li>
+<li lang="en"><strong>Torch smoke.</strong> <code>SCIMBA_BACKEND=torch pytest -n 0</code>; skip with a reason what is JAX-only.</li>
+<li lang="fr"><strong>Test torch.</strong> <code>SCIMBA_BACKEND=torch pytest -n 0</code> ; sauter avec une raison ce qui est propre à JAX.</li>
+<li lang="en"><strong>Performance rules.</strong> Everything a batch may vary is a <code>jnp</code> leaf; coefficient functions are defined once at module level; no Python loop over members (use <code>create_batch</code> and <code>vmap</code>, or <code>solve_pure_batch</code> for a preconditioner built per member); the number of compiled programs does not depend on the batch size nor on the values of the parameters.</li>
+<li lang="fr"><strong>Règles de performance.</strong> Tout ce qu'un lot peut faire varier est une feuille <code>jnp</code> ; les fonctions de coefficient sont définies une fois au niveau du module ; pas de boucle Python sur les membres (utiliser <code>create_batch</code> et <code>vmap</code>, ou <code>solve_pure_batch</code> pour un préconditionneur construit par membre) ; le nombre de programmes compilés ne dépend ni de la taille du lot ni des valeurs des paramètres.</li>
+<li lang="en"><strong>doc_math.</strong> A new physical model ships its bilingual EN/FR page in <code>physical_models/doc_math/</code> (formulation, choices and their reason, measured figures, <code>file:line</code> references).</li>
+<li lang="fr"><strong>doc_math.</strong> Un nouveau modèle physique livre sa page bilingue EN/FR dans <code>physical_models/doc_math/</code> (formulation, choix et leur raison, chiffres mesurés, références <code>fichier:ligne</code>).</li>
+<li lang="en"><strong>NOTES.</strong> Add the decision to <code>physical_models/NOTES.md</code> (or the sub-folder's) when it cost a session; no em-dash, no "X, not Y" phrasing.</li>
+<li lang="fr"><strong>NOTES.</strong> Ajouter la décision à <code>physical_models/NOTES.md</code> (ou celui du sous-dossier) quand elle a coûté une séance ; pas de tiret cadratin, pas de tournure "X, pas Y".</li>
+<li lang="en"><strong>Interfaces.</strong> Copy the PINN spelling when writing the Galerkin one: dictionaries keyed by boundary label, normal available through the type of the variable, <code>alpha</code> in front of the flux and <code>beta</code> in front of the value.</li>
+<li lang="fr"><strong>Interfaces.</strong> Calquer l'écriture PINN en écrivant celle de Galerkin : dictionnaires indexés par étiquette de bord, normale disponible par le type de la variable, <code>alpha</code> devant le flux et <code>beta</code> devant la valeur.</li>
+</ul>
+</section>
+
+<section id="pitfalls">
+<div class="path">NOTES.md</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<ul>
+<li lang="en"><strong>A batch that silently solves the first model.</strong> Measured while writing the example (before the fix of 2026-11-13, <code>ParametricField</code> now converts its numeric parameters to leaves; the trap remains for a plain model attribute): <code>ParametricField(_source, (0.5, 1.0))</code> had zero leaves, so <code>create_batch</code> kept the first member's source for all three; the batch converged, with a residual of 1e-15, to the wrong problems (members 2 and 3 differed from their single solves by 0.28 and 0.44). With <code>xp.asarray([0.5, 1.0])</code> the batch matches the loop to 1e-9. The test <code>test_python_floats_become_leaves</code> counts the leaves. Ask of every field: "can two models of one batch hold different values?" If yes, <code>jnp</code> (or <code>dynamic()</code> for a non-array).</li>
+<li lang="fr"><strong>Un lot qui résout en silence le premier modèle.</strong> Mesuré en écrivant l'exemple (avant la correction du 2026-11-13 ; <code>ParametricField</code> convertit maintenant ses paramètres numériques en feuilles, le piège reste pour un attribut de modèle simple) : <code>ParametricField(_source, (0.5, 1.0))</code> n'avait aucune feuille, donc <code>create_batch</code> a gardé la source du premier membre pour les trois ; le lot a convergé, résidu 1e-15, vers de mauvais problèmes (les membres 2 et 3 différaient de leurs résolutions seules de 0,28 et 0,44). Avec <code>xp.asarray([0.5, 1.0])</code> le lot égale la boucle à 1e-9. Le test <code>test_python_floats_become_leaves</code> compte les feuilles. Se demander pour chaque champ : "deux modèles d'un même lot peuvent-ils avoir des valeurs différentes ?" Si oui, <code>jnp</code> (ou <code>dynamic()</code> pour un non-tableau).</li>
+<li lang="en"><strong>Closures instead of leaves.</strong> A lambda that closes over a parameter shares it across the batch and, if the parameter is traced, makes the gradient through the solve fail: JAX raises <em>custom_vjp, closed-over value</em>, which <code>solve_pure</code> now re-raises as a <code>TypeError</code> that names <code>ParametricField</code>. The parameter goes through the object (<code>ParametricField</code>, a pytree attribute), the function stays static and shared.</li>
+<li lang="fr"><strong>Fermetures au lieu de feuilles.</strong> Une lambda qui ferme sur un paramètre le partage dans le lot et, si le paramètre est tracé, fait échouer le gradient à travers la résolution : JAX lève <em>custom_vjp, closed-over value</em>, que <code>solve_pure</code> relève maintenant en <code>TypeError</code> qui nomme <code>ParametricField</code>. Le paramètre passe par l'objet (<code>ParametricField</code>, attribut pytree), la fonction reste statique et partagée.</li>
+<li lang="en"><strong>The field name is part of the contract with the flux.</strong> DG fluxes read <code>A</code>, <code>D</code>, <code>M</code>, <code>h_face</code>: a form that stores its diffusion under another name works in FEM and raises <code>KeyError</code> in DG; the message names the missing field, the fields present and where each comes from (<code>_field</code> in <code>flux.py</code>).</li>
+<li lang="fr"><strong>Le nom du champ fait partie du contrat avec le flux.</strong> Les flux DG lisent <code>A</code>, <code>D</code>, <code>M</code>, <code>h_face</code> : une forme qui range sa diffusion sous un autre nom marche en EF et lève <code>KeyError</code> en DG ; le message nomme le champ manquant, les champs présents et leur origine (<code>_field</code> dans <code>flux.py</code>).</li>
+<li lang="en"><strong>Dirichlet differs by method.</strong> CG-FEM constrains the DOFs (exact at the nodes; not point values for splines, where Nitsche or Robin keeps the order); DG builds a ghost state and accepts <em>one</em> Dirichlet condition (several raise <code>ValueError</code>); with several spaces DG needs a Dirichlet datum on every space or none. A post-processed unknown needs <code>Op^{-1}(g)</code> in FEM and <code>g</code> in DG.</li>
+<li lang="fr"><strong>Dirichlet diffère selon la méthode.</strong> Les EF continus contraignent les DOFs (exact aux nœuds ; pas des valeurs ponctuelles pour les splines, où Nitsche ou Robin garde l'ordre) ; le DG construit un état fantôme et accepte <em>une seule</em> condition de Dirichlet (plusieurs lèvent <code>ValueError</code>) ; avec plusieurs espaces le DG demande une donnée de Dirichlet sur chaque espace ou aucune. Une inconnue post-traitée demande <code>Op^{-1}(g)</code> en EF et <code>g</code> en DG.</li>
+<li lang="en"><strong>Dictionary order.</strong> JAX flattens a dictionary in sorted key order at every jit boundary, so a position computed at construction pairs the wrong scale with the wrong side once the sides are not alphabetical. Per-condition data (<code>BoundaryScale</code>) is therefore looked up by name.</li>
+<li lang="fr"><strong>Ordre des dictionnaires.</strong> JAX aplatit un dictionnaire dans l'ordre trié des clés à chaque frontière de jit, donc une position calculée à la construction associe la mauvaise échelle au mauvais côté dès que les côtés ne sont pas alphabétiques. Les données par condition (<code>BoundaryScale</code>) se retrouvent donc par nom.</li>
+<li lang="en"><strong>A shared model in a container is read through the container.</strong> A multi-patch container owns one model (<code>shared_pde</code>); <code>schemes[i].pde</code> is a frozen copy and returns the initial coefficient after training. The pytree does not know about sharing: a shared <em>active</em> leaf is refused, a shared frozen leaf is free.</li>
+<li lang="fr"><strong>Un modèle partagé dans un conteneur se lit par le conteneur.</strong> Un conteneur multi-patchs possède un modèle (<code>shared_pde</code>) ; <code>schemes[i].pde</code> est une copie figée et renvoie le coefficient initial après entraînement. Le pytree ignore le partage : une feuille <em>active</em> partagée est refusée, une feuille gelée partagée est gratuite.</li>
+<li lang="en"><strong>Frozen by default.</strong> Model data (coefficients, <code>g</code>, <code>alpha</code>) is optimised by nobody until a field declares <code>trainable</code>. An inverse problem writes its own model class and declares the learned field there; <code>trainable(obj, False)</code> is a barrier that stops the descent.</li>
+<li lang="fr"><strong>Gelé par défaut.</strong> Les données d'un modèle (coefficients, <code>g</code>, <code>alpha</code>) ne sont optimisées par personne tant qu'un champ n'a pas déclaré <code>trainable</code>. Un problème inverse écrit sa propre classe de modèle et y déclare le champ appris ; <code>trainable(obj, False)</code> est une barrière qui arrête la descente.</li>
+<li lang="en"><strong>Strong BC on a layer problem.</strong> A strong Dirichlet multiplier makes a boundary-layer problem rigid for a network; use the weak residual with a weight of order 100.</li>
+<li lang="fr"><strong>BC forte sur un problème à couche limite.</strong> Un multiplicateur de Dirichlet fort rigidifie pour un réseau un problème à couche limite ; utiliser le résidu faible avec un poids de l'ordre de 100.</li>
+<li lang="en"><strong>Sign and naming of Robin.</strong> <code>alpha</code> multiplies the flux and <code>beta</code> the value on both sides; the weak <code>Robin</code> refuses <code>alpha=0</code>.</li>
+<li lang="fr"><strong>Signe et nom de Robin.</strong> <code>alpha</code> multiplie le flux et <code>beta</code> la valeur des deux côtés ; le <code>Robin</code> faible refuse <code>alpha=0</code>.</li>
+</ul>
+<div class="warn" lang="en">Fixed 2026-11-13: the docstring of <code>split_space_key</code> and the <code>weak_boundary_conditions</code> NOTES advertised keys such as <code>"u/west"</code>, but spaces carry no name and <code>_resolve_key</code> accepts only an integer space index (<code>"1/west"</code>); a name raises <code>KeyError</code>. The docs now say index.</div>
+<div class="warn" lang="fr">Corrigé le 2026-11-13 : la docstring de <code>split_space_key</code> et les NOTES de <code>weak_boundary_conditions</code> annonçaient des clés comme <code>"u/west"</code>, mais les espaces n'ont pas de nom et <code>_resolve_key</code> n'accepte qu'un indice entier d'espace (<code>"1/west"</code>) ; un nom lève <code>KeyError</code>. Les docs disent maintenant indice.</div>
+</section>
+
+<footer>
+<span lang="en">Every code block of section 3 is the text of the test file named there, run by <code>pytest -n 0</code> in a few seconds.</span>
+<span lang="fr">Chaque bloc de code de la section 3 est le texte du fichier de test cité, exécuté par <code>pytest -n 0</code> en quelques secondes.</span>
+</footer>
+</div>
+</html>

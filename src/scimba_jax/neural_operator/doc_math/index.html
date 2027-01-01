@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique des opérateurs neuronaux">
+<title>Neural operator math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · neural operators · mathematical documentation</span><span lang="fr">scimba · jax · opérateurs neuronaux · documentation mathématique</span></div>
+<h1 lang="en" class="site">Neural operators mathematical documentation</h1>
+<h1 lang="fr" class="site">Documentation mathématique des opérateurs neuronaux</h1>
+<p lang="en">The mathematics of <code>scimba_jax.neural_operator</code>, page by page, with the files and functions that implement each formula. Open the pages in a browser from this folder; the links to the sources are relative.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.neural_operator</code>, page par page, avec les fichiers et les fonctions qui implémentent chaque formule. Ouvrez les pages dans un navigateur depuis ce dossier ; les liens vers les sources sont relatifs.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab on" href="index.html" aria-current="page"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_grid_operators.html"><span lang="en">1 · Discrete operators on grids</span><span lang="fr">1 · Opérateurs discrets sur grilles</span></a>
+<a class="tab" href="02_kernels_attention_graphs.html"><span lang="en">2 · Kernel integrals, attention, graphs</span><span lang="fr">2 · Intégrales à noyau, attention, graphes</span></a>
+<a class="tab" href="03_physics_informed.html"><span lang="en">3 · Physics-informed and solver-based</span><span lang="fr">3 · Informés par la physique et fondés sur un solveur</span></a>
+</nav>
+
+<section>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_grid_operators.html">1 · Discrete operators on grids</a></span><span lang="fr"><a href="01_grid_operators.html">1 · Opérateurs discrets sur grilles</a></span></td><td><span lang="en">the two families and the one-sample contract; modulation \(W\cdot\phi(\mu)\); Fourier, cosine and sine transforms and their symmetric truncation; the spectral convolution and the FNO block; FNO and FNOModulated; padding; the U-Net; phi-FEM-FNO; Geo-FNO read as a discrete operator</span><span lang="fr">les deux familles et le contrat à un échantillon ; modulation \(W\cdot\phi(\mu)\) ; transformées de Fourier, en cosinus et en sinus et leur troncature symétrique ; la convolution spectrale et le bloc FNO ; FNO et FNOModulated ; padding ; le U-Net ; phi-FEM-FNO ; Geo-FNO lu comme opérateur discret</span></td><td><code>discrete_no/</code>, <code>layers/grid_based/</code>, <code>layers/channel_mlp.py</code>, <code>layers/modulated_linear.py</code>, <code>layers/skip_connections.py</code>, <code>data_for_no/grid_data.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_kernels_attention_graphs.html">2 · Kernel integrals, attention, graphs</a></span><span lang="fr"><a href="02_kernels_attention_graphs.html">2 · Intégrales à noyau, attention, graphes</a></span></td><td><span lang="en">supports with quadrature weights (clouds, meshes, macro-patches), padding, the <code>nn</code>/<code>no</code> modes and the normalisations; kernel integrals over pairs, neighbourhoods and cloud-grid stencils; GINO; continuum, patched and physics attention, chunked softmax; the attention operators; graph layers, messages, updates, pooling, networks</span><span lang="fr">supports à poids de quadrature (nuages, maillages, macro-patchs), padding, modes <code>nn</code>/<code>no</code> et normalisations ; intégrales à noyau sur des paires, des voisinages et des stencils nuage-grille ; GINO ; attention continue, par patchs et physique, softmax par blocs ; les opérateurs d'attention ; couches de graphe, messages, mises à jour, pooling, réseaux</span></td><td><code>data_for_no/</code>, <code>layers/pointcloud_based/</code>, <code>layers/graph_based/</code>, <code>layers/normalization.py</code>, <code>discrete_no/pointcloud_based/</code></td></tr>
+<tr><td><span lang="en"><a href="03_physics_informed.html">3 · Physics-informed and solver-based</a></span><span lang="fr"><a href="03_physics_informed.html">3 · Informés par la physique et à base de solveur</a></span></td><td><span lang="en">encoder, propagator and decoder; DeepONet; continuous spectral syntheses and analyses; the physics-informed FNO and Geo-FNO (projection encoder, residual deformation); the physics-informed U-Net; attention decoders and the patched attention operator; the Galerkin solver as an operator, implicit differentiation, preconditioned step, conditioned bases, a learned closure of the weak form</span><span lang="fr">encodeur, propagateur et décodeur ; DeepONet ; synthèses et analyses spectrales continues ; le FNO et le Geo-FNO informés par la physique (encodeur de projection, déformation résiduelle) ; le U-Net informé par la physique ; décodeurs d'attention et opérateur d'attention par patchs ; le solveur de Galerkin comme opérateur, différentiation implicite, pas préconditionné, bases conditionnées, une fermeture apprise de la forme faible</span></td><td><code>physic_no/</code>, <code>layers/continuous/</code></td></tr>
+</tbody></table></div>
+<h2 lang="en">Conventions</h2>
+<h2 lang="fr">Conventions</h2>
+<ul>
+<li lang="en">An operator and a layer act on <b>one sample</b>, channels last; the batch is added by <code>vmap</code>, one parameter \(\mu\) per sample.</li>
+<li lang="fr">Un opérateur et une couche agissent sur <b>un échantillon</b>, canaux en dernier ; le lot est ajouté par <code>vmap</code>, un paramètre \(\mu\) par échantillon.</li>
+<li lang="en">A sum \(\sum_j\mu_jh(y_j)\) over a support is read as a quadrature of \(\int h\): the weights \(\mu_j\) (cell measures, importance weights, quadrature weights) are what makes a layer independent of the discretisation. Padded points have weight zero.</li>
+<li lang="fr">Une somme \(\sum_j\mu_jh(y_j)\) sur un support se lit comme une quadrature de \(\int h\) : les poids \(\mu_j\) (mesures de cellule, poids d'importance, poids de quadrature) rendent une couche indépendante de la discrétisation. Les points de padding ont un poids nul.</li>
+<li lang="en">A discrete operator answers on its support; a physics-informed operator answers at any point \(x\), so a residual can be taken by autodiff.</li>
+<li lang="fr">Un opérateur discret répond sur son support ; un opérateur informé par la physique répond en tout point \(x\), de sorte qu'un résidu peut être pris par autodiff.</li>
+</ul>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/neural_operator/doc_math</code> from the repository root).<br>
+Design notes: the <code>NOTES.md</code> of each subfolder (<code>discrete_no</code>, <code>layers</code> and its <code>grid_based</code>, <code>pointcloud_based</code>, <code>graph_based</code>, <code>continuous</code> subfolders, <code>physic_no</code>, <code>physic_no/solver_based</code>, <code>data_for_no</code>); the reduced models are documented in <a href="../../rom/doc_math/index.html">rom/doc_math</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/neural_operator/doc_math</code> depuis la racine du dépôt).<br>
+Notes de conception : le <code>NOTES.md</code> de chaque sous-dossier (<code>discrete_no</code>, <code>layers</code> et ses <code>grid_based</code>, <code>pointcloud_based</code>, <code>graph_based</code>, <code>continuous</code> sous-dossiers, <code>physic_no</code>, <code>physic_no/solver_based</code>, <code>data_for_no</code>) ; les modèles réduits sont documentés dans <a href="../../rom/doc_math/index.html">rom/doc_math</a>.</span>
+</footer>
+</div>
+</html>

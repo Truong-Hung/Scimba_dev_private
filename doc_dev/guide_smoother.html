@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Ajouter un lisseur">
+<title>Adding a smoother</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Style shared by the doc_dev pages: the doc_math style (see the doc_math folders under src/scimba_jax) plus the chain, tree and card blocks. */
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+/* doc_dev additions */
+.wrap{max-width:1000px}
+.chain{display:flex;flex-direction:column;align-items:stretch;margin:18px 0}
+.chain .box{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;min-width:0}
+.chain .box h3{margin:0 0 6px;font-size:16.5px}
+.chain .box h3 .n{display:inline-block;min-width:22px;color:var(--accent);font-family:"IBM Plex Mono",monospace;font-size:13px}
+.chain .arrow{text-align:center;color:var(--ink-3);font-size:20px;line-height:1.2;padding:2px 0}
+.chain .arrow small{display:block;font-size:11.5px;letter-spacing:.04em}
+.box dl{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:3px 14px;margin:6px 0 0;font-size:14px}
+.box dt{color:var(--ink-3);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding-top:3px}
+.box dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.box .file{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-3)}
+@media (max-width:560px){.box dl{grid-template-columns:1fr}.box dt{padding-top:6px}}
+.tree,.tree ul{list-style:none;margin:0;padding-left:0;max-width:none}
+.tree ul{margin-left:12px;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:7px 0;position:relative}
+.tree li li::before{content:"";position:absolute;left:-18px;top:14px;width:14px;border-top:2px solid var(--line)}
+.tree .q{display:inline-block;background:var(--accent-soft);border-radius:6px;padding:3px 10px;font-weight:500}
+.tree .a{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;display:block;max-width:76ch}
+.tree .a .lim{display:block;color:var(--ink-3);font-size:13.5px;margin-top:3px}
+.tree .a.d{border-color:var(--accent);border-width:2px}
+.def{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:0 7px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin:12px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h3{margin:0 0 3px;font-size:15.5px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.card p{margin:4px 0;font-size:14px;color:var(--ink-2)}
+.card .soon{font-size:11.5px;color:var(--warn)}
+.sub{color:var(--ink-3);font-size:13px}
+.crumbs{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}"}}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · developer guide · multigrid smoothers</span><span lang="fr">scimba · guide du développeur · lisseurs de multigrille</span></div>
+<h1 lang="en" class="site">Adding a smoother</h1>
+<h1 lang="fr" class="site">Ajouter un lisseur</h1>
+<p lang="en">How to add a smoother to scimba's multigrid: the mathematics (error propagation, symmetric V-cycle, adjoint sweeps), the <code>AbstractSmoother</code> contract and the <code>SmootherState</code> layout, a Gauss-Seidel example run inside a real cycle, where it plugs (<code>MG</code>, <code>default_smoother</code>, Chebyshev wrapping), a checklist and the traps met.</p>
+<p lang="fr">Comment ajouter un lisseur à la multigrille de scimba : les mathématiques (propagation de l'erreur, cycle en V symétrique, balayages adjoints), le contrat <code>AbstractSmoother</code> et la disposition de <code>SmootherState</code>, un exemple de Gauss-Seidel exécuté dans un vrai cycle, les points de branchement (<code>MG</code>, <code>default_smoother</code>, enveloppe de Chebyshev), une liste de vérification et les pièges rencontrés.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="#maths"><span lang="en">1 · Maths</span><span lang="fr">1 · Maths</span></a><a class="tab" href="#contract"><span lang="en">2 · Contract</span><span lang="fr">2 · Contrat</span></a><a class="tab" href="#example"><span lang="en">3 · Example</span><span lang="fr">3 · Exemple</span></a><a class="tab" href="#plug"><span lang="en">4 · Plug-in points</span><span lang="fr">4 · Points de branchement</span></a><a class="tab" href="#checklist"><span lang="en">5 · Checklist</span><span lang="fr">5 · Vérifications</span></a><a class="tab" href="#pitfalls"><span lang="en">6 · Pitfalls</span><span lang="fr">6 · Pièges</span></a>
+</nav>
+<section id="maths">
+<div class="path">solvers/smoothers.py · solvers/multigrid.py</div>
+<h1 lang="en">1. The maths</h1>
+<h1 lang="fr">1. Les mathématiques</h1>
+<h2 lang="en">1.1 Smoothing and the two-grid error</h2>
+<h2 lang="fr">1.1 Lissage et erreur à deux grilles</h2>
+<p lang="en">A smoother is a few cheap sweeps that damp the <em>high-frequency</em> part of the error and leave the smooth part to the coarse grid. For \(A u=b\) and an approximate inverse \(M^{-1}\) with relaxation \(\omega\), one sweep is</p>
+<p lang="fr">Un lisseur est quelques balayages bon marché qui amortissent la partie <em>haute fréquence</em> de l'erreur et laissent la partie lisse à la grille grossière. Pour \(A u=b\) et un inverse approché \(M^{-1}\) avec relaxation \(\omega\), un balayage est</p>
+<div class="math">\[ u\leftarrow u+\omega\,M^{-1}(b-Au),\qquad e\leftarrow S\,e,\qquad S=I-\omega M^{-1}A . \]</div>
+<p lang="en">A V-cycle with \(\nu_1\) pre-sweeps and \(\nu_2\) post-sweeps, a prolongation \(P\) and the Galerkin coarse operator \(A_c=P^TAP\) acts on the error as</p>
+<p lang="fr">Un cycle en V avec \(\nu_1\) pré-balayages et \(\nu_2\) post-balayages, une prolongation \(P\) et l'opérateur grossier de Galerkin \(A_c=P^TAP\) agit sur l'erreur par</p>
+<div class="math">\[ e\leftarrow S_{\mathrm{post}}^{\nu_2}\,\big(I-PA_c^{-1}P^{T}A\big)\,S_{\mathrm{pre}}^{\nu_1}\,e . \]</div>
+<p lang="en">The smoother must make \(\|AS^\nu\|\) small on the modes the coarse space \(\mathrm{range}(P)\) cannot represent. It is judged by a <em>contrast</em>, not a threshold: on the 1D Laplacian a good smoother collapses the highest mode and barely touches the smoothest one (that is correct, the coarse grid removes it). With damped Jacobi, \(M=D\), \(\omega=2/3\) damps the top third of the spectrum by at most \(1/3\) per sweep.</p>
+<p lang="fr">Le lisseur doit rendre \(\|AS^\nu\|\) petit sur les modes que l'espace grossier \(\mathrm{range}(P)\) ne sait pas représenter. On le juge par un <em>contraste</em>, pas par un seuil : sur le laplacien 1D un bon lisseur écrase le mode le plus haut et touche à peine le plus lisse (c'est normal, la grille grossière l'élimine). Avec Jacobi amorti, \(M=D\), \(\omega=2/3\) amortit le tiers haut du spectre d'au plus \(1/3\) par balayage.</p>
+<h2 lang="en">1.2 Symmetry of the cycle</h2>
+<h2 lang="fr">1.2 Symétrie du cycle</h2>
+<p lang="en">When \(A\) is symmetric, the V-cycle is a symmetric operator (hence a valid CG preconditioner) only if the post-smoother is the \(A\)-adjoint of the pre-smoother:</p>
+<p lang="fr">Quand \(A\) est symétrique, le cycle en V est un opérateur symétrique (donc un préconditionneur de CG valable) seulement si le post-lisseur est l'adjoint au sens de \(A\) du pré-lisseur :</p>
+<div class="math">\[ S=I-M^{-1}A\quad\Longrightarrow\quad S^{*}=I-M^{-T}A,\qquad \langle ASx,y\rangle=\langle x,AS^{*}y\rangle . \]</div>
+<p lang="en">Jacobi, polynomial (Chebyshev) and additive Schwarz smoothers have a symmetric \(M\), so \(S^*=S\) and the same sweep serves before and after. A multiplicative smoother does not: Gauss-Seidel with \(M=D+L\) before the correction needs \(M^T=D+U\) after it, i.e. the colours in reverse order for a coloured sweep. The cycle also zeroes the residual and the correction on the constrained DOFs so that \((ZP)^T=P^TZ\).</p>
+<p lang="fr">Les lisseurs de Jacobi, polynomial (Chebyshev) et de Schwarz additif ont un \(M\) symétrique, donc \(S^*=S\) et le même balayage sert avant et après. Un lisseur multiplicatif non : Gauss-Seidel avec \(M=D+L\) avant la correction exige \(M^T=D+U\) après, c'est-à-dire les couleurs dans l'ordre inverse pour un balayage coloré. Le cycle annule aussi le résidu et la correction sur les DOFs contraints pour que \((ZP)^T=P^TZ\).</p>
+<h2 lang="en">1.3 The families already in scimba</h2>
+<h2 lang="fr">1.3 Les familles déjà dans scimba</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Smoother</span><span lang="fr">Lisseur</span></th><th><span lang="en">\(M^{-1}\)</span><span lang="fr">\(M^{-1}\)</span></th><th><span lang="en">Symmetric</span><span lang="fr">Symétrique</span></th></tr></thead><tbody>
+<tr><td><code>DampedJacobiSmoother</code></td><td><span lang="en">\(D^{-1}\), the diagonal probed by colouring; \(\omega=2/3\)</span><span lang="fr">\(D^{-1}\), la diagonale sondée par coloration ; \(\omega=2/3\)</span></td><td><span lang="en">yes</span><span lang="fr">oui</span></td></tr>
+<tr><td><code>ChebyshevSmoother</code></td><td><span lang="en">\(p_\nu(M_0^{-1}A)\), \(p_\nu\) minimising \(|p|\) on \([\lambda_{\min},\lambda_{\max}]\) with \(\lambda_{\max}\) by power iteration; \(M_0\) = Jacobi or an <code>inner</code> smoother</span><span lang="fr">\(p_\nu(M_0^{-1}A)\), \(p_\nu\) minimisant \(|p|\) sur \([\lambda_{\min},\lambda_{\max}]\) avec \(\lambda_{\max}\) par itération de puissance ; \(M_0\) = Jacobi ou un lisseur <code>inner</code></span></td><td><span lang="en">yes if \(M_0\) is</span><span lang="fr">oui si \(M_0\) l'est</span></td></tr>
+<tr><td><code>Schwarz</code> (<code>solvers/schwarz</code>)</td><td><span lang="en">\(\sum_iR_i^TA_i^{-1}R_iD_i\) (additive, restricted) or the product of the \((I-R_i^TA_i^{-1}R_iA)\) (multiplicative, by colour groups)</span><span lang="fr">\(\sum_iR_i^TA_i^{-1}R_iD_i\) (additif, restreint) ou le produit des \((I-R_i^TA_i^{-1}R_iA)\) (multiplicatif, par groupes de couleurs)</span></td><td><span lang="en">additive yes; multiplicative: <code>post_smooth</code> runs the colours in reverse with transposed solves</span><span lang="fr">additif oui ; multiplicatif : <code>post_smooth</code> parcourt les couleurs à l'envers avec des solves transposés</span></td></tr>
+<tr><td><code>HiptmairSmoother</code></td><td><span lang="en">point relaxation plus a correction in the nodal space through the discrete gradient \(G\): \(G(G^TAG)^{-1}G^T\), for \(H(\mathrm{curl})\), \(H(\mathrm{div})\)</span><span lang="fr">relaxation ponctuelle plus une correction dans l'espace nodal par le gradient discret \(G\) : \(G(G^TAG)^{-1}G^T\), pour \(H(\mathrm{curl})\), \(H(\mathrm{div})\)</span></td><td><span lang="en">yes</span><span lang="fr">oui</span></td></tr>
+<tr><td><code>BlockGaussSeidelSmoother</code>, <code>FastDiagonalisationSmoother</code>, <code>PreconditionerSmoother</code></td><td><span lang="en">cell-block Gauss-Seidel by colours; Kronecker-sum inverse of a tensor operator; any preconditioner as a smoother</span><span lang="fr">Gauss-Seidel par blocs de cellules par couleurs ; inverse de somme de Kronecker d'un opérateur tensoriel ; tout préconditionneur comme lisseur</span></td><td><span lang="en">by class</span><span lang="fr">selon la classe</span></td></tr>
+</tbody></table></div>
+<p lang="en"><strong>Two regimes.</strong> In a linear cycle the sweep residual is \(R(v)=Jv\). Under FAS (nonlinear multigrid) \(R(u)=F(u)\) and the smoother must evaluate \(F\), never linearise: <code>nonlinear=True</code>, with \(u\leftarrow u+\omega M^{-1}(b-F(u))\).</p>
+<p lang="fr"><strong>Deux régimes.</strong> Dans un cycle linéaire le résidu du balayage est \(R(v)=Jv\). Sous FAS (multigrille non linéaire) \(R(u)=F(u)\) et le lisseur doit évaluer \(F\), jamais linéariser : <code>nonlinear=True</code>, avec \(u\leftarrow u+\omega M^{-1}(b-F(u))\).</p>
+</section>
+<section id="contract">
+<div class="path">solvers/smoothers.py · solvers/multigrid.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the contract</span><span lang="fr">le contrat</span></td><td><code>AbstractSmoother</code></td><td><code>linear_approximation/solvers/smoothers.py:108</code></td></tr>
+<tr><td><span lang="en">what <code>setup</code> returns</span><span lang="fr">ce que renvoie <code>setup</code></span></td><td><code>SmootherState</code></td><td><code>linear_approximation/solvers/smoothers.py:45</code></td></tr>
+<tr><td><span lang="en">the cycle that calls it</span><span lang="fr">le cycle qui l'appelle</span></td><td><code>MG._cycle</code></td><td><code>linear_approximation/solvers/multigrid.py:684</code></td></tr>
+<tr><td><span lang="en">per-level set-up</span><span lang="fr">mise en place par niveau</span></td><td><code>MG.setup</code></td><td><code>linear_approximation/solvers/multigrid.py:225</code></td></tr>
+<tr><td><span lang="en">operator the sweeps read</span><span lang="fr">opérateur lu par les balayages</span></td><td><code>MG._level_operator</code></td><td><code>linear_approximation/solvers/multigrid.py:666</code></td></tr>
+</tbody></table></div></div>
+<h2 lang="en">2.1 Methods</h2>
+<h2 lang="fr">2.1 Méthodes</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Method</span><span lang="fr">Méthode</span></th><th><span lang="en">Signature</span><span lang="fr">Signature</span></th><th><span lang="en">Contract</span><span lang="fr">Contrat</span></th></tr></thead><tbody>
+<tr><td><code>build_inverse</code> (abstract)</td><td><code>(scheme_pytree, dofsl, residual_fn=None, matvec=None) -&gt; callable | (make_apply, data) | (make_apply, data, sizes)</code></td><td><span lang="en">Builds \(M^{-1}\) of ONE level, once at setup. <code>matvec</code> is <code>v -&gt; Jv</code>, flat, bound to the linearisation point (a <code>BlockMatvec</code> carrying the blocks in a block-linearised cycle); <code>residual_fn</code> is <code>u -&gt; F(u)</code>, flat. The smoother object is shared by every level, so level data goes into the returned state, never on <code>self</code>. Return <code>(make_apply, data)</code>: <code>make_apply</code> a module-level function, <code>data</code> arrays (children).</span><span lang="fr">Construit \(M^{-1}\) d'UN niveau, une fois à la mise en place. <code>matvec</code> est <code>v -&gt; Jv</code>, plat, lié au point de linéarisation (un <code>BlockMatvec</code> portant les blocs dans un cycle linéarisé par blocs) ; <code>residual_fn</code> est <code>u -&gt; F(u)</code>, plat. L'objet lisseur est partagé par tous les niveaux, donc les données de niveau vont dans l'état renvoyé, jamais sur <code>self</code>. Renvoyer <code>(make_apply, data)</code> : <code>make_apply</code> fonction de niveau module, <code>data</code> tableaux (enfants).</span></td></tr>
+<tr><td><code>setup</code></td><td><code>(scheme_pytree, dofsl, residual_fn=None, matvec=None) -&gt; SmootherState</code></td><td><span lang="en">Default: checks the operator the regime needs, calls <code>build_inverse</code>, wraps the result. Override to attach per-level measurements in <code>extra</code> (Chebyshev bounds).</span><span lang="fr">Défaut : vérifie l'opérateur dont le régime a besoin, appelle <code>build_inverse</code>, enveloppe le résultat. À surcharger pour attacher des mesures par niveau dans <code>extra</code> (bornes de Chebyshev).</span></td></tr>
+<tr><td><code>smooth</code></td><td><code>(state, u, b, nu, residual=None) -&gt; u</code></td><td><span lang="en"><code>nu</code> sweeps; <code>residual</code> is the level OPERATOR <code>u -&gt; R(u)</code> (not a residual vector), <code>u</code>, <code>b</code> flat. Default: <code>u + omega * state.apply(b - residual(u))</code> in a <code>fori_loop</code>. Override for a sweep that is not an application of \(M^{-1}\) (Gauss-Seidel by colours, Chebyshev).</span><span lang="fr"><code>nu</code> balayages ; <code>residual</code> est l'OPÉRATEUR du niveau <code>u -&gt; R(u)</code> (pas un vecteur résidu), <code>u</code>, <code>b</code> plats. Défaut : <code>u + omega * state.apply(b - residual(u))</code> dans un <code>fori_loop</code>. À surcharger pour un balayage qui n'est pas une application de \(M^{-1}\) (Gauss-Seidel par couleurs, Chebyshev).</span></td></tr>
+<tr><td><code>post_smooth</code></td><td>same</td><td><span lang="en">After the coarse correction; must be the adjoint of <code>smooth</code> for a symmetric cycle. Default: <code>smooth</code> (right for a symmetric \(M\)).</span><span lang="fr">Après la correction grossière ; doit être l'adjoint de <code>smooth</code> pour un cycle symétrique. Défaut : <code>smooth</code> (juste pour un \(M\) symétrique).</span></td></tr>
+<tr><td><code>smooth_and_residual</code></td><td><code>-&gt; (u, b - R(u))</code></td><td><span lang="en">The sweeps and the residual they end on from one traced operator (<code>nu+1</code> passes, the last update zeroed): the residual is in the graph once instead of twice. Fused only when <code>smooth</code> is the base one; a subclass overriding <code>smooth</code> is not fused and falls back to <code>smooth</code> then <code>b - residual(u)</code>.</span><span lang="fr">Les balayages et le résidu sur lequel ils finissent à partir d'un seul opérateur tracé (<code>nu+1</code> passes, la dernière mise à jour annulée) : le résidu est une fois dans le graphe au lieu de deux. Fusionné seulement quand <code>smooth</code> est celui de base ; une sous-classe qui surcharge <code>smooth</code> n'est pas fusionnée et retombe sur <code>smooth</code> puis <code>b - residual(u)</code>.</span></td></tr>
+<tr><td><code>refresh_plan</code>, <code>refresh</code></td><td><code>(scheme, matvec, state) -&gt; plan</code>; <code>(plan, state, scheme, dofsl, matvec) -&gt; state</code></td><td><span lang="en">New operator values on the same structure (<code>MG.refreshed</code>). Default: plan <code>None</code>, <code>refresh = setup</code> on the new operator, right when the set-up is array operations. Otherwise read the structure on the host in <code>refresh_plan</code> and write <code>refresh</code> as traceable array code returning a state with the SAME treedef (checked, raises otherwise).</span><span lang="fr">Nouvelles valeurs d'opérateur sur la même structure (<code>MG.refreshed</code>). Défaut : plan <code>None</code>, <code>refresh = setup</code> sur le nouvel opérateur, juste quand la mise en place est du calcul de tableaux. Sinon lire la structure sur l'hôte dans <code>refresh_plan</code> et écrire <code>refresh</code> en code de tableaux traçable renvoyant un état de MÊME treedef (vérifié, lève sinon).</span></td></tr>
+<tr><td><code>_identity_key</code></td><td><code>-&gt; tuple</code></td><td><span lang="en">Value equality and hash: type and static settings. Extend it with every setting that changes the program (<code>ChebyshevSmoother</code> adds its fractions and <code>inner</code>).</span><span lang="fr">Égalité par valeur et hachage : type et réglages statiques. L'étendre avec chaque réglage qui change le programme (<code>ChebyshevSmoother</code> ajoute ses fractions et <code>inner</code>).</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">2.2 Class attributes</h2>
+<h2 lang="fr">2.2 Attributs de classe</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Attribute</span><span lang="fr">Attribut</span></th><th><span lang="en">Default</span><span lang="fr">Défaut</span></th><th><span lang="en">Meaning</span><span lang="fr">Sens</span></th></tr></thead><tbody>
+<tr><td><code>omega</code></td><td>1.0</td><td><span lang="en">relaxation in the base sweep (static, in the identity key). A learned <code>omega</code> is declared dynamic by the subclass and bounded.</span><span lang="fr">relaxation dans le balayage de base (statique, dans la clé d'identité). Un <code>omega</code> appris est déclaré dynamique par la sous-classe et borné.</span></td></tr>
+<tr><td><code>nonlinear</code></td><td>False</td><td><span lang="en">FAS regime: <code>residual</code> is <code>F</code>; <code>setup</code> then needs <code>residual_fn</code></span><span lang="fr">régime FAS : <code>residual</code> est <code>F</code> ; <code>setup</code> a alors besoin de <code>residual_fn</code></span></td></tr>
+<tr><td><code>fuse_residual</code></td><td>True</td><td><span lang="en">turn off for an expensive <code>apply</code> (the last pass evaluates \(M^{-1}r\) and throws it away)</span><span lang="fr">désactiver pour un <code>apply</code> coûteux (la dernière passe évalue \(M^{-1}r\) et la jette)</span></td></tr>
+<tr><td><code>share_trace</code></td><td>True</td><td><span lang="en">the cycle wraps the level operator in <code>scimba.checkpoint</code> so pre- and post-smoothing share one trace (compile 2.49 s to 1.20 s on a 3-level V(2,2))</span><span lang="fr">le cycle enveloppe l'opérateur de niveau dans <code>scimba.checkpoint</code> pour que pré- et post-lissage partagent une trace (compilation de 2,49 s à 1,20 s sur un V(2,2) à 3 niveaux)</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">2.3 The state: what is a child, what is static</h2>
+<h2 lang="fr">2.3 L'état : ce qui est enfant, ce qui est statique</h2>
+<ul lang="en">
+<li><code>SmootherState(data, make_apply, extra, sizes)</code>. <code>data</code>: the arrays the action reads (children, so the multigrid can be an argument of a <code>jit</code>). <code>make_apply</code>: <code>data -&gt; (r -&gt; M^-1 r)</code> (or <code>(data, sizes) -&gt; ...</code>), a <em>module-level</em> function in the <code>aux_data</code>, compared by identity: the same object for every level and every build, or two cycles built alike get different treedefs. <code>extra</code>: what the smoother measured on this level (spectral bounds), an array child. <code>sizes</code>: structural integers, static.</li>
+<li><code>state.apply</code> rebuilds the action from <code>data</code> at each access. Wrappers use it: <code>ChebyshevSmoother(inner=s)</code> takes the \(M^{-1}\) of <code>s.setup(...)</code> (linear and symmetric, its additive form for a Schwarz), <code>PreconditionerSmoother</code> wraps any preconditioner.</li>
+<li><code>AbstractSmoother</code> is itself a pytree with every field static (value equality through <code>_identity_key</code>): without value equality two identically built multigrids differ by treedef and no executable is ever shared, which forbids refreshing a preconditioner without recompiling.</li>
+</ul>
+<ul lang="fr">
+<li><code>SmootherState(data, make_apply, extra, sizes)</code>. <code>data</code> : les tableaux que lit l'action (enfants, pour que la multigrille puisse être argument d'un <code>jit</code>). <code>make_apply</code> : <code>data -&gt; (r -&gt; M^-1 r)</code> (ou <code>(data, sizes) -&gt; ...</code>), une fonction <em>de niveau module</em> dans l'<code>aux_data</code>, comparée par identité : le même objet pour chaque niveau et chaque construction, sinon deux cycles construits pareil ont des treedefs différents. <code>extra</code> : ce que le lisseur a mesuré sur ce niveau (bornes spectrales), un enfant tableau. <code>sizes</code> : entiers structurels, statiques.</li>
+<li><code>state.apply</code> reconstruit l'action à partir de <code>data</code> à chaque accès. Les enveloppes l'utilisent : <code>ChebyshevSmoother(inner=s)</code> prend le \(M^{-1}\) de <code>s.setup(...)</code> (linéaire et symétrique, sa forme additive pour un Schwarz), <code>PreconditionerSmoother</code> enveloppe tout préconditionneur.</li>
+<li><code>AbstractSmoother</code> est lui-même un pytree dont tous les champs sont statiques (égalité par valeur via <code>_identity_key</code>) : sans égalité par valeur deux multigrilles construites pareil diffèrent par leur treedef et aucun exécutable n'est partagé, ce qui interdit de rafraîchir un préconditionneur sans tout recompiler.</li>
+</ul>
+<h2 lang="en">2.4 What the cycle does with it</h2>
+<h2 lang="fr">2.4 Ce que le cycle en fait</h2>
+<ol lang="en">
+<li><code>MG.setup</code>: for each level <code>k</code>, <code>smoother.setup(level.scheme, level.dofsl_lin, residual_fn=level.residual_fn, matvec=level.matvec)</code> (levels in threads); the coarsest has no smoother state when it is solved by LU.</li>
+<li><code>MG._cycle(k)</code>: <code>smooth_and_residual(state, u, b, nu_pre, level_op)</code>; the residual and the coarse right-hand side are zeroed on the constrained DOFs; <code>restrict_dual</code>; recursion (<code>mu</code> times: V or W); <code>prolong</code> and add; <code>post_smooth(state, u, b, nu_post, level_op)</code>.</li>
+<li><code>MG.refreshed</code>: <code>smoother.refresh(plan, state, scheme, dofsl, matvec)</code> per level, in one jit.</li>
+</ol>
+<ol lang="fr">
+<li><code>MG.setup</code> : pour chaque niveau <code>k</code>, <code>smoother.setup(level.scheme, level.dofsl_lin, residual_fn=level.residual_fn, matvec=level.matvec)</code> (niveaux en threads) ; le plus grossier n'a pas d'état de lisseur quand il est résolu par LU.</li>
+<li><code>MG._cycle(k)</code> : <code>smooth_and_residual(state, u, b, nu_pre, level_op)</code> ; le résidu et le second membre grossier sont annulés sur les DOFs contraints ; <code>restrict_dual</code> ; récursion (<code>mu</code> fois : V ou W) ; <code>prolong</code> et ajout ; <code>post_smooth(state, u, b, nu_post, level_op)</code>.</li>
+<li><code>MG.refreshed</code> : <code>smoother.refresh(plan, state, scheme, dofsl, matvec)</code> par niveau, dans un jit.</li>
+</ol>
+</section>
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_smoother.py</div>
+<h1 lang="en">3. A worked example that runs</h1>
+<h1 lang="fr">3. Un exemple complet qui s'exécute</h1>
+<p lang="en">A Gauss-Seidel smoother, the smallest multiplicative one: it overrides <code>smooth</code> (forward sweeps) and <code>post_smooth</code> (backward sweeps) and exposes \(M_{\mathrm{sgs}}^{-1}=(D+U)^{-1}D(D+L)^{-1}\) as its <code>apply</code>, so it also works as the <code>inner</code> of a Chebyshev smoother. It stores dense triangular inverses, which is for clarity only (the library's multiplicative smoothers sweep colours and never form a dense inverse). Code of <code>tests/test_jax/dev_guides/test_guide_smoother.py</code>:</p>
+<p lang="fr">Un lisseur de Gauss-Seidel, le plus petit multiplicatif : il surcharge <code>smooth</code> (balayages avant) et <code>post_smooth</code> (balayages arrière) et expose \(M_{\mathrm{sgs}}^{-1}=(D+U)^{-1}D(D+L)^{-1}\) comme <code>apply</code>, donc il sert aussi d'<code>inner</code> à un lisseur de Chebyshev. Il stocke des inverses triangulaires denses, pour la clarté seulement (les lisseurs multiplicatifs de la bibliothèque balayent des couleurs et ne forment jamais d'inverse dense). Code de <code>tests/test_jax/dev_guides/test_guide_smoother.py</code> :</p>
+<pre><code>import numpy as np
+
+import scimba
+from scimba_jax.linear_approximation.basis.analytic_bases import (
+    LocalBasis,
+    local_lagrange_basis,
+)
+from scimba_jax.linear_approximation.basis.general_bases import AnalyticBasis
+from scimba_jax.linear_approximation.galerkin.fem.elliptic_fe_scheme import (
+    EllipticFEscheme,
+)
+from scimba_jax.linear_approximation.meshes.cartesian_mesh import cartesian_mesh
+from scimba_jax.linear_approximation.solvers.multigrid import MG
+from scimba_jax.linear_approximation.solvers.newton import LinearKrylov
+from scimba_jax.linear_approximation.solvers.smoothers import (
+    AbstractSmoother,
+    ChebyshevSmoother,
+    DampedJacobiSmoother,
+)
+from scimba_jax.linear_approximation.transfer.hierarchy import (
+    build_hierarchy_structured,
+)
+from scimba_jax.linear_approximation.variables.variables_fe import VariablesFE
+from scimba_jax.physical_models.abstract_physical_weak_model import (
+    AbstractPhysicalWeakModel,
+)
+from scimba_jax.physical_models.classical_weakform.laplacian_weak_form import (
+    LaplacianWeakForm,
+)</code></pre>
+<pre><code>def _symmetric_gs_apply(data):
+    """``r -&gt; M^-1 r`` of symmetric Gauss-Seidel: ``(D+U)^-1 D (D+L)^-1 r``.
+
+    A module-level function: it sits in the ``aux_data`` of the state, compared
+    by identity, so it must be the same object for every level and every build.
+    """
+    lower_inverse, upper_inverse, diagonal = data
+    return lambda r: upper_inverse @ (diagonal * (lower_inverse @ r))
+
+
+class GaussSeidelSmoother(AbstractSmoother):
+    """Gauss-Seidel sweeps, forward before the correction and backward after it.
+
+    The state holds ``(D+L)^-1``, ``(D+U)^-1`` and ``diag(A)`` of the level, as
+    dense arrays: written for clarity (the library's multiplicative smoothers
+    sweep colours and never form a dense inverse).
+
+    Args:
+        omega: Relaxation factor of the sweep (1: plain Gauss-Seidel).
+    """
+
+    def __init__(self, omega: float = 1.0):
+        self.omega = omega
+        self.nonlinear = False  # a sweep on J v, not on F(u)
+
+    # -- once per level, at setup (eager, concrete; also traced under per_solve) --
+    def build_inverse(self, scheme_pytree, dofsl, residual_fn=None, matvec=None):
+        n = int(scimba.xp.size(dofsl))
+        dense = scimba.vmap(matvec)(scimba.xp.eye(n))  # columns; A symmetric
+        diagonal = scimba.xp.diag(dense)
+        d_over_omega = scimba.xp.diag(diagonal / self.omega)
+        lower = scimba.xp.linalg.inv(d_over_omega + scimba.xp.tril(dense, -1))
+        upper = scimba.xp.linalg.inv(d_over_omega + scimba.xp.triu(dense, 1))
+        # `(make_apply, data)`: AbstractSmoother.setup wraps it in a SmootherState
+        return _symmetric_gs_apply, (lower, upper, diagonal / self.omega)
+
+    # -- the sweeps: `residual` is the level's OPERATOR u -&gt; A u, flat --
+    def smooth(self, state, u, b, nu, residual=None):
+        lower_inverse = state.data[0]
+
+        def body(_, current):
+            return current + lower_inverse @ (b - residual(current))
+
+        return scimba.lax.fori_loop(0, nu, body, u)
+
+    def post_smooth(self, state, u, b, nu, residual=None):
+        upper_inverse = state.data[1]  # the adjoint sweep: (D+U)^-1 = ((D+L)^-T)
+
+        def body(_, current):
+            return current + upper_inverse @ (b - residual(current))
+
+        return scimba.lax.fori_loop(0, nu, body, u)</code></pre>
+<ul lang="en">
+<li><code>build_inverse</code> returns <code>(_symmetric_gs_apply, (lower, upper, diag))</code>: <code>AbstractSmoother.setup</code> turns it into <code>SmootherState(data, make_apply)</code>. <code>_symmetric_gs_apply</code> is module-level; the arrays are the state's children, so the multigrid crosses a <code>jit</code> as an argument.</li>
+<li><code>smooth</code> sweeps with \((D/\omega+L)^{-1}\), <code>post_smooth</code> with \((D/\omega+U)^{-1}\): the \(A\)-adjoint, hence a symmetric cycle. <code>residual</code> is the operator, <code>b - residual(current)</code> the residual vector.</li>
+<li>Because <code>smooth</code> is overridden, <code>_fuses_residual()</code> is false: the cycle computes <code>smooth</code> then <code>b - residual(u)</code> (one more trace of the operator, per the NOTES, acceptable here).</li>
+<li>No override of <code>refresh</code>: the default, <code>setup</code> on the new operator, is right because the set-up is array code (it is traceable: <code>vmap</code> of <code>matvec</code> on the identity, <code>tril</code>, <code>inv</code>).</li>
+</ul>
+<ul lang="fr">
+<li><code>build_inverse</code> renvoie <code>(_symmetric_gs_apply, (lower, upper, diag))</code> : <code>AbstractSmoother.setup</code> en fait un <code>SmootherState(data, make_apply)</code>. <code>_symmetric_gs_apply</code> est de niveau module ; les tableaux sont les enfants de l'état, donc la multigrille traverse un <code>jit</code> comme argument.</li>
+<li><code>smooth</code> balaye avec \((D/\omega+L)^{-1}\), <code>post_smooth</code> avec \((D/\omega+U)^{-1}\) : l'adjoint au sens de \(A\), donc un cycle symétrique. <code>residual</code> est l'opérateur, <code>b - residual(current)</code> le vecteur résidu.</li>
+<li>Comme <code>smooth</code> est surchargé, <code>_fuses_residual()</code> est faux : le cycle calcule <code>smooth</code> puis <code>b - residual(u)</code> (une trace de plus de l'opérateur, selon les NOTES, acceptable ici).</li>
+<li>Pas de surcharge de <code>refresh</code> : le défaut, <code>setup</code> sur le nouvel opérateur, convient car la mise en place est du code de tableaux (traçable : <code>vmap</code> de <code>matvec</code> sur l'identité, <code>tril</code>, <code>inv</code>).</li>
+</ul>
+<pre><code>def test_a_smoother_damps_high_frequencies_and_leaves_low_ones():
+    matvec, n = _laplacian(63)
+    smoother = GaussSeidelSmoother()
+    zero = scimba.xp.zeros(n)
+    state = smoother.setup(None, zero, matvec=matvec)  # setup(scheme, dofsl, ...)
+    high = smoother.smooth(state, _mode(n, n), zero, 3, matvec)
+    low = smoother.smooth(state, _mode(n, 1), zero, 3, matvec)
+    ratio = lambda e, k: float(  # noqa: E731
+        scimba.xp.linalg.norm(e) / scimba.xp.linalg.norm(_mode(n, k))
+    )
+    assert ratio(high, n) &lt; 0.2 and ratio(low, 1) &gt; 0.9  # a contrast, not a threshold
+
+
+def test_the_backward_sweep_is_the_adjoint_of_the_forward_one():
+    # S = I - (D+L)^-1 A and S* = I - (D+U)^-1 A: &lt;S x, y&gt;_A = &lt;x, S* y&gt;_A
+    matvec, n = _laplacian(12)
+    smoother = GaussSeidelSmoother()
+    state = smoother.setup(None, scimba.xp.zeros(n), matvec=matvec)
+    zero = scimba.xp.zeros(n)
+    sweep = lambda f, x: f(state, x, zero, 1, matvec)  # noqa: E731
+    x, y = (scimba.xp.asarray(np.random.default_rng(k).normal(size=n)) for k in (0, 1))
+    left = scimba.xp.dot(matvec(sweep(smoother.smooth, x)), y)
+    right = scimba.xp.dot(matvec(x), sweep(smoother.post_smooth, y))
+    assert abs(float(left - right)) &lt; 1e-11
+
+
+def test_the_vcycle_is_symmetric_only_with_the_backward_post_sweep():
+    for smoother, symmetric in (
+        (GaussSeidelSmoother(), True),
+        (ForwardOnlyGaussSeidel(), False),
+    ):
+        mg = _cycle(smoother)
+        n = mg.hierarchy.finest.n_dofs
+        m_inv = _dense(mg.build(), n)
+        defect = np.abs(m_inv - m_inv.T).max() / np.abs(m_inv).max()
+        assert (defect &lt; 1e-12) == symmetric, (type(smoother).__name__, defect)
+
+
+def test_multigrid_with_it_preconditions_cg():
+    mg = _cycle(GaussSeidelSmoother())
+    scheme = mg.hierarchy.finest.scheme
+    solver = LinearKrylov(tol=1e-10, cg_solver="lax", preconditioner=mg)
+    sol, report = EllipticFEscheme.solve_pure(scheme, solver=solver)
+    plain, report_plain = EllipticFEscheme.solve_pure(
+        scheme, solver=LinearKrylov(tol=1e-10)
+    )
+    np.testing.assert_allclose(sol, plain, atol=1e-8)
+    # measured on 16x16 Q1, 3 levels: 7 iterations
+    # (CG alone 21, forward-only post sweep 17)
+    assert int(report.n_linear) &lt;= 9 &lt; int(report_plain.n_linear)
+
+
+def test_refresh_is_a_set_up_on_the_new_values_with_the_same_structure():
+    matvec, n = _laplacian(10)
+    smoother, zero = GaussSeidelSmoother(), scimba.xp.zeros(10)
+    state = smoother.setup(None, zero, matvec=matvec)
+    scaled = lambda v: 3.0 * matvec(v)  # noqa: E731
+    new = smoother.refresh(
+        smoother.refresh_plan(None, matvec, state), state, None, zero, scaled
+    )
+    assert scimba.tree_util.tree_structure(new) == scimba.tree_util.tree_structure(
+        state
+    )
+    fresh = smoother.setup(None, zero, matvec=scaled)
+    np.testing.assert_allclose(new.data[0], fresh.data[0], rtol=1e-12)
+
+
+def test_value_equality_and_wrappers():
+    assert GaussSeidelSmoother(1.0) == GaussSeidelSmoother(
+        1.0
+    )  # one treedef per config
+    assert GaussSeidelSmoother(1.0) != GaussSeidelSmoother(0.8)
+    assert not GaussSeidelSmoother()._fuses_residual()  # overrides smooth: own sweep
+    assert DampedJacobiSmoother()._fuses_residual()  # the base sweep: residual fused
+    # Chebyshev takes any linear symmetric smoother as its inner M^-1
+    matvec, n = _laplacian(20)
+    cheb = ChebyshevSmoother(inner=GaussSeidelSmoother())
+    state = cheb.setup(None, scimba.xp.zeros(n), matvec=matvec)
+    out = cheb.smooth(state, _mode(n, n), scimba.xp.zeros(n), 3, matvec)
+    assert float(scimba.xp.linalg.norm(out)) &lt; 0.2 * float(
+        scimba.xp.linalg.norm(_mode(n, n))
+    )</code></pre>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Test</span><span lang="fr">Test</span></th><th><span lang="en">What it proves</span><span lang="fr">Ce qu'il prouve</span></th></tr></thead><tbody>
+<tr><td><code>test_a_smoother_damps_high_frequencies_and_leaves_low_ones</code></td><td><span lang="en">the contrast on the 1D Laplacian, outside any cycle (a bare tridiagonal matvec, no scheme)</span><span lang="fr">le contraste sur le laplacien 1D, hors de tout cycle (un matvec tridiagonal nu, sans schéma)</span></td></tr>
+<tr><td><code>test_the_backward_sweep_is_the_adjoint_of_the_forward_one</code></td><td><span lang="en">\(\langle ASx,y\rangle=\langle Ax,S^*y\rangle\) to \(10^{-11}\)</span><span lang="fr">\(\langle ASx,y\rangle=\langle Ax,S^*y\rangle\) à \(10^{-11}\)</span></td></tr>
+<tr><td><code>test_the_vcycle_is_symmetric_only_with_the_backward_post_sweep</code></td><td><span lang="en">the dense \(M^{-1}\) of a 3-level Galerkin V(1,1) on 16x16 Q1: symmetry defect \(10^{-16}\) with the backward post-sweep, 0.023 with a forward one</span><span lang="fr">le \(M^{-1}\) dense d'un V(1,1) de Galerkin à 3 niveaux sur Q1 16x16 : défaut de symétrie \(10^{-16}\) avec le post-balayage arrière, 0,023 avec un balayage avant</span></td></tr>
+<tr><td><code>test_multigrid_with_it_preconditions_cg</code></td><td><span lang="en">MG-CG in 7 iterations (CG alone 21, forward-only post sweep 17), same solution</span><span lang="fr">MG-CG en 7 itérations (CG seul 21, post-balayage avant 17), même solution</span></td></tr>
+<tr><td><code>test_refresh_is_a_set_up_on_the_new_values_with_the_same_structure</code></td><td><span lang="en"><code>refresh</code> equals a fresh <code>setup</code> and keeps the treedef</span><span lang="fr"><code>refresh</code> égale un <code>setup</code> neuf et garde le treedef</span></td></tr>
+<tr><td><code>test_value_equality_and_wrappers</code></td><td><span lang="en">value equality, the fusion rule, and use as <code>inner</code> of <code>ChebyshevSmoother</code></span><span lang="fr">égalité par valeur, règle de fusion, et usage comme <code>inner</code> de <code>ChebyshevSmoother</code></span></td></tr>
+</tbody></table></div>
+<p lang="en">Run: <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_smoother.py</code> (6 passed, about 8 s on JAX, 3 s with <code>SCIMBA_BACKEND=torch</code>). The example has not been run under <code>vmap</code> over parameters nor with the FAS regime.</p>
+<p lang="fr">Lancer : <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_smoother.py</code> (6 passés, environ 8 s sous JAX, 3 s avec <code>SCIMBA_BACKEND=torch</code>). L'exemple n'a pas été exécuté sous <code>vmap</code> sur des paramètres ni avec le régime FAS.</p>
+</section>
+<section id="plug">
+<div class="path">solvers/smoothers.py · solvers/multigrid.py</div>
+<h1 lang="en">4. Where it plugs</h1>
+<h1 lang="fr">4. Où ça se branche</h1>
+<p lang="en">A smoother is an argument of <code>MG</code>; nothing is registered. The places to touch for a smoother that should be a default or reachable by name:</p>
+<p lang="fr">Un lisseur est un argument de <code>MG</code> ; rien n'est enregistré. Les endroits à toucher pour un lisseur qui doit être un défaut ou accessible par nom :</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en"><code>MG(hierarchy, smoother, nu_pre, nu_post, cycle, ...)</code></span><span lang="fr"><code>MG(hierarchy, smoother, nu_pre, nu_post, cycle, ...)</code></span></td><td><code>MG</code></td><td><code>linear_approximation/solvers/multigrid.py:67</code></td></tr>
+<tr><td><span lang="en">default choice by space: add a branch here to make yours the default</span><span lang="fr">choix par défaut selon l'espace : ajouter une branche ici pour faire du vôtre le défaut</span></td><td><code>default_smoother</code></td><td><code>linear_approximation/solvers/smoothers.py:2157</code></td></tr>
+<tr><td><span lang="en">adapter for an existing preconditioner</span><span lang="fr">adaptateur pour un préconditionneur existant</span></td><td><code>PreconditionerSmoother</code></td><td><code>linear_approximation/solvers/smoothers.py:341</code></td></tr>
+<tr><td><span lang="en">Chebyshev wrapping: <code>inner=</code></span><span lang="fr">enveloppe de Chebyshev : <code>inner=</code></span></td><td><code>ChebyshevSmoother</code></td><td><code>linear_approximation/solvers/smoothers.py:887</code></td></tr>
+<tr><td><span lang="en">a multiplicative smoother with the reverse adjoint sweep</span><span lang="fr">un lisseur multiplicatif avec balayage adjoint inverse</span></td><td><code>Schwarz</code></td><td><code>linear_approximation/solvers/schwarz/schwarz.py:755</code></td></tr>
+<tr><td><span lang="en">Hiptmair smoother for RT and Nédélec</span><span lang="fr">lisseur de Hiptmair pour RT et Nédélec</span></td><td><code>HiptmairSmoother</code></td><td><code>linear_approximation/solvers/smoothers.py:662</code></td></tr>
+<tr><td><span lang="en">Schwarz patch rules (the <code>patches=</code> argument)</span><span lang="fr">règles de patchs de Schwarz (l'argument <code>patches=</code>)</span></td><td><code>cell_patches</code></td><td><code>linear_approximation/solvers/smoothers.py:1537</code></td></tr>
+<tr><td><span lang="en">refresh of a whole cycle</span><span lang="fr">rafraîchissement d'un cycle entier</span></td><td><code>_refresh_body</code></td><td><code>linear_approximation/solvers/multigrid.py:1009</code></td></tr>
+
+</tbody></table></div></div>
+<p lang="en"><strong>Chebyshev wrapping.</strong> <code>ChebyshevSmoother(inner=GaussSeidelSmoother())</code> uses the inner's <code>setup</code> state and <code>apply</code> as \(M_0^{-1}\), estimates \(\lambda_{\max}\) of \(M_0^{-1}A\) per level (an array in <code>extra</code>, traceable) and fits the polynomial to \([f\,\lambda_{\max},\lambda_{\max}]\); an inner may provide <code>chebyshev_fraction(state)</code> to choose \(f\). The inner must be linear and symmetric, which the symmetrised GS is, and a plain forward GS is not.</p>
+<p lang="fr"><strong>Enveloppe de Chebyshev.</strong> <code>ChebyshevSmoother(inner=GaussSeidelSmoother())</code> utilise l'état de <code>setup</code> et l'<code>apply</code> de l'inner comme \(M_0^{-1}\), estime \(\lambda_{\max}\) de \(M_0^{-1}A\) par niveau (un tableau dans <code>extra</code>, traçable) et ajuste le polynôme sur \([f\,\lambda_{\max},\lambda_{\max}]\) ; un inner peut fournir <code>chebyshev_fraction(state)</code> pour choisir \(f\). L'inner doit être linéaire et symétrique, ce qu'est le GS symétrisé et que n'est pas un GS avant simple.</p>
+</section>
+<section id="checklist">
+<div class="path">CLAUDE.md · solvers/NOTES.md</div>
+<h1 lang="en">5. Checklist</h1>
+<h1 lang="fr">5. Liste de vérification</h1>
+<ul lang="en">
+<li><strong>The contrast test, outside any cycle</strong> on a bare operator: the highest mode collapses, the smoothest survives, more sweeps damp more. A smoother tested only inside a cycle shows up as "multigrid converges slowly" with nothing pointing at it.</li>
+<li><strong>Adjointness and symmetry.</strong> <code>post_smooth</code> is the \(A\)-adjoint of <code>smooth</code>; the dense \(M^{-1}\) of a small cycle is symmetric (<code>test_symmetric_vcycle.py</code> is the model).</li>
+<li><strong>In a cycle, on a real scheme</strong>: MG-CG converges in a few iterations, the same solution as CG alone; a Galerkin hierarchy and, if the smoother can, a rediscretised one.</li>
+<li><strong>Refresh</strong> (<code>MG.refresh_plan</code>/<code>refreshed</code>): refreshed state equals a fresh <code>setup</code> to rounding, same treedef, 0 compilations for new values. Mandatory for every smoother since the second pass of 2026-11-09; if it cannot, refuse at <code>refresh_plan</code>.</li>
+<li><strong>Batching</strong> (CLAUDE.md, "tout se batche"): <code>vmap</code> of <code>setup</code> over two operators equals the loop; the smoother inside <code>per_solve(MG(..., setup=False))</code> sets up in each member. No NumPy on traced values, no branch on a value, no Python loop over cells or patches in <code>setup</code> or <code>smooth</code>.</li>
+<li><strong>Compile count</strong> of a cycle independent of the number of cells and levels except through shapes; each sweep inside <code>fori_loop</code>/<code>scan</code> (a Python loop over <code>nu</code> unrolls the operator <code>nu</code> times). Measure with <code>JAX_LOG_COMPILES=1</code>.</li>
+<li><strong>Double backend</strong>: <code>SCIMBA_BACKEND=torch</code> on the same test file; <code>scimba.lax.fori_loop</code>, <code>scimba.xp</code>, <code>scimba.vmap</code> only.</li>
+<li><strong>FAS</strong>, if <code>nonlinear=True</code> is supported: the sweep evaluates <code>residual_fn</code> and never linearises; else raise <code>NotImplementedError</code> in the constructor as <code>ChebyshevSmoother</code> does.</li>
+<li><strong>Bilingual doc_math page</strong> in <code>solvers/doc_math/</code>, <strong>NOTES.md</strong> entry in <code>solvers/NOTES.md</code> (section "Smoothers"): the iteration counts measured, the variants refuted. <code>pre-commit run ruff</code> and <code>pydoclint</code>.</li>
+</ul>
+<ul lang="fr">
+<li><strong>Le test de contraste, hors de tout cycle</strong> sur un opérateur nu : le mode le plus haut s'écrase, le plus lisse survit, plus de balayages amortissent plus. Un lisseur testé seulement dans un cycle se manifeste par « la multigrille converge lentement » sans que rien ne désigne le lisseur.</li>
+<li><strong>Adjonction et symétrie.</strong> <code>post_smooth</code> est l'adjoint au sens de \(A\) de <code>smooth</code> ; le \(M^{-1}\) dense d'un petit cycle est symétrique (<code>test_symmetric_vcycle.py</code> est le modèle).</li>
+<li><strong>Dans un cycle, sur un vrai schéma</strong> : MG-CG converge en quelques itérations, même solution que le CG seul ; une hiérarchie de Galerkin et, si le lisseur le peut, une hiérarchie redéfinie.</li>
+<li><strong>Rafraîchissement</strong> (<code>MG.refresh_plan</code>/<code>refreshed</code>) : l'état rafraîchi égale un <code>setup</code> neuf à l'arrondi près, même treedef, 0 compilation pour de nouvelles valeurs. Obligatoire pour tout lisseur depuis la seconde passe du 2026-11-09 ; si c'est impossible, refuser dans <code>refresh_plan</code>.</li>
+<li><strong>Batching</strong> (CLAUDE.md, « tout se batche ») : <code>vmap</code> de <code>setup</code> sur deux opérateurs égale la boucle ; le lisseur dans <code>per_solve(MG(..., setup=False))</code> se met en place dans chaque membre. Pas de NumPy sur des valeurs tracées, pas de branchement sur une valeur, pas de boucle Python sur les cellules ou patchs dans <code>setup</code> ou <code>smooth</code>.</li>
+<li><strong>Nombre de compilations</strong> d'un cycle indépendant du nombre de cellules et de niveaux sauf par les formes ; chaque balayage dans <code>fori_loop</code>/<code>scan</code> (une boucle Python sur <code>nu</code> déroule l'opérateur <code>nu</code> fois). Mesurer avec <code>JAX_LOG_COMPILES=1</code>.</li>
+<li><strong>Double backend</strong> : <code>SCIMBA_BACKEND=torch</code> sur le même fichier de test ; seulement <code>scimba.lax.fori_loop</code>, <code>scimba.xp</code>, <code>scimba.vmap</code>.</li>
+<li><strong>FAS</strong>, si <code>nonlinear=True</code> est géré : le balayage évalue <code>residual_fn</code> et ne linéarise jamais ; sinon lever <code>NotImplementedError</code> dans le constructeur comme le fait <code>ChebyshevSmoother</code>.</li>
+<li><strong>Page doc_math bilingue</strong> dans <code>solvers/doc_math/</code>, entrée <strong>NOTES.md</strong> dans <code>solvers/NOTES.md</code> (section « Smoothers ») : les nombres d'itérations mesurés, les variantes réfutées. <code>pre-commit run ruff</code> et <code>pydoclint</code>.</li>
+</ul>
+</section>
+<section id="pitfalls">
+<div class="path">solvers/NOTES.md</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<ul lang="en">
+<li><strong>Same-order post-sweep with a multiplicative smoother.</strong> Block Gauss-Seidel by colours and the multiplicative Schwarz ran the same colour order before and after the correction: the cycle's \(M^{-1}\) was not symmetric (dense check: 0.72 and 0.27 of \(|M^{-1}|\) off symmetry), yet CG counts were reported with them. The non-symmetric cycle contracts faster as a stationary iteration and is not a CG preconditioner. <code>post_smooth</code> exists for this; the example's <code>ForwardOnlyGaussSeidel</code> shows the defect (0.023, CG 17 iterations against 7).</li>
+<li><strong>Caching level data on <code>self</code>.</strong> One smoother object serves every level. A diagonal or a bound cached on <code>self</code> applies the finest level's numbers on the coarsest: a shape error at best, a wrong smoother at worst. Per-level data lives in the <code>SmootherState</code> (<code>data</code>, <code>extra</code>).</li>
+<li><strong>The wrong operator for the diagonal.</strong> <code>matvec</code> is not always the scheme's operator: a Galerkin coarse level sweeps \(P^TAP\), and probing the scheme gives the diagonal of one operator for the sweeps of another. Take the diagonal and blocks from the <code>matvec</code> you are handed (or its blocks), not from <code>scheme_pytree</code>. For a nonlinear problem <code>dofsl</code> matters: smoothing \(J(u_k)\) with \(D(0)^{-1}\) makes Krylov plateau.</li>
+<li><strong>Confusing the operator and the residual vector.</strong> <code>residual</code> in <code>smooth</code> is the operator <code>u -&gt; R(u)</code>; <code>r</code> or <code>b - residual(u)</code> is the vector. They used to share a name (<code>ChebyshevSmoother._recursion</code>, <code>Schwarz._visits</code>): confusing them gives a sweep that runs without raising.</li>
+<li><strong>Positional state construction.</strong> <code>SmootherState</code> changed from <code>(apply, residual, extra)</code> to <code>(data, make_apply, extra)</code>; passed positionally, <code>matvec</code> landed in <code>make_apply</code> and <code>state.apply</code> returned <code>matvec(additive)</code>, with an error about <code>.reshape</code> on a function three frames down. Build it with keywords.</li>
+<li><strong>Closures over concrete data at set-up.</strong> The state used to carry <code>apply</code> and <code>residual</code> as callables: capturing them turned every array they closed over into a compile-time constant (an estimated 97 MB of dense inverses per level for a Schwarz smoother) and made the multigrid impossible to pass to a <code>jit</code>. The rule is not "no closures" but "no closures made at set-up from concrete data": data in children, factory at module level.</li>
+<li><strong>Spectral bounds as Python floats.</strong> <code>float()</code> on the power iteration raised <code>ConcretizationTypeError</code> in a traced set-up (<code>per_solve</code>), and bounds in the <code>aux_data</code> made every relinearised cycle a new program. Arrays, as children, computed inline when traced.</li>
+<li><strong>No value equality.</strong> Without <code>_identity_key</code> covering every program-changing setting, two identically built multigrids compare by identity and share no executable; two smoothers that differ only by a rule compare equal if the rule is missing from the key (a line smoother and a face smoother, same type and omega). Add every such setting.</li>
+<li><strong>Overriding <code>smooth</code> and expecting fusion.</strong> The fusion check is on the method, not a flag: a subclass that overrides <code>smooth</code> is not fused, because fusing a sweep the base class did not write would smooth with the wrong iteration. Write your own fused version (as <code>Schwarz</code>) or accept one more operator trace, and set <code>fuse_residual=False</code> when <code>apply</code> is expensive (the last fused pass computes \(M^{-1}r\) and discards it).</li>
+<li><strong>A refreshed state with another structure.</strong> A smoother set up again from values can change its layout (a different number of colour groups, a padded width); <code>MG.refreshed</code> checks the treedef at trace time and raises, because every solve would recompile. The refresh is refused before any solve for a rediscretised level, FAS, Robin local problems, Kronecker patch solves. A refreshed operator is assumed to keep the set-up's symmetry (local rows serve the adjoint sweep).</li>
+<li><strong>Smoothing the constrained DOFs.</strong> The cycle zeroes the residual and the correction on the constrained DOFs (<code>_admissible</code>) for symmetry; the smoother itself must leave Dirichlet rows consistent (identity rows, lifting). A smoother that moves constrained DOFs breaks \((ZP)^T=P^TZ\).</li>
+<li><strong>A smoother is not a solver.</strong> Judging it by an iteration threshold or by convergence on the smooth mode fails a correct smoother. Test the contrast.</li>
+</ul>
+<ul lang="fr">
+<li><strong>Post-balayage dans le même ordre avec un lisseur multiplicatif.</strong> Gauss-Seidel par blocs en couleurs et le Schwarz multiplicatif parcouraient le même ordre de couleurs avant et après la correction : le \(M^{-1}\) du cycle n'était pas symétrique (contrôle dense : 0,72 et 0,27 de \(|M^{-1}|\) hors symétrie), et pourtant des nombres d'itérations de CG étaient rapportés avec eux. Le cycle non symétrique contracte plus vite comme itération stationnaire et n'est pas un préconditionneur de CG. <code>post_smooth</code> existe pour cela ; le <code>ForwardOnlyGaussSeidel</code> de l'exemple montre le défaut (0,023, CG 17 itérations contre 7).</li>
+<li><strong>Mettre des données de niveau sur <code>self</code>.</strong> Un seul objet lisseur sert tous les niveaux. Une diagonale ou une borne mise en cache sur <code>self</code> applique les nombres du niveau le plus fin sur le plus grossier : une erreur de forme au mieux, un mauvais lisseur au pire. Les données par niveau vivent dans le <code>SmootherState</code> (<code>data</code>, <code>extra</code>).</li>
+<li><strong>Le mauvais opérateur pour la diagonale.</strong> <code>matvec</code> n'est pas toujours l'opérateur du schéma : un niveau grossier de Galerkin balaie \(P^TAP\), et sonder le schéma donne la diagonale d'un opérateur pour les balayages d'un autre. Prendre la diagonale et les blocs dans le <code>matvec</code> reçu (ou ses blocs), pas dans <code>scheme_pytree</code>. Pour un problème non linéaire <code>dofsl</code> compte : lisser \(J(u_k)\) avec \(D(0)^{-1}\) fait plafonner Krylov.</li>
+<li><strong>Confondre l'opérateur et le vecteur résidu.</strong> <code>residual</code> dans <code>smooth</code> est l'opérateur <code>u -&gt; R(u)</code> ; <code>r</code> ou <code>b - residual(u)</code> est le vecteur. Ils partageaient un nom (<code>ChebyshevSmoother._recursion</code>, <code>Schwarz._visits</code>) : les confondre donne un balayage qui tourne sans lever d'erreur.</li>
+<li><strong>Construction positionnelle de l'état.</strong> <code>SmootherState</code> est passé de <code>(apply, residual, extra)</code> à <code>(data, make_apply, extra)</code> ; passé par position, <code>matvec</code> atterrissait dans <code>make_apply</code> et <code>state.apply</code> renvoyait <code>matvec(additive)</code>, avec une erreur sur <code>.reshape</code> d'une fonction trois cadres plus bas. Le construire par mots-clés.</li>
+<li><strong>Fermetures sur des données concrètes à la mise en place.</strong> L'état portait <code>apply</code> et <code>residual</code> comme appelables : les capturer transformait chaque tableau fermé en constante de compilation (environ 97 Mo d'inverses denses par niveau pour un lisseur de Schwarz) et rendait la multigrille impossible à passer à un <code>jit</code>. La règle n'est pas « pas de fermetures » mais « pas de fermetures faites à la mise en place à partir de données concrètes » : données en enfants, fabrique au niveau module.</li>
+<li><strong>Bornes spectrales en flottants Python.</strong> <code>float()</code> sur l'itération de puissance levait <code>ConcretizationTypeError</code> dans une mise en place tracée (<code>per_solve</code>), et des bornes dans l'<code>aux_data</code> faisaient de chaque cycle relinéarisé un nouveau programme. Des tableaux, en enfants, calculés en ligne quand c'est tracé.</li>
+<li><strong>Pas d'égalité par valeur.</strong> Sans <code>_identity_key</code> couvrant chaque réglage qui change le programme, deux multigrilles construites pareil se comparent par identité et ne partagent aucun exécutable ; deux lisseurs qui ne diffèrent que par une règle se comparent égaux si la règle manque de la clé (un lisseur de lignes et un de faces, même type et même omega). Ajouter chaque réglage de ce type.</li>
+<li><strong>Surcharger <code>smooth</code> et attendre la fusion.</strong> Le test de fusion porte sur la méthode, pas sur un drapeau : une sous-classe qui surcharge <code>smooth</code> n'est pas fusionnée, car fusionner un balayage que la classe de base n'a pas écrit lisserait avec la mauvaise itération. Écrire sa propre version fusionnée (comme <code>Schwarz</code>) ou accepter une trace de plus de l'opérateur, et mettre <code>fuse_residual=False</code> quand <code>apply</code> est coûteux (la dernière passe fusionnée calcule \(M^{-1}r\) et le jette).</li>
+<li><strong>Un état rafraîchi de structure différente.</strong> Un lisseur remis en place à partir des valeurs peut changer sa disposition (un autre nombre de groupes de couleurs, une largeur complétée) ; <code>MG.refreshed</code> vérifie le treedef à la trace et lève, car chaque résolution recompilerait. Le rafraîchissement est refusé avant toute résolution pour un niveau redéfini, FAS, problèmes locaux de Robin, solves de patchs de Kronecker. Un opérateur rafraîchi est supposé garder la symétrie de la mise en place (les lignes locales servent le balayage adjoint).</li>
+<li><strong>Lisser les DOFs contraints.</strong> Le cycle annule le résidu et la correction sur les DOFs contraints (<code>_admissible</code>) pour la symétrie ; le lisseur lui-même doit laisser cohérentes les lignes de Dirichlet (lignes identité, relèvement). Un lisseur qui déplace les DOFs contraints casse \((ZP)^T=P^TZ\).</li>
+<li><strong>Un lisseur n'est pas un solveur.</strong> Le juger par un seuil d'itérations ou par la convergence sur le mode lisse fait échouer un lisseur correct. Tester le contraste.</li>
+</ul>
+</section>
+<hr>
+<footer><span lang="en">Code of the worked example: <code>tests/test_jax/dev_guides/</code>. The page shows the very code the test runs.</span><span lang="fr">Code de l'exemple : <code>tests/test_jax/dev_guides/</code>. La page montre le code même que le test exécute.</span></footer>
+</div>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Le contrat de transfert">
+<title>Transfer contract</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · transfer · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · transfer · documentation mathématique</span></div>
+<h1 lang="en" class="site">The transfer contract</h1>
+<h1 lang="fr" class="site">Le contrat de transfert</h1>
+<p lang="en">A transfer relates two discrete spaces of a multigrid hierarchy, a coarse space \(V_H\) and a fine space \(V_h\). <code>scimba_jax.linear_approximation.transfer</code> asks every transfer the same three questions (prolong, restrict a solution, restrict a residual), plus a cell-local form of the prolongation for Galerkin coarse levels, and answers them with operators specialised to each kind of space. This page states the contract, the variational identities it guarantees, the reference operator used in the tests, and the rule that picks a transfer.</p>
+<p lang="fr">Un transfert relie deux espaces discrets d'une hiérarchie multigrille, un espace grossier \(V_H\) et un espace fin \(V_h\). <code>scimba_jax.linear_approximation.transfer</code> pose à chaque transfert les trois mêmes questions (prolonger, restreindre une solution, restreindre un résidu), plus une forme locale par cellule de la prolongation pour les niveaux grossiers de Galerkin, et y répond avec des opérateurs spécialisés pour chaque type d'espace. Cette page énonce le contrat, les identités variationnelles qu'il garantit, l'opérateur de référence utilisé dans les tests, et la règle qui choisit un transfert.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_transfer_contract.html" aria-current="page"><span lang="en">1 · The transfer contract</span><span lang="fr">1 · Le contrat de transfert</span></a>
+<a class="tab" href="02_continuous_transfers.html"><span lang="en">2 · Nodal, spline, Hermite-Bezier</span><span lang="fr">2 · Nodal, spline, Hermite-Bezier</span></a>
+<a class="tab" href="03_broken_vector_patch.html"><span lang="en">3 · Broken, vector-element, patch</span><span lang="fr">3 · Brisé, éléments vectoriels, patchs</span></a>
+<a class="tab" href="04_hierarchy.html"><span lang="en">4 · Levels and hierarchies</span><span lang="fr">4 · Niveaux et hiérarchies</span></a>
+<a class="tab" href="05_row_matvec.html"><span lang="en">5 · Row-padded products</span><span lang="fr">5 · Produits à lignes remplies</span></a>
+</nav>
+<section id="three-maps">
+<div class="path">transfer/base.py · AbstractTransfer</div>
+<h1 lang="en">1. Three maps between two levels</h1>
+<h1 lang="fr">1. Trois applications entre deux niveaux</h1>
+<p lang="en">Write \(\bu_H\in\RR^{n_H}\) and \(\bu_h\in\RR^{n_h}\) for the DOF vectors of the two levels (shaped like each space's <code>dofsl</code>). A transfer provides</p>
+<p lang="fr">Notons \(\bu_H\in\RR^{n_H}\) et \(\bu_h\in\RR^{n_h}\) les vecteurs de DOFs des deux niveaux (de même forme que le <code>dofsl</code> de chaque espace). Un transfert fournit</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Method</span><span lang="fr">Méthode</span></th><th><span lang="en">Map</span><span lang="fr">Application</span></th><th><span lang="en">Role</span><span lang="fr">Rôle</span></th></tr></thead>
+<tbody>
+<tr><td><code>prolong</code></td><td><span lang="en">\(\bP:\RR^{n_H}\to\RR^{n_h}\), linear</span><span lang="fr">\(\bP:\RR^{n_H}\to\RR^{n_h}\), linéaire</span></td><td><span lang="en">a coarse correction written on the fine level</span><span lang="fr">une correction grossière écrite sur le niveau fin</span></td></tr>
+<tr><td><code>restrict_dual</code></td><td>\(\bP^T:\RR^{n_h}\to\RR^{n_H}\)</td><td><span lang="en">a fine residual (a linear form) restricted to the coarse level</span><span lang="fr">un résidu fin (une forme linéaire) restreint au niveau grossier</span></td></tr>
+<tr><td><code>restrict_primal</code></td><td>\(\bR:\RR^{n_h}\to\RR^{n_H}\)</td><td><span lang="en">a fine solution (a function) restricted to the coarse level, for FAS</span><span lang="fr">une solution fine (une fonction) restreinte au niveau grossier, pour FAS</span></td></tr>
+</tbody></table></div>
+<p lang="en"><code>restrict_dual</code> is never written by hand: it is the transpose of <code>prolong</code>, produced by <code>scimba.linear_transpose</code> around the coarse example, in the residual's precision (the cast is linear and transposes with the rest). Hence it is exactly \(\bP^T\), including on DOFs shared between cells, where a hand-written scatter-add would double count. This is what makes the Galerkin coarse operator</p>
+<p lang="fr"><code>restrict_dual</code> n'est jamais écrit à la main : c'est la transposée de <code>prolong</code>, produite par <code>scimba.linear_transpose</code> autour de l'exemple grossier, dans la précision du résidu (la conversion est linéaire et se transpose avec le reste). C'est donc exactement \(\bP^T\), y compris sur les DOFs partagés entre cellules, où un scatter-add écrit à la main compterait deux fois. C'est ce qui rend l'opérateur grossier de Galerkin</p>
+<div class="math">\[ \mathbf A_H=\bP^T\mathbf A_h\bP \]</div>
+<p lang="en">variational: for a symmetric positive \(\mathbf A_h\), the coarse correction \(\bu_h\leftarrow\bu_h+\bP\mathbf A_H^{-1}\bP^T(\mathbf f_h-\mathbf A_h\bu_h)\) is the \(\mathbf A_h\)-orthogonal projection of the error onto \(\operatorname{range}\bP\). <code>prolong</code> must stay linear in its DOF argument for this to mean anything; its parameters may be learned (the class is a pytree), its linearity may not.</p>
+<p lang="fr">variationnel : pour une \(\mathbf A_h\) symétrique définie positive, la correction grossière \(\bu_h\leftarrow\bu_h+\bP\mathbf A_H^{-1}\bP^T(\mathbf f_h-\mathbf A_h\bu_h)\) est la projection \(\mathbf A_h\)-orthogonale de l'erreur sur \(\operatorname{range}\bP\). <code>prolong</code> doit rester linéaire en son argument DOF pour que cela ait un sens ; ses paramètres peuvent être appris (la classe est un pytree), sa linéarité ne le peut pas.</p>
+<p lang="en"><code>restrict_primal</code> is a different operator. For the nested transfers of this package it is a left inverse on the coarse space, \(\bR\bP=\bI\) (an injection when coarse DOFs are a subset of the fine ones, a pseudo-inverse or a local projection otherwise); it differs from \(\bP^T\), which carries quadrature weights and multiplicities.</p>
+<p lang="fr"><code>restrict_primal</code> est un opérateur différent. Pour les transferts emboîtés de ce paquet, c'est un inverse à gauche sur l'espace grossier, \(\bR\bP=\bI\) (une injection lorsque les DOFs grossiers sont un sous-ensemble des DOFs fins, une pseudo-inverse ou une projection locale sinon) ; il diffère de \(\bP^T\), qui porte des poids de quadrature et des multiplicités.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class</span><span lang="fr">la classe de base</span></td><td><code>AbstractTransfer</code></td><td><a href="../base.py"><code>transfer/base.py:17</code></a></td></tr><tr><td><span lang="en">\(\bP\), \(\bR\) (abstract)</span><span lang="fr">\(\bP\), \(\bR\) (abstraits)</span></td><td><code>prolong / restrict_primal</code></td><td><a href="../base.py"><code>transfer/base.py:40, 52</code></a></td></tr><tr><td><span lang="en">\(\bP^T\) by linear transposition</span><span lang="fr">\(\bP^T\) par transposition linéaire</span></td><td><code>restrict_dual</code></td><td><a href="../base.py"><code>transfer/base.py:64</code></a></td></tr><tr><td><span lang="en">the shapes \(\bP\) takes and returns</span><span lang="fr">les formes que \(\bP\) prend et renvoie</span></td><td><code>coarse_example / fine_example</code></td><td><a href="../base.py"><code>transfer/base.py:105, 117</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="local">
+<div class="path">transfer/base.py · local_prolongation</div>
+<h1 lang="en">2. The cell-local prolongation and Galerkin blocks</h1>
+<h1 lang="fr">2. La prolongation locale par cellule et les blocs de Galerkin</h1>
+<p lang="en">Every transfer of the package is local by cell: the DOFs of a fine cell \(c\) are combinations of the DOFs of one coarse cell, its parent \(p(c)\). With \(\mathbf E_c\) the gather of the DOFs of cell \(c\) (from the connectivity),</p>
+<p lang="fr">Tout transfert du paquet est local par cellule : les DOFs d'une cellule fine \(c\) sont des combinaisons des DOFs d'une seule cellule grossière, son parent \(p(c)\). Avec \(\mathbf E_c\) le rassemblement (gather) des DOFs de la cellule \(c\) (à partir de la connectivité),</p>
+<div class="math" lang="en">\[ \mathbf E_c\,\bP=\bP_c\,\mathbf E_{p(c)},\qquad \bP_c\in\RR^{k_h\times k_H}\ \text{per component}. \]</div>
+<div class="math" lang="fr">\[ \mathbf E_c\,\bP=\bP_c\,\mathbf E_{p(c)},\qquad \bP_c\in\RR^{k_h\times k_H}\ \text{par composante}. \]</div>
+<p lang="en"><code>local_prolongation()</code> returns the stack \((\bP_c)\), shape <code>(n_fine_cells, out_dim, k_fine, k_coarse)</code>, and the parent table. If the fine operator is assembled from element matrices, \(\mathbf A_h=\sum_c\mathbf E_c^T\mathbf A_c\mathbf E_c\), then</p>
+<p lang="fr"><code>local_prolongation()</code> renvoie la pile \((\bP_c)\), de forme <code>(n_fine_cells, out_dim, k_fine, k_coarse)</code>, et la table des parents. Si l'opérateur fin est assemblé à partir de matrices élémentaires, \(\mathbf A_h=\sum_c\mathbf E_c^T\mathbf A_c\mathbf E_c\), alors</p>
+<div class="math">\[ \bP^T\mathbf A_h\bP=\sum_c\mathbf E_{p(c)}^T\big(\bP_c^T\mathbf A_c\bP_c\big)\mathbf E_{p(c)},\qquad \mathbf A_K^{H}=\sum_{c:\,p(c)=K}\bP_c^T\mathbf A_c\bP_c , \]</div>
+<p lang="en">so the coarse level gets element matrices \(\mathbf A^H_K\) of its own, computed from the fine blocks without discretising or tracing the coarse problem. The sum is done by the scheme's <code>galerkin_projector</code> (a <code>CellProjector</code> in <code>galerkin/projection.py</code>); the dispatch is on page 4. A transfer that is not local raises <code>NotImplementedError</code> here, and the hierarchy then rediscretises that level.</p>
+<p lang="fr">le niveau grossier obtient ses propres matrices élémentaires \(\mathbf A^H_K\), calculées à partir des blocs fins sans discrétiser ni tracer le problème grossier. La somme est effectuée par le <code>galerkin_projector</code> du schéma (un <code>CellProjector</code> dans <code>galerkin/projection.py</code>) ; la répartition est décrite page 4. Un transfert qui n'est pas local lève ici <code>NotImplementedError</code>, et la hiérarchie rediscrétise alors ce niveau.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\((\bP_c,p)\), default refusal</span><span lang="fr">\((\bP_c,p)\), refus par défaut</span></td><td><code>AbstractTransfer.local_prolongation</code></td><td><a href="../base.py"><code>transfer/base.py:88</code></a></td></tr><tr><td><span lang="en">\(\sum_c\bP_c^T\mathbf A_c\bP_c\) per coarse cell</span><span lang="fr">\(\sum_c\bP_c^T\mathbf A_c\bP_c\) par cellule grossière</span></td><td><code>CellProjector</code></td><td><a href="../../galerkin/projection.py"><code>galerkin/projection.py:143</code></a></td></tr><tr><td><span lang="en">the projector of a fine level</span><span lang="fr">le projecteur d'un niveau fin</span></td><td><code>galerkin_projector</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1028</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="composed">
+<div class="path">transfer/base.py · ComposedTransfer</div>
+<h1 lang="en">3. Composition</h1>
+<h1 lang="fr">3. Composition</h1>
+<p lang="en">A transfer several levels apart (the coarse space of a two-level Schwarz method two refinements below the solved mesh) is the product of consecutive ones:</p>
+<p lang="fr">Un transfert entre niveaux éloignés de plusieurs étages (l'espace grossier d'une méthode de Schwarz à deux niveaux situé deux raffinements sous le maillage résolu) est le produit des transferts consécutifs :</p>
+<div class="math">\[ \bP=\bP_{m-1}\cdots\bP_1\bP_0,\qquad \bR=\bR_0\bR_1\cdots\bR_{m-1}, \]</div>
+<p lang="en">and <code>restrict_dual</code> stays the transpose of the product.</p>
+<p lang="fr">et <code>restrict_dual</code> reste la transposée du produit.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>ComposedTransfer</code></td><td><a href="../base.py"><code>transfer/base.py:130</code></a></td></tr><tr><td><span lang="en">\(\bP\), coarse first; \(\bR\), fine first</span><span lang="fr">\(\bP\), grossier d'abord ; \(\bR\), fin d'abord</span></td><td><code>ComposedTransfer.prolong / restrict_primal</code></td><td><a href="../base.py"><code>transfer/base.py:157, 170</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="oracle">
+<div class="path">transfer/oracle.py · ProjectionOracle</div>
+<h1 lang="en">4. The reference transfer</h1>
+<h1 lang="fr">4. Le transfert de référence</h1>
+<p lang="en"><code>ProjectionOracle</code> assumes nothing about the two spaces (not even nesting). It evaluates the coarse expansion \(u_H(x)=\sum_i(\bu_H)_i\varphi^H_i(x)\) at arbitrary points (each space locates the point in its own mesh) and hands this function to the fine space's L2 projector:</p>
+<p lang="fr"><code>ProjectionOracle</code> ne suppose rien sur les deux espaces (pas même l'emboîtement). Il évalue le développement grossier \(u_H(x)=\sum_i(\bu_H)_i\varphi^H_i(x)\) en des points arbitraires (chaque espace localise le point dans son propre maillage) et passe cette fonction au projecteur L2 de l'espace fin :</p>
+<div class="math">\[ \bP\bu_H=\Pi_h u_H:\qquad \int_\Omega(\Pi_h u_H)\,\varphi^h_j\,dx=\int_\Omega u_H\,\varphi^h_j\,dx\quad\forall j, \]</div>
+<p lang="en">and symmetrically \(\bR\bu_h=\Pi_H u_h\). When \(V_H\subset V_h\), \(\Pi_h u_H=u_H\) and the oracle gives the exact embedding, which every specialised transfer must reproduce (the NOTES quote agreement to \(10^{-14}\)). It locates every quadrature point and, in FEM, solves a dense global mass system: it is used in tests only.</p>
+<p lang="fr">et symétriquement \(\bR\bu_h=\Pi_H u_h\). Lorsque \(V_H\subset V_h\), \(\Pi_h u_H=u_H\) et l'oracle donne le plongement exact, que tout transfert spécialisé doit reproduire (les NOTES indiquent un accord à \(10^{-14}\)). Il localise chaque point de quadrature et, en EF, résout un système de masse global dense : il n'est utilisé que dans les tests.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(x\mapsto\sum_i(\bu)_i\varphi_i(x)\) on a batch of points</span><span lang="fr">\(x\mapsto\sum_i(\bu)_i\varphi_i(x)\) sur un lot de points</span></td><td><code>expansion_as_function</code></td><td><a href="../oracle.py"><code>transfer/oracle.py:16</code></a></td></tr><tr><td>\(\Pi_h u_H\), \(\Pi_H u_h\)</td><td><code>ProjectionOracle.prolong / restrict_primal</code></td><td><a href="../oracle.py"><code>transfer/oracle.py:45, 56</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="choice">
+<div class="path">transfer/hierarchy.py · transfer_between · transfer_between_spaces</div>
+<h1 lang="en">5. Which transfer a pair of levels gets</h1>
+<h1 lang="fr">5. Quel transfert pour une paire de niveaux</h1>
+<p lang="en">The rule reads what the spaces declare. For two schemes, <code>transfer_between</code> first looks at the structure: a patch container gets a block-diagonal <code>PatchTransfer</code> (weak gluing) or a <code>ConformingPatchTransfer</code> (it has an <code>extraction</code>), built on one transfer per patch; a multi-space scheme gets a <code>MultiSpaceTransfer</code> with one transfer per space. A single space goes to <code>transfer_between_spaces</code>, which tests in this order:</p>
+<p lang="fr">La règle lit ce que déclarent les espaces. Pour deux schémas, <code>transfer_between</code> regarde d'abord la structure : un conteneur de patchs reçoit un <code>PatchTransfer</code> bloc-diagonal (collage faible) ou un <code>ConformingPatchTransfer</code> (il possède une <code>extraction</code>), construit sur un transfert par patch ; un schéma multi-espaces reçoit un <code>MultiSpaceTransfer</code> avec un transfert par espace. Un espace unique est confié à <code>transfer_between_spaces</code>, qui teste dans cet ordre :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Test on the space</span><span lang="fr">Test sur l'espace</span></th><th><span lang="en">Transfer</span><span lang="fr">Transfert</span></th><th><span lang="en">Page</span><span lang="fr">Page</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">two <code>TensorBasis</code> spaces: both factors glued / same second factor</span><span lang="fr">deux espaces <code>TensorBasis</code> : les deux facteurs collés / même second facteur</span></td><td><code>KroneckerTransfer</code> / <code>FactorTransfer</code></td><td>2</td></tr>
+<tr><td><span lang="en">no <code>connectivity</code> (broken, DG); tensor nodal basis on both levels (Kronecker test at the Lagrange nodes)</span><span lang="fr">pas de <code>connectivity</code> (brisé, DG) ; base nodale tensorielle sur les deux niveaux (test de Kronecker aux nœuds de Lagrange)</span></td><td><code>CellwiseTransfer</code></td><td>3</td></tr>
+<tr><td><span lang="en">broken, any other basis</span><span lang="fr">brisé, toute autre base</span></td><td><code>CellwiseL2Transfer</code></td><td>3</td></tr>
+<tr><td><span lang="en"><code>hermite_order</code> declared</span><span lang="fr"><code>hermite_order</code> déclaré</span></td><td><code>HermiteBezierTransfer</code></td><td>2</td></tr>
+<tr><td><span lang="en">a child table is given; <code>dof_layout</code> declared / not</span><span lang="fr">une table des enfants est fournie ; <code>dof_layout</code> déclaré / non</span></td><td><code>NestedVectorElementTransfer</code> / <code>NestedTransfer</code></td><td>3 / 2</td></tr>
+<tr><td><span lang="en"><code>spline_regularity</code> declared</span><span lang="fr"><code>spline_regularity</code> déclaré</span></td><td><code>SplineTransfer</code></td><td>2</td></tr>
+<tr><td><span lang="en"><code>dof_layout</code> on a Cartesian mesh</span><span lang="fr"><code>dof_layout</code> sur un maillage cartésien</span></td><td><span lang="en"><code>NestedVectorElementTransfer</code> on the arithmetic child table (<code>VectorElementTransfer</code> if the mesh does not count its cells)</span><span lang="fr"><code>NestedVectorElementTransfer</code> sur la table arithmétique des enfants (<code>VectorElementTransfer</code> si le maillage ne compte pas ses cellules)</span></td><td>3</td></tr>
+<tr><td><span lang="en">tensor Lagrange nodal basis (Cartesian); any other continuous element raises <code>ValueError</code></span><span lang="fr">base nodale de Lagrange tensorielle (cartésien) ; tout autre élément continu lève <code>ValueError</code></span></td><td><code>StructuredTransfer</code></td><td>2</td></tr>
+</tbody></table></div>
+<p lang="en">The Kronecker test matters: a tensor Taylor or Legendre basis of degree \(p\) has the DOF count of a \(Q_p\) Lagrange basis, and interpolating it as nodal was measured wrong by 117 % (NOTES). The test evaluates the basis at the tensor nodes \(\mathbf i/p\) of cell 0 (logically when the basis offers it, physically otherwise) and requires the identity matrix.</p>
+<p lang="fr">Le test de Kronecker est important : une base tensorielle de Taylor ou de Legendre de degré \(p\) a le nombre de DOFs d'une base de Lagrange \(Q_p\), et l'interpoler comme nodale s'est révélé faux de 117 % (NOTES). Le test évalue la base aux nœuds tensoriels \(\mathbf i/p\) de la cellule 0 (logiquement quand la base le permet, physiquement sinon) et exige la matrice identité.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">schemes: container, multi-space, single space</span><span lang="fr">schémas : conteneur, multi-espaces, espace unique</span></td><td><code>transfer_between</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:780</code></a></td></tr><tr><td><span lang="en">spaces: the ordered tests</span><span lang="fr">espaces : les tests ordonnés</span></td><td><code>transfer_between_spaces</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:907</code></a></td></tr><tr><td><span lang="en">Kronecker test of a broken basis</span><span lang="fr">test de Kronecker d'une base brisée</span></td><td><code>_is_tensor_nodal</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:836</code></a></td></tr><tr><td><span lang="en">tensor spaces sharing a factor</span><span lang="fr">espaces tensoriels partageant un facteur</span></td><td><code>_shared_factor</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:879</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the sources by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/transfer/doc_math</code>; the function names are the stable reference.<br>
+Sources: <a href="../base.py">transfer/base.py</a>, <a href="../oracle.py">transfer/oracle.py</a>, <a href="../hierarchy.py">transfer/hierarchy.py</a>; design notes in <a href="../NOTES.md">transfer/NOTES.md</a> (sections "The contract", "The reference transfer", "Choosing a transfer").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des sources par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/transfer/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../base.py">transfer/base.py</a>, <a href="../oracle.py">transfer/oracle.py</a>, <a href="../hierarchy.py">transfer/hierarchy.py</a> ; notes de conception dans <a href="../NOTES.md">transfer/NOTES.md</a> (sections "The contract", "The reference transfer", "Choosing a transfer").</span>
+</footer>
+</div>
+</html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Familles d'adaptateurs : DoRA, LoKr, SVF, VeRA, OFT, diag, bias">
+<title>Adapter families: DoRA, LoKr, SVF, VeRA, OFT, diag, bias</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · fine-tuning · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · fine-tuning · documentation mathématique</span></div>
+<h1 lang="en" class="site">Adapter families: DoRA, LoKr, SVF, VeRA, OFT, diag, bias</h1>
+<h1 lang="fr" class="site">Familles d'adaptateurs : DoRA, LoKr, SVF, VeRA, OFT, diag, bias</h1>
+<p lang="en">For each family: parametrisation, parameter count, initialisation, identity at initialisation, merge, gauge (kernel of the Gram matrix) and the code that implements it. The stacked version for <code>ScannedMLP</code> closes the page.</p>
+<p lang="fr">Pour chaque famille : paramétrage, nombre de paramètres, initialisation, identité à l'initialisation, fusion, jauge (noyau du Gram) et le code qui l'implémente. La version empilée pour <code>ScannedMLP</code> clôt la page.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_adapters.html"><span lang="en">1 · Adapters: mechanism, LoRA, PiSSA</span><span lang="fr">1 · Adaptateurs : mécanisme, LoRA, PiSSA</span></a>
+<a class="tab on" aria-current="page" href="02_adapter_families.html"><span lang="en">2 · Families: DoRA, LoKr, SVF, VeRA, OFT, diag, bias</span><span lang="fr">2 · Familles : DoRA, LoKr, SVF, VeRA, OFT, diag, bias</span></a>
+<a class="tab" href="03_spectral_adapters.html"><span lang="en">3 · Adapters of the spectral weights (FNO)</span><span lang="fr">3 · Adaptateurs des poids spectraux (FNO)</span></a>
+<a class="tab" href="04_second_order.html"><span lang="en">4 · Second-order fine-tuning</span><span lang="fr">4 · Fine-tuning du second ordre</span></a>
+<a class="tab" href="05_test_cases.html"><span lang="en">5 · Test cases: unrolled ODE flow, FNO, 3D PINN transfer</span><span lang="fr">5 · Cas tests : flot d'EDO déroulé, FNO, transfert d'un PINN 3D</span></a>
+<a class="tab" href="06_parametric_pinn.html"><span lang="en">6 · Parametric PINN specialised at one parameter</span><span lang="fr">6 · PINN paramétrique spécialisé en un paramètre</span></a>
+<a class="tab" href="07_boundary_layer.html"><span lang="en">7 · Boundary layer: pre-train, then specialise</span><span lang="fr">7 · Couche limite : pré-entraîner puis spécialiser</span></a>
+</nav>
+<section id="overview">
+<div class="path">fine_tuning/adapter.py · fine_tuning/api.py</div>
+<h1 lang="en">1. Interface and summary</h1>
+<h1 lang="fr">1. Interface et récapitulatif</h1>
+<p lang="en">Every family lives in its own file and implements the interface of <code>Adapter</code>: <code>init(weight, key=, **cfg)</code> returns <code>(adapter, base_weight)</code>; <code>adapter(x, weight)</code> is the correction added to <code>x W^T</code>; <code>delta_weight(weight)</code> is the dense correction; <code>merge(weight)</code> and <code>merge_bias(bias)</code> give the classic layer; <code>n_params()</code> counts the trainable scalars. The frozen weight of the layer is passed to the adapter (<code>Linear.__call__</code> calls <code>adapter(x, self.weight)</code>), because the multiplicative families (DoRA, OFT, diag) act on it. All the weights are stored as \((\text{out},\text{in})\), in <code>Linear</code> and in the stacked layers of <code>ScannedMLP</code> alike.</p>
+<p lang="fr">Chaque famille vit dans son propre fichier et implémente l'interface d'<code>Adapter</code> : <code>init(weight, key=, **cfg)</code> renvoie <code>(adapter, base_weight)</code> ; <code>adapter(x, weight)</code> est la correction ajoutée à <code>x W^T</code> ; <code>delta_weight(weight)</code> est la correction dense ; <code>merge(weight)</code> et <code>merge_bias(bias)</code> donnent la couche classique ; <code>n_params()</code> compte les scalaires entraînables. Le poids gelé de la couche est transmis à l'adaptateur (<code>Linear.__call__</code> appelle <code>adapter(x, self.weight)</code>), car les familles multiplicatives (DoRA, OFT, diag) agissent sur lui. Tous les poids sont rangés en \((\text{out},\text{in})\), dans <code>Linear</code> comme dans les couches empilées de <code>ScannedMLP</code>.</p>
+<p lang="en">With a layer \(W_0\in\RR^{o\times i}\) and \(\theta\) the adapter parameters, the adapted layer is \(y=xW_{\text{base}}^{\top}+\Delta(x;\theta)+b\). The identity at initialisation is exact (up to rounding) for every family, either because \(\Delta=0\) at the start (SVF, OFT, diag, bias: the layer keeps \(W_0\)) or through the frozen residual \(W_{\text{base}}=W_0-\Delta W(\theta_0)\) (LoRA, PiSSA, DoRA, LoKr, VeRA), which allows a non-zero start and hence a Gram matrix with no structural zero block.</p>
+<p lang="fr">Avec une couche \(W_0\in\RR^{o\times i}\) et \(\theta\) les paramètres de l'adaptateur, la couche adaptée est \(y=xW_{\text{base}}^{\top}+\Delta(x;\theta)+b\). L'identité à l'initialisation est exacte (à l'arrondi près) pour toutes les familles, soit parce que \(\Delta=0\) au départ (SVF, OFT, diag, bias : la couche garde \(W_0\)), soit grâce au résidu gelé \(W_{\text{base}}=W_0-\Delta W(\theta_0)\) (LoRA, PiSSA, DoRA, LoKr, VeRA), qui permet un départ non nul et donc un Gram sans bloc nul structurel.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Family</span><span lang="fr">Famille</span></th><th><span lang="en">Trainable scalars per layer</span><span lang="fr">Scalaires entraînables par couche</span></th><th><span lang="en">Gauge (kernel of \(J\))</span><span lang="fr">Jauge (noyau de \(J\))</span></th><th><span lang="en">Start</span><span lang="fr">Départ</span></th></tr></thead><tbody><tr><td><code>lora, pissa</code></td><td>\(r(i+o)\)</td><td>\(r^2\)</td><td><span lang="en">residual</span><span lang="fr">résidu</span></td></tr><tr><td><code>dora</code></td><td>\(r(i+o)+o\)</td><td>\(r^2\)</td><td><span lang="en">residual</span><span lang="fr">résidu</span></td></tr><tr><td><code>lokr</code></td><td>\(o_1 i_1 + r(o_2+i_2)\)</td><td>\(r^2+1\)</td><td><span lang="en">residual</span><span lang="fr">résidu</span></td></tr><tr><td><code>svf</code></td><td>\(k=\min(o,i)\)</td><td>\(0\)</td><td><span lang="en">zero shift</span><span lang="fr">décalage nul</span></td></tr><tr><td><code>vera</code></td><td>\(r+o\)</td><td>\(1\)</td><td><span lang="en">residual</span><span lang="fr">résidu</span></td></tr><tr><td><code>oft</code></td><td>\((i/b)\,b(b-1)/2\)</td><td>\(0\)</td><td><span lang="en">zero angle</span><span lang="fr">angle nul</span></td></tr><tr><td><code>diag</code></td><td>\(o\ \text{or}\ i\)</td><td>\(0\)</td><td><span lang="en">zero shift</span><span lang="fr">décalage nul</span></td></tr><tr><td><code>bias</code></td><td>\(o\)</td><td>\(0\)</td><td><span lang="en">zero shift</span><span lang="fr">décalage nul</span></td></tr></tbody></table></div>
+<p lang="en">The gauge column is the dimension of the kernel of the Jacobian \(\partial\,\Delta W/\partial\theta\) at a generic point, measured in <code>test_layer_n_params_and_gauge</code> on an \(8\times 6\) layer (and justified in each section). A residual that depends on the layer through \(\Delta W\) only has a Gram matrix \(J^{\top}J\) with a kernel of at least this dimension: use a damped or pseudo-inverse solver, as explained on page 1.</p>
+<p lang="fr">La colonne de jauge est la dimension du noyau du jacobien \(\partial\,\Delta W/\partial\theta\) en un point générique, mesurée dans <code>test_layer_n_params_and_gauge</code> sur une couche \(8\times 6\) (et justifiée dans chaque section). Un résidu qui ne dépend de la couche que par \(\Delta W\) a une matrice de Gram \(J^{\top}J\) dont le noyau a au moins cette dimension : il faut un solveur amorti ou à pseudo-inverse, comme expliqué en page 1.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the interface</span><span lang="fr">l'interface</span></td><td><code>Adapter</code></td><td><a href="../adapter.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/adapter.py:20</code></a></td></tr><tr><td><span lang="en">the registry and <code>fine_tune</code></span><span lang="fr">le registre et <code>fine_tune</code></span></td><td><code>ADAPTERS / fine_tune</code></td><td><a href="../api.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/api.py:69, 285</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="dora">
+<div class="path">fine_tuning/dora.py</div>
+<h1 lang="en">2. DoRA</h1>
+<h1 lang="fr">2. DoRA</h1>
+<p lang="en"><strong>Parametrisation.</strong> With the frozen residual weight \(W\) of the layer and LoRA type factors \(A\in\RR^{r\times i}\), \(B\in\RR^{o\times r}\), put \(V=W+sBA\). The adapted weight keeps the direction of every row of \(V\) and takes its norm from a trainable vector \(m\in\RR^{o}\),</p>
+<p lang="fr"><strong>Paramétrage.</strong> Avec le poids résiduel gelé \(W\) de la couche et des facteurs de type LoRA \(A\in\RR^{r\times i}\), \(B\in\RR^{o\times r}\), on pose \(V=W+sBA\). Le poids adapté garde la direction de chaque ligne de \(V\) et prend sa norme dans un vecteur entraînable \(m\in\RR^{o}\),</p>
+<div class="math">\[ W'_{k\cdot}=m_k\,\frac{V_{k\cdot}}{\lVert V_{k\cdot}\rVert_2},\qquad \Delta(x)=x\,(W'-W)^{\top}. \]</div>
+<p lang="en"><strong>Count.</strong> \(r(i+o)+o\). <strong>Initialisation.</strong> A and B as in LoRA (default \(r=4\), \(\varepsilon=10^{-2}\)), \(m_k=\lVert (W_0)_{k\cdot}\rVert_2\), residual \(W_{\text{res}}=W_0-sB_0A_0\). <strong>Identity.</strong> \(V=W_{\text{res}}+sB_0A_0=W_0\), hence \(W'=\operatorname{diag}(m)\operatorname{diag}(\lVert (W_0)_{k\cdot}\rVert)^{-1}W_0=W_0\), exact up to rounding (about \(10^{-16}\)). <strong>Merge.</strong> \(W_{\text{merged}}=W'\), the bias is unchanged. The forward pass forms the dense \(W'\) (cost \(oi\) per call, not per sample): DoRA is the one family without a purely low-rank evaluation. A row with \(V_{k\cdot}=0\) is a singularity of the normalisation.</p>
+<p lang="fr"><strong>Nombre.</strong> \(r(i+o)+o\). <strong>Initialisation.</strong> A et B comme dans LoRA (défaut \(r=4\), \(\varepsilon=10^{-2}\)), \(m_k=\lVert (W_0)_{k\cdot}\rVert_2\), résidu \(W_{\text{res}}=W_0-sB_0A_0\). <strong>Identité.</strong> \(V=W_{\text{res}}+sB_0A_0=W_0\), donc \(W'=\operatorname{diag}(m)\operatorname{diag}(\lVert (W_0)_{k\cdot}\rVert)^{-1}W_0=W_0\), exacte à l'arrondi près (environ \(10^{-16}\)). <strong>Fusion.</strong> \(W_{\text{merged}}=W'\), le biais est inchangé. Le calcul direct forme le \(W'\) dense (coût \(oi\) par appel, et non par échantillon) : DoRA est la seule famille sans évaluation purement de faible rang. Une ligne avec \(V_{k\cdot}=0\) est une singularité de la normalisation.</p>
+<div class="warn"><span lang="en"><strong>Gauge.</strong> The LoRA gauge \((A,B)\mapsto(GA,BG^{-1})\) acts on \(V\) and leaves \(W'\) unchanged: kernel of dimension \(r^2\). The radial invariance \(V_{k\cdot}\mapsto cV_{k\cdot}\) of the normalisation adds nothing at a generic point, because the radial directions are not in the tangent image of \((A,B)\mapsto V\) (measured kernel: \(r^2=16\) for \(r=4\), \(8\times 6\) layer). The vector \(m\) is gauge-free.</span><span lang="fr"><strong>Jauge.</strong> La jauge de LoRA \((A,B)\mapsto(GA,BG^{-1})\) agit sur \(V\) et laisse \(W'\) inchangé : noyau de dimension \(r^2\). L'invariance radiale \(V_{k\cdot}\mapsto cV_{k\cdot}\) de la normalisation n'ajoute rien en un point générique, car les directions radiales ne sont pas dans l'image tangente de \((A,B)\mapsto V\) (noyau mesuré : \(r^2=16\) pour \(r=4\), couche \(8\times 6\)). Le vecteur \(m\) est sans jauge.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DoRA</code></td><td><a href="../dora.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/dora.py:14</code></a></td></tr><tr><td><span lang="en">initialisation and residual</span><span lang="fr">initialisation et résidu</span></td><td><code>DoRA.init</code></td><td><a href="../dora.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/dora.py:39</code></a></td></tr><tr><td><span lang="en">delta of the weight</span><span lang="fr">correction du poids</span></td><td><code>DoRA.delta_weight</code></td><td><a href="../dora.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/dora.py:68</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="lokr">
+<div class="path">fine_tuning/lokr.py</div>
+<h1 lang="en">3. LoKr</h1>
+<h1 lang="fr">3. LoKr</h1>
+<p lang="en"><strong>Parametrisation.</strong> Factor \(o=o_1o_2\) and \(i=i_1i_2\), each with the divisor closest to (and not above) the square root as first factor (a prime gives a factor 1 and the family degenerates to a scaled low-rank one). Then</p>
+<p lang="fr"><strong>Paramétrage.</strong> On factorise \(o=o_1o_2\) et \(i=i_1i_2\), le premier facteur étant le diviseur le plus proche de la racine carrée sans la dépasser (un nombre premier donne un facteur 1 et la famille se réduit à une famille de faible rang à l'échelle près). Puis</p>
+<div class="math">\[ \Delta W = s\,\mathrm{kron}(W_1,\,B_2A_2),\quad W_1\in\RR^{o_1\times i_1},\ B_2\in\RR^{o_2\times r},\ A_2\in\RR^{r\times i_2}, \]</div>
+<p lang="en">applied without forming the Kronecker product: with \(X\in\RR^{i_1\times i_2}\) the input reshaped row-major, \(\Delta(x)=\operatorname{vec}(W_1\,X\,(B_2A_2)^{\top})\). <strong>Count.</strong> \(o_1i_1+r(o_2+i_2)\) (for \(8\times 6\), \(r=2\): \(4+14=18\)). <strong>Initialisation.</strong> \(W_1\sim\mathcal N(0,1/i_1)\), \(A_2\sim\mathcal N(0,1/i_2)\), \(B_2=\varepsilon\,\mathcal N(0,1)\), residual \(W_0-\Delta W(\theta_0)\) (identity exact up to rounding, about \(10^{-17}\)). <strong>Merge.</strong> \(W_{\text{res}}+\Delta W\), dense via <code>einsum</code> and a reshape.</p>
+<p lang="fr">appliquée sans former le produit de Kronecker : avec \(X\in\RR^{i_1\times i_2}\) l'entrée remise en forme par lignes, \(\Delta(x)=\operatorname{vec}(W_1\,X\,(B_2A_2)^{\top})\). <strong>Nombre.</strong> \(o_1i_1+r(o_2+i_2)\) (pour \(8\times 6\), \(r=2\) : \(4+14=18\)). <strong>Initialisation.</strong> \(W_1\sim\mathcal N(0,1/i_1)\), \(A_2\sim\mathcal N(0,1/i_2)\), \(B_2=\varepsilon\,\mathcal N(0,1)\), résidu \(W_0-\Delta W(\theta_0)\) (identité exacte à l'arrondi près, environ \(10^{-17}\)). <strong>Fusion.</strong> \(W_{\text{res}}+\Delta W\), dense par <code>einsum</code> et un changement de forme.</p>
+<div class="warn"><span lang="en"><strong>Gauge.</strong> Two independent symmetries: the low-rank one \((A_2,B_2)\mapsto(GA_2,B_2G^{-1})\) (\(r^2\)) and the scale one \((W_1,B_2)\mapsto(cW_1,B_2/c)\) (1), hence a kernel of dimension \(r^2+1\) (measured \(5\) for \(r=2\)).</span><span lang="fr"><strong>Jauge.</strong> Deux symétries indépendantes : celle de faible rang \((A_2,B_2)\mapsto(GA_2,B_2G^{-1})\) (\(r^2\)) et celle d'échelle \((W_1,B_2)\mapsto(cW_1,B_2/c)\) (1), d'où un noyau de dimension \(r^2+1\) (mesuré \(5\) pour \(r=2\)).</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>LoKr</code></td><td><a href="../lokr.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/lokr.py:22</code></a></td></tr><tr><td><span lang="en">initialisation and residual</span><span lang="fr">initialisation et résidu</span></td><td><code>LoKr.init</code></td><td><a href="../lokr.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/lokr.py:51</code></a></td></tr><tr><td><span lang="en">dense correction</span><span lang="fr">correction dense</span></td><td><code>LoKr.delta_weight</code></td><td><a href="../lokr.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/lokr.py:99</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="svf">
+<div class="path">fine_tuning/svf.py</div>
+<h1 lang="en">4. SVF (singular value fine-tuning)</h1>
+<h1 lang="fr">4. SVF (affinage des valeurs singulières)</h1>
+<p lang="en"><strong>Parametrisation.</strong> With the thin SVD \(W_0=U\Sigma V^{\top}\), the \(k\) leading singular vectors are stored frozen in the adapter (<code>trainable(False)</code> fields) and the singular values are shifted,</p>
+<p lang="fr"><strong>Paramétrage.</strong> Avec la SVD fine \(W_0=U\Sigma V^{\top}\), les \(k\) premiers vecteurs singuliers sont rangés gelés dans l'adaptateur (champs <code>trainable(False)</code>) et les valeurs singulières sont décalées,</p>
+<div class="math">\[ \Delta W=U_k\operatorname{diag}(\delta)\,V_k^{\top},\qquad \Delta(x)=\big((xV_k)\odot\delta\big)U_k^{\top}. \]</div>
+<p lang="en"><strong>Count.</strong> \(k\) (default \(\min(o,i)\), option <code>r</code> for the leading ones only). <strong>Initialisation.</strong> \(\delta=0\); the layer keeps \(W_0\) untouched, so the identity is exact (measured difference 0). <strong>Merge.</strong> \(W_0+U_k\operatorname{diag}(\delta)V_k^{\top}\), i.e. the singular values \(\sigma_j+\delta_j\). Setting the shift rather than the value \(\sigma+\delta\) as the parameter makes the start exactly zero without a residual.</p>
+<p lang="fr"><strong>Nombre.</strong> \(k\) (défaut \(\min(o,i)\), option <code>r</code> pour les seuls premiers). <strong>Initialisation.</strong> \(\delta=0\) ; la couche garde \(W_0\) intact, l'identité est donc exacte (écart mesuré 0). <strong>Fusion.</strong> \(W_0+U_k\operatorname{diag}(\delta)V_k^{\top}\), c'est-à-dire les valeurs singulières \(\sigma_j+\delta_j\). Prendre pour paramètre le décalage plutôt que la valeur \(\sigma+\delta\) rend le départ exactement nul sans résidu.</p>
+<div class="warn"><span lang="en"><strong>Gauge.</strong> None. The matrices \(u_jv_j^{\top}\) are orthonormal for the Frobenius product, so \(\partial\Delta W/\partial\delta\) has orthonormal columns and the Gram matrix of a residual that depends on \(\Delta W\) only is the identity restricted to the span (measured kernel 0, all singular values of \(J\) equal to 1).</span><span lang="fr"><strong>Jauge.</strong> Aucune. Les matrices \(u_jv_j^{\top}\) sont orthonormées pour le produit de Frobenius, donc \(\partial\Delta W/\partial\delta\) a des colonnes orthonormées et le Gram d'un résidu qui ne dépend que de \(\Delta W\) est l'identité restreinte au sous-espace (noyau mesuré 0, toutes les valeurs singulières de \(J\) égales à 1).</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>SVF</code></td><td><a href="../svf.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/svf.py:13</code></a></td></tr><tr><td><span lang="en">initialisation (SVD)</span><span lang="fr">initialisation (SVD)</span></td><td><code>SVF.init</code></td><td><a href="../svf.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/svf.py:38</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="vera">
+<div class="path">fine_tuning/vera.py</div>
+<h1 lang="en">5. VeRA</h1>
+<h1 lang="fr">5. VeRA</h1>
+<p lang="en"><strong>Parametrisation.</strong> Two frozen random matrices \(A\in\RR^{r\times i}\), \(B\in\RR^{o\times r}\) and two trainable vectors \(d\in\RR^{r}\), \(b\in\RR^{o}\):</p>
+<p lang="fr"><strong>Paramétrage.</strong> Deux matrices aléatoires gelées \(A\in\RR^{r\times i}\), \(B\in\RR^{o\times r}\) et deux vecteurs entraînables \(d\in\RR^{r}\), \(b\in\RR^{o}\) :</p>
+<div class="math">\[ \Delta W=\operatorname{diag}(b)\,B\operatorname{diag}(d)\,A,\qquad \Delta(x)=\big(((xA^{\top})\odot d)B^{\top}\big)\odot b. \]</div>
+<p lang="en"><strong>Count.</strong> \(r+o\) (default \(r=8\)); \(A\), \(B\) are <code>trainable(False)</code> fields and do not count. <strong>Initialisation.</strong> \(A\sim\mathcal N(0,1/i)\), \(B\sim\mathcal N(0,1/r)\), \(d=0.1\), \(b=10^{-2}\) (the classic VeRA starts with \(b=0\), which cancels the gradient in \(d\) and makes the Gram singular), residual \(W_0-\Delta W(\theta_0)\): identity exact up to rounding. <strong>Merge.</strong> \(W_{\text{res}}+\Delta W\). The frozen matrices are stored per layer (frozen leaves, allowed by the sharing rule; no trainable leaf is shared) and can be regenerated from the key. Per-layer frozen matrices (not shared) are a deliberate choice; a model-wide sharing of equal-shape matrices would be a refinement.</p>
+<p lang="fr"><strong>Nombre.</strong> \(r+o\) (défaut \(r=8\)) ; \(A\), \(B\) sont des champs <code>trainable(False)</code> et ne comptent pas. <strong>Initialisation.</strong> \(A\sim\mathcal N(0,1/i)\), \(B\sim\mathcal N(0,1/r)\), \(d=0{,}1\), \(b=10^{-2}\) (le VeRA classique démarre avec \(b=0\), ce qui annule le gradient en \(d\) et rend le Gram singulier), résidu \(W_0-\Delta W(\theta_0)\) : identité exacte à l'arrondi près. <strong>Fusion.</strong> \(W_{\text{res}}+\Delta W\). Les matrices gelées sont rangées par couche (feuilles gelées, permises par la règle de partage ; aucune feuille entraînable n'est partagée) et se régénèrent depuis la clé. Le choix de matrices gelées par couche (et non partagées) est volontaire ; un partage à l'échelle du modèle des matrices de même forme serait un raffinement.</p>
+<div class="warn"><span lang="en"><strong>Gauge.</strong> One dimension: \((d,b)\mapsto(cd,\,b/c)\) leaves \(\Delta W\) unchanged (measured kernel 1). Apart from it, \(\theta\mapsto\Delta W\) was found locally injective for the random \(A\), \(B\) tested.</span><span lang="fr"><strong>Jauge.</strong> Une dimension : \((d,b)\mapsto(cd,\,b/c)\) laisse \(\Delta W\) inchangé (noyau mesuré 1). Hors de celle-ci, \(\theta\mapsto\Delta W\) s'est révélée localement injective pour les \(A\), \(B\) aléatoires testés.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>VeRA</code></td><td><a href="../vera.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/vera.py:14</code></a></td></tr><tr><td><span lang="en">initialisation and residual</span><span lang="fr">initialisation et résidu</span></td><td><code>VeRA.init</code></td><td><a href="../vera.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/vera.py:45</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="oft">
+<div class="path">fine_tuning/oft.py</div>
+<h1 lang="en">6. OFT (orthogonal finetuning)</h1>
+<h1 lang="fr">6. OFT (affinage orthogonal)</h1>
+<p lang="en"><strong>Parametrisation.</strong> The input space is cut in \(n_b=i/b\) blocks of size \(b\) (the largest divisor of \(i\) not above <code>block_size</code>, at least 2). Every block gets the Cayley transform of a skew-symmetric matrix \(Q_k=\sum_m q_{k,m}S_m\) (\(S_m=E_{ab}-E_{ba}\), \(a&lt;b\)):</p>
+<p lang="fr"><strong>Paramétrage.</strong> L'espace d'entrée est découpé en \(n_b=i/b\) blocs de taille \(b\) (le plus grand diviseur de \(i\) qui ne dépasse pas <code>block_size</code>, au moins 2). Chaque bloc reçoit la transformée de Cayley d'une matrice antisymétrique \(Q_k=\sum_m q_{k,m}S_m\) (\(S_m=E_{ab}-E_{ba}\), \(a&lt;b\)) :</p>
+<div class="math">\[ R_k=(I+Q_k)(I-Q_k)^{-1},\qquad R=\operatorname{blockdiag}(R_k),\qquad W'=WR^{\top},\qquad \Delta(x)=(xR-x)W^{\top}. \]</div>
+<p lang="en"><strong>Count.</strong> \(n_b\,b(b-1)/2\) (for \(i=6\), \(b=3\): \(2\cdot 3=6\)). <strong>Initialisation.</strong> \(q=0\), \(R=I\): the layer keeps \(W_0\) and the identity is exact (measured difference 0). <strong>Merge.</strong> \(WR^{\top}\). Each \(R_k\) is orthogonal with determinant \(+1\), so \(W'W'^{\top}=WW^{\top}\): the angles between the neurons (rows) are kept, which is the point of the method. The Cayley chart reaches the rotations that have no eigenvalue \(-1\) and not the reflections; the training moves in the component of the identity.</p>
+<p lang="fr"><strong>Nombre.</strong> \(n_b\,b(b-1)/2\) (pour \(i=6\), \(b=3\) : \(2\cdot 3=6\)). <strong>Initialisation.</strong> \(q=0\), \(R=I\) : la couche garde \(W_0\) et l'identité est exacte (écart mesuré 0). <strong>Fusion.</strong> \(WR^{\top}\). Chaque \(R_k\) est orthogonale de déterminant \(+1\), donc \(W'W'^{\top}=WW^{\top}\) : les angles entre les neurones (lignes) sont conservés, ce qui fait l'intérêt de la méthode. La carte de Cayley atteint les rotations sans valeur propre \(-1\) et non les réflexions ; l'entraînement se déplace dans la composante de l'identité.</p>
+<div class="warn"><span lang="en"><strong>Gauge.</strong> None: the Cayley chart is a local diffeomorphism from skew matrices to \(SO(b)\), and \(q\mapsto WR^{\top}\) is injective as long as \(W\) has no null direction coupled to the skew generators (measured kernel 0, on layers \(8\times 6\) and \(6\times 8\)). A rank-deficient \(W\) creates a kernel of the Gram matrix.</span><span lang="fr"><strong>Jauge.</strong> Aucune : la carte de Cayley est un difféomorphisme local des matrices antisymétriques vers \(SO(b)\), et \(q\mapsto WR^{\top}\) est injective tant que \(W\) n'a pas de direction nulle couplée aux générateurs antisymétriques (noyau mesuré 0, sur des couches \(8\times 6\) et \(6\times 8\)). Un \(W\) de rang déficient crée un noyau du Gram.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>OFT</code></td><td><a href="../oft.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/oft.py:29</code></a></td></tr><tr><td><span lang="en">initialisation</span><span lang="fr">initialisation</span></td><td><code>OFT.init</code></td><td><a href="../oft.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/oft.py:48</code></a></td></tr><tr><td><span lang="en">dense correction</span><span lang="fr">correction dense</span></td><td><code>OFT.delta_weight</code></td><td><a href="../oft.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/oft.py:102</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="diag">
+<div class="path">fine_tuning/diag.py</div>
+<h1 lang="en">7. Diag (per-channel scaling)</h1>
+<h1 lang="fr">7. Diag (mise à l'échelle par canal)</h1>
+<p lang="en"><strong>Parametrisation.</strong> Relative scaling of the output channels (<code>side="out"</code>, default) or of the input channels (<code>side="in"</code>):</p>
+<p lang="fr"><strong>Paramétrage.</strong> Mise à l'échelle relative des canaux de sortie (<code>side="out"</code>, défaut) ou d'entrée (<code>side="in"</code>) :</p>
+<div class="math">\[ W'=\operatorname{diag}(1+d)\,W\quad(\text{out}),\qquad W'=W\operatorname{diag}(1+d)\quad(\text{in}). \]</div>
+<p lang="en"><strong>Count.</strong> \(o\) (or \(i\)). <strong>Initialisation.</strong> \(d=0\): the layer keeps \(W_0\), identity exact (measured difference 0). <strong>Merge.</strong> \(\operatorname{diag}(1+d)W\) or \(W\operatorname{diag}(1+d)\); the bias is not scaled. This is the activation scaling of the IA3 type, written as a weight scaling: a per-channel scaling, kept as is (not a layer-wide scalar).</p>
+<p lang="fr"><strong>Nombre.</strong> \(o\) (ou \(i\)). <strong>Initialisation.</strong> \(d=0\) : la couche garde \(W_0\), identité exacte (écart mesuré 0). <strong>Fusion.</strong> \(\operatorname{diag}(1+d)W\) ou \(W\operatorname{diag}(1+d)\) ; le biais n'est pas mis à l'échelle. C'est la mise à l'échelle des activations de type IA3, écrite comme une mise à l'échelle des poids : une échelle par canal, conservée telle quelle (pas un scalaire par couche).</p>
+<div class="warn"><span lang="en"><strong>Gauge.</strong> None. The columns of \(\partial\Delta W/\partial d\) are \(e_kW_{k\cdot}\) (out): mutually orthogonal with squared norms \(\lVert W_{k\cdot}\rVert^2\), so the Gram matrix is \(\operatorname{diag}(\lVert W_{k\cdot}\rVert^2)\), singular only for a zero row (measured kernel 0).</span><span lang="fr"><strong>Jauge.</strong> Aucune. Les colonnes de \(\partial\Delta W/\partial d\) sont \(e_kW_{k\cdot}\) (sortie) : orthogonales entre elles, de normes au carré \(\lVert W_{k\cdot}\rVert^2\), donc le Gram vaut \(\operatorname{diag}(\lVert W_{k\cdot}\rVert^2)\), singulier seulement pour une ligne nulle (noyau mesuré 0).</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>Diag</code></td><td><a href="../diag.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/diag.py:12</code></a></td></tr><tr><td><span lang="en">initialisation</span><span lang="fr">initialisation</span></td><td><code>Diag.init</code></td><td><a href="../diag.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/diag.py:32</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="bias">
+<div class="path">fine_tuning/bias.py</div>
+<h1 lang="en">8. Bias (BitFit)</h1>
+<h1 lang="fr">8. Bias (BitFit)</h1>
+<p lang="en"><strong>Parametrisation.</strong> The bias is corrected additively, the weight is untouched: \(b'=b+\delta b\), \(\Delta(x)=\delta b\) (broadcast on the output). <strong>Count.</strong> \(o\). <strong>Initialisation.</strong> \(\delta b=0\), the layer keeps \(W_0\) and \(b\): identity exact (measured difference 0). <strong>Merge.</strong> <code>merge_bias</code> returns \(b+\delta b\) and the weight is unchanged (<code>delta_weight</code> is zero); a layer without bias gets one at the merge, so its treedef then differs from the original one.</p>
+<p lang="fr"><strong>Paramétrage.</strong> Le biais est corrigé de façon additive, le poids n'est pas touché : \(b'=b+\delta b\), \(\Delta(x)=\delta b\) (diffusé sur la sortie). <strong>Nombre.</strong> \(o\). <strong>Initialisation.</strong> \(\delta b=0\), la couche garde \(W_0\) et \(b\) : identité exacte (écart mesuré 0). <strong>Fusion.</strong> <code>merge_bias</code> renvoie \(b+\delta b\) et le poids est inchangé (<code>delta_weight</code> est nul) ; une couche sans biais en reçoit un à la fusion, son treedef diffère alors de l'original.</p>
+<div class="warn"><span lang="en"><strong>Gauge.</strong> None. The map \(\delta b\mapsto b'\) is the identity: the Gram matrix of a residual that depends on the layer through its bias is the identity. The kernel of \(\partial\Delta W/\partial\theta\) is the whole space (the weight does not move), which is why the test measures the kernel of \(\partial b'/\partial\theta\) (0).</span><span lang="fr"><strong>Jauge.</strong> Aucune. L'application \(\delta b\mapsto b'\) est l'identité : le Gram d'un résidu qui dépend de la couche par son biais est l'identité. Le noyau de \(\partial\Delta W/\partial\theta\) est l'espace entier (le poids ne bouge pas), c'est pourquoi le test mesure le noyau de \(\partial b'/\partial\theta\) (0).</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>BiasAdapter</code></td><td><a href="../bias.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/bias.py:12</code></a></td></tr><tr><td><span lang="en">merge of the bias</span><span lang="fr">fusion du biais</span></td><td><code>BiasAdapter.merge_bias</code></td><td><a href="../bias.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/bias.py:58</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="scanned">
+<div class="path">networks/scanned_mlp.py · fine_tuning/api.py</div>
+<h1 lang="en">9. ScannedMLP: stacked adapters</h1>
+<h1 lang="fr">9. ScannedMLP : adaptateurs empilés</h1>
+<p lang="en">The \(L\) interior layers of a <code>ScannedMLP</code> are stored as <code>scan_weight</code> \((L,o,i)\) and <code>scan_bias</code> \((L,o)\) and applied by <code>lax.scan</code> with <code>carry @ weight.T + bias</code>: the same \((\text{out},\text{in})\) convention as <code>Linear</code>. Like <code>Linear</code>, the class has an optional attribute <code>adapter = None</code> (not a declared field: a plain network keeps its treedef, \(n_\theta\) and checkpoints). <code>fine_tune</code> builds the stacked adapter with <code>vmap</code> of <code>init</code> over the layers, with one key per layer: every leaf of the adapter gets a leading axis \(L\), and the stack is passed to the scan as one more <code>xs</code> (a <code>None</code> adds nothing to the scan). In the body, <code>adapter(carry, weight)</code> is the same code as in <code>Linear</code>.</p>
+<p lang="fr">Les \(L\) couches intérieures d'un <code>ScannedMLP</code> sont rangées dans <code>scan_weight</code> \((L,o,i)\) et <code>scan_bias</code> \((L,o)\) et appliquées par <code>lax.scan</code> avec <code>carry @ weight.T + bias</code> : la même convention \((\text{out},\text{in})\) que <code>Linear</code>. Comme <code>Linear</code>, la classe a un attribut optionnel <code>adapter = None</code> (pas un champ déclaré : un réseau ordinaire garde son treedef, son \(n_\theta\) et ses checkpoints). <code>fine_tune</code> construit l'adaptateur empilé par <code>vmap</code> de <code>init</code> sur les couches, avec une clé par couche : chaque feuille de l'adaptateur reçoit un axe de tête \(L\), et la pile est passée au scan comme un <code>xs</code> de plus (un <code>None</code> n'ajoute rien au scan). Dans le corps, <code>adapter(carry, weight)</code> est le même code que dans <code>Linear</code>.</p>
+<p lang="en">The count is \(L\) times the count of one layer, the Gram matrix is block diagonal over the layers when the residual depends on them through the \(\Delta W_\ell\) (the gauge is the sum of the per-layer gauges), the merge is the <code>vmap</code> of <code>merge</code> and <code>merge_bias</code> over the stack. The stacked part is addressed as <code>targets="scan"</code> (path <code>scan</code> below the network). For \(L=0\) (a single hidden layer) there is no stacked layer: no adapter is created there, the first and last <code>Linear</code> are adapted as usual, and <code>targets="scan"</code> alone raises an error.</p>
+<p lang="fr">Le nombre est \(L\) fois celui d'une couche, le Gram est diagonal par blocs sur les couches quand le résidu en dépend par les \(\Delta W_\ell\) (la jauge est la somme des jauges par couche), la fusion est le <code>vmap</code> de <code>merge</code> et de <code>merge_bias</code> sur la pile. La partie empilée s'adresse par <code>targets="scan"</code> (chemin <code>scan</code> sous le réseau). Pour \(L=0\) (une seule couche cachée), il n'y a pas de couche empilée : aucun adaptateur n'y est créé, la première et la dernière <code>Linear</code> sont adaptées comme d'habitude, et <code>targets="scan"</code> seul lève une erreur.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the hook in the scan body</span><span lang="fr">le crochet dans le corps du scan</span></td><td><code>ScannedMLP.__call__</code></td><td><a href="../../networks/scanned_mlp.py"><code>scimba_jax/nonlinear_approximation/networks/scanned_mlp.py:113</code></a></td></tr><tr><td><span lang="en">stacked adapter and merge</span><span lang="fr">adaptateur empilé et fusion</span></td><td><code>fine_tune / merge_adapters</code></td><td><a href="../api.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/api.py:285, 403</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="tests">
+<div class="path">tests/test_jax/nonlinear_approximation/fine_tuning/</div>
+<h1 lang="en">10. What the tests check</h1>
+<h1 lang="fr">10. Ce que vérifient les tests</h1>
+<p lang="en">For every family, on an MLP and on a <code>ScannedMLP</code>: identity at initialisation (float64: at most \(5.6\cdot10^{-17}\) measured, asserted below \(10^{-13}\)); merge equal to the adapted forward pass after a random move of the parameters (at most \(1.1\cdot10^{-16}\), asserted below \(10^{-12}\)); the formula of the count; the dimension of the gauge; a single trace for new values under <code>jit</code>; <code>vmap</code> over a stack of adapted models; finite gradients; and a save / load round trip through orbax (exact equality).</p>
+<p lang="fr">Pour chaque famille, sur un MLP et sur un <code>ScannedMLP</code> : identité à l'initialisation (float64 : au plus \(5{,}6\cdot10^{-17}\) mesuré, exigé sous \(10^{-13}\)) ; fusion égale à la passe directe adaptée après un déplacement aléatoire des paramètres (au plus \(1{,}1\cdot10^{-16}\), exigé sous \(10^{-12}\)) ; la formule du nombre ; la dimension de la jauge ; une seule trace pour de nouvelles valeurs sous <code>jit</code> ; <code>vmap</code> sur une pile de modèles adaptés ; des gradients finis ; et un aller-retour de sauvegarde par orbax (égalité exacte).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">per-family tests</span><span lang="fr">tests par famille</span></td><td><code>test_layer_n_params_and_gauge</code></td><td><a href="../../../../../tests/test_jax/nonlinear_approximation/fine_tuning/test_adapter_families.py"><code>tests/test_jax/nonlinear_approximation/fine_tuning/test_adapter_families.py:96</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources at the time of writing; the function names are the stable reference (refresh with <code>python docs/scripts/update_doc_math_refs.py</code>). References: Liu et al., DoRA (2024); Yeh et al., LyCORIS / LoKr (2023); Bini et al., SVF / Sun et al., Transformer-Squared (2025); Kopiczko et al., VeRA (2024); Qiu et al., OFT (2023); Liu et al., IA3 (2022); Ben Zaken et al., BitFit (2022).</span><span lang="fr">Les numéros de ligne des tableaux renvoient aux sources à la date d'écriture ; les noms de fonctions sont la référence stable (rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>). Références : Liu et al., DoRA (2024) ; Yeh et al., LyCORIS / LoKr (2023) ; Sun et al., Transformer-Squared / SVF (2025) ; Kopiczko et al., VeRA (2024) ; Qiu et al., OFT (2023) ; Liu et al., IA3 (2022) ; Ben Zaken et al., BitFit (2022).</span>
+</footer>
+</div>
+</html>

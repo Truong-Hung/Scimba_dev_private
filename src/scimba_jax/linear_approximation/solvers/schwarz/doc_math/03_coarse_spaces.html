@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Espaces grossiers">
+<title>Coarse spaces</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · schwarz · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · schwarz · documentation mathématique</span></div>
+<h1 lang="en" class="site">Two-level Schwarz: coarse corrections and coarse spaces</h1>
+<h1 lang="fr" class="site">Schwarz à deux niveaux : corrections grossières et espaces grossiers</h1>
+<p lang="en">The one-level count grows with the number of subdomains and with the contrast of the coefficients; a coarse space removes it. This page gives the additive and hybrid two-level operators and their transposes, how \(\bZ\) is stored and \(\bE=\bZ^T\bA\bZ\) is formed, and the five coarse spaces of <code>coarse.py</code>: geometric, Nicolaides, GDSW and RGDSW, GenEO and H\(_k\)-GenEO, with the measured comparisons of the NOTES.</p>
+<p lang="fr">Le nombre d'itérations à un niveau croît avec le nombre de sous-domaines et avec le contraste des coefficients ; un espace grossier le supprime. Cette page donne les opérateurs à deux niveaux additif et hybride et leurs transposées, la façon dont \(\bZ\) est stocké et \(\bE=\bZ^T\bA\bZ\) est formé, et les cinq espaces grossiers de <code>coarse.py</code> : géométrique, Nicolaides, GDSW et RGDSW, GenEO et H\(_k\)-GenEO, avec les comparaisons mesurées des NOTES.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="../../doc_math/index.html"><span lang="en">← Solvers</span><span lang="fr">← Solveurs</span></a>
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_schwarz_methods.html"><span lang="en">1 · Patches and combinations</span><span lang="fr">1 · Patchs et combinaisons</span></a>
+<a class="tab" href="02_transmission.html"><span lang="en">2 · Transmission, ORAS</span><span lang="fr">2 · Transmission, ORAS</span></a>
+<a class="tab on" href="03_coarse_spaces.html" aria-current="page"><span lang="en">3 · Coarse spaces</span><span lang="fr">3 · Espaces grossiers</span></a>
+<a class="tab" href="04_modes_and_batches.html"><span lang="en">4 · Mode blocks, batches</span><span lang="fr">4 · Blocs de modes, lots</span></a>
+<a class="tab" href="05_singular_point_stars.html"><span lang="en">5 · Singular-point stars</span><span lang="fr">5 · Étoiles des points singuliers</span></a>
+<a class="tab" href="06_thin_cell_strips.html"><span lang="en">6 · Strips of thin cells</span><span lang="fr">6 · Bandes de mailles minces</span></a>
+<a class="tab" href="07_frequency_blocks.html"><span lang="en">7 · Frequency blocks</span><span lang="fr">7 · Blocs de fréquences</span></a>
+</nav>
+<section id="two-level">
+<div class="path">schwarz/schwarz.py · schwarz/coarse.py</div>
+<h1 lang="en">1. The two-level operators</h1>
+<h1 lang="fr">1. Les opérateurs à deux niveaux</h1>
+<p lang="en">A coarse space is a basis \(\bZ\in\RR^{N\times n_0}\). With the Galerkin coarse matrix and the coarse correction</p>
+<p lang="fr">Un espace grossier est une base \(\bZ\in\RR^{N\times n_0}\). Avec la matrice grossière de Galerkin et la correction grossière</p>
+<div class="math">\[ \bE=\bZ^T\bA\bZ,\qquad \bQ=\bZ\,\bE^{-1}\bZ^T , \]</div>
+<p lang="en">and \(\bM_1^{-1}\) the one-level operator of <a href="01_schwarz_methods.html">page 1</a>, <code>coarse_mode</code> selects</p>
+<p lang="fr">et \(\bM_1^{-1}\) l'opérateur à un niveau de la <a href="01_schwarz_methods.html">page 1</a>, <code>coarse_mode</code> sélectionne</p>
+<div class="math" lang="en">\[ \text{additive: } \bM^{-1}=\bQ+\bM_1^{-1},\qquad \text{hybrid (default): } \bM^{-1}=\bQ+(\bI-\bQ\bA)\,\bM_1^{-1}\,(\bI-\bA\bQ). \]</div>
+<div class="math" lang="fr">\[ \text{additif : } \bM^{-1}=\bQ+\bM_1^{-1},\qquad \text{hybride (par défaut) : } \bM^{-1}=\bQ+(\bI-\bQ\bA)\,\bM_1^{-1}\,(\bI-\bA\bQ). \]</div>
+<p lang="en">The hybrid one is applied as \(\bq=\bQ\br\), \(\bt=\bM_1^{-1}(\br-\bA\bq)\), \(\bM^{-1}\br=\bq+\bt-\bQ\bA\bt\): two products with \(\bA\) and two coarse solves. The transposes (the adjoint route) are</p>
+<p lang="fr">L'opérateur hybride est appliqué ainsi : \(\bq=\bQ\br\), \(\bt=\bM_1^{-1}(\br-\bA\bq)\), \(\bM^{-1}\br=\bq+\bt-\bQ\bA\bt\) : deux produits avec \(\bA\) et deux résolutions grossières. Les transposées (la voie adjointe) sont</p>
+<div class="math">\[ \bQ^T+\bM_1^{-T},\qquad \bQ^T+(\bI-\bQ^T\bA^T)\,\bM_1^{-T}\,(\bI-\bA^T\bQ^T), \]</div>
+<p lang="en">with \(\bQ^T=\bZ\bE^{-T}\bZ^T\). The NOTES record that the hybrid transpose first had its two projections swapped, 50 times off \(\langle\bM\bx,\by\rangle=\langle\bx,\bM^T\by\rangle\) even on symmetric problems (\(\bQ\bA\neq\bA\bQ\)); it is now tested. The coarse space is read by <code>build</code> (the preconditioner) only: as a multigrid smoother the coarse levels are the multigrid's, and <code>solve</code> stays one-level.</p>
+<p lang="fr">avec \(\bQ^T=\bZ\bE^{-T}\bZ^T\). Les NOTES rapportent que la transposée hybride avait d'abord ses deux projections échangées, avec un écart d'un facteur 50 sur \(\langle\bM\bx,\by\rangle=\langle\bx,\bM^T\by\rangle\) même sur des problèmes symétriques (\(\bQ\bA\neq\bA\bQ\)) ; elle est maintenant testée. L'espace grossier n'est lu que par <code>build</code> (le préconditionneur) : comme lisseur multigrille, les niveaux grossiers sont ceux du multigrille, et <code>solve</code> reste à un niveau.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">additive and hybrid compositions</span><span lang="fr">compositions additive et hybride</span></td><td><code>Schwarz._two_level</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:2141</code></a></td></tr><tr><td><span lang="en">the coarse state</span><span lang="fr">l'état grossier</span></td><td><code>CoarseState</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:27</code></a></td></tr><tr><td><span lang="en">Q r and its transpose</span><span lang="fr">Q r et sa transposée</span></td><td><code>CoarseState.apply</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:108</code></a></td></tr><tr><td><span lang="en">Z c and Z^T r</span><span lang="fr">Z c et Z^T r</span></td><td><code>CoarseState.prolong / CoarseState.restrict</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:70, 89</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="storage">
+<div class="path">schwarz/coarse.py</div>
+<h1 lang="en">2. Storing Z and forming E</h1>
+<h1 lang="fr">2. Stockage de Z et formation de E</h1>
+<p lang="en">A <code>CoarseState</code> is a pytree holding the LU of \(\bE\) and \(\bZ\) in one of three forms: a transfer (\(\bZ=\bP\), the geometric space), a dense matrix, or patch blocks</p>
+<p lang="fr">Un <code>CoarseState</code> est un pytree contenant la LU de \(\bE\) et \(\bZ\) sous l'une de trois formes : un transfert (\(\bZ=\bP\), l'espace géométrique), une matrice dense, ou des blocs de patchs</p>
+<div class="math">\[ \bZ=\sum_b\bR_b^T\,\bZ_b\,\bC_b, \]</div>
+<p lang="en">\(\bZ_b\) a dense \((w,k)\) block on the DOFs <code>idx[b]</code> and the coarse columns <code>cols[b]</code> (both padded with a scratch slot): one gather, one batched product and one scatter each way. A row shared by several blocks is the sum of their entries (GDSW weights an interface row by \(1/\mathrm{count}\) in each closure holding it).</p>
+<p lang="fr">\(\bZ_b\) un bloc dense \((w,k)\) sur les DOFs <code>idx[b]</code> et les colonnes grossières <code>cols[b]</code> (tous deux complétés par un emplacement de travail) : un rassemblement, un produit par lot et une dispersion dans chaque sens. Une ligne partagée par plusieurs blocs est la somme de leurs entrées (GDSW pondère une ligne d'interface par \(1/\mathrm{count}\) dans chaque fermeture qui la contient).</p>
+<p lang="en">\(\bE\) is formed, cheapest first:</p>
+<p lang="fr">\(\bE\) est formé, du moins cher au plus cher :</p>
+<ul>
+<li lang="en">with concrete blocks and the operator's COO triplets: the sparse product \(\bZ^T(\bA\bZ)\) in scipy (<code>_block_galerkin</code>);</li>
+<li lang="fr">avec des blocs concrets et les triplets COO de l'opérateur : le produit creux \(\bZ^T(\bA\bZ)\) dans scipy (<code>_block_galerkin</code>) ;</li>
+<li lang="en">otherwise by coloured probes: the patterns of \(\bZ\) and \(\bA\) give the pattern of \(\bE\), a distance-2 colouring of its columns (no row of \(\bE\) meets two columns of a colour) lets \(\bZ^T\bA\bZ\bo_c\) hold every column of colour \(c\) (NOTES: 68 probes for 161 GDSW columns on 8x8);</li>
+<li lang="fr">sinon par sondes colorées : les motifs de \(\bZ\) et \(\bA\) donnent le motif de \(\bE\), une coloration à distance 2 de ses colonnes (aucune ligne de \(\bE\) ne rencontre deux colonnes d'une même couleur) permet à \(\bZ^T\bA\bZ\bo_c\) de contenir chaque colonne de couleur \(c\) (NOTES : 68 sondes pour 161 colonnes GDSW sur 8x8) ;</li>
+<li lang="en">for the geometric space, column by column, \(\bE\be_j=\bZ^T\bA\bZ\be_j\), in chunks of <code>GALERKIN_CHUNK</code> \(=256\) unit vectors (a <code>lax.map</code>), then the LU of the transposed stack.</li>
+<li lang="fr">pour l'espace géométrique, colonne par colonne, \(\bE\be_j=\bZ^T\bA\bZ\be_j\), par paquets de <code>GALERKIN_CHUNK</code> \(=256\) vecteurs unitaires (un <code>lax.map</code>), puis la LU de la pile transposée.</li>
+</ul>
+<p lang="en">A column of \(\bZ\) that is zero (GenEO above its threshold) gives a zero row and column of \(\bE\); a 1 is put on its diagonal, so the column is inert.</p>
+<p lang="fr">Une colonne de \(\bZ\) nulle (GenEO au-dessus de son seuil) donne une ligne et une colonne nulles de \(\bE\) ; un 1 est mis sur sa diagonale, de sorte que la colonne est inerte.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Z by patch blocks and the factored E</span><span lang="fr">Z par blocs de patchs et E factorisé</span></td><td><code>_block_state</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:597</code></a></td></tr><tr><td><span lang="en">sparse Galerkin product</span><span lang="fr">produit de Galerkin creux</span></td><td><code>_block_galerkin</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:509</code></a></td></tr><tr><td><span lang="en">coloured probes of E</span><span lang="fr">sondes colorées de E</span></td><td><code>_coarse_probes</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:532</code></a></td></tr><tr><td><span lang="en">columns of E, chunked</span><span lang="fr">colonnes de E, par paquets</span></td><td><code>_galerkin_columns_eager / _galerkin_columns</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:128, 141</code></a></td></tr><tr><td><span lang="en">chunk size</span><span lang="fr">taille de paquet</span></td><td><code>GALERKIN_CHUNK</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:125</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="geometric">
+<div class="path">schwarz/coarse.py</div>
+<h1 lang="en">3. Geometric coarse space</h1>
+<h1 lang="fr">3. Espace grossier géométrique</h1>
+<p lang="en"><code>GeometricCoarse(coarse)</code> takes \(\bZ=\bP\), the multigrid transfer from a coarser space of the same family (<code>transfer_between_spaces</code>: nested Cartesian, nested tables, splines, vector elements with their orientation signs, Hermite-Bezier; <code>transfer_between</code> for a coarse conforming container). \(\bE=\bP^T\bA\bP\) includes the Dirichlet rows. Small by design (one or two coarse cells per subdomain). For Helmholtz and Maxwell the coarse level must resolve the wave: on the disk scattering at \(k_0=10\pi\) (NOTES), a coarse space on the coarsest level (\(k_0h\) up to 12) gives 63 iterations against 51 for one level, the middle level 29.</p>
+<p lang="fr"><code>GeometricCoarse(coarse)</code> prend \(\bZ=\bP\), le transfert multigrille depuis un espace plus grossier de la même famille (<code>transfer_between_spaces</code> : cartésien emboîté, tables emboîtées, splines, éléments vectoriels avec leurs signes d'orientation, Hermite-Bézier ; <code>transfer_between</code> pour un conteneur conforme grossier). \(\bE=\bP^T\bA\bP\) inclut les lignes de Dirichlet. Petit par construction (une ou deux cellules grossières par sous-domaine). Pour Helmholtz et Maxwell, le niveau grossier doit résoudre l'onde : sur la diffraction par le disque à \(k_0=10\pi\) (NOTES), un espace grossier sur le niveau le plus grossier (\(k_0h\) jusqu'à 12) donne 63 itérations contre 51 à un niveau, le niveau intermédiaire 29.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">geometric space</span><span lang="fr">espace géométrique</span></td><td><code>GeometricCoarse.setup</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:190</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="nicolaides">
+<div class="path">schwarz/coarse.py</div>
+<h1 lang="en">4. Nicolaides</h1>
+<h1 lang="fr">4. Nicolaides</h1>
+<p lang="en">One coarse vector per subdomain and component, the partition of unity applied to the constant:</p>
+<p lang="fr">Un vecteur grossier par sous-domaine et par composante, la partition de l'unité appliquée à la constante :</p>
+<div class="math">\[ \bZ_{:,i} = \bD_i\,\bR_i^T\,\bc_{\mathrm{const}},\qquad (\bD_i)_{jj}=1/m_j , \]</div>
+<p lang="en">\(m_j\) the multiplicity of DOF \(j\) in the rule's patches, the constrained DOFs set to zero, \(\bc_{\mathrm{const}}\) the coefficients of the constant field (<code>constant_mode</code>: 1 on a nodal space; on Hermite-Bezier, 1 on the value DOFs and 0 on the derivatives). The columns sum to one on the free DOFs. Neither the operator nor the coefficients enter \(\bZ\).</p>
+<p lang="fr">\(m_j\) la multiplicité du DOF \(j\) dans les patchs de la règle, les DOFs contraints mis à zéro, \(\bc_{\mathrm{const}}\) les coefficients du champ constant (<code>constant_mode</code> : 1 sur un espace nodal ; sur Hermite-Bézier, 1 sur les DOFs de valeur et 0 sur les dérivées). Les colonnes ont pour somme un sur les DOFs libres. Ni l'opérateur ni les coefficients n'entrent dans \(\bZ\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Nicolaides</span><span lang="fr">Nicolaides</span></td><td><code>NicolaidesCoarse.setup</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:664</code></a></td></tr><tr><td><span lang="en">coefficients of the constant</span><span lang="fr">coefficients de la constante</span></td><td><code>constant_mode</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:448</code></a></td></tr><tr><td><span lang="en">component of each DOF</span><span lang="fr">composante de chaque DOF</span></td><td><code>dof_components</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:409</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="gdsw">
+<div class="path">schwarz/coarse.py</div>
+<h1 lang="en">5. GDSW and RGDSW</h1>
+<h1 lang="fr">5. GDSW et RGDSW</h1>
+<p lang="en">The generalized Dryja-Smith-Widlund space (Dohrmann, Klawonn and Widlund 2008) on the non-overlapping split of the rule (its seeds; the overlap does not enter). The interface \(\Gamma\) is the set of free DOFs held by the cells of two seeds or more. It is cut into <em>classes</em>: the DOFs held by the same set of seeds, split into parts connected through the cells (vertices and edges in 2D, faces too in 3D). Per class \(\mathcal G\) and component, the interface function is the indicator \(\bZ_\Gamma\) (1 on \(\mathcal G\), 0 on the rest of \(\Gamma\)), extended into each seed's interior discrete-harmonically:</p>
+<p lang="fr">L'espace de Dryja-Smith-Widlund généralisé (Dohrmann, Klawonn et Widlund 2008) sur le découpage sans recouvrement de la règle (ses germes ; le recouvrement n'intervient pas). L'interface \(\Gamma\) est l'ensemble des DOFs libres contenus dans les cellules d'au moins deux germes. Elle est découpée en <em>classes</em> : les DOFs contenus dans le même ensemble de germes, séparés en parties connexes à travers les cellules (sommets et arêtes en 2D, faces aussi en 3D). Par classe \(\mathcal G\) et par composante, la fonction d'interface est l'indicatrice \(\bZ_\Gamma\) (1 sur \(\mathcal G\), 0 sur le reste de \(\Gamma\)), prolongée à l'intérieur de chaque germe de façon harmonique discrète :</p>
+<div class="math">\[ \bZ_I = -\bA_{II}^{-1}\bA_{I\Gamma}\bZ_\Gamma , \]</div>
+<p lang="en">\(\bA_{II}\) block diagonal over the interiors. Per seed the closure block is extracted (from triplets or probed), its rows outside the interior replaced by identity rows, so that one batched solve of \(\begin{bmatrix}\bA_{II}&\bA_{I\Gamma}\\0&\bI\end{bmatrix}\bX=\begin{bmatrix}0\\\bZ_\Gamma\end{bmatrix}\) gives the extension and keeps \(\bZ_\Gamma\). Exact for an element-assembled continuous space; a DG space has no shared DOF and is refused.</p>
+<p lang="fr">\(\bA_{II}\) bloc diagonal sur les intérieurs. Par germe, le bloc de fermeture est extrait (depuis des triplets ou par sondage), ses lignes hors de l'intérieur remplacées par des lignes d'identité, de sorte qu'une seule résolution par lot de \(\begin{bmatrix}\bA_{II}&\bA_{I\Gamma}\\0&\bI\end{bmatrix}\bX=\begin{bmatrix}0\\\bZ_\Gamma\end{bmatrix}\) donne le prolongement et conserve \(\bZ_\Gamma\). Exact pour un espace continu assemblé par éléments ; un espace DG n'a pas de DOF partagé et est refusé.</p>
+<h3 lang="en" id="gdsw-banded">The extensions as banded solves</h3>
+<h3 lang="fr">Les prolongements par résolutions en bande</h3>
+<p lang="en">With the operator's triplets (the usual case, frozen or built inside the solve) no dense closure block is formed. The entries of each seed's closure are listed once on the host (<code>coo_lookup</code>), and the symmetric system \(\begin{bmatrix}\bA_{II}&0\\0&\bI\end{bmatrix}\bX=\begin{bmatrix}-\bA_{I\Gamma}\bZ_\Gamma\\\bZ_\Gamma\end{bmatrix}\) (the coupling moved to the right-hand side by one scatter) is ordered by reverse Cuthill-McKee per seed. With \(m\) the largest half-bandwidth over the seeds and \(n_b=\lceil w/m\rceil\), each seed is a block tridiagonal of \(n_b\) blocks of size \(m\), equilibrated by its diagonal, factored by one <code>scan</code> over the blocks (\(\bS_k=\bD_k-\bL_k\bS_{k-1}^{-1}\bC_{k-1}\)) and solved for its \(k\) columns (<code>local.banded_entry_solve</code>). Storage per seed \(3n_bm^2\) against \(w^2\), with three dense copies before (blocks, system, solve). The seeds go by batches (<code>lax.map</code>) holding about <code>BANDED_ENTRY_BYTES</code> (256 MB), so the set-up does not grow with their number. The same code runs concrete (one compiled call) and traced (a preconditioner built inside the solve, where the dense path ran as one XLA program holding every block). The structure (orders, destinations of the entries) is computed once per operator pattern and kept with the topology. Without triplets (a matrix-free operator) the closure blocks are still probed and dense.</p>
+<p lang="fr">Avec les triplets de l'opérateur (le cas courant, gelé ou construit dans la résolution), aucun bloc de fermeture dense n'est formé. Les entrées de la fermeture de chaque germe sont listées une fois sur l'hôte (<code>coo_lookup</code>), et le système symétrique \(\begin{bmatrix}\bA_{II}&0\\0&\bI\end{bmatrix}\bX=\begin{bmatrix}-\bA_{I\Gamma}\bZ_\Gamma\\\bZ_\Gamma\end{bmatrix}\) (le couplage passé au second membre par une dispersion) est ordonné par Cuthill-McKee inverse dans chaque germe. Avec \(m\) la plus grande demi-largeur de bande sur les germes et \(n_b=\lceil w/m\rceil\), chaque germe est un tridiagonal par blocs de \(n_b\) blocs de taille \(m\), équilibré par sa diagonale, factorisé par un seul <code>scan</code> sur les blocs (\(\bS_k=\bD_k-\bL_k\bS_{k-1}^{-1}\bC_{k-1}\)) et résolu pour ses \(k\) colonnes (<code>local.banded_entry_solve</code>). Stockage par germe \(3n_bm^2\) contre \(w^2\), avec trois copies denses avant (blocs, système, résolution). Les germes passent par lots (<code>lax.map</code>) d'environ <code>BANDED_ENTRY_BYTES</code> (256 Mo), de sorte que la mise en place ne croît pas avec leur nombre. Le même code tourne en concret (un appel compilé) et sous trace (préconditionneur construit dans la résolution, où la voie dense tournait comme un seul programme XLA tenant tous les blocs). La structure (ordres, destinations des entrées) est calculée une fois par motif d'opérateur et gardée avec la topologie. Sans triplets (opérateur sans matrice), les blocs de fermeture restent sondés et denses.</p>
+<p lang="en">The Galerkin product \(\bE=\bZ^T\bA\bZ\) inside a trace is read off coloured probes (section 2); they now go through the operator by batches of about <code>PROBE_BYTES</code> (128 MB of fine vectors) instead of all at once. Measured (ITER Q2 C0, refine 3, 118k DOFs, 64 seeds of up to \(w=2049\) slots, \(m=192\), \(n_b=11\), 245 coarse columns, 115 probes): XLA temporary memory of the coarse set-up built inside the solve 1967 MB \(\to\) 196 MB (extensions 1758 \(\to\) 157 MB); the whole two-level preconditioner 5077 \(\to\) 3295 MB. Campaign (CG to \(10^{-10}\), with the symmetric sweep of <a href="01_schwarz_methods.html#symmetric-sweep">page 1</a>, peak footprint): GDSW 64 at refine 3 converges in 33 iterations at 4.3 GB (killed at 7.7 GB before), RGDSW 64 in 36 at 4.3 GB; at refine 2, GDSW 16 / 64 / 256: 43 / 30 / 24 iterations, 2.5 / 2.3 / 2.0 GB (16 parts: 4.4 GB before).</p>
+<p lang="fr">Le produit de Galerkin \(\bE=\bZ^T\bA\bZ\) sous trace est lu sur des sondes colorées (section 2) ; elles traversent maintenant l'opérateur par lots d'environ <code>PROBE_BYTES</code> (128 Mo de vecteurs fins) au lieu de toutes à la fois. Mesuré (ITER Q2 C0, raffinement 3, 118k DOFs, 64 germes d'au plus \(w=2049\) emplacements, \(m=192\), \(n_b=11\), 245 colonnes grossières, 115 sondes) : mémoire temporaire XLA de la mise en place grossière construite dans la résolution 1967 Mo \(\to\) 196 Mo (prolongements 1758 \(\to\) 157 Mo) ; le préconditionneur à deux niveaux complet 5077 \(\to\) 3295 Mo. Campagne (CG à \(10^{-10}\), avec le balayage symétrique de la <a href="01_schwarz_methods.html#symmetric-sweep">page 1</a>, empreinte maximale) : GDSW 64 au raffinement 3 converge en 33 itérations à 4,3 Go (tué à 7,7 Go avant), RGDSW 64 en 36 à 4,3 Go ; au raffinement 2, GDSW 16 / 64 / 256 : 43 / 30 / 24 itérations, 2,5 / 2,3 / 2,0 Go (16 parties : 4,4 Go avant).</p>
+<p lang="en"><code>reduced=True</code> is RGDSW (Dohrmann and Widlund, option 1): the coarse nodes are the classes whose seed set no adjacent class (sharing a cell) strictly contains, taken by decreasing set size; any other class takes \(1/n\) of each of its \(n\) adjacent nodes of larger sets, or becomes a node if it has none. On boxes: the cross points, \(1/2\) on an edge between two of them. In 3D only the vertices remain.</p>
+<p lang="fr"><code>reduced=True</code> donne RGDSW (Dohrmann et Widlund, option 1) : les nœuds grossiers sont les classes dont l'ensemble de germes n'est strictement contenu dans celui d'aucune classe adjacente (partageant une cellule), prises par taille décroissante d'ensemble ; toute autre classe prend \(1/n\) de chacun de ses \(n\) nœuds adjacents d'ensembles plus grands, ou devient un nœud si elle n'en a aucun. Sur des boîtes : les points de croisement, \(1/2\) sur une arête entre deux d'entre eux. En 3D, seuls les sommets restent.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">GDSW set-up</span><span lang="fr">mise en place de GDSW</span></td><td><code>GDSWCoarse.setup</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:946</code></a></td></tr><tr><td><span lang="en">classes and patterns (cached)</span><span lang="fr">classes et motifs (en cache)</span></td><td><code>_gdsw_topology</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:702</code></a></td></tr><tr><td><span lang="en">harmonic extensions from the triplets</span><span lang="fr">prolongements harmoniques depuis les triplets</span></td><td><code>_harmonic_extension</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:860</code></a></td></tr><tr><td><span lang="en">banded solves of entry-given systems</span><span lang="fr">résolutions en bande de systèmes donnés par entrées</span></td><td><code>banded_entry_plan / banded_entry_solve</code></td><td><a href="../local.py"><code>schwarz/local.py:1360, 1491</code></a></td></tr><tr><td><span lang="en">batched dense local solves (probed blocks)</span><span lang="fr">résolutions locales denses par lot (blocs sondés)</span></td><td><code>numpy_solve</code></td><td><a href="../local.py"><code>schwarz/local.py:756</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="geneo">
+<div class="path">schwarz/coarse.py</div>
+<h1 lang="en">6. GenEO and H\(_k\)-GenEO</h1>
+<h1 lang="fr">6. GenEO et H\(_k\)-GenEO</h1>
+<p lang="en"><strong>GenEO</strong> (Spillane, Dolean, Hauret, Nataf, Pechstein and Scheichl 2014). On each subdomain, with \(\bA_i^N\) its Neumann problem (<a href="02_transmission.html">page 2</a>), \(\bA_i\) the Dirichlet block and \(\bD_i\) the multiplicity partition, the generalised eigenproblem</p>
+<p lang="fr"><strong>GenEO</strong> (Spillane, Dolean, Hauret, Nataf, Pechstein et Scheichl 2014). Sur chaque sous-domaine, avec \(\bA_i^N\) son problème de Neumann (<a href="02_transmission.html">page 2</a>), \(\bA_i\) le bloc de Dirichlet et \(\bD_i\) la partition de multiplicité, le problème aux valeurs propres généralisé</p>
+<div class="math">\[ \bA_i^{N}\bv = \lambda\,\bD_i\bA_i\bD_i\,\bv \]</div>
+<p lang="en">is solved for its <code>nev</code> smallest pairs, and \(\bZ\) stacks \(\bR_i^T\bD_i\bv\). The small eigenvalues carry what the local solves cannot see: the constant of a floating subdomain, one mode per high-conductivity channel piece. With <code>tau</code>, the columns of \(\lambda\ge\tau\) are zeroed. Implementation:</p>
+<p lang="fr">est résolu pour ses <code>nev</code> plus petits couples, et \(\bZ\) empile les \(\bR_i^T\bD_i\bv\). Les petites valeurs propres portent ce que les résolutions locales ne voient pas : la constante d'un sous-domaine flottant, un mode par morceau de canal à forte conductivité. Avec <code>tau</code>, les colonnes de \(\lambda\ge\tau\) sont annulées. Mise en œuvre :</p>
+<ul>
+<li lang="en">the pencil is symmetrised and restricted to the kept slots (not padding, not constrained); elsewhere the left side gets \(10^{12}\) and the right side 1 on the diagonal, an eigenvalue never chosen (a chosen padding slot would give a zero column and a singular \(\bE\));</li>
+<li lang="fr">le faisceau est symétrisé et restreint aux emplacements conservés (ni remplissage, ni contraints) ; ailleurs le membre de gauche reçoit \(10^{12}\) et celui de droite 1 sur la diagonale, une valeur propre jamais choisie (un emplacement de remplissage choisi donnerait une colonne nulle et un \(\bE\) singulier) ;</li>
+<li lang="en">concrete pencils (<code>freeze</code>): scipy's <code>eigh(..., subset_by_index=[0, nev-1])</code>, in threads; traced ones: \(\bB=\bL\bL^T\) and <code>eigh</code>\((\bL^{-1}\bA\bL^{-T})\);</li>
+<li lang="fr">faisceaux concrets (<code>freeze</code>) : <code>eigh(..., subset_by_index=[0, nev-1])</code> de scipy, en threads ; faisceaux tracés : \(\bB=\bL\bL^T\) et <code>eigh</code>\((\bL^{-1}\bA\bL^{-T})\) ;</li>
+<li lang="en">\(\bZ\) by subdomain blocks, \(\bE\) by the sparse product.</li>
+<li lang="fr">\(\bZ\) par blocs de sous-domaines, \(\bE\) par le produit creux.</li>
+</ul>
+<p lang="en"><strong>H\(_k\)-GenEO</strong> (Dolean, Fry, Graham and Langer 2024), for indefinite problems:</p>
+<p lang="fr"><strong>H\(_k\)-GenEO</strong> (Dolean, Fry, Graham et Langer 2024), pour les problèmes indéfinis :</p>
+<div class="math">\[ \bB_i^{N}\bv=\lambda\,\bD_i\bP_i^{N}\bD_i\,\bv, \]</div>
+<p lang="en">\(\bB_i^N\) the Neumann problem of the indefinite form \(a-k^2m\) (<code>left</code>), \(\bP_i^N\) that of the positive one \(a+k^2m\) (<code>right</code>), both read from schemes without boundary terms, their symmetric parts only (a boundary impedance is skew in real form); the pencil is flipped when <code>right</code> is negative; <code>tau = 0</code> keeps the negative eigenvalues. In real form each pair comes twice, so <code>nev</code> counts both copies. Its <code>left</code> and <code>right</code> forms are fixed schemes: in a batch over media its \(\bZ\) does not follow the member (its \(\bE\) does).</p>
+<p lang="fr">\(\bB_i^N\) le problème de Neumann de la forme indéfinie \(a-k^2m\) (<code>left</code>), \(\bP_i^N\) celui de la forme positive \(a+k^2m\) (<code>right</code>), tous deux lus à partir de schémas sans termes de bord, leurs seules parties symétriques (une impédance de bord est antisymétrique sous forme réelle) ; le faisceau est retourné quand <code>right</code> est négatif ; <code>tau = 0</code> conserve les valeurs propres négatives. Sous forme réelle, chaque couple apparaît deux fois, donc <code>nev</code> compte les deux copies. Ses formes <code>left</code> et <code>right</code> sont des schémas fixes : dans un lot sur des milieux, son \(\bZ\) ne suit pas le membre (son \(\bE\) si).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">GenEO set-up</span><span lang="fr">mise en place de GenEO</span></td><td><code>GenEOCoarse.setup</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:312</code></a></td></tr><tr><td><span lang="en">pencils</span><span lang="fr">faisceaux</span></td><td><code>GenEOCoarse._pencils</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:264</code></a></td></tr><tr><td><span lang="en">masked symmetric pencil</span><span lang="fr">faisceau symétrique masqué</span></td><td><code>_masked_pencil</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:358</code></a></td></tr><tr><td><span lang="en">smallest pairs, numpy / traced</span><span lang="fr">plus petits couples, numpy / tracé</span></td><td><code>_smallest_pairs_numpy / _smallest_pairs_traced</code></td><td><a href="../coarse.py"><code>schwarz/coarse.py:368, 392</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="measured">
+<div class="path">schwarz/NOTES.md</div>
+<h1 lang="en">7. Measured comparisons</h1>
+<h1 lang="fr">7. Comparaisons mesurées</h1>
+<p lang="en">From the NOTES (CG to \(10^{-8}\), additive Schwarz with overlap 1, hybrid coarse correction). Q1 Poisson, rough source, 64\(^2\) cells on 4\(^2\) / 8\(^2\) / 16\(^2\) subdomains:</p>
+<p lang="fr">Depuis les NOTES (GC jusqu'à \(10^{-8}\), Schwarz additif avec recouvrement 1, correction grossière hybride). Poisson Q1, second membre rugueux, 64\(^2\) cellules sur 4\(^2\) / 8\(^2\) / 16\(^2\) sous-domaines :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">coarse space</span><span lang="fr">espace grossier</span></th><th>4\(^2\)</th><th>8\(^2\)</th><th>16\(^2\)</th></tr></thead>
+<tbody>
+<tr><td><span lang="en">none (one level)</span><span lang="fr">aucun (un niveau)</span></td><td>30</td><td>36</td><td>45</td></tr>
+<tr><td><span lang="en">geometric</span><span lang="fr">géométrique</span></td><td>19</td><td>15</td><td>13</td></tr>
+<tr><td><span lang="en">Nicolaides</span><span lang="fr">Nicolaides</span></td><td>27</td><td>22</td><td>15</td></tr>
+<tr><td><span lang="en">GDSW</span><span lang="fr">GDSW</span></td><td>20</td><td>16</td><td>14</td></tr>
+<tr><td><span lang="en">RGDSW</span><span lang="fr">RGDSW</span></td><td>23</td><td>19</td><td>15</td></tr>
+<tr><td><span lang="en">GenEO, nev = 4</span><span lang="fr">GenEO, nev = 4</span></td><td>16</td><td>13</td><td>11</td></tr>
+</tbody></table></div>
+<p lang="en">High contrast (32\(^2\) Q1, 4x4 subdomains, one-cell channels of conductivity contrast crossing the interfaces; contrast 1 / \(10^2\) / \(10^4\) / \(10^6\)): one level 22 / 36 / 43 / 48; geometric 16 / 25 / 28 / 28; Nicolaides 20 / 25 / 26 / 26; GDSW 16 / 16 / 16 / 17 (every edge is crossed by one channel at most); RGDSW 18 / 23 / 24 / 24; GenEO (nev = 12, \(\tau=0.5\)) 18 / 18 / 18 / 21. With two channels in every row of subdomains at \(10^6\): one level 94, geometric 107, Nicolaides 110, GDSW 57, RGDSW 95, GenEO 24.</p>
+<p lang="fr">Fort contraste (Q1 32\(^2\), sous-domaines 4x4, canaux d'une cellule de contraste de conductivité traversant les interfaces ; contraste 1 / \(10^2\) / \(10^4\) / \(10^6\)) : un niveau 22 / 36 / 43 / 48 ; géométrique 16 / 25 / 28 / 28 ; Nicolaides 20 / 25 / 26 / 26 ; GDSW 16 / 16 / 16 / 17 (chaque arête est traversée par au plus un canal) ; RGDSW 18 / 23 / 24 / 24 ; GenEO (nev = 12, \(\tau=0.5\)) 18 / 18 / 18 / 21. Avec deux canaux dans chaque rangée de sous-domaines à \(10^6\) : un niveau 94, géométrique 107, Nicolaides 110, GDSW 57, RGDSW 95, GenEO 24.</p>
+<div lang="en" class="warn">Where the spectral spaces fail (NOTES): GenEO on H(div) and H(curl) makes the additive Schwarz worse (RT 16\(^2\): 16 to 26 iterations), because the algebraic partition of unity breaks the divergence-free (curl-free) structure; GenEO does not apply to curl-curl \(-k^2\) (the right-hand side \(\bD\bA_i\bD\) is indefinite and the Cholesky fails); H\(_k\)-GenEO runs on Maxwell but does not help, its eigenvectors being gradients concentrated in the overlap. A wave-resolving geometric coarse space is the better lever measured for Helmholtz and Maxwell with ORAS.</div>
+<div lang="fr" class="warn">Là où les espaces spectraux échouent (NOTES) : GenEO sur H(div) et H(curl) dégrade le Schwarz additif (RT 16\(^2\) : de 16 à 26 itérations), parce que la partition de l'unité algébrique brise la structure à divergence nulle (rotationnel nul) ; GenEO ne s'applique pas à rot-rot \(-k^2\) (le second membre \(\bD\bA_i\bD\) est indéfini et la Cholesky échoue) ; H\(_k\)-GenEO fonctionne sur Maxwell mais n'aide pas, ses vecteurs propres étant des gradients concentrés dans le recouvrement. Un espace grossier géométrique résolvant l'onde est le meilleur levier mesuré pour Helmholtz et Maxwell avec ORAS.</div>
+</section>
+
+<section id="by-size">
+<div class="path">solvers/schwarz/patches.py (Subdomains.cells_per_part)</div>
+<h1 lang="en">Subdomains by size</h1>
+<h1 lang="fr">Sous-domaines par taille</h1>
+<p lang="en">The quality of a GDSW coarse space depends on the subdomain size \(H/h\), not on the subdomain count. <code>Subdomains(cells_per_part=k)</code> bisects an unstructured mesh into \(\max(2,\operatorname{round}(n_\text{cells}/k))\) groups. Measured (Q1, flux-aligned JET and ITER cell lists, line strips as the one-level part, CG to \(10^{-10}\)): at 3.3k cells, 200 / 50 / 25 cells per subdomain give 30 / 18 / 15 iterations; at 13k cells, 200 / 50 / 25 / 12.5 give 32 / 21 / 19 / 15. The default recipe for a space without coarser cells (Q1 on knot-span cells) takes \(k=25\): 15 to 16 iterations at refine 1, against 1364 for plain CG.</p>
+<p lang="fr">La qualité d'un espace grossier GDSW dépend de la taille des sous-domaines \(H/h\), pas de leur nombre. <code>Subdomains(cells_per_part=k)</code> coupe un maillage non structuré par bissection en \(\max(2,\operatorname{round}(n_\text{cells}/k))\) groupes. Mesuré (Q1, listes de cellules alignées de JET et ITER, bandes de lignes comme partie à un niveau, CG à \(10^{-10}\)) : à 3,3k cellules, 200 / 50 / 25 cellules par sous-domaine donnent 30 / 18 / 15 itérations ; à 13k cellules, 200 / 50 / 25 / 12,5 donnent 32 / 21 / 19 / 15. La recette par défaut pour un espace sans cellules plus grossières (Q1 sur des cellules d'intervalles de nœuds) prend \(k=25\) : 15 à 16 itérations à raffinement 1, contre 1364 pour un CG simple.</p>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources: <a href="../coarse.py">coarse.py</a>, <a href="../schwarz.py">schwarz.py</a>; design notes in <a href="../NOTES.md">schwarz/NOTES.md</a> (sections "Coarse space", "GenEO", "Algebraic coarse spaces: Nicolaides, GDSW", "GenEO on patch blocks; H_k-GenEO", "Maxwell: two levels"); tests <code>test_schwarz_coarse_spaces.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources : <a href="../coarse.py">coarse.py</a>, <a href="../schwarz.py">schwarz.py</a> ; notes de conception dans <a href="../NOTES.md">schwarz/NOTES.md</a> (sections "Coarse space", "GenEO", "Algebraic coarse spaces: Nicolaides, GDSW", "GenEO on patch blocks; H_k-GenEO", "Maxwell: two levels") ; tests <code>test_schwarz_coarse_spaces.py</code>.</span>
+</footer>
+</div>
+</html>

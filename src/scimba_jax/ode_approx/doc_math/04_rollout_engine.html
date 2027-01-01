@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Le moteur de déroulement">
+<title>The rollout engine</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · ode_approx · mathematical documentation</span><span lang="fr">scimba · jax · ode_approx · documentation mathématique</span></div>
+<h1 lang="en" class="site">The rollout engine</h1>
+<h1 lang="fr" class="site">Le moteur de déroulement</h1>
+<p lang="en">One function composes a step in time for every flow of the library: what it computes, its options (kept states, checkpointing, a runtime number of steps), the runtime time step of the flows, and what changed for the existing paths, measured.</p>
+<p lang="fr">Une seule fonction compose un pas en temps pour tous les flots de la bibliothèque : ce qu'elle calcule, ses options (états gardés, recalcul, nombre de pas à l'exécution), le pas de temps à l'exécution des flots, et ce qui a changé pour les chemins existants, mesuré.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_discrete_flows.html"><span lang="en">1 · Discrete flows</span><span lang="fr">1 · Flots discrets</span></a>
+<a class="tab" href="02_vector_fields_and_rollouts.html"><span lang="en">2 · Vector fields and rollouts</span><span lang="fr">2 · Champs de vecteurs et déroulements</span></a>
+<a class="tab" href="03_time_composition_benchmarks.html"><span lang="en">3 · Time composition and benchmarks</span><span lang="fr">3 · Composition en temps et benchmarks</span></a>
+<a class="tab on" href="04_rollout_engine.html" aria-current="page"><span lang="en">4 · Rollout engine</span><span lang="fr">4 · Moteur de déroulement</span></a>
+<a class="tab" href="05_neural_operator_flows.html"><span lang="en">5 · Neural operators in flows</span><span lang="fr">5 · Opérateurs neuronaux dans les flots</span></a>
+</nav>
+<section id="engine">
+<div class="path">scimba_jax/utils/rollout.py</div>
+<h1 lang="en">1. The composition</h1>
+<h1 lang="fr">1. La composition</h1>
+<p lang="en">A step \(\Phi\) maps a state, a time and parameters to the next state. The engine computes</p>
+<p lang="fr">Un pas \(\Phi\) envoie un état, un temps et des paramètres sur l'état suivant. Le moteur calcule</p>
+<div class="math">\[ u_{k+1} = \Phi(t_k, u_k, \mu), \qquad t_{k+1} = t_k + \Delta t, \qquad k = 0, \dots, n-1, \]</div>
+<p lang="en">with \(u\) and \(\mu\) any pytrees (a vector, a grid \((C, H, W)\), a pair \((q, p)\), a multistep window). When no initial time is given, \(t\) is not carried at all: the loop carry is the state alone, and the program of an autonomous step is the one of a hand-written <code>scan</code>. When \(t_0\) is given without \(\Delta t\), \(t\) stays at \(t_0\) (a conditioning input).</p>
+<p lang="fr">avec \(u\) et \(\mu\) des pytrees quelconques (un vecteur, une grille \((C, H, W)\), une paire \((q, p)\), une fenêtre multipas). Sans temps initial, \(t\) n'est pas porté du tout : la retenue de la boucle est l'état seul, et le programme d'un pas autonome est celui d'un <code>scan</code> écrit à la main. Avec \(t_0\) sans \(\Delta t\), \(t\) reste à \(t_0\) (une entrée de conditionnement).</p>
+<pre><code>rollout(step, state0, t0=None, dt=None, n=1, mu=None, *,
+        keep="last", remat=None, n_max=None, unroll=1, first=True)
+rollout_steps(...)            # same, traced into the caller (no jit of its own)
+scan_steps(body, carry0, n, *, xs=None, remat=None, unroll=1)   # the low layer</code></pre>
+<p lang="en"><code>step(t, state, mu) -&gt; state</code>, <code>t</code> being None without <code>t0</code>. <code>rollout</code> is compiled once at module level: <code>n</code>, <code>keep</code>, <code>remat</code>, <code>unroll</code>, <code>n_max</code> and <code>first</code> are static; <code>state0</code>, <code>t0</code>, <code>dt</code>, <code>mu</code> and the array leaves of a pytree step are traced, so a new value never recompiles. A plain-function step is a static key (its identity). <code>rollout_steps</code> is what the library calls from code that is already compiled (a flow space's rollout, a training loss): it adds no <code>jit</code> boundary, so the caller's program stays the same.</p>
+<p lang="fr"><code>step(t, state, mu) -&gt; state</code>, <code>t</code> valant None sans <code>t0</code>. <code>rollout</code> est compilé une fois au niveau du module : <code>n</code>, <code>keep</code>, <code>remat</code>, <code>unroll</code>, <code>n_max</code> et <code>first</code> sont statiques ; <code>state0</code>, <code>t0</code>, <code>dt</code>, <code>mu</code> et les feuilles tableaux d'un pas pytree sont tracés, donc une nouvelle valeur ne recompile jamais. Un pas fonction Python simple est une clé statique (son identité). <code>rollout_steps</code> est ce que la bibliothèque appelle depuis du code déjà compilé (le déroulé d'un espace de flot, une loss d'entraînement) : il n'ajoute pas de frontière <code>jit</code>, et le programme de l'appelant reste le même.</p>
+</section>
+
+<section id="keep">
+<h1 lang="en">2. What is kept</h1>
+<h1 lang="fr">2. Ce qui est gardé</h1>
+<ul>
+<li lang="en"><code>keep="last"</code>: \(u_n\) only. The loop has no stacked output; this is what <code>self_compose</code> now uses (it used to stack the \(n\) states and take the last one).</li>
+<li lang="fr"><code>keep="last"</code> : \(u_n\) seul. La boucle n'a pas de sortie empilée ; c'est ce qu'utilise maintenant <code>self_compose</code> (qui empilait les \(n\) états pour prendre le dernier).</li>
+<li lang="en"><code>keep="all"</code>: \((u_0, u_1, \dots, u_n)\) stacked on a new leading axis, \(u_0\) included unless <code>first=False</code> (the training trajectories of <code>self_compose_traj</code> are \(u_1, \dots, u_n\)).</li>
+<li lang="fr"><code>keep="all"</code> : \((u_0, u_1, \dots, u_n)\) empilés sur un nouvel axe de tête, \(u_0\) inclus sauf avec <code>first=False</code> (les trajectoires d'entraînement de <code>self_compose_traj</code> sont \(u_1, \dots, u_n\)).</li>
+<li lang="en"><code>keep=k</code>: \((u_0, u_k, u_{2k}, \dots, u_n)\), \(k\) dividing \(n\): an outer loop over \(n/k\) blocks, an inner loop of \(k\) steps without output, so the intermediate states are never stored.</li>
+<li lang="fr"><code>keep=k</code> : \((u_0, u_k, u_{2k}, \dots, u_n)\), \(k\) divisant \(n\) : une boucle externe sur \(n/k\) blocs, une boucle interne de \(k\) pas sans sortie, et les états intermédiaires ne sont jamais stockés.</li>
+</ul>
+<p lang="en">An <code>observe</code> function (of <code>rollout_steps</code>) chooses what of a state is kept: the multistep spaces keep the newest slot of their window.</p>
+<p lang="fr">Une fonction <code>observe</code> (de <code>rollout_steps</code>) choisit ce qui est gardé d'un état : les espaces multipas gardent la case la plus récente de leur fenêtre.</p>
+</section>
+
+<section id="remat">
+<h1 lang="en">3. Checkpointing</h1>
+<h1 lang="fr">3. Recalcul (checkpointing)</h1>
+<p lang="en">The reverse pass of an unrolled loss needs the intermediate values of every step. With \(A\) the memory of the activations of one step and \(S\) that of one state, the three modes store</p>
+<p lang="fr">La passe arrière d'une loss déroulée a besoin des valeurs intermédiaires de chaque pas. Avec \(A\) la mémoire des activations d'un pas et \(S\) celle d'un état, les trois modes stockent</p>
+<div class="math">\[ \texttt{None}: \; n A, \qquad \texttt{"step"}: \; n S + A, \qquad k: \; \tfrac{n}{k} S + k A , \]</div>
+<p lang="en">and recompute one forward pass (two for segments). <code>remat="step"</code> checkpoints each step; <code>remat=k</code> runs \(n/k\) checkpointed segments of \(k\) steps (a remainder \(n \bmod k\) runs after them, unsegmented); \(k \approx \sqrt{n A / S}\) balances the two terms. With <code>keep=k</code> the segments end at the kept states, hence <code>remat</code> must then be <code>"step"</code> or equal to <code>keep</code>. <code>remat=None</code> adds no primitive to the program. On torch <code>scimba.checkpoint</code> returns the function unchanged (same values, no memory saving).</p>
+<p lang="fr">et recalculent une passe avant (deux pour les segments). <code>remat="step"</code> recalcule chaque pas ; <code>remat=k</code> enchaîne \(n/k\) segments recalculés de \(k\) pas (un reste \(n \bmod k\) est fait après, sans segment) ; \(k \approx \sqrt{n A / S}\) équilibre les deux termes. Avec <code>keep=k</code> les segments finissent sur les états gardés, donc <code>remat</code> vaut alors <code>"step"</code> ou <code>keep</code>. <code>remat=None</code> n'ajoute aucune primitive au programme. Sur torch <code>scimba.checkpoint</code> rend la fonction inchangée (mêmes valeurs, pas de gain de mémoire).</p>
+<p lang="en">Measured (test <code>test_remat_segments_lower_the_gradient_memory</code>, 64 steps of an 8-layer map of a 256-vector, temporaries of the compiled gradient): 2.1 MB without checkpointing, 0.82 MB with segments of 8, 0.17 MB with <code>"step"</code>. Values and gradients are equal to the plain ones (tests, relative \(10^{-13}\)).</p>
+<p lang="fr">Mesuré (test <code>test_remat_segments_lower_the_gradient_memory</code>, 64 pas d'une application à 8 couches d'un vecteur de 256, temporaires du gradient compilé) : 2,1 Mo sans recalcul, 0,82 Mo avec des segments de 8, 0,17 Mo avec <code>"step"</code>. Valeurs et gradients égaux à ceux sans recalcul (tests, relatif \(10^{-13}\)).</p>
+</section>
+
+<section id="dynamic">
+<h1 lang="en">4. A runtime number of steps</h1>
+<h1 lang="fr">4. Un nombre de pas à l'exécution</h1>
+<p lang="en">With <code>n_max</code> (static), <code>n</code> is a traced integer \(\le n_{\max}\): the loop runs \(n_{\max}\) iterations and the \(k\)-th one is <code>cond(k &lt; n, step, identity)</code>. A curriculum on the unroll length then compiles once. The kept states are padded with \(u_n\) and a mask is returned with them, True where the step index is \(\le n\): a loss gives weight 0 to the padded entries.</p>
+<p lang="fr">Avec <code>n_max</code> (statique), <code>n</code> est un entier tracé \(\le n_{\max}\) : la boucle fait \(n_{\max}\) itérations et la \(k\)-ième est <code>cond(k &lt; n, step, identité)</code>. Un apprentissage progressif sur la longueur de déroulé ne compile alors qu'une fois. Les états gardés sont complétés par \(u_n\), et un masque est rendu avec eux, vrai là où l'indice du pas est \(\le n\) : une loss donne un poids nul aux entrées complétées.</p>
+<ul>
+<li lang="en">With \(n\) shared by the batch the <code>cond</code> is a real branch: skipped steps cost a predicate. Under a <code>vmap</code> over \(n\) it becomes a <code>select</code> and all \(n_{\max}\) steps are computed.</li>
+<li lang="fr">Avec \(n\) commun au lot, le <code>cond</code> est un vrai branchement : un pas sauté coûte un prédicat. Sous un <code>vmap</code> sur \(n\) il devient un <code>select</code> et les \(n_{\max}\) pas sont calculés.</li>
+<li lang="en">The reverse pass stores \(n_{\max}\) carries (memory as for \(n_{\max}\) steps); checkpointing reduces it as in section 3. <code>while_loop</code> would not be differentiable in reverse mode.</li>
+<li lang="fr">La passe arrière stocke \(n_{\max}\) retenues (mémoire de \(n_{\max}\) pas) ; le recalcul la réduit comme en section 3. Une <code>while_loop</code> ne serait pas dérivable en mode inverse.</li>
+<li lang="en">The default path (static \(n\)) has no <code>cond</code>, no index array and no mask: its jaxpr is the hand-written scan, checked by <code>test_default_path_adds_no_primitive</code>.</li>
+<li lang="fr">Le chemin par défaut (\(n\) statique) n'a ni <code>cond</code>, ni tableau d'indices, ni masque : son jaxpr est celui du scan écrit à la main, vérifié par <code>test_default_path_adds_no_primitive</code>.</li>
+</ul>
+<p lang="en">Measured in phase 1a on a hand-written RK4 pendulum with \(n = n_{\max} = 10^4\): 0.015 us per step with the <code>cond</code>, 0.026 without (the conditional did not slow the loop down on CPU).</p>
+<p lang="fr">Mesuré en phase 1a sur un pendule RK4 écrit à la main avec \(n = n_{\max} = 10^4\) : 0,015 us par pas avec le <code>cond</code>, 0,026 sans (le conditionnel n'a pas ralenti la boucle sur CPU).</p>
+</section>
+
+<section id="dt">
+<div class="path">scimba_jax/ode_approx/basic_discrete_ode_nets.py</div>
+<h1 lang="en">5. The time step at run time</h1>
+<h1 lang="fr">5. Le pas de temps à l'exécution</h1>
+<p lang="en">A scheme is written once, at construction, in ParamFunction algebra. Its \(\Delta t\) used to be a Python float multiplied into that algebra, hence a constant captured in the step: changing <code>flow.dt</code> afterwards changed the time advance of the rollouts (read from the flow) and left the stages at the old value. Every scheme now reads \(\Delta t\) from the flow when the step runs, through <code>live_dt(like, scale)</code>, a ParamFunction returning \(\texttt{scale}(\texttt{flow.dt})\) (the step is always called with the flow as its space). Two modes, one code:</p>
+<p lang="fr">Un schéma est écrit une fois, à la construction, en algèbre de ParamFunction. Son \(\Delta t\) était un flottant Python multiplié dans cette algèbre, donc une constante capturée dans le pas : changer <code>flow.dt</code> ensuite changeait l'avance du temps des déroulés (lue sur le flot) et laissait les étages à l'ancienne valeur. Chaque schéma lit maintenant \(\Delta t\) sur le flot quand le pas s'exécute, par <code>live_dt(like, scale)</code>, une ParamFunction qui rend \(\texttt{scale}(\texttt{flow.dt})\) (le pas est toujours appelé avec le flot comme espace). Deux modes, un seul code :</p>
+<ul>
+<li lang="en"><b>Python number</b> (the default): \(\texttt{scale}\) is applied in Python (\(\Delta t/2\), \(\Delta t/6\) stay Python divisions) and the constant is the <code>scimba.xp.asarray</code> of the same float, made at construction as before. The step traces to the same program: every step and rollout of the library was checked bit for bit (section 6). A changed float is a new compile key (the float is in <code>aux_data</code>).</li>
+<li lang="fr"><b>Nombre Python</b> (le défaut) : \(\texttt{scale}\) est appliqué en Python (\(\Delta t/2\), \(\Delta t/6\) restent des divisions Python) et la constante est le <code>scimba.xp.asarray</code> du même flottant, fait à la construction comme avant. Le pas trace le même programme : chaque pas et chaque déroulé de la bibliothèque a été vérifié bit à bit (section 6). Un flottant changé est une nouvelle clé de compilation (le flottant est dans l'<code>aux_data</code>).</li>
+<li lang="en"><b>Array</b> (<code>dt=jnp.asarray(0.05)</code>, <code>flow.dt = ...</code> or <code>flow.with_dt(dt)</code>, a copy sharing the step): \(\Delta t\) is a pytree leaf of the flow, frozen (not declared trainable), traced. A new value never recompiles; the gradient with respect to \(\Delta t\) is available (test against a finite difference). Measured on RK4 and Verlet pendulums: the trajectory with an array \(\Delta t = 0.07\) is bitwise the one of the float \(0.07\).</li>
+<li lang="fr"><b>Tableau</b> (<code>dt=jnp.asarray(0.05)</code>, <code>flow.dt = ...</code> ou <code>flow.with_dt(dt)</code>, une copie qui partage le pas) : \(\Delta t\) est une feuille pytree du flot, gelée (non déclarée entraînable), tracée. Une nouvelle valeur ne recompile jamais ; le gradient par rapport à \(\Delta t\) est disponible (test contre une différence finie). Mesuré sur des pendules RK4 et Verlet : la trajectoire avec un tableau \(\Delta t = 0{,}07\) est bit à bit celle du flottant \(0{,}07\).</li>
+</ul>
+<p lang="en">The training rollout (<code>create_variables</code>, <code>self_compose_traj(time_step=dt read from the flow)</code>) and the stages now read the same \(\Delta t\): test <code>test_the_training_rollout_and_the_stages_read_the_same_dt</code>.</p>
+<p lang="fr">Le déroulé d'entraînement (<code>create_variables</code>, <code>self_compose_traj(time_step=dt lu sur le flot)</code>) et les étages lisent maintenant le même \(\Delta t\) : test <code>test_the_training_rollout_and_the_stages_read_the_same_dt</code>.</p>
+<div class="warn"><span lang="en">A constant created inside one trace and reused by the next one broke a chunked training loop on JAX 0.11 ("Execution supplied 7 arguments but compiled program expected 16"). The constant of the construction-time float is therefore made at construction; a float changed later gets a fresh constant at each call.</span><span lang="fr">Une constante créée dans une trace et réutilisée par la suivante a cassé une boucle d'entraînement par blocs sur JAX 0.11 (« Execution supplied 7 arguments but compiled program expected 16 »). La constante du flottant de construction est donc faite à la construction ; un flottant changé ensuite reçoit une constante neuve à chaque appel.</span></div>
+</section>
+
+<section id="routed">
+<h1 lang="en">6. What changed for the existing paths</h1>
+<h1 lang="fr">6. Ce qui a changé pour les chemins existants</h1>
+<p lang="en">Routed through <code>rollout_steps</code>, public signatures unchanged: <code>self_compose</code> (now <code>keep="last"</code>), <code>self_compose_traj</code>, the four <code>rollout_trajectory</code> (their <code>_rollout</code> bodies are now a step adapter: window shift, \((q, p)\) split, raw callable reading \([u, t, \mu]\)), the raw-callable training rollout <code>rolled_fn</code>. Not touched: the time-discrete solvers, <code>time_adjoint.py</code> and the density-flow spaces.</p>
+<p lang="fr">Passent par <code>rollout_steps</code>, signatures publiques inchangées : <code>self_compose</code> (maintenant <code>keep="last"</code>), <code>self_compose_traj</code>, les quatre <code>rollout_trajectory</code> (leurs corps <code>_rollout</code> sont maintenant un adaptateur de pas : décalage de fenêtre, découpe \((q, p)\), appelable brut lisant \([u, t, \mu]\)), le déroulé d'entraînement d'un appelable brut <code>rolled_fn</code>. Non modifiés : les solveurs discrets en temps, <code>time_adjoint.py</code> et les espaces de flots de densité.</p>
+<ul>
+<li lang="en"><b>Results</b>: 105 arrays (every flow step, compiled or not, time-dependent or not; the four rollouts, vmapped; the training variables and their gradients; <code>self_compose(_traj)</code> with every <code>time_step</code>; raw callables; the DVI) are bitwise equal before and after.</li>
+<li lang="fr"><b>Résultats</b> : 105 tableaux (chaque pas de flot, compilé ou non, dépendant du temps ou non ; les quatre déroulés, vmappés ; les variables d'entraînement et leurs gradients ; <code>self_compose(_traj)</code> avec chaque <code>time_step</code> ; appelables bruts ; le DVI) sont égaux bit à bit avant et après.</li>
+<li lang="en"><b>Programs</b>: the primitive histogram of the RK4, Euler and Verlet rollouts is the phase-1a one; compile counts of the guard phases unchanged (RK4: 1 cold, 0 warm, 0 new \(\mu\)).</li>
+<li lang="fr"><b>Programmes</b> : l'histogramme des primitives des déroulés RK4, Euler et Verlet est celui de la phase 1a ; nombres de compilations des phases de garde inchangés (RK4 : 1 à froid, 0 à chaud, 0 pour un nouveau \(\mu\)).</li>
+<li lang="en"><b>Rebuilt flows</b>: the step travels in the <code>aux_data</code> as a value equal to any other step (it is built from the other fields, which are compared), so two flows built identically share one program: guard phase <code>rebuild_same_flow</code> 1 to 0 compilation (RK4, Verlet), the Adams-Bashforth example 210 to 206. Another class, float \(\Delta t\) or field is still a new program.</li>
+<li lang="fr"><b>Flots reconstruits</b> : le pas voyage dans l'<code>aux_data</code> comme une valeur égale à tout autre pas (il est construit à partir des autres champs, qui sont comparés), donc deux flots construits à l'identique partagent un programme : phase de garde <code>rebuild_same_flow</code> de 1 à 0 compilation (RK4, Verlet), l'exemple Adams-Bashforth de 210 à 206. Une autre classe, un autre \(\Delta t\) flottant ou un autre champ reste un nouveau programme.</li>
+<li lang="en"><b>Verlet in the harness</b>: the split of the state into \((q, p)\) and the merge of the trajectory ran eagerly around <code>rollout_trajectory</code> (two compilations, <code>dynamic_slice</code> and <code>concatenate</code>); they are now inside one jit (<code>cases._phase_space_call</code>): cold 3 to 1, new \(n\) 2 to 1. The library path itself had no eager operation.</li>
+<li lang="fr"><b>Verlet dans le harnais</b> : la découpe de l'état en \((q, p)\) et la fusion de la trajectoire tournaient en eager autour de <code>rollout_trajectory</code> (deux compilations, <code>dynamic_slice</code> et <code>concatenate</code>) ; elles sont maintenant dans un seul jit (<code>cases._phase_space_call</code>) : à froid de 3 à 1, nouveau \(n\) de 2 à 1. Le chemin de la bibliothèque n'avait lui-même aucune opération eager.</li>
+<li lang="en"><b>Call overhead</b>: <code>rollout_trajectory</code> flattened its space twice (once as the owner of the program, once as the weights), 47 us each for a small RK4 space. The space is now passed once when it is its own owner: one call at \(n = 1\) went from 101 us to 55 us (hand-written <code>jit(scan)</code>: 5 us). The rest is <code>ScimbaPytree.tree_flatten</code> of the space.</li>
+<li lang="fr"><b>Coût d'appel</b> : <code>rollout_trajectory</code> aplatissait son espace deux fois (comme propriétaire du programme, puis comme poids), 47 us chaque fois pour un petit espace RK4. L'espace est maintenant passé une fois quand il est son propre propriétaire : un appel à \(n = 1\) est passé de 101 us à 55 us (<code>jit(scan)</code> écrit à la main : 5 us). Le reste est le <code>ScimbaPytree.tree_flatten</code> de l'espace.</li>
+</ul>
+<p lang="en" id="timings">Timings before/after (phase-1a protocol, 5 interleaved rounds, load at most 2): pending, the machine was loaded.</p>
+<p lang="fr">Temps avant/après (protocole de la phase 1a, 5 tours entrelacés, charge au plus 2) : en attente, la machine était chargée.</p>
+</section>
+
+<section id="refs">
+<h1 lang="en">7. In the code</h1>
+<h1 lang="fr">7. Dans le code</h1>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the low layer</span><span lang="fr">la couche basse</span></td><td><code>scan_steps</code></td><td><a href="../../utils/rollout.py"><code>scimba_jax/utils/rollout.py:38</code></a></td></tr><tr><td><span lang="en">the engine, traced into the caller</span><span lang="fr">le moteur, tracé dans l'appelant</span></td><td><code>rollout_steps</code></td><td><a href="../../utils/rollout.py"><code>scimba_jax/utils/rollout.py:94</code></a></td></tr><tr><td><span lang="en">the compiled entry</span><span lang="fr">l'entrée compilée</span></td><td><code>rollout</code></td><td><a href="../../utils/rollout.py"><code>scimba_jax/utils/rollout.py:279</code></a></td></tr><tr><td><span lang="en">the time step read from the flow</span><span lang="fr">le pas de temps lu sur le flot</span></td><td><code>live_dt</code></td><td><a href="../basic_discrete_ode_nets.py"><code>scimba_jax/ode_approx/basic_discrete_ode_nets.py:83</code></a></td></tr><tr><td><span lang="en">a copy with another time step</span><span lang="fr">une copie avec un autre pas de temps</span></td><td><code>_Flow.with_dt</code></td><td><a href="../basic_discrete_ode_nets.py"><code>scimba_jax/ode_approx/basic_discrete_ode_nets.py:264</code></a></td></tr><tr><td><span lang="en">composition of a ParamVecFunction step</span><span lang="fr">composition d'un pas ParamVecFunction</span></td><td><code>ParamVecFunction._self_compose_scan</code></td><td><a href="../../nonlinear_approximation/model_class/funcparam_matrix.py"><code>scimba_jax/nonlinear_approximation/model_class/funcparam_matrix.py:373</code></a></td></tr><tr><td><span lang="en">compiled rollout of the flow spaces</span><span lang="fr">déroulé compilé des espaces de flots</span></td><td><code>_compiled_rollout</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:124</code></a></td></tr><tr><td><span lang="en">rollout of the merged-state space</span><span lang="fr">déroulé de l'espace à état fusionné</span></td><td><code>FlowsApproximationSpace._rollout</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:427</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the table are recomputed by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/ode_approx/doc_math</code>.</span>
+<span lang="fr">Les numéros de ligne du tableau sont recalculés par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/ode_approx/doc_math</code>.</span>
+</footer>
+</div>
+</html>

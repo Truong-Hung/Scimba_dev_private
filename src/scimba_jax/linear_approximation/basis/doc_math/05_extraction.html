@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Opérateur d'extraction">
+<title>Extraction operator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · basis · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · basis · documentation mathématique</span></div>
+<h1 lang="en" class="site">The extraction operator and vertex frames</h1>
+<h1 lang="fr" class="site">L'opérateur d'extraction et les repères de sommets</h1>
+<p lang="en">How a multipatch space maps its global DOFs to the local coefficients of every patch, \(c_p=E_pg\): the storage of \(E\) as gathers plus a small weighted block, its application and transpose, its left inverse, the products with a toroidal factor, and the structured operators of isoparametric Hermite-Bezier meshes with vertex frames and scaling factors (the note of Guillard and Nkonga, JOREK). The generic construction of \(E\) from continuity constraints is on page 6.</p>
+<p lang="fr">Comment un espace multipatch envoie ses DOFs globaux vers les coefficients locaux de chaque patch, \(c_p=E_pg\) : le stockage de \(E\) sous forme de rassemblements plus un petit bloc pondéré, son application et sa transposée, son inverse à gauche, les produits avec un facteur toroïdal, et les opérateurs structurés des maillages isoparamétriques Hermite-Bézier à repères de sommets et facteurs d'échelle (la note de Guillard et Nkonga, JOREK). La construction générique de \(E\) à partir de contraintes de continuité est à la page 6.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_scalar_bases.html"><span lang="en">1 · Scalar local bases</span><span lang="fr">1 · Bases scalaires locales</span></a>
+<a class="tab" href="02_hermite_bezier.html"><span lang="en">2 · Hermite-Bezier</span><span lang="fr">2 · Hermite-Bézier</span></a>
+<a class="tab" href="03_vector_elements.html"><span lang="en">3 · Vector elements</span><span lang="fr">3 · Éléments vectoriels</span></a>
+<a class="tab" href="04_dof_maps.html"><span lang="en">4 · DOF maps</span><span lang="fr">4 · Applications de DOFs</span></a>
+<a class="tab on" href="05_extraction.html" aria-current="page"><span lang="en">5 · Extraction operator</span><span lang="fr">5 · Opérateur d'extraction</span></a>
+<a class="tab" href="06_continuity.html"><span lang="en">6 · Continuity and gluing</span><span lang="fr">6 · Continuité et recollement</span></a>
+<a class="tab" href="07_meshfree_bases.html"><span lang="en">7 · Kernel and random bases</span><span lang="fr">7 · Bases à noyau et aléatoires</span></a>
+<a class="tab" href="08_hermite_bezier_cells.html"><span lang="en">8 · HB on a cell list</span><span lang="fr">8 · HB sur une liste de cellules</span></a>
+<a class="tab" href="09_spline_derham_multipatch.html"><span lang="en">9 · Multipatch spline de Rham</span><span lang="fr">9 · De Rham spline multipatch</span></a>
+<a class="tab" href="10_product_sequence.html"><span lang="en">10 · Product sequence</span><span lang="fr">10 · Suite produit</span></a>
+</nav>
+<section id="operator">
+<div class="path">basis/extraction.py · ExtractionOperator</div>
+<h1 lang="en">1. The operator</h1>
+<h1 lang="fr">1. L'opérateur</h1>
+<p lang="en">Patch \(p\) has a local space with coefficients \(c_p\in\RR^{n_p}\) (its own structured DOF map, page 4). The glued space has global DOFs \(g\in\RR^N\) and</p>
+<p lang="fr">Le patch \(p\) a un espace local dont les coefficients sont \(c_p\in\RR^{n_p}\) (sa propre application de DOFs structurée, page 4). L'espace recollé a des DOFs globaux \(g\in\RR^N\), et</p>
+<div class="math">\[ c_p=E_p\,g,\qquad \mathbf{E}=\begin{bmatrix}E_1\\\vdots\\E_P\end{bmatrix}\in\RR^{(\sum_pn_p)\times N}, \]</div>
+<p lang="en">so that the operator and the residual of a scheme are glued as (notes/gk_multipatch_plan.md, 2.1)</p>
+<p lang="fr">de sorte que l'opérateur et le résidu d'un schéma se recollent ainsi (notes/gk_multipatch_plan.md, 2.1)</p>
+<div class="math">\[ \bJ=\sum_pE_p^{T}\bJ_pE_p,\qquad \br(g)=\sum_pE_p^{T}\,\br_p(E_pg). \]</div>
+<p lang="en">The block tables of page 4 are the case where every row of \(E\) is one entry \(\pm1\). A \(C^1\) interface across a curved edge, or the scaling factors of a frame mesh, need rows with several entries and weights other than \(\pm1\).</p>
+<p lang="fr">Les tables par blocs de la page 4 sont le cas où chaque ligne de \(E\) ne contient qu'une entrée \(\pm1\). Une interface \(C^1\) à travers une arête courbe, ou les facteurs d'échelle d'un maillage à repères, demandent des lignes à plusieurs entrées et des poids différents de \(\pm1\).</p>
+<h2 lang="en">1.1 Storage</h2>
+<h2 lang="fr">1.1 Stockage</h2>
+<p lang="en">Per patch:</p>
+<p lang="fr">Par patch :</p>
+<ul>
+<li lang="en">a gather <code>index</code> \((n_p,)\) and optional int8 <code>signs</code> (\(+1\), \(-1\), or 0 on a weighted row);</li>
+<li lang="fr">un rassemblement <code>index</code> \((n_p,)\) et des <code>signs</code> optionnels en int8 (\(+1\), \(-1\), ou 0 sur une ligne pondérée) ;</li>
+<li lang="en">an ELL block of weighted rows: local rows \((m,)\), global columns \((m,k)\) and <code>weights</code> \((m,k)\), padded once at construction to a common \((m,k)\) for all patches (row 0, column 0, weight 0: adds nothing), so that a group stacks its tables without building one inside a trace;</li>
+<li lang="fr">un bloc ELL de lignes pondérées : lignes locales \((m,)\), colonnes globales \((m,k)\) et <code>weights</code> \((m,k)\), complétés une seule fois à la construction jusqu'à une forme commune \((m,k)\) pour tous les patchs (ligne 0, colonne 0, poids 0 : n'ajoute rien), de sorte qu'un groupe empile ses tables sans en construire une à l'intérieur d'une trace ;</li>
+<li lang="en"><code>pattern</code>, int8 \((m,k)\): which entries of the weighted block are real, read off concrete weights at construction (the padding is column 0 with weight 0, so the column table alone does not say it).</li>
+<li lang="fr"><code>pattern</code>, int8 \((m,k)\) : quelles entrées du bloc pondéré sont réelles, lues sur les poids concrets à la construction (le remplissage est la colonne 0 de poids nul, donc la seule table des colonnes ne le dit pas).</li>
+</ul>
+<p lang="en">Integer tables are <code>StaticTable</code>s (<code>aux_data</code>); weights are floats, hence pytree children: two geometries of one topology share a compiled program, and a geometry can be differentiated through \(E\) (section 3). A weighted row must have gather sign 0, else its gather entry would be added to its weighted terms (checked).</p>
+<p lang="fr">Les tables d'entiers sont des <code>StaticTable</code> (<code>aux_data</code>) ; les poids sont des flottants, donc des enfants du pytree : deux géométries d'une même topologie partagent un programme compilé, et une géométrie peut être différentiée à travers \(E\) (section 3). Une ligne pondérée doit avoir un signe de rassemblement 0, sinon son entrée de rassemblement s'ajouterait à ses termes pondérés (vérifié).</p>
+<h2 lang="en">1.2 Application</h2>
+<h2 lang="fr">1.2 Application</h2>
+<p lang="en">For a group of patches of equal size, with \(g\in\RR^{N\times D}\),</p>
+<p lang="fr">Pour un groupe de patchs de même taille, avec \(g\in\RR^{N\times D}\),</p>
+<div class="math">\[ (E_pg)_\ell=s_\ell\,g_{\mathrm{index}_\ell}+\sum_{\text{slots } t:\ \mathrm{rows}_t=\ell}\ \sum_{e=1}^{k}w_{te}\,g_{\mathrm{cols}_{te}} , \]</div>
+<p lang="en">a gather, a multiply by the signs, then the weighted terms scattered onto their rows (<code>gather</code>). The transpose <code>scatter_add</code> is the plain signed scatter-add, then the weighted rows' contributions \(w_{te}\,c_{\mathrm{rows}_t}\) added at \(\mathrm{cols}_{te}\). Static shapes only, no sparse matrix type, on both backends, under <code>jit</code>, <code>vmap</code> and torch.compile. A pure signed permutation has no weighted block, and its <code>gather</code> and <code>scatter_add</code> are exactly the expressions the containers had before (S0 regression, NOTES: matvec and solution bit for bit equal, the compiled HLO of one operator product instruction for instruction the same).</p>
+<p lang="fr">un rassemblement, une multiplication par les signes, puis les termes pondérés dispersés sur leurs lignes (<code>gather</code>). La transposée <code>scatter_add</code> est la dispersion-ajout signée simple, puis les contributions \(w_{te}\,c_{\mathrm{rows}_t}\) des lignes pondérées sont ajoutées en \(\mathrm{cols}_{te}\). Formes statiques seulement, sans type de matrice creuse, sur les deux backends, sous <code>jit</code>, <code>vmap</code> et torch.compile. Une pure permutation signée n'a pas de bloc pondéré, et ses <code>gather</code> et <code>scatter_add</code> sont exactement les expressions que les conteneurs utilisaient auparavant (régression S0, NOTES : matvec et solution égaux bit à bit, HLO compilé d'un produit d'opérateur identique instruction par instruction).</p>
+<p lang="en">Every group of a container at once (<code>gather_groups</code>, <code>scatter_add_groups</code>, 2026-11-07): the patches of all groups laid end to end, their index, signs and weighted rows joined once on the host, so that a product is one gather, one weighted scatter and one scatter-add (two with weighted rows) for the level instead of one set per group. Same per-patch arithmetic; only the order in which the global vector accumulates changes (rounding). On JET g1 refine 2 (18 groups) the solve's program compiled in 3.2 s instead of 4.9 s (galerkin NOTES).</p>
+<p lang="fr">Tous les groupes d'un conteneur d'un coup (<code>gather_groups</code>, <code>scatter_add_groups</code>, 2026-11-07) : les patchs de tous les groupes mis bout à bout, leurs index, signes et lignes pondérées joints une fois sur l'hôte, de sorte qu'un produit est un rassemblement, une dispersion pondérée et une dispersion-ajout (deux avec lignes pondérées) pour le niveau au lieu d'un jeu par groupe. Même arithmétique par patch ; seul l'ordre d'accumulation du vecteur global change (arrondis). Sur JET g1 raffinement 2 (18 groupes), le programme de la résolution se compile en 3,2 s au lieu de 4,9 s (NOTES de galerkin).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the operator</span><span lang="fr">l'opérateur</span></td><td><code>ExtractionOperator</code></td><td><a href="../extraction.py"><code>basis/extraction.py:185</code></a></td></tr><tr><td><span lang="en">\(E_pg\) for a group</span><span lang="fr">\(E_pg\) pour un groupe</span></td><td><code>ExtractionOperator.gather</code></td><td><a href="../extraction.py"><code>basis/extraction.py:866</code></a></td></tr><tr><td><span lang="en">\(\sum_pE_p^Tc_p\) for a group</span><span lang="fr">\(\sum_pE_p^Tc_p\) pour un groupe</span></td><td><code>ExtractionOperator.scatter_add</code></td><td><a href="../extraction.py"><code>basis/extraction.py:1011</code></a></td></tr><tr><td><span lang="en">one patch, all patches, transpose</span><span lang="fr">un patch, tous les patchs, transposée</span></td><td><code>ExtractionOperator.patch / ExtractionOperator.apply / ExtractionOperator.transpose_apply</code></td><td><a href="../extraction.py"><code>basis/extraction.py:994, 1052, 1088</code></a></td></tr><tr><td><span lang="en">from a block table, from matrices</span><span lang="fr">à partir d'une table par blocs, à partir de matrices</span></td><td><code>ExtractionOperator.from_block_table / ExtractionOperator.from_matrices</code></td><td><a href="../extraction.py"><code>basis/extraction.py:392, 411</code></a></td></tr><tr><td><span lang="en">scipy views</span><span lang="fr">vues scipy</span></td><td><code>ExtractionOperator.patch_matrix / ExtractionOperator.matrix / ExtractionOperator.block_table</code></td><td><a href="../extraction.py"><code>basis/extraction.py:1286, 1320, 1330</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="inverse">
+<div class="path">basis/extraction.py · left_inverse, with_left_inverse</div>
+<h1 lang="en">2. Left inverse and the solvers' views</h1>
+<h1 lang="fr">2. Inverse à gauche et vues des solveurs</h1>
+<p lang="en"><strong>Masters.</strong> When every global DOF \(j\) has a master, a local coefficient \(M_j\) whose row of \(E\) is \(\pm1\) times \(g_j\) alone, the left inverse is a gather:</p>
+<p lang="fr"><strong>Maîtres.</strong> Lorsque chaque DOF global \(j\) a un maître, c'est-à-dire un coefficient local \(M_j\) dont la ligne de \(E\) vaut \(\pm1\) fois \(g_j\) seul, l'inverse à gauche est un rassemblement :</p>
+<div class="math">\[ (Rc)_j=\sigma_j\,c_{M_j},\qquad R\,\mathbf{E}=I . \]</div>
+<p lang="en">This is the echelon form of page 6 (the masters form a determining set: \(E\) is the identity on them) and the <code>owner</code> of a block table. The multigrid prolongation \(P=R_fP_{\text{loc}}E_c\) and the reading of a global vector back from the patches rely on it.</p>
+<p lang="fr">C'est la forme échelonnée de la page 6 (les maîtres forment un ensemble déterminant : \(E\) vaut l'identité dessus) et le <code>owner</code> d'une table par blocs. La prolongation multigrille \(P=R_fP_{\text{loc}}E_c\) et la lecture d'un vecteur global à partir des patchs s'appuient dessus.</p>
+<p lang="en"><strong>No masters.</strong> A vertex-frame operator weights every derivative row (section 5), so <code>masters=None</code>. <code>with_left_inverse</code> then builds a left inverse by small dense solves: the global DOFs split into the connected components of the pattern of \(\mathbf{E}^T\mathbf{E}\) (one vertex of a frame mesh, \((n+1)^2\) DOFs); in each block, among the rows reading it, \(|\text{block}|\) rows are chosen by column-pivoted QR, and</p>
+<p lang="fr"><strong>Sans maîtres.</strong> Un opérateur à repères de sommets pondère chaque ligne de dérivée (section 5), donc <code>masters=None</code>. <code>with_left_inverse</code> construit alors un inverse à gauche par de petites résolutions denses : les DOFs globaux se partagent en composantes connexes du motif de \(\mathbf{E}^T\mathbf{E}\) (un sommet d'un maillage à repères, soit \((n+1)^2\) DOFs) ; dans chaque bloc, parmi les lignes qui le lisent, \(|\text{block}|\) lignes sont choisies par QR avec pivotage de colonnes, et</p>
+<div class="math">\[ g_{\text{block}}=\big(\mathbf{E}[\text{rows},\text{block}]\big)^{-1}\,c_{\text{rows}} , \]</div>
+<p lang="en">stored as an ELL table (<code>inverse_cols</code> in the <code>aux_data</code>, <code>inverse_weights</code> children) with the plan (each block's DOFs and rows) kept for traced weights. Refused above 512 DOFs per block or without full column rank. Masters are kept when present (the gather is cheaper).</p>
+<p lang="fr">stocké comme une table ELL (<code>inverse_cols</code> dans <code>aux_data</code>, enfants <code>inverse_weights</code>), avec le plan (DOFs et lignes de chaque bloc) conservé pour des poids tracés. Refusé au-delà de 512 DOFs par bloc ou sans plein rang de colonnes. Les maîtres sont conservés quand ils existent (le rassemblement est moins coûteux).</p>
+<p lang="en"><strong>Views for the solvers</strong> (setup code that reads rows): <code>row_table</code> (every row as \(k\) entries, weights traced when they are; the COO export), <code>single_entry_rows</code> (rows \(w\,g_j\)), <code>patch_pattern</code> (CSR of ones, valid when the weights are traced).</p>
+<p lang="fr"><strong>Vues pour les solveurs</strong> (code de mise en place qui lit les lignes) : <code>row_table</code> (chaque ligne comme \(k\) entrées, poids tracés quand ils le sont ; l'export COO), <code>single_entry_rows</code> (lignes \(w\,g_j\)), <code>patch_pattern</code> (CSR de uns, valable quand les poids sont tracés).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(Rc\), by masters or by the solved table</span><span lang="fr">\(Rc\), par maîtres ou par la table résolue</span></td><td><code>ExtractionOperator.left_inverse</code></td><td><a href="../extraction.py"><code>basis/extraction.py:1108</code></a></td></tr><tr><td><span lang="en">left inverse by small solves</span><span lang="fr">inverse à gauche par petites résolutions</span></td><td><code>ExtractionOperator.with_left_inverse</code></td><td><a href="../extraction.py"><code>basis/extraction.py:572</code></a></td></tr><tr><td><span lang="en">rows, single-entry rows, pattern</span><span lang="fr">lignes, lignes à entrée unique, motif</span></td><td><code>ExtractionOperator.row_table / ExtractionOperator.single_entry_rows / ExtractionOperator.patch_pattern</code></td><td><a href="../extraction.py"><code>basis/extraction.py:1169, 1222, 1241</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="weights">
+<div class="path">basis/extraction.py · with_weights</div>
+<h1 lang="en">3. Same topology, other weights</h1>
+<h1 lang="fr">3. Même topologie, autres poids</h1>
+<p lang="en">For a geometry differentiated or batched through \(E\) (plan decision Q5), the topology is decided once on a reference geometry, in numpy: index tables, weighted rows, pattern, masters, and the left inverse's plan. <code>with_weights(w)</code> rebuilds the operator with new weight blocks, traced or not; without masters each block of the left inverse is inverted in the trace (<code>jnp.linalg.inv</code>) on the entries the plan names (<code>entry_positions</code> gives their positions, <code>entry_values</code> the stored entries: the gather signs, then the weighted blocks, flat), padding slots set to the identity so every block stays invertible. The left inverse then reads whole blocks (its small entries are kept), so <code>E.with_weights(E.weights)</code> is the form two geometries share a treedef with. Who computes the weights is on page 6 (generic builder) and in section 5.4 (frames).</p>
+<p lang="fr">Pour une géométrie différentiée ou regroupée par lots à travers \(E\) (décision Q5 du plan), la topologie est fixée une fois pour toutes sur une géométrie de référence, en numpy : tables d'indices, lignes pondérées, motif, maîtres et plan de l'inverse à gauche. <code>with_weights(w)</code> reconstruit l'opérateur avec de nouveaux blocs de poids, tracés ou non ; sans maîtres, chaque bloc de l'inverse à gauche est inversé dans la trace (<code>jnp.linalg.inv</code>) sur les entrées que nomme le plan (<code>entry_positions</code> donne leurs positions, <code>entry_values</code> les entrées stockées : d'abord les signes du rassemblement, puis les blocs pondérés, à plat), les emplacements de remplissage étant mis à l'identité pour que chaque bloc reste inversible. L'inverse à gauche lit alors des blocs entiers (ses petites entrées sont conservées), de sorte que <code>E.with_weights(E.weights)</code> est la forme que partagent deux géométries d'un même treedef. Qui calcule les poids est à la page 6 (constructeur générique) et à la section 5.4 (repères).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">new weights, left inverse redone</span><span lang="fr">nouveaux poids, inverse à gauche refait</span></td><td><code>ExtractionOperator.with_weights</code></td><td><a href="../extraction.py"><code>basis/extraction.py:721</code></a></td></tr><tr><td><span lang="en">positions and values of entries</span><span lang="fr">positions et valeurs des entrées</span></td><td><code>ExtractionOperator.entry_positions / ExtractionOperator.entry_values</code></td><td><a href="../extraction.py"><code>basis/extraction.py:657, 701</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="products">
+<div class="path">basis/extraction.py · kron, expanded</div>
+<h1 lang="en">4. Products with a toroidal factor</h1>
+<h1 lang="fr">4. Produits avec un facteur toroïdal</h1>
+<p lang="en">On a section \(\times\) factor space (page 1, section 7) the numbering is global \(g_aN_b+g_b\), local \(l_an_b+l_b\).</p>
+<p lang="fr">Sur un espace section \(\times\) facteur (page 1, section 7), la numérotation est globale \(g_aN_b+g_b\), locale \(l_an_b+l_b\).</p>
+<ul>
+<li lang="en"><code>kron(n_b)</code>: \(E_p\otimes I_{n_b}\) (Fourier modes, a 1D space with no gluing of its own). The global vector is reshaped to \((N,\,n_bD)\) rows and the section's tables act on them: no 3D table.</li>
+<li lang="fr"><code>kron(n_b)</code> : \(E_p\otimes I_{n_b}\) (modes de Fourier, un espace 1D sans recollement propre). Le vecteur global est remodelé en lignes \((N,\,n_bD)\) et les tables de la section agissent dessus : aucune table 3D.</li>
+<li lang="en"><code>kron(F)</code>, \(F\) a one-patch operator with masters (a periodic spline in the angle, page 6): \(E_p\otimes F\), applied as the section's tables on rows of \(F\)'s coefficients, then \(F\) on the trailing axis; the transpose in reverse order; the left inverse \(R_a\otimes R_F\).</li>
+<li lang="fr"><code>kron(F)</code>, \(F\) un opérateur à un patch avec maîtres (une spline périodique en angle, page 6) : \(E_p\otimes F\), appliqué comme les tables de la section sur les lignes des coefficients de \(F\), puis \(F\) sur le dernier axe ; la transposée dans l'ordre inverse ; l'inverse à gauche \(R_a\otimes R_F\).</li>
+<li lang="en"><code>expanded()</code>: the explicit rows of the product (scipy <code>kron</code> per patch, masters \(m_an_F+m_b\)), for the setup paths that read rows (Dirichlet sites, COO export, smoother and Schwarz cell tables, the transfers' \(R_f\)). The container keeps both, the expanded one and the product applied factor by factor.</li>
+<li lang="fr"><code>expanded()</code> : les lignes explicites du produit (<code>kron</code> de scipy par patch, maîtres \(m_an_F+m_b\)), pour les chemins de mise en place qui lisent les lignes (sites de Dirichlet, export COO, tables de lisseur et de Schwarz par cellule, les \(R_f\) des transferts). Le conteneur garde les deux : la version explicite, et le produit appliqué facteur par facteur.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">product with the identity or with \(F\)</span><span lang="fr">produit avec l'identité ou avec \(F\)</span></td><td><code>ExtractionOperator.kron</code></td><td><a href="../extraction.py"><code>basis/extraction.py:492</code></a></td></tr><tr><td><span lang="en">\(F\) and \(F^T\) on the trailing axis</span><span lang="fr">\(F\) et \(F^T\) sur le dernier axe</span></td><td><code>ExtractionOperator._factor_axis</code></td><td><a href="../extraction.py"><code>basis/extraction.py:832</code></a></td></tr><tr><td><span lang="en">explicit product rows</span><span lang="fr">lignes explicites du produit</span></td><td><code>ExtractionOperator.expanded</code></td><td><a href="../extraction.py"><code>basis/extraction.py:536</code></a></td></tr><tr><td><span lang="en">the section alone</span><span lang="fr">la section seule</span></td><td><code>ExtractionOperator.section</code></td><td><a href="../extraction.py"><code>basis/extraction.py:526</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="frames">
+<div class="path">basis/vertex_extraction.py</div>
+<h1 lang="en">5. Vertex frames with scaling factors</h1>
+<h1 lang="fr">5. Repères de sommets avec facteurs d'échelle</h1>
+<h2 lang="en">5.1 A chain of 1D elements</h2>
+<h2 lang="fr">5.1 Une chaîne d'éléments 1D</h2>
+<p lang="en">An isoparametric HB mesh (plan 2.6) gives every vertex \(v\) a point \(X^0_v\) and frame vectors \(X^r_v\), \(r=1,\dots,n\). Element \(e\) is a one-cell HB space (local coefficient \(k(n+1)+p\): end \(k\), derivative order \(p\) along the element's own parameter), and its coefficient at end \(k\), vertex \(v\), is</p>
+<p lang="fr">Un maillage HB isoparamétrique (plan 2.6) donne à chaque sommet \(v\) un point \(X^0_v\) et des vecteurs de repère \(X^r_v\), \(r=1,\dots,n\). L'élément \(e\) est un espace HB à une seule cellule (coefficient local \(k(n+1)+p\) : extrémité \(k\), ordre de dérivée \(p\) le long du paramètre propre de l'élément), et son coefficient à l'extrémité \(k\), au sommet \(v\), vaut</p>
+<div class="math" lang="en">\[ x_e^{(0)}(v)=X^0_v,\qquad x_e^{(p)}(v)=\beta^{p,p}_{e,k}X^p_v\ \ (\texttt{"diagonal"})\quad\text{or}\quad \sum_{r=1}^{p}\beta^{p,r}_{e,k}X^r_v\ \ (\texttt{"triangular"}), \]</div>
+<div class="math" lang="fr">\[ x_e^{(0)}(v)=X^0_v,\qquad x_e^{(p)}(v)=\beta^{p,p}_{e,k}X^p_v\ \ (\texttt{"diagonal"})\quad\text{ou}\quad \sum_{r=1}^{p}\beta^{p,r}_{e,k}X^r_v\ \ (\texttt{"triangular"}), \]</div>
+<p lang="en">the triangular coupling being what a reparametrisation does to a second derivative. Global DOF \(v(n+1)+r\). The same \(E\) maps the geometry DOFs to the element maps and the solution DOFs to the element fields.</p>
+<p lang="fr">le couplage triangulaire étant ce que fait une reparamétrisation à une dérivée seconde. DOF global \(v(n+1)+r\). Le même \(E\) envoie les DOFs de géométrie vers les applications des éléments, et les DOFs de solution vers les champs des éléments.</p>
+<h2 lang="en">5.2 Quadrilateral elements</h2>
+<h2 lang="fr">5.2 Éléments quadrilatères</h2>
+<p lang="en">Element \(e\) is a one-cell HB patch on \([0,1]^2\) with corners \((k_s,k_t)\) in C order (<code>QUAD_CORNERS</code>), local coefficient \((k_s(n+1)+q_s)\,2(n+1)+k_t(n+1)+q_t\). A vertex carries \((n+1)^2\) DOFs \(X^{(r_u,r_v)}_v\) (derivatives along its two directions \(u,v\)), global \(v(n+1)^2+r_u(n+1)+r_v\). At a corner the local coefficient is a tensor product of one factor block per element axis:</p>
+<p lang="fr">L'élément \(e\) est un patch HB à une cellule sur \([0,1]^2\), de coins \((k_s,k_t)\) en ordre C (<code>QUAD_CORNERS</code>), de coefficient local \((k_s(n+1)+q_s)\,2(n+1)+k_t(n+1)+q_t\). Un sommet porte \((n+1)^2\) DOFs \(X^{(r_u,r_v)}_v\) (dérivées le long de ses deux directions \(u,v\)), global \(v(n+1)^2+r_u(n+1)+r_v\). En un coin, le coefficient local est un produit tensoriel d'un bloc de facteur par axe de l'élément :</p>
+<div class="math">\[ x_e^{(q_s,q_t)}=\sum_{r_s\le q_s}\sum_{r_t\le q_t}B_s[q_s,r_s]\,B_t[q_t,r_t]\;X_v^{(r_u,r_v)},\qquad B[0,0]=1, \]</div>
+<p lang="en">with \((r_u,r_v)=(r_s,r_t)\), or \((r_t,r_s)\) when the element's first axis follows the vertex direction \(v\) (<code>directions</code>: an element with swapped axes is allowed). The betas are either \((n_e,4,2)\), read as a reparametrisation's scaling \(B[p,p]=\beta^p\) (inside a structured patch the betas are its logical cell sizes, the \(h^p\) of page 2), or \((n_e,4,2,n,n)\), \(B[p,r]\) lower triangular (the \(G^n\) coupling of the note). Every derivative row carries a factor, so the operator has no masters and the container builds its left inverse (section 2). <code>labels</code> record \((e,\text{corner},q_s,q_t,r_s,r_t)\) per entry: the twist is a product of two betas, a structure that fitting entries independently would lose.</p>
+<p lang="fr">avec \((r_u,r_v)=(r_s,r_t)\), ou \((r_t,r_s)\) lorsque le premier axe de l'élément suit la direction \(v\) du sommet (<code>directions</code> : un élément aux axes échangés est admis). Les bêtas sont soit \((n_e,4,2)\), lus comme la mise à l'échelle \(B[p,p]=\beta^p\) d'une reparamétrisation (dans un patch structuré, les bêtas sont ses tailles logiques de cellule, les \(h^p\) de la page 2), soit \((n_e,4,2,n,n)\), \(B[p,r]\) triangulaire inférieure (le couplage \(G^n\) de la note). Chaque ligne de dérivée porte un facteur, donc l'opérateur n'a pas de maîtres et le conteneur construit son inverse à gauche (section 2). <code>labels</code> enregistre \((e,\text{corner},q_s,q_t,r_s,r_t)\) par entrée : la torsion est un produit de deux bêtas, une structure que l'ajustement indépendant des entrées perdrait.</p>
+<h2 lang="en">5.3 The edge check</h2>
+<h2 lang="fr">5.3 Le contrôle des arêtes</h2>
+<p lang="en">Along an interior edge shared by elements \(e\) and \(f\), the cross derivative of each element is a sum over the two ends of its normal factor there times fixed fields of the edge parameter. <code>_check_edges</code> tests, combinatorially on the betas:</p>
+<p lang="fr">Le long d'une arête intérieure partagée par les éléments \(e\) et \(f\), la dérivée croisée de chaque élément est une somme, sur ses deux extrémités, de son facteur normal en ce point fois des champs fixes du paramètre d'arête. <code>_check_edges</code> teste, de façon combinatoire sur les bêtas :</p>
+<ul>
+<li lang="en">the tangential factors agree up to \(o^p\), \(o=\pm1\) the relative orientation along the edge (else the space is not even \(C^0\));</li>
+<li lang="fr">les facteurs tangentiels coïncident à \(o^p\) près, \(o=\pm1\) étant l'orientation relative le long de l'arête (sinon l'espace n'est même pas \(C^0\)) ;</li>
+<li lang="en">\(\rho=B^f_n[1,1]/B^e_n[1,1]\) is the same at both ends (else \(C^1\) at the two vertices only);</li>
+<li lang="fr">\(\rho=B^f_n[1,1]/B^e_n[1,1]\) est le même aux deux extrémités (sinon \(C^1\) aux deux sommets seulement) ;</li>
+<li lang="en">for \(n\ge2\), \(B^f_n[p,r]=\rho^pB^e_n[p,r]\) (an affine change of the normal variable, sufficient for \(C^n\); necessity not derived).</li>
+<li lang="fr">pour \(n\ge2\), \(B^f_n[p,r]=\rho^pB^e_n[p,r]\) (un changement de variable normale affine, suffisant pour \(C^n\) ; la nécessité n'est pas démontrée).</li>
+</ul>
+<p lang="en">By default an edge that fails is refused (the policy of decision Q2); <code>check="report"</code> keeps the space. Confirmed in S5 (NOTES, <code>test_isoparametric_hb.py</code>): with constant ratios the frame space is the exact \(C^n\) space of the generic builder (rank of \([E_{\text{gen}},E_\beta]\) 64 / 144 for \(n=1,2\), next singular value below 1e-15 relative); with a ratio 1.46 then 2.05 on one edge, the gradient jump of a random field is 0 and 2e-16 at its ends, 1.5e-2 to 0.12 inside. <code>edges.interfaces</code> are the <code>InterfaceSpec</code>s of the generic builder and <code>isoparametric_patches(frame, X)</code> the elements as patches whose maps are \(E_eX\).</p>
+<p lang="fr">Par défaut, une arête qui échoue est refusée (la politique de la décision Q2) ; <code>check="report"</code> conserve l'espace. Confirmé en S5 (NOTES, <code>test_isoparametric_hb.py</code>) : avec des rapports constants, l'espace à repères est l'espace \(C^n\) exact du constructeur générique (rang de \([E_{\text{gen}},E_\beta]\) 64 / 144 pour \(n=1,2\), valeur singulière suivante sous 1e-15 relatif) ; avec un rapport 1.46 puis 2.05 sur une arête, le saut de gradient d'un champ aléatoire vaut 0 et 2e-16 à ses extrémités, et 1.5e-2 à 0.12 à l'intérieur. <code>edges.interfaces</code> sont les <code>InterfaceSpec</code> du constructeur générique, et <code>isoparametric_patches(frame, X)</code> donne les éléments comme des patchs dont les applications sont \(E_eX\).</p>
+<h2 lang="en">5.4 Traced betas</h2>
+<h2 lang="fr">5.4 Bêtas tracés</h2>
+<p lang="en"><code>frame_weights(frame, betas, n)</code> recomputes the weighted blocks from traced betas (products of the factor blocks by repeated multiplication, no power), at the positions <code>frame.entries</code> and <code>frame.labels</code> give, possibly in another local order (the container's patch numbering); with <code>with_weights</code> this is the \(E\) of a geometry differentiated or batched in its betas. The reference must keep every derivative row weighted (no factor equal to 1, which would read as a plain gather). Checked (NOTES, <code>test_differentiable_geometry.py</code>): \(dJ/dt\) against central differences to 3e-7 down to 8e-10; <code>vmap</code> over two geometries equals the loop to 1e-11 and a new pair compiles nothing.</p>
+<p lang="fr"><code>frame_weights(frame, betas, n)</code> recalcule les blocs pondérés à partir de bêtas tracés (produits des blocs de facteurs par multiplications répétées, sans puissance), aux positions que donnent <code>frame.entries</code> et <code>frame.labels</code>, éventuellement dans un autre ordre local (la numérotation de patchs du conteneur) ; avec <code>with_weights</code>, c'est le \(E\) d'une géométrie différentiée ou regroupée par lots selon ses bêtas. La référence doit garder chaque ligne de dérivée pondérée (aucun facteur égal à 1, qui se lirait comme un simple rassemblement). Vérifié (NOTES, <code>test_differentiable_geometry.py</code>) : \(dJ/dt\) contre des différences centrées à 3e-7 près, jusqu'à 8e-10 ; <code>vmap</code> sur deux géométries égale la boucle à 1e-11 près, et une nouvelle paire ne compile rien.</p>
+<h2 lang="en">5.5 Refinement</h2>
+<h2 lang="fr">5.5 Raffinement</h2>
+<p lang="en"><code>refine_frame_mesh</code> bisects every element \(l\) times; the children form a frame mesh of the same kind, their maps the parents' restricted. A coarse vertex keeps its frame and a child there reads it with \((1/2)^pB\) (its axis is half the parent's); a new vertex takes the child-scale frame of one element touching it (identity factors for that element's children), and the other element's children on that edge read it with \(\tau^p\) along the edge (\(\tau=\pm1\)) and \(\rho^p\) across it, the directions mapped. On a mesh passing the edge checks the refined space contains the coarse one and \(P=R_fP_{\text{loc}}E_c\) is exact (checked at \(n=1\): coarse field reproduced to 6e-16, NOTES). <code>frame_extraction_on_patches</code> writes the children's \(E\) on the coarse elements as \(k\times k\) parametric HB patches: a patch DOF is \(k^{|q|}\) times the child-scale derivative (\(d/dY=k\,d/ds\)).</p>
+<p lang="fr"><code>refine_frame_mesh</code> bissecte chaque élément \(l\) fois ; les enfants forment un maillage à repères de même nature, leurs applications étant celles des parents restreintes. Un sommet grossier garde son repère, et un enfant placé là le lit avec \((1/2)^pB\) (son axe vaut la moitié de celui du parent) ; un nouveau sommet prend le repère à l'échelle de l'enfant d'un élément qui le touche (facteurs identité pour les enfants de cet élément), et les enfants de l'autre élément sur cette arête le lisent avec \(\tau^p\) le long de l'arête (\(\tau=\pm1\)) et \(\rho^p\) à travers elle, les directions étant transportées. Sur un maillage passant les contrôles d'arêtes, l'espace raffiné contient l'espace grossier et \(P=R_fP_{\text{loc}}E_c\) est exact (vérifié à \(n=1\) : champ grossier reproduit à 6e-16 près, NOTES). <code>frame_extraction_on_patches</code> écrit le \(E\) des enfants sur les éléments grossiers sous forme de patchs HB paramétriques \(k\times k\) : un DOF de patch vaut \(k^{|q|}\) fois la dérivée à l'échelle de l'enfant (\(d/dY=k\,d/ds\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">frame operator and where its factors sit</span><span lang="fr">opérateur à repères et emplacement de ses facteurs</span></td><td><code>FrameExtraction</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:41</code></a></td></tr><tr><td><span lang="en">chain of 1D elements</span><span lang="fr">chaîne d'éléments 1D</span></td><td><code>vertex_frame_extraction</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:92</code></a></td></tr><tr><td><span lang="en">quadrilateral frame mesh</span><span lang="fr">maillage à repères quadrilatère</span></td><td><code>hermite_bezier_frame_extraction</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:449</code></a></td></tr><tr><td><span lang="en">factor blocks from the betas</span><span lang="fr">blocs de facteurs à partir des bêtas</span></td><td><code>_factor_blocks</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:232</code></a></td></tr><tr><td><span lang="en">one edge, all edges, refusal</span><span lang="fr">une arête, toutes les arêtes, refus</span></td><td><code>_one_edge / _check_edges / _refuse_edges</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:260, 302, 336</code></a></td></tr><tr><td><span lang="en">edges and their check</span><span lang="fr">arêtes et leur contrôle</span></td><td><code>FrameEdges</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:185</code></a></td></tr><tr><td><span lang="en">elements as patches of the generic builder</span><span lang="fr">éléments comme patchs du constructeur générique</span></td><td><code>isoparametric_patches</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:715</code></a></td></tr><tr><td><span lang="en">traced weights from betas</span><span lang="fr">poids tracés à partir des bêtas</span></td><td><code>frame_weights / _traced_factor_blocks</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:649, 627</code></a></td></tr><tr><td><span lang="en">refinement</span><span lang="fr">raffinement</span></td><td><code>refine_frame_mesh / _one_refinement</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:903, 777</code></a></td></tr><tr><td><span lang="en">children on coarse patches</span><span lang="fr">enfants sur des patchs grossiers</span></td><td><code>frame_extraction_on_patches</code></td><td><a href="../vertex_extraction.py"><code>basis/vertex_extraction.py:981</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/basis/doc_math</code>; the function names are the stable reference.<br>
+Sources: <a href="../extraction.py">extraction.py</a>, <a href="../vertex_extraction.py">vertex_extraction.py</a>; the containers that apply \(E\) are in <code>linear_approximation/galerkin/fem/conforming_block_fe_scheme.py</code>; design notes in <a href="../NOTES.md">basis/NOTES.md</a> ("Extraction operator", "Vertex frames", "Refining a vertex-frame mesh", "Differentiable geometry through a weighted E"); plan in <code>notes/gk_multipatch_plan.md</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/basis/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../extraction.py">extraction.py</a>, <a href="../vertex_extraction.py">vertex_extraction.py</a> ; les conteneurs qui appliquent \(E\) sont dans <code>linear_approximation/galerkin/fem/conforming_block_fe_scheme.py</code> ; notes de conception dans <a href="../NOTES.md">basis/NOTES.md</a> ("Extraction operator", "Vertex frames", "Refining a vertex-frame mesh", "Differentiable geometry through a weighted E") ; plan dans <code>notes/gk_multipatch_plan.md</code>.</span>
+</footer>
+</div>
+</html>

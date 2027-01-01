@@ -1,0 +1,265 @@
+[build-system]
+requires = ["setuptools>=77"] # PEP 639: license as an SPDX expression
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scimba"
+authors = [
+    { name = "Emmanuel Franck", "email" = "emmanuel.franck@inria.fr" },
+    { name = "Rémi Imbach", "email" = "remi.imbach@inria.fr" },
+    { name = "Victor Michel-Dansac", "email" = "victor.michel-dansac@inria.fr" },
+]
+maintainers = [
+    { name = "Matthieu Boileau", "email" = "matthieu.boileau@cnrs.fr" },
+    { name = "Rémi Imbach", "email" = "remi.imbach@inria.fr" },
+]
+description = "This library implements some common tools for scientific machine learning"
+# SPDX license expression (PEP 639); the `License ::` classifier it replaces is
+# forbidden next to it, and `reuse lint` reads the same identifier.
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+requires-python = ">=3.11" # jax >= 0.10 needs Python 3.11
+
+dependencies = [
+    # ==== COMMON ====
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "tqdm",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies] # extras published on PyPI
+# Deep-learning backends, installed on demand: the package itself only needs
+# the common dependencies above. Pick the backend(s) you use:
+#   pip install "scimba[torch]"      # scimba_torch
+#   pip install "scimba[jax]"        # scimba_jax, CPU
+#   pip install "scimba[torch,jax]"  # both backends
+torch = ["torch>=2.9"]
+# The compiled sparse direct solver (SuperLU through XLA FFI calls); without it
+# SparseDirect applies scipy's factor by a host callback. Built from
+# native/scimba-native (a C++ compiler, CMake and a BLAS).
+native = ["scimba-native"]
+jax = [
+    "jax>=0.10", # CPU wheel; see the jax-cuda12/jax-cuda13 extras for GPU
+    "orbax",
+    "jax-tqdm",
+]
+# On Linux x86_64 (CI GPU runners), install the CUDA-enabled jaxlib via the
+# `cuda12` dependency group so `uv sync` brings the GPU build directly. On
+# other platforms (macOS, ARM, dev laptops) fall back to the CPU-only wheel.
+# CUDA extras (replace jax[cuda*] if needed): they include the jax extra.
+jax-cuda12 = [
+    "scimba[jax]",
+    "jax[cuda12]>=0.10; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+jax-cuda13 = [
+    "scimba[jax]",
+    "jax[cuda13]>=0.10; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+# Block-structured / macro-mesh geometry pipeline (GMSH-based). Optional:
+# only needed to build macro-meshes from GMSH geometries (see
+# scimba_jax.mapping.macro_mesh).
+mesh = ["meshio", "gmsh"]
+
+
+[project.readme]
+file = "README.md"
+content-type = "text/markdown"
+
+[project.urls]
+Homepage = "https://www.scimba.org"
+Documentation = "https://www.scimba.org"
+Repository = "https://gitlab.com/scimba/scimba.git"
+Issues = "https://gitlab.com/scimba/scimba/-/issues"
+Changelog = "https://gitlab.com/scimba/scimba/-/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+include-package-data = true
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.dynamic.version]
+attr = "scimba_common.version.__version__"
+
+[tool.pytest.ini_options]
+# `-n auto`: the suite is dominated by JAX tracing and XLA compilation, which is
+# per-test, CPU-bound and embarrassingly parallel. Measured 368 s serial against
+# 74 s on 12 cores. Nothing else came close: shrinking meshes and quadrature
+# changed nothing measurable (the run-to-run spread on this suite is ±50%), and
+# the persistent compilation cache -- already enabled in tests/test_jax/conftest.py
+# -- gives no speedup at all, because it stores the compiled executable and not
+# the jaxpr, so tracing is paid again every run.
+# Use `-n 0` to get a serial run back when debugging a single test.
+#
+# `--dist loadfile`: all the tests of a file run on the same worker. Traced
+# solves and module-scoped fixtures are cached per process, so the tests of a
+# file that share them pay the tracing once, instead of once per worker they
+# land on. Measured on the CI GPU runner (6 workers, JAX and torch suites):
+# 1591 s with the default `--dist load`, 1200 s and 1224 s with `--dist
+# loadfile`. On a laptop the run-to-run spread is as large as the effect, so
+# measure such changes on the CI runner.
+# A bare `pytest` only collects tests/: without this, it also picks up dev
+# scripts in examples/devel_jax and src/scimba_torch/experimental, and even
+# the website build in public/ (collection errors, and matplotlib windows on
+# machines with a display).
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib", "-n", "auto", "--dist", "loadfile"]
+
+[tool.uv]
+default-groups = ["dev-cpu"]
+
+# On Linux, torch comes from PyTorch's CUDA 12.6 index. The PyPI wheels of
+# torch >= 2.11 depend on CUDA 13 packages, which land in the environment and
+# make JAX's ptxas lookup pick a CUDA 13 ptxas that cannot compile for Volta
+# (V100, SM 7.0). CUDA 12.6 still supports Volta and matches jax[cuda12].
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu126", marker = "sys_platform == 'linux'" }]
+scimba-native = { path = "native/scimba-native" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[dependency-groups]
+dev = [{ include-group = "dev-cuda12" }]
+dev-cuda12 = [{ include-group = "dev-cpu" }, { include-group = "cuda12" }]
+dev-cuda13 = [{ include-group = "dev-cpu" }, { include-group = "cuda13" }]
+dev-volta = [{ include-group = "dev-cpu" }, { include-group = "volta" }]
+dev-cpu = [
+    { include-group = "lint" },
+    { include-group = "test" },
+    { include-group = "doc" },
+    { include-group = "mesh" },
+    { include-group = "benchmarks" },
+    # Both deep-learning backends, mirroring the torch and jax extras of
+    # [project.optional-dependencies]: the development environment runs the
+    # scimba_torch and scimba_jax test suites.
+    "torch>=2.9",
+    "jax>=0.10",
+    "orbax",
+    "jax-tqdm",
+]
+
+# CI (Linux x86_64 + CUDA12)
+ci = [{ include-group = "dev-cpu" }, { include-group = "volta" }]
+
+cuda12 = [
+    "jax[cuda12]>=0.10; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+cuda13 = [
+    "jax[cuda13]>=0.10; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+# Volta GPUs (V100, SM 7.0):
+volta = [{ include-group = "torch-volta" }, { include-group = "jax-volta" }]
+# cap torch
+torch-volta = ["torch<2.11; sys_platform == 'linux'"]
+# Volta GPUs (V100, SM 7.0): the PyPI wheels of torch >= 2.11 depend on CUDA
+# 13 packages, which land in the environment and make JAX's ptxas lookup
+# pick a CUDA 13 ptxas that cannot compile for SM 7.0. Cap torch until
+# PyTorch ships CUDA 12 wheels of newer versions (then revisit).
+jax-volta = [
+    # jax[cuda12] >= 0.12 pulls CUDA 12.9 cuSolver libs whose cusolverDnXgeev
+    # (the GPU path of jnp.linalg.eigvals) fails with a cuSolver internal
+    # error on SM 7.0; 0.10.x works there (measured on a V100). Revisit when
+    # jax fixes Volta support.
+    "jax[cuda12]>=0.10,<0.12; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    { include-group = "torch-volta" },
+]
+test = ["pytest", "pytest-cov", "pytest-xdist>=3.8.0"]
+# `reuse[charset-normalizer]`: without the extra, reuse looks for the encoding
+# of each file with the `file` command, which is not installed everywhere.
+lint = ["ruff", "pre-commit", "pydoclint", "reuse[charset-normalizer]"]
+doc = [
+    "Sphinx >= 7.2.2, < 8.2.0", # because nbsphinx is not compatible with Sphinx >= 8.2.0
+    "sphinx_design",
+    "myst-parser",
+    "furo",
+    "sphinx-copybutton",
+    "sphinx-autobuild",
+    "nbsphinx",
+    "pandoc",
+    "sphinx-autodoc-typehints",
+    "ipython",
+]
+examples_torch = ["scikit-image; python_version < '3.14'"]
+experimental = [
+    "h5py; python_version < '3.14'",
+    "h5py>=3.15.1; python_version >= '3.14'", # first release with Python 3.14 wheels...
+    "PyYAML",
+]
+# AMD GPU variant (gaya-gpu): override after sync with
+#   uv pip install "jax[rocm]>=0.10"  # requires Python >=3.11
+# benchmark = ["pandas"]
+benchmarks = ["benchopt"]
+mesh = ["meshio", "gmsh"]
+
+[tool.ruff]
+# Set line length to 88 (compatible with Black)
+line-length = 88
+target-version = "py311"
+
+# Exclude experimental/work-in-progress packages
+exclude = [
+    "src/scimba_torch/experimental",
+    # Add other WIP packages here
+]
+
+[tool.ruff.lint]
+# Enable pydocstyle (D) rules along with existing rules + modern typing
+select = ["E", "F", "W", "D", "N", "I"]
+ignore = [
+    "D107", # Missing docstring in `__init__` because we document the class instead
+    "N806", # Ignore non lowercase variable names (e.g., for math variables)
+]
+
+[tool.ruff.lint.pydocstyle]
+# Use Google convention for docstrings
+convention = "google"
+
+# Per-file ignores for specific directories
+[tool.ruff.lint.per-file-ignores]
+# Ignore all docstring rules (D*) in tests directory
+"tests/**" = ["D", "N802", "N803"]
+# Slow tests moved out of the pipeline: test code, test rules (F811: fixtures imported by name)
+"benchmarks/slow_tests/**" = ["D", "E501", "F401", "F811", "N802", "N803"]
+"examples/**" = ["D", "E501", "N803", "N816"]
+"src/applications/**" = ["D", "E501", "N803"]
+"docs/**" = ["D", "N816"]
+# Temporary ignores for specific directories - to be fixed progressively
+"src/scimba_torch/experimental/**" = ["D", "E501"]
+
+[tool.ruff.format]
+# Use double quotes for strings (compatible with Black)
+quote-style = "double"
+# Use 4 spaces for indentation (compatible with Black)
+indent-style = "space"
+# Respect magic trailing comma (compatible with Black)
+skip-magic-trailing-comma = false
+# Line length compatible with Black
+line-ending = "auto"
+
+[tool.mypy]
+exclude = "(examples)/"
+
+[tool.pydoclint]
+style = "google"
+require-return-section-when-returning-nothing = false
+# Ensure type hints are included in function signatures and in docstrings
+arg-type-hints-in-signature = true
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-class-attributes = false      # Class attributes are documented inline
+# Warn if the docstring style does not match the configured style
+check-style-mismatch = true
+skip-checking-short-docstrings = true # one-line docstrings (private helpers) carry no sections
+# Exclude specific directories from pydoclint checks (regex pattern)
+exclude = 'tests|experimental|examples|applications|benchmarks|^src/scimba_jax/neural_operator/data_for_no/.*$'

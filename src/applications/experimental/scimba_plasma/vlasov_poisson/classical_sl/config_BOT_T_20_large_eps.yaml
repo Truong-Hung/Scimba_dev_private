@@ -1,0 +1,17 @@
+VlasovPoisson:
+  type: "bump_on_tail"
+  nx: 512
+  nv: 256
+  ntime: 2000
+  xmin: 0.0
+  xmax: 31.41592653589793
+  vmin: -9.0
+  vmax: 9.0
+  tmax: 20.
+  Teq: 1.0
+  T_bot: 0.2
+  V_bot: 3.8
+  eps_bot: 0.1
+  epsilon: 0.03
+  kx: 0.3
+  nbdiags: 10

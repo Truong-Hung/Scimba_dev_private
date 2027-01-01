@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Finite volumes · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="mesh-based-solvers.html">← Back to Mesh-based solvers</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Finite volumes</h1>
+    <p>
+      Finite volumes are the simplest of the three mesh-based methods. They
+      use <strong>one value per cell</strong>, namely the cell average, and
+      no basis functions. When a PDE is written as a conservation law, the
+      evolution of each cell average only depends on the fluxes through the
+      faces of the cell. A finite volume scheme discretizes these fluxes.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row stacked">
+      <div>
+        <h3>1. A Poisson problem as a conservation law</h3>
+        <p class="equation">\(-\nabla\cdot(\nabla u) = f\)</p>
+        <p>
+          This equation is already in conservation form: the flux is
+          <code>grad u</code>, and its divergence balances the source.
+          <code>AbstractConservativePDE</code> requires the same
+          decomposition: a diffusive flux <code>A</code>, an optional
+          advective flux <code>F</code>, a reaction term <code>R</code> and a
+          source <code>f</code>. On a Cartesian mesh,
+          <code>TPFADiffusionFlux</code> (two-point flux approximation) is the
+          simplest consistent approximation of the diffusive flux. The flux
+          through a face is proportional to the difference between the values
+          of the two neighbouring cells, divided by the distance between
+          them.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-vf-hello">Copy</button>
+        <pre id="code-vf-hello"><code class="hl">{{ code.hello }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>2. Flux classes</h3>
+        <p>
+          Every finite volume flux is an <code>AbstractFVFlux</code>, which
+          has up to four methods, one per combination of interior/boundary
+          face and first-order (advective)/second-order (diffusive) term. A
+          scheme only calls the methods required by its problem. For
+          instance, <code>TPFADiffusionFlux</code> above only overrides the
+          two diffusive methods, since the Poisson problem has no advection.
+          Conversely, for a hyperbolic conservation law,
+          <code>RusanovFlux</code> only overrides the two advective methods.
+          It only requires a bound on the local wave speed to be stable and
+          monotone.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-vf-flux">Copy</button>
+        <pre id="code-vf-flux"><code class="hl">{{ code.flux }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>3. Time-dependent problems</h3>
+        <p class="equation">\(\partial_t u + \partial_x\!\left(\dfrac{u^2}{2}\right) = 0\)</p>
+        <p>
+          <code>TimeDiscreteFVscheme</code> wraps a <code>FiniteVolumeScheme</code>
+          in the same way that <code>TimeDiscreteFEscheme</code> wraps an
+          elliptic FEM problem: the spatial scheme gives the right-hand side,
+          and a Butcher tableau defines the time stepping. For hyperbolic
+          problems with shocks, such as the Burgers equation, the usual choice
+          is an explicit tableau under a CFL condition. Indeed, these problems
+          are not stiff, so an implicit scheme would not allow a much larger
+          time step.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-vf-time">Copy</button>
+        <pre id="code-vf-time"><code class="hl">{{ code.time }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>4. Steady flows on unstructured meshes</h3>
+        <p>
+          On a Gmsh mesh, <code>FiniteVolumeScheme</code> uses the same flux classes, with named boundaries such as <code>Wall()</code> (slip wall) or a free-stream <code>Dirichlet</code> state. <code>EulerHLLCFlux</code> gives the compressible Euler equations, and <code>march_to_steady_state</code> advances a pseudo-time with a local time step per cell, which can be finished by a <code>NewtonKrylov</code> solve. The <a href="gallery.html#naca">NACA0012 example</a> of the gallery solves a transonic flow in this way.
+        </p>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>5. Second order, limiters and sources</h3>
+        <p>
+          With <code>reconstruction=MUSCLReconstruction(...)</code>, the flux sees a linear reconstruction of each cell at the face quadrature points instead of the cell averages. The gradients are least-squares fits over the face neighbours and boundary ghost cells, so the reconstruction is exact for linear fields on any mesh, unstructured ones included. The slope limiters are Barth-Jespersen and Venkatakrishnan on any mesh, and minmod, MC and van Leer axis by axis on Cartesian cells. The reconstruction works in primitive or conserved variables, and a cell whose face states would lose positivity falls back to first order. The scheme stays conservative, and second order in time comes from an SSP Runge-Kutta tableau. A state-dependent source, such as gravity (<code>EulerPDE(gravity=...)</code>), uses the reaction term of the conservative PDE. On the Sod shock tube the density error is divided by 4, and the <a href="gallery.html#rayleigh_taylor">Rayleigh-Taylor example</a> of the gallery runs in about 5 minutes on a laptop CPU.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-vf-muscl">Copy</button>
+        <pre id="code-vf-muscl"><code class="hl">{{ code.muscl }}</code></pre>
+      </div>
+    </div>
+
+    <p style="color: var(--color-text-muted);">
+      Since finite volumes do not use basis functions, the
+      <a href="basis-functions.html">Basis functions</a> page does not apply
+      to them: the mesh alone defines the discretization. A nonlinear
+      diffusion coefficient is handled in the same way as for FEM and DG (see
+      <a href="nonlinear-solvers.html">Nonlinear solvers</a>).
+    </p>
+  </div>
+</section>
+
+{% endblock %}

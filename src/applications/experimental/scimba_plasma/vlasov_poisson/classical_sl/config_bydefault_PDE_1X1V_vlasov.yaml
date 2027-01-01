@@ -1,0 +1,22 @@
+folder_for_saved_networks: "D_1X1V_VLASOV"
+filename_save: "PINN_vlasov.pth"
+filename_simu: "data/LD_eps0.01_t10.0_Nx256_Nv120.h5"
+
+NN:
+  activation_type: silu
+  layer_sizes: [100,100,100,100,100,100]
+  epochs: 80        #200 (GPU)
+  n_collocation: 6000   #10_000 (GPU)
+  n_data: 3000
+  n_init_collocation: 6000
+  n_bc_collocation: 6000
+
+Trainer:
+  learning_rate: 3.0e-3
+  decay: 0.999
+  batch_size: 6000
+  switch_to_LBFGS: True
+  w_data: 1.0
+  w_res: 2.0
+  w_bc: 3.0
+  w_init: 20.0

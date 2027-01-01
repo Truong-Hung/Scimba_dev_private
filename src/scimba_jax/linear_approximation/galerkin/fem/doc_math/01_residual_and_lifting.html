@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Le résidu EF continus et les données de Dirichlet par relèvement">
+<title>The CG-FEM residual and Dirichlet data by lifting</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · fem · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · fem · documentation mathématique</span></div>
+<h1 lang="en" class="site">The CG-FEM residual and Dirichlet data by lifting</h1>
+<h1 lang="fr" class="site">Le résidu EF continus et les données de Dirichlet par relèvement</h1>
+<p lang="en">How <code>EllipticFEscheme</code> turns a model into the residual \(\bF(\bu)\): the volume rows gathered and scattered through the connectivity, the flux conditions on boundary faces, the nonlocal terms, and the Dirichlet data imposed strongly by substitution into the constrained DOFs, which keeps the Jacobian of a symmetric problem symmetric.</p>
+<p lang="fr">Comment <code>EllipticFEscheme</code> transforme un modèle en résidu \(\bF(\bu)\) : les lignes de volume rassemblées et dispersées par la connectivité, les conditions de flux sur les faces du bord, les termes non locaux, et les données de Dirichlet imposées fortement par substitution dans les DOFs contraints, ce qui garde symétrique le jacobien d'un problème symétrique.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab on" aria-current="page" href="01_residual_and_lifting.html"><span lang="en">1 · Residual and lifting</span><span lang="fr">1 · Résidu et relèvement</span></a>
+<a class="tab" href="02_element_matrices.html"><span lang="en">2 · Element matrices</span><span lang="fr">2 · Matrices élémentaires</span></a>
+<a class="tab" href="03_fast_assembly.html"><span lang="en">3 · Fast assembly</span><span lang="fr">3 · Assemblage rapide</span></a>
+<a class="tab" href="04_sum_factorisation.html"><span lang="en">4 · Sum factorisation</span><span lang="fr">4 · Factorisation par sommes</span></a>
+<a class="tab" href="05_multipatch.html"><span lang="en">5 · Multi-patch spaces</span><span lang="fr">5 · Espaces multi-patchs</span></a>
+<a class="tab" href="06_periodic_homogenisation.html"><span lang="en">6 · Periodic homogenisation</span><span lang="fr">6 · Homogénéisation périodique</span></a>
+</nav>
+<section id="spaces">
+<div class="path">galerkin/fem/elliptic_fe_scheme.py</div>
+<h1 lang="en">1. Spaces, equations and boundary keys</h1>
+<h1 lang="fr">1. Espaces, équations et clés de bord</h1>
+<p lang="en">A CG-FEM scheme holds one or several spaces on one mesh (<code>VariablesFE</code> for Lagrange, Hermite-Bézier or spline spaces, <code>VariablesVectorElement</code> for Raviart-Thomas and Nédélec). A space has a connectivity \(\mathrm{conn}(K,\ell)\), the global DOF of local function \(\ell\) of cell \(K\), and a DOF array <code>dofsl</code> of shape \((n_{\text{nodes}},o)\). The DOF width \(o\) and the field dimension differ for a vector element (one signed coefficient per face for a two-component field). The local gather and its transpose are written with the restriction \(\bP_K\):</p>
+<p lang="fr">Un schéma EF continus porte un ou plusieurs espaces sur un même maillage (<code>VariablesFE</code> pour les espaces de Lagrange, d'Hermite-Bézier ou de splines, <code>VariablesVectorElement</code> pour Raviart-Thomas et Nédélec). Un espace a une connectivité \(\mathrm{conn}(K,\ell)\), le DOF global de la fonction locale \(\ell\) de la maille \(K\), et un tableau de DOFs <code>dofsl</code> de forme \((n_{\text{nodes}},o)\). La largeur de DOF \(o\) et la dimension du champ diffèrent pour un élément vectoriel (un coefficient signé par face pour un champ à deux composantes). Le rassemblement local et sa transposée s'écrivent avec la restriction \(\bP_K\) :</p>
+<div class="math">\[ (\bP_K\bu)_\ell = u_{\mathrm{conn}(K,\ell)}, \qquad \bF = \sum_K \bP_K^{T}\,\mathbf r_K . \]</div>
+<p lang="en">How coefficients meet shape functions in a cell is the variables' answer (<a href="../../../variables/doc_math/01_spaces_and_dofs.html">variables page 1</a>), read through <code>local_expansion_pure</code> and <code>local_test_expansion_pure</code>; the scheme never contracts a basis itself.</p>
+<p lang="fr">La façon dont les coefficients rencontrent les fonctions de forme dans une maille relève des variables (<a href="../../../variables/doc_math/01_spaces_and_dofs.html">page 1 des variables</a>), lue au travers de <code>local_expansion_pure</code> et <code>local_test_expansion_pure</code> ; le schéma ne contracte jamais lui-même une base.</p>
+<p lang="en">Equation \(k\) is tested by space <code>equation_spaces[k]</code>. A boundary key is <code>"&lt;space&gt;/&lt;side&gt;"</code> (<code>"1/east"</code>) or a bare side name, which applies to every space. A flux condition (Neumann, Robin) on space \(s\) goes to the one equation that lives on \(s\), checked at construction. With one space the model sees the function itself rather than a list of one, and <code>EllipticFEscheme(pde, variables)</code> returns the one-space subclass <code>EllipticFEschemeMonoSpace</code>, which keeps the single-array API (DOFs \((n,o)\), blocks \((E,k,o,k,o)\)).</p>
+<p lang="fr">L'équation \(k\) est testée par l'espace <code>equation_spaces[k]</code>. Une clé de bord est <code>"&lt;space&gt;/&lt;side&gt;"</code> (<code>"1/east"</code>) ou un simple nom de côté, qui s'applique à tous les espaces. Une condition de flux (Neumann, Robin) sur l'espace \(s\) va à l'unique équation qui vit sur \(s\), ce qui est vérifié à la construction. Avec un seul espace, le modèle voit la fonction elle-même plutôt qu'une liste à un élément, et <code>EllipticFEscheme(pde, variables)</code> renvoie la sous-classe à un espace <code>EllipticFEschemeMonoSpace</code>, qui conserve l'API à tableau unique (DOFs \((n,o)\), blocs \((E,k,o,k,o)\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the multi-space scheme</span><span lang="fr">le schéma multi-espaces</span></td><td><code>EllipticFEscheme</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:338</code></a></td></tr><tr><td><span lang="en">one variable without a list gives the one-space class</span><span lang="fr">une variable sans liste donne la classe à un espace</span></td><td><code>SpaceList.__new__</code></td><td><a href="../../../scheme_api.py"><code>linear_approximation/scheme_api.py:134</code></a></td></tr><tr><td><span lang="en">construction: widths, constrained nodes, nonlocal operators</span><span lang="fr">construction : largeurs, nœuds contraints, opérateurs non locaux</span></td><td><code>EllipticFEscheme.__init__</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:414</code></a></td></tr><tr><td><span lang="en">which (space, side) a key names</span><span lang="fr">quel (espace, côté) une clé désigne</span></td><td><code>SpaceList._resolve_key</code></td><td><a href="../../../scheme_api.py"><code>linear_approximation/scheme_api.py:204</code></a></td></tr><tr><td><span lang="en">the one-space API</span><span lang="fr">l'API à un espace</span></td><td><code>EllipticFEschemeMonoSpace</code></td><td><a href="../elliptic_fe_scheme_mono_space.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme_mono_space.py:82</code></a></td></tr><tr><td><span lang="en">one ParamFunction per space in a cell</span><span lang="fr">une ParamFunction par espace dans une maille</span></td><td><code>FastAssembly._space_functions</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1493</code></a></td></tr><tr><td><span lang="en">the test field \(w_c=\sum_jc_j\varphi_j\)</span><span lang="fr">le champ test \(w_c=\sum_jc_j\varphi_j\)</span></td><td><code>EllipticFEscheme.local_test_field_for_equation</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:615</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="volume">
+<div class="path">galerkin/fem/elliptic_fe_scheme.py</div>
+<h1 lang="en">2. Volume rows</h1>
+<h1 lang="fr">2. Lignes de volume</h1>
+<p lang="en">On cell \(K\), with \(\theta^{(t)}_K=\bP_K\bu^{(t)}\) the gathered coefficients of every space and \(w_c=\sum_j c_j\varphi^{(s)}_{K,j}\) the test field of the equation's space \(s\),</p>
+<p lang="fr">Sur la maille \(K\), avec \(\theta^{(t)}_K=\bP_K\bu^{(t)}\) les coefficients rassemblés de chaque espace et \(w_c=\sum_j c_j\varphi^{(s)}_{K,j}\) le champ test de l'espace \(s\) de l'équation,</p>
+<div class="math">\[ \mathbf r_K \;=\; \frac{\partial}{\partial c}\Big|_{c=0}\ \sum_q w_q\Big[a\big(u_h^{(0)},u_h^{(1)},\dots;\,w_c\big)-l(w_c)\Big](x_q) \;\in\;\RR^{n\times o_s}, \]</div>
+<p lang="en">the forms evaluated in the cell (a coefficient given per region is read there), the rows sliced to the components of space \(s\). The rows of all cells are scattered through the connectivity of space \(s\). The fast engine (<a href="03_fast_assembly.html">page 3</a>), the factorised rows of a tensor space (<a href="04_sum_factorisation.html">page 4</a>) and this general path give the same rows; the scheme picks the first that applies and falls back on the general one.</p>
+<p lang="fr">les formes sont évaluées dans la maille (un coefficient donné par région y est lu), les lignes étant restreintes aux composantes de l'espace \(s\). Les lignes de toutes les mailles sont dispersées par la connectivité de l'espace \(s\). Le moteur rapide (<a href="03_fast_assembly.html">page 3</a>), les lignes factorisées d'un espace tensoriel (<a href="04_sum_factorisation.html">page 4</a>) et ce chemin général donnent les mêmes lignes ; le schéma choisit le premier qui s'applique et se rabat sur le chemin général.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">rows of one equation: fast, factorised or general</span><span lang="fr">lignes d'une équation : rapide, factorisé ou général</span></td><td><code>EllipticFEscheme._volume_rows_eq</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1002</code></a></td></tr><tr><td><span lang="en">general path, cell by cell</span><span lang="fr">chemin général, maille par maille</span></td><td><code>EllipticFEscheme._general_volume_rows_eq</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1036</code></a></td></tr><tr><td><span lang="en">all rows of one cell</span><span lang="fr">toutes les lignes d'une maille</span></td><td><code>EllipticFEscheme._assembly_local_volume_cell_pure</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:669</code></a></td></tr><tr><td><span lang="en">scatter through the connectivity</span><span lang="fr">dispersion par la connectivité</span></td><td><code>EllipticFEscheme._scatter_rows</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:957</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="faces">
+<div class="path">galerkin/fem/elliptic_fe_scheme.py</div>
+<h1 lang="en">3. Flux conditions on boundary faces</h1>
+<h1 lang="fr">3. Conditions de flux sur les faces du bord</h1>
+<p lang="en">A Neumann or Robin condition is a boundary weak form \(a_\Gamma(u,v)-l_\Gamma(v)\). On each face \(f\) of its side, behind which lies the cell \(K_f\), its rows are</p>
+<p lang="fr">Une condition de Neumann ou de Robin est une forme faible de bord \(a_\Gamma(u,v)-l_\Gamma(v)\). Sur chaque face \(f\) de son côté, derrière laquelle se trouve la maille \(K_f\), ses lignes sont</p>
+<div class="math">\[ \mathbf r_f \;=\; \frac{\partial}{\partial c}\Big|_{c=0}\ \sum_q w^f_q\Big[a_\Gamma(u_h,w_c)-l_\Gamma(w_c)\Big](x^f_q,\ \bn_q,\ h_f), \qquad \bF \mathrel{+}= s_\Gamma\sum_f \bP_{K_f}^{T}\mathbf r_f, \]</div>
+<p lang="en">with \(\bn\) the unit normal pointing out of \(K_f\) and \(h_f=|K_f|/|F|\), the height of the cell across the face (the cell and face measures read from their quadrature weights; the same length as DG's boundary faces since 2026-10-31, it was \(|K_f|^{1/d}\), which does not follow a stretched cell), given to the forms as their local size and held out of differentiation (<code>stop_gradient</code>: with a learned mapping a penalty differentiated through \(h\) lets the optimiser shrink cells). \(s_\Gamma\) is the condition's boundary scale (section 5). Robin's \(\alpha\,u\,v\) is part of \(a_\Gamma\), hence of the Jacobian. A <code>NonlocalBoundaryWeakForm</code> also contributes its local part here; its double integral is a separate operator (<a href="../../doc_math/03_containers_and_time.html">Galerkin page 3</a>), added as \(s_\Gamma\,\bT^T\bL\bT\) applied to the lifted DOFs.</p>
+<p lang="fr">avec \(\bn\) la normale unitaire sortant de \(K_f\) et \(h_f=|K_f|/|F|\), la hauteur de la maille de l'autre côté de la face (les mesures de la maille et de la face sont lues à partir de leurs poids de quadrature ; c'est la même longueur que pour les faces de bord du DG depuis le 2026-10-31, c'était \(|K_f|^{1/d}\), qui ne suit pas une maille étirée), fournie aux formes comme taille locale et exclue de la dérivation (<code>stop_gradient</code> : avec une application apprise, une pénalité dérivée à travers \(h\) laisse l'optimiseur rétrécir les mailles). \(s_\Gamma\) est l'échelle de bord de la condition (section 5). Le terme \(\alpha\,u\,v\) de Robin fait partie de \(a_\Gamma\), donc du jacobien. Une <code>NonlocalBoundaryWeakForm</code> y apporte aussi sa partie locale ; son intégrale double est un opérateur à part (<a href="../../doc_math/03_containers_and_time.html">page 3 de Galerkin</a>), ajouté sous la forme \(s_\Gamma\,\bT^T\bL\bT\) appliquée aux DOFs relevés.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the flux conditions of an equation, sorted by key</span><span lang="fr">les conditions de flux d'une équation, triées par clé</span></td><td><code>EllipticFEscheme._flux_conditions</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:701</code></a></td></tr><tr><td><span lang="en">rows of one boundary form on one face</span><span lang="fr">lignes d'une forme de bord sur une face</span></td><td><code>EllipticFEscheme._assembly_local_boundary_face_pure</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:721</code></a></td></tr><tr><td><span lang="en">faces of a side and the cells behind</span><span lang="fr">faces d'un côté et mailles situées derrière</span></td><td><code>EllipticFEscheme._faces_behind</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:798</code></a></td></tr><tr><td><span lang="en">added to the residual, scaled</span><span lang="fr">ajouté au résidu, mis à l'échelle</span></td><td><code>EllipticFEscheme._add_face_terms</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:806</code></a></td></tr><tr><td><span lang="en">nonlocal terms</span><span lang="fr">termes non locaux</span></td><td><code>EllipticFEscheme._add_nonlocal_terms</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:829</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="lifting">
+<div class="path">galerkin/fem/elliptic_fe_scheme.py</div>
+<h1 lang="en">4. Dirichlet data by lifting</h1>
+<h1 lang="fr">4. Données de Dirichlet par relèvement</h1>
+<p lang="en">Let \(B\) be the constrained DOFs (the DOFs a Dirichlet side holds) and \(g_B\) the values the space writes there (\(g(x_i)\) at a Lagrange node; the jets of \(g\circ F\) for Hermite-Bézier; zero for a vector element, the only datum it accepts). Replacing the constrained rows by identity rows would leave the columns \(\bA_{IB}\) in the interior rows: the matrix stops being symmetric, and a matrix-free CG is wrong as soon as \(g\neq0\). The scheme substitutes instead. With the lifting</p>
+<p lang="fr">Soit \(B\) les DOFs contraints (les DOFs que porte un côté de Dirichlet) et \(g_B\) les valeurs que l'espace y écrit (\(g(x_i)\) en un nœud de Lagrange ; les jets de \(g\circ F\) pour Hermite-Bézier ; zéro pour un élément vectoriel, la seule donnée qu'il accepte). Remplacer les lignes contraintes par des lignes d'identité laisserait les colonnes \(\bA_{IB}\) dans les lignes intérieures : la matrice cesse d'être symétrique, et un CG sans matrice est faux dès que \(g\neq0\). Le schéma substitue donc. Avec le relèvement</p>
+<div class="math" lang="en">\[ \mathcal L(\bu)_i = \begin{cases} g_i & i\in B\\ u_i & \text{otherwise,}\end{cases} \]</div>
+<div class="math" lang="fr">\[ \mathcal L(\bu)_i = \begin{cases} g_i & i\in B\\ u_i & \text{sinon,}\end{cases} \]</div>
+<p lang="en">the residual is</p>
+<p lang="fr">le résidu est</p>
+<div class="math" lang="en">\[ F_i(\bu) = \begin{cases} R_i\big(\mathcal L(\bu)\big) & i\notin B,\\[2pt] u_i-g_i & i\in B,\end{cases} \qquad R=\text{volume rows}+\text{face terms}+\text{nonlocal terms}. \]</div>
+<div class="math" lang="fr">\[ F_i(\bu) = \begin{cases} R_i\big(\mathcal L(\bu)\big) & i\notin B,\\[2pt] u_i-g_i & i\in B,\end{cases} \qquad R=\text{lignes de volume}+\text{termes de face}+\text{termes non locaux}. \]</div>
+<p lang="en">The interior rows read \(\mathcal L(\bu)\), so they do not depend on \(u_B\): the Jacobian has zero columns there and identity rows, and for a symmetric form</p>
+<p lang="fr">Les lignes intérieures lisent \(\mathcal L(\bu)\), donc ne dépendent pas de \(u_B\) : le jacobien y a des colonnes nulles et des lignes d'identité, et pour une forme symétrique</p>
+<div class="math" lang="en">\[ \bJ = \begin{pmatrix}\bA_{II} & 0\\ 0 & \bI\end{pmatrix}, \qquad \bF(\bu) = \begin{pmatrix}\bA_{II}\bu_I + \bA_{IB}\,g_B - \mathbf b_I\\ \bu_B-g_B\end{pmatrix} \ \ \text{(linear case)}, \]</div>
+<div class="math" lang="fr">\[ \bJ = \begin{pmatrix}\bA_{II} & 0\\ 0 & \bI\end{pmatrix}, \qquad \bF(\bu) = \begin{pmatrix}\bA_{II}\bu_I + \bA_{IB}\,g_B - \mathbf b_I\\ \bu_B-g_B\end{pmatrix} \ \ \text{(cas linéaire)}, \]</div>
+<p lang="en">symmetric by construction, and Newton is exact in one step (the term \(\bA_{IB}g_B\) is in the residual). Three ordering rules: with several spaces, every space is lifted before any equation is assembled (an equation on \(s\) may read \(t\)); the constrained rows are written last, so at a corner shared with a natural side Dirichlet wins; the constrained rows use the unlifted \(u_i\).</p>
+<p lang="fr">symétrique par construction, et Newton est exact en une itération (le terme \(\bA_{IB}g_B\) est dans le résidu). Trois règles d'ordre : avec plusieurs espaces, chaque espace est relevé avant qu'aucune équation soit assemblée (une équation sur \(s\) peut lire \(t\)) ; les lignes contraintes sont écrites en dernier, de sorte qu'à un coin partagé avec un côté naturel Dirichlet l'emporte ; les lignes contraintes utilisent le \(u_i\) non relevé.</p>
+<h2 lang="en">4.1 The boundary scale</h2>
+<h2 lang="fr">4.1 L'échelle de bord</h2>
+<p lang="en">Every condition has a scale \(s\in[0,1]\) (<code>boundary_scale</code>, a pytree child looked up by name). The lifting and the rows are blends instead of an <code>if</code>:</p>
+<p lang="fr">Chaque condition a une échelle \(s\in[0,1]\) (<code>boundary_scale</code>, un enfant du pytree retrouvé par son nom). Le relèvement et les lignes sont des mélanges plutôt qu'un <code>if</code> :</p>
+<div class="math">\[ \mathcal L(\bu)_i \leftarrow s\,g_i+(1-s)\,u_i,\qquad F_i \leftarrow s\,(u_i-g_i)+(1-s)\,F_i, \]</div>
+<p lang="en">applied condition after condition, and the face terms of a flux condition are multiplied by \(s\). A scale 0 releases a side (its Dirichlet nodes free, its Neumann term dropped) without changing the traced signature: the patches of a multi-patch domain, some of whose sides are interfaces, carry one model and fall into one batching group. For scales 0 or 1 this is the substitution above; at a node held by several conditions the composition gives the factor \(\prod(1-s)\) on the rows and \(1-\prod(1-s)\) on the diagonal, the convention every linear export follows (<a href="02_element_matrices.html">page 2</a>).</p>
+<p lang="fr">appliqués condition après condition, et les termes de face d'une condition de flux sont multipliés par \(s\). Une échelle 0 libère un côté (ses nœuds de Dirichlet sont libres, son terme de Neumann est supprimé) sans changer la signature tracée : les patchs d'un domaine multi-patch, dont certains côtés sont des interfaces, portent un seul modèle et tombent dans un seul groupe de traitement par lot. Pour des échelles 0 ou 1 c'est la substitution ci-dessus ; en un nœud portant plusieurs conditions, la composition donne le facteur \(\prod(1-s)\) sur les lignes et \(1-\prod(1-s)\) sur la diagonale, la convention que suivent tous les exports linéaires (<a href="02_element_matrices.html">page 2</a>).</p>
+<p lang="en">The constrained indices are static (integer topology, computed at construction because under <code>jit</code> the mapping that gives their positions is traced); their positions are dynamic data. A patch of a conforming container is handed DOFs that already hold the data (<code>given_dirichlet_dofs</code>) and reads them back instead of evaluating the datum again (<a href="05_multipatch.html">page 5</a>).</p>
+<p lang="fr">Les indices contraints sont statiques (topologie entière, calculée à la construction car sous <code>jit</code> l'application qui donne leurs positions est tracée) ; leurs positions sont des données dynamiques. Un patch d'un conteneur conforme reçoit des DOFs qui portent déjà la donnée (<code>given_dirichlet_dofs</code>) et les relit au lieu d'évaluer de nouveau la donnée (<a href="05_multipatch.html">page 5</a>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the lifting \(\mathcal L\), blended by the scales</span><span lang="fr">le relèvement \(\mathcal L\), mélangé par les échelles</span></td><td><code>_lift_dirichlet</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:151</code></a></td></tr><tr><td><span lang="en">its linear part, the slopes \(\prod(1-s)\)</span><span lang="fr">sa partie linéaire, les pentes \(\prod(1-s)\)</span></td><td><code>_dirichlet_slopes</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:169</code></a></td></tr><tr><td><span lang="en">what is written into the constrained DOFs</span><span lang="fr">ce qui est écrit dans les DOFs contraints</span></td><td><code>_dirichlet_datum</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:139</code></a></td></tr><tr><td><span lang="en">the residual: lift, rows, faces, finish</span><span lang="fr">le résidu : relever, lignes, faces, finir</span></td><td><code>EllipticFEscheme._assembly_scheme_pure</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:938</code></a></td></tr><tr><td><span lang="en">nonlocal terms, then the constrained rows last</span><span lang="fr">termes non locaux, puis les lignes contraintes en dernier</span></td><td><code>EllipticFEscheme._finish_residual</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:969</code></a></td></tr><tr><td><span lang="en">keys of the Dirichlet conditions of a space</span><span lang="fr">clés des conditions de Dirichlet d'un espace</span></td><td><code>EllipticFEscheme._dirichlet_keys</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:2149</code></a></td></tr><tr><td><span lang="en">the Dirichlet values a space writes</span><span lang="fr">les valeurs de Dirichlet qu'un espace écrit</span></td><td><code>VariablesFE.dirichlet_values</code></td><td><a href="../../../variables/variables_fe.py"><code>linear_approximation/variables/variables_fe.py:293</code></a></td></tr><tr><td><span lang="en">the one-space lifting</span><span lang="fr">le relèvement à un espace</span></td><td><code>_lift_dirichlet</code></td><td><a href="../elliptic_fe_scheme_mono_space.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme_mono_space.py:72</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="saddle">
+<div class="path">galerkin/fem/elliptic_saddle_scheme.py</div>
+<h1 lang="en">5. Several spaces and saddle points</h1>
+<h1 lang="fr">5. Plusieurs espaces et points selle</h1>
+<p lang="en">A coupled problem is written as any other form, one function per space. Stokes on a Taylor-Hood pair reads</p>
+<p lang="fr">Un problème couplé s'écrit comme n'importe quelle autre forme, une fonction par espace. Stokes sur une paire de Taylor-Hood s'écrit</p>
+<div class="math">\[ a\big((\bu,p),(\bv,q)\big) = \nu\,(\nabla\bu,\nabla\bv) - (p,\nabla\!\cdot\bv) - (\nabla\!\cdot\bu,q), \qquad \bJ = \begin{pmatrix}\bA & \bB^{T}\\ \bB & 0\end{pmatrix}. \]</div>
+<p lang="en">The continuity equation is written \(-(\nabla\!\cdot\bu,q)=0\) so that the system is symmetric. It is indefinite (eigenvalues of both signs), where conjugate gradient breaks down; <code>EllipticSaddleScheme</code> has the same assembly as its parent and only changes the default Krylov method to MINRES, the short recurrence for symmetric indefinite systems. Stability is the pair's business: the spaces must satisfy an inf-sup condition (velocity one degree above pressure on the same mesh for Taylor-Hood). An unstable pair still assembles and solves, and returns a polluted pressure. The NOTES record MINRES counts flat in the mesh with a block preconditioner whose Schur complement is approximated by the pressure mass.</p>
+<p lang="fr">L'équation de continuité est écrite \(-(\nabla\!\cdot\bu,q)=0\) pour que le système soit symétrique. Il est indéfini (valeurs propres des deux signes), là où le gradient conjugué échoue ; <code>EllipticSaddleScheme</code> a le même assemblage que sa classe parente et ne change que la méthode de Krylov par défaut en MINRES, la récurrence courte pour les systèmes symétriques indéfinis. La stabilité est l'affaire de la paire : les espaces doivent satisfaire une condition inf-sup (vitesse d'un degré au-dessus de la pression sur le même maillage pour Taylor-Hood). Une paire instable s'assemble et se résout quand même, et renvoie une pression polluée. Les NOTES consignent des nombres d'itérations MINRES constants avec le maillage pour un préconditionneur par blocs dont le complément de Schur est approché par la masse de pression.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">MINRES by default</span><span lang="fr">MINRES par défaut</span></td><td><code>EllipticSaddleScheme.solve</code></td><td><a href="../elliptic_saddle_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_saddle_scheme.py:20</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="initial">
+<div class="path">galerkin/fem/time_discrete_fe_scheme.py</div>
+<h1 lang="en">6. The lifting in a time loop</h1>
+<h1 lang="fr">6. Le relèvement dans une boucle en temps</h1>
+<p lang="en">A time-discrete FEM scheme advances in the space where \(u_h=g(t)\) on the Dirichlet DOFs. The initial condition is therefore projected with that constraint: the unconstrained L2 projection \(\bM\bu_n=\mathbf b\) gives a first state, then one mass-only stage \(m(U,v)=m(u_n,v)\) lifted onto \(g(t_0)\) gives</p>
+<p lang="fr">Un schéma EF en temps discret avance dans l'espace où \(u_h=g(t)\) sur les DOFs de Dirichlet. La condition initiale est donc projetée avec cette contrainte : la projection L2 sans contrainte \(\bM\bu_n=\mathbf b\) donne un premier état, puis un étage à masse seule \(m(U,v)=m(u_n,v)\) relevé sur \(g(t_0)\) donne</p>
+<div class="math">\[ \bu_B = g_B(t_0), \qquad \bM_{II}\,\bu_I = \mathbf b_I-\bM_{IB}\,g_B(t_0). \]</div>
+<p lang="en">The unconstrained projection alone leaves the boundary DOFs \(O(h^3)\) off the datum; the first stage lifts them while its right-hand side still reads them, and that jolt costs a first-order error term (the NOTES measured RK4 converging at order 1.00 on the 1D heat equation without it). A predicted starting iterate of a stage is lifted onto the data before the stage solve, for the same reason.</p>
+<p lang="fr">La projection sans contrainte seule laisse les DOFs de bord à \(O(h^3)\) de la donnée ; le premier étage les relève alors que son second membre les lit encore, et ce choc coûte un terme d'erreur d'ordre un (les NOTES ont mesuré RK4 convergeant à l'ordre 1,00 sur l'équation de la chaleur 1D sans cela). Un itéré de départ prédit d'un étage est relevé sur les données avant la résolution de l'étage, pour la même raison.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the constrained initial projection</span><span lang="fr">la projection initiale contrainte</span></td><td><code>TimeDiscreteFEscheme.initialize</code></td><td><a href="../time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:685</code></a></td></tr><tr><td><span lang="en">one stage solved by the stationary scheme</span><span lang="fr">un étage résolu par le schéma stationnaire</span></td><td><code>TimeDiscreteFEscheme._solve_stage</code></td><td><a href="../time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:769</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">fem/NOTES.md</a> (sections "The scheme", "Dirichlet by lifting", <code>elliptic_saddle_scheme.py</code>, <code>time_discrete_fe_scheme.py</code>). The shared solve: <a href="../../doc_math/01_discrete_problem.html">Galerkin page 1</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">fem/NOTES.md</a> (sections "The scheme", "Dirichlet by lifting", <code>elliptic_saddle_scheme.py</code>, <code>time_discrete_fe_scheme.py</code>). La résolution partagée : <a href="../../doc_math/01_discrete_problem.html">Galerkin page 1</a>.</span>
+</footer>
+</div>
+</html>

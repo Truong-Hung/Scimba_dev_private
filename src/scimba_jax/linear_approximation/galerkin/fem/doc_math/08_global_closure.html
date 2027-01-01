@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Fermeture globale : u = u_h + g">
+<title>Global closure: u = u_h + g</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · fem · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · fem · documentation mathématique</span></div>
+<h1 lang="en" class="site">Global closure: \(u = u_h + g\), \(g\) read from every DOF</h1>
+<h1 lang="fr" class="site">Fermeture globale : \(u = u_h + g\), \(g\) lu sur tous les DOFs</h1>
+<p lang="en">A finite element solution completed by a function outside the space, \(g=\sum_k\gamma_k\psi_k\) on a richer space \(W\) of the same mesh, whose DOFs are given by a non-local map of the FE DOFs, \(\gamma=\mathrm{mask}\odot G_\theta(\alpha)\) (a network reading all of them). The residual stays the scheme's, tested on \(V_h\). The solve, its linearisation and its adjoint reuse the scheme's own; the network is only ever differentiated alone.</p>
+<p lang="fr">Une solution éléments finis complétée par une fonction hors de l'espace, \(g=\sum_k\gamma_k\psi_k\) sur un espace plus riche \(W\) du même maillage, dont les DOFs sont donnés par une application non locale des DOFs EF, \(\gamma=\mathrm{masque}\odot G_\theta(\alpha)\) (un réseau qui les lit tous). Le résidu reste celui du schéma, testé sur \(V_h\). La résolution, sa linéarisation et son adjoint réutilisent ceux du schéma ; le réseau n'est jamais dérivé qu'isolément.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="03_fast_assembly.html"><span lang="en">3 · Fast assembly</span><span lang="fr">3 · Assemblage rapide</span></a>
+<a class="tab on" aria-current="page" href="08_global_closure.html"><span lang="en">8 · Global closure</span><span lang="fr">8 · Fermeture globale</span></a>
+</nav>
+<section id="closure">
+<div class="path">galerkin/fem/closed_scheme.py · physical_models/abstract_postprocessing_op.py</div>
+<h1 lang="en">1. The closed problem</h1>
+<h1 lang="fr">1. Le problème fermé</h1>
+<p lang="en">With \(u_h=\sum_j\alpha_j\varphi_j\in V_h\) and \(g_\alpha=\sum_k\gamma_k(\alpha)\psi_k\in W\), the closed residual is</p>
+<p lang="fr">Avec \(u_h=\sum_j\alpha_j\varphi_j\in V_h\) et \(g_\alpha=\sum_k\gamma_k(\alpha)\psi_k\in W\), le résidu fermé est</p>
+<div class="math">\[ R_i(\alpha)=\big\langle F(u_h+g_\alpha),\varphi_i\big\rangle ,\qquad \gamma(\alpha)=\mathrm{mask}\odot G_\theta(\alpha). \]</div>
+<p lang="en">The space \(V_h\) carries the representation as its post-processing, \(\mathrm{Op}(u)=u+g\) (<code>ClosureOp(W)</code>): the weak form receives \(u_h+g\) where it read \(u_h\), and \(g\) is read in the current cell by <code>known_field(W, gamma)</code>. The mask zeroes the DOFs of \(W\) at the nodes of \(V_h\) (hierarchical surplus: with \(W=Q_2\) over \(V_h=Q_1\), the \(Q_1\) interpolant of \(g\) vanishes, so \(g\) only holds what \(V_h\) cannot) and on the Dirichlet sides (\(u_h+g\) then takes the datum the scheme imposes on \(\alpha\)).</p>
+<p lang="fr">L'espace \(V_h\) porte la représentation comme post-traitement, \(\mathrm{Op}(u)=u+g\) (<code>ClosureOp(W)</code>) : la forme faible reçoit \(u_h+g\) là où elle lisait \(u_h\), et \(g\) est lu dans la maille courante par <code>known_field(W, gamma)</code>. Le masque annule les DOFs de \(W\) aux nœuds de \(V_h\) (surplus hiérarchique : avec \(W=Q_2\) sur \(V_h=Q_1\), l'interpolant \(Q_1\) de \(g\) est nul, donc \(g\) ne porte que ce que \(V_h\) ne peut pas porter) et sur les bords de Dirichlet (\(u_h+g\) prend alors la donnée que le schéma impose à \(\alpha\)).</p>
+<h2 lang="en">What the closure changes</h2>
+<h2 lang="fr">Ce que change la fermeture</h2>
+<p lang="en">For a linear symmetric \(F\) (Poisson), \(\langle\nabla(u_h+g),\nabla\varphi_i\rangle=\langle f,\varphi_i\rangle\) gives \(u_h=u_{FE}-P_a g\), \(P_a\) the Ritz projection on \(V_h\): the resolved part of \(u=u_{FE}+(I-P_a)g\) is the plain FE solution whatever \(g\). On \(Q_1\) in 1D the surplus bubbles are even \(a\)-orthogonal to \(V_h\), so \(u_h=u_{FE}\) exactly. On a nonlinear or non-symmetric \(F\), \(g\) feeds back into the coarse equation and the closure also changes \(u_h\) (the example: \(-\Delta u+3u^3=10\)). Tested on \(V_h\) only, the equation says nothing of \((I-P_a)g\): that part is fixed by \(G\) alone and has to be trained by data or by a residual evaluated outside \(V_h\) (plan, section 9.1).</p>
+<p lang="fr">Pour \(F\) linéaire symétrique (Poisson), \(\langle\nabla(u_h+g),\nabla\varphi_i\rangle=\langle f,\varphi_i\rangle\) donne \(u_h=u_{FE}-P_a g\), \(P_a\) la projection de Ritz sur \(V_h\) : la partie résolue de \(u=u_{FE}+(I-P_a)g\) est la solution EF ordinaire quel que soit \(g\). Sur \(Q_1\) en 1D, les bulles du surplus sont même \(a\)-orthogonales à \(V_h\), donc \(u_h=u_{FE}\) exactement. Sur un \(F\) non linéaire ou non symétrique, \(g\) rétroagit sur l'équation grossière et la fermeture change aussi \(u_h\) (l'exemple : \(-\Delta u+3u^3=10\)). Testée sur \(V_h\) seulement, l'équation ne dit rien de \((I-P_a)g\) : cette partie est fixée par \(G\) seul et doit s'apprendre par des données ou par un résidu évalué hors de \(V_h\) (plan, section 9.1).</p>
+<h2 lang="en">Reading of this result: what the test space allows</h2>
+<h2 lang="fr">Lecture de ce résultat : ce que permet l'espace test</h2>
+<p lang="en">The identity holds for <em>any</em> \(g\): a function of \(x\) alone, or of the solution, \(g(u_h,\nabla u_h,x)\) (\(\sin u_h\) for instance, which makes the system nonlinear). Always</p>
+<p lang="fr">L'identité vaut pour <em>tout</em> \(g\) : une fonction de \(x\) seul, ou de la solution, \(g(u_h,\nabla u_h,x)\) (\(\sin u_h\) par exemple, qui rend le système non linéaire). Toujours</p>
+<div class="math">\[ P_a(u_h+g)=u_{FE},\qquad u=u_{FE}+(I-P_a)\,g . \]</div>
+<p lang="en">So the closure <em>can</em> add any fine scale (it is a representation of the orthogonal of \(u_h\)); only the resolved part \(P_a u\) is fixed, and it is already optimal (\(u_{FE}=P_a u_{\mathrm{exact}}\), Galerkin orthogonality): \(g\approx u_{\mathrm{exact}}\) gives \(u=u_{\mathrm{exact}}\). The limit is the <em>test</em> space. Tested on \(V_h\) only, the equation sees \(P_a(u_h+g)\) and says nothing of \((I-P_a)g\), which is fixed by \(G\) alone:</p>
+<p lang="fr">La fermeture <em>peut</em> donc ajouter n'importe quelle petite échelle (c'est une représentation de l'orthogonal de \(u_h\)) ; seule la partie résolue \(P_a u\) est fixée, et elle est déjà optimale (\(u_{FE}=P_a u_{\mathrm{exact}}\), orthogonalité de Galerkin) : \(g\approx u_{\mathrm{exact}}\) donne \(u=u_{\mathrm{exact}}\). La limite est l'espace <em>test</em>. Testée sur \(V_h\) seulement, l'équation voit \(P_a(u_h+g)\) et ne dit rien de \((I-P_a)g\), fixé par \(G\) seul :</p>
+<ul>
+<li><span lang="en">trained on the FE residual alone, \(\theta\) gets no signal for the fine scales: they need a data loss (fine solutions, \(u_{\mathrm{exact}}-u_{FE}\)) or a residual evaluated outside \(V_h\) (the strong residual at points, section 4);</span><span lang="fr">entraîné sur le seul résidu EF, \(\theta\) ne reçoit aucun signal pour les petites échelles : il leur faut une loss de données (solutions fines, \(u_{\mathrm{exact}}-u_{FE}\)) ou un résidu évalué hors de \(V_h\) (le résidu fort en des points, section 4) ;</span></li>
+<li><span lang="en">for the physics to constrain them, the test space would have to be enriched with \(W\): a VMS fine-scale equation tested on \(W\) (coarse equation on \(V_h\) unchanged), or a residual minimisation on \(V_h+W\) (LSPG / Petrov-Galerkin), usable as a physics loss for \(\theta\). Same <code>ClosedScheme</code> mechanism; only the test space and the loss change;</span><span lang="fr">pour que la physique les contraigne, il faudrait enrichir l'espace test par \(W\) : une équation VMS des petites échelles testée sur \(W\) (équation grossière sur \(V_h\) inchangée), ou une minimisation du résidu sur \(V_h+W\) (LSPG / Petrov-Galerkin), utilisable comme loss physique pour \(\theta\). Même mécanisme <code>ClosedScheme</code> ; seuls l'espace test et la loss changent ;</span></li>
+<li><span lang="en">on a nonlinear or non-symmetric problem (advection-dominated, Burgers) \(u_{FE}\neq P_a u_{\mathrm{exact}}\) and \(g\) feeds back into the coarse equation: the closure then also corrects the resolved part. That is the meaningful training case.</span><span lang="fr">sur un problème non linéaire ou non symétrique (advection dominante, Burgers), \(u_{FE}\neq P_a u_{\mathrm{exact}}\) et \(g\) rétroagit sur l'équation grossière : la fermeture corrige alors aussi la partie résolue. C'est le cas d'entraînement qui a un sens.</span></li>
+</ul>
+<div class="warn"><p lang="en">Decision (2026-11-20): no enriched test space for now. The solve is tested on \(V_h\) only; the training losses go through the <code>Projector</code>: a data loss and/or the strong residual of \(u_h+g\) at points. Without enrichment the gains are the total solution (\(u_{FE}+(I-P_a)g\), from data) and, on nonlinear or non-symmetric problems, the coarse part too (feedback of \(g\)).</p><p lang="fr">Décision (2026-11-20) : pas d'espace test enrichi pour l'instant. La résolution est testée sur \(V_h\) seulement ; les losses d'entraînement passent par le <code>Projector</code> : une loss de données et/ou le résidu fort de \(u_h+g\) en des points. Sans enrichissement, les gains sont la solution totale (\(u_{FE}+(I-P_a)g\), à partir de données) et, sur les problèmes non linéaires ou non symétriques, la partie grossière aussi (rétroaction de \(g\)).</p></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the representation</span><span lang="fr">la représentation</span></td><td><code>ClosureOp</code></td><td><a href="../../../../physical_models/abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:424</code></a></td></tr>
+<tr><td><span lang="en">reading \(g\) in the cell</span><span lang="fr">lecture de \(g\) dans la maille</span></td><td><code>known_field</code></td><td><a href="../../../../physical_models/abstract_weak_form.py"><code>physical_models/abstract_weak_form.py:476</code></a></td></tr>
+<tr><td><span lang="en">the mask</span><span lang="fr">le masque</span></td><td><code>held_closure_dofs</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:102</code></a></td></tr>
+<tr><td><span lang="en">the closed residual</span><span lang="fr">le résidu fermé</span></td><td><code>ClosedScheme._assembly_scheme_pure</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:310</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="linearisation">
+<div class="path">galerkin/fem/closed_scheme.py</div>
+<h1 lang="en">2. Linearisation and adjoint</h1>
+<h1 lang="fr">2. Linéarisation et adjoint</h1>
+<p lang="en">Writing \(R(\alpha)=R_h(\alpha;\gamma(\alpha))\), \(R_h\) the scheme's residual at frozen closure DOFs,</p>
+<p lang="fr">En écrivant \(R(\alpha)=R_h(\alpha;\gamma(\alpha))\), \(R_h\) le résidu du schéma à DOFs de fermeture figés,</p>
+<div class="math">\[ J=\underbrace{\partial_\alpha R_h}_{J_u}+\underbrace{\partial_\gamma R_h}_{J_g}\,\underbrace{\partial_\alpha\gamma}_{L_G},\qquad J\,v=J_u v+J_g(L_G v). \]</div>
+<p lang="en">\(J_u\) is the scheme's own linearisation (its element blocks, so the products stay local), \(L_G\) the network's linearisation alone, \(J_g\) the scheme's residual linearised in \(\gamma\) at \(\alpha\) frozen. \(J\) is not symmetric: the composite Newton uses BiCGSTAB or GMRES, and CG is refused. The adjoint of the implicit differentiation is \(J^T\lambda=-\partial_\alpha\ell\), solved by the transpose of the composite operator (or of the dense \(J\)); the pull-back \(\lambda^T\partial_\theta R\) reaches \(\theta\) through \(G\). The adjoint \(J_u^T\) alone is wrong (it ignores the dependence of \(\gamma\) on \(\alpha\)); no block of the composite is exposed, so a consumer of element blocks cannot take \(J_u\) for \(J\).</p>
+<p lang="fr">\(J_u\) est la linéarisation propre du schéma (ses blocs élémentaires : les produits restent locaux), \(L_G\) la linéarisation du réseau seul, \(J_g\) le résidu du schéma linéarisé en \(\gamma\) à \(\alpha\) figé. \(J\) n'est pas symétrique : le Newton composé utilise BiCGSTAB ou GMRES, le CG est refusé. L'adjoint de la différentiation implicite est \(J^T\lambda=-\partial_\alpha\ell\), résolu par la transposée de l'opérateur composé (ou du \(J\) dense) ; le retour \(\lambda^T\partial_\theta R\) atteint \(\theta\) à travers \(G\). L'adjoint \(J_u^T\) seul est faux (il ignore la dépendance de \(\gamma\) en \(\alpha\)) ; aucun bloc du composé n'est exposé, donc un consommateur de blocs élémentaires ne peut pas prendre \(J_u\) pour \(J\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody>
+<tr><td><span lang="en">composite operator</span><span lang="fr">opérateur composé</span></td><td><code>ClosedScheme._linearize_scheme</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:318</code></a></td></tr>
+<tr><td><span lang="en">dense composite Jacobian</span><span lang="fr">jacobien composé dense</span></td><td><code>ClosedScheme._jacobian_scheme</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:353</code></a></td></tr>
+<tr><td><span lang="en">refusals</span><span lang="fr">refus</span></td><td><code>_composite_solver</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:555</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="solves">
+<div class="path">galerkin/fem/closed_scheme.py</div>
+<h1 lang="en">3. Fixed point, then composite Newton</h1>
+<h1 lang="fr">3. Point fixe, puis Newton composé</h1>
+<div class="algo"><div class="title"><span lang="en">closure_iteration="fixed_point"</span><span lang="fr">closure_iteration="fixed_point"</span></div><ol>
+<li><span lang="en">\(\gamma_k=\mathrm{mask}\odot G(\alpha_k)\) (the network once);</span><span lang="fr">\(\gamma_k=\mathrm{masque}\odot G(\alpha_k)\) (le réseau une fois) ;</span></li>
+<li><span lang="en">\(\alpha_{k+1}\): the scheme with \(\gamma_k\) solved from \(\alpha_k\) by any of its solvers (multigrid included), or one Newton step of it;</span><span lang="fr">\(\alpha_{k+1}\) : le schéma à \(\gamma_k\) résolu depuis \(\alpha_k\) par n'importe lequel de ses solveurs (multigrille compris), ou un seul pas de Newton ;</span></li>
+<li><span lang="en">stop when \(\|R(\alpha_{k+1})\|\le\mathrm{tol}\); hand over to the composite Newton when \(\|\alpha_{k+1}-\alpha_k\|/\|\alpha_k-\alpha_{k-1}\|\ge1\) or at <code>max_outer</code>;</span><span lang="fr">arrêt quand \(\|R(\alpha_{k+1})\|\le\mathrm{tol}\) ; passage au Newton composé quand \(\|\alpha_{k+1}-\alpha_k\|/\|\alpha_k-\alpha_{k-1}\|\ge1\) ou à <code>max_outer</code> ;</span></li>
+<li><span lang="en">the loop runs without gradient; a composite solve from its result (0 iteration when converged) carries the implicit differentiation.</span><span lang="fr">la boucle tourne sans gradient ; une résolution composée depuis son résultat (0 itération si convergé) porte la différentiation implicite.</span></li>
+</ol></div>
+<p lang="en">For a linear \(F\) the fixed point with exact inner solves is Newton with the Jacobian \(J_u\), so its rate is the spectral radius of \(J_u^{-1}J_gL_G\); with one inner Newton step it is \(\alpha_{k+1}=\alpha_k-J_u^{-1}R(\alpha_k)\), a quasi-Newton on the closed residual. The composite Newton is preconditioned by the scheme alone (<code>preconditioner_scheme</code>), for example the multigrid of the plain scheme on its own operator.</p>
+<p lang="fr">Pour \(F\) linéaire, le point fixe à résolutions internes exactes est un Newton de jacobien \(J_u\), son taux est le rayon spectral de \(J_u^{-1}J_gL_G\) ; avec un seul pas de Newton interne, c'est \(\alpha_{k+1}=\alpha_k-J_u^{-1}R(\alpha_k)\), un quasi-Newton sur le résidu fermé. Le Newton composé est préconditionné par le schéma seul (<code>preconditioner_scheme</code>), par exemple la multigrille du schéma ordinaire sur son propre opérateur.</p>
+<h2 lang="en">Measured (2D, 32 × 32 \(Q_1\), \(W=Q_2\), \(-\Delta u+3u^3=10\), CPU)</h2>
+<h2 lang="fr">Mesuré (2D, 32 × 32 \(Q_1\), \(W=Q_2\), \(-\Delta u+3u^3=10\), CPU)</h2>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Path</span><span lang="fr">Chemin</span></th><th>ms</th><th><span lang="en">Iterations</span><span lang="fr">Itérations</span></th><th>Krylov</th></tr></thead>
+<tbody>
+<tr><td><span lang="en">plain FE, Newton-CG + MG</span><span lang="fr">EF ordinaire, Newton-CG + MG</span></td><td>5.3</td><td>4 Newton</td><td>17</td></tr>
+<tr><td><span lang="en">composite Newton-BiCGSTAB, no preconditioner</span><span lang="fr">Newton composé BiCGSTAB, sans préconditionneur</span></td><td>232</td><td>4 Newton</td><td>153</td></tr>
+<tr><td><span lang="en">composite Newton-BiCGSTAB + MG (own operator)</span><span lang="fr">Newton composé BiCGSTAB + MG (opérateur propre)</span></td><td>27.7</td><td>4 Newton</td><td>12</td></tr>
+<tr><td><span lang="en">fixed point, inner Newton-CG + MG</span><span lang="fr">point fixe, Newton-CG + MG interne</span></td><td>45.8</td><td><span lang="en">6 outer</span><span lang="fr">6 externes</span></td><td>37</td></tr>
+<tr><td><span lang="en">fixed point, one inner Newton-CG + MG step</span><span lang="fr">point fixe, un pas Newton-CG + MG interne</span></td><td>23.4</td><td><span lang="en">6 outer</span><span lang="fr">6 externes</span></td><td>24</td></tr>
+</tbody></table></div>
+<p lang="en">One compiled program per path, none for a new network or new \(\gamma\). The cost is the reading of \(W\) at every quadrature point (the closed residual 3.6 ms, the plain \(Q_1\) one 0.58 ms, a plain \(Q_2\) one 0.37 ms): \(g\) is not read off tables, and the tensor and sum-factorised engines refuse a space with a post-processing. Checks: \(G=0\) is the scheme bit for bit; a known \(g\) is the scheme with the source shifted by \(-(\nabla g,\nabla v)\) to \(10^{-14}\); the fixed point meets the composite Newton to \(2\cdot10^{-13}\); the gradient agrees with Richardson-extrapolated central differences to \(3\cdot10^{-11}\)–\(1.6\cdot10^{-10}\) on the dense, BiCGSTAB, GMRES and fixed-point paths.</p>
+<p lang="fr">Un programme compilé par chemin, aucun pour un nouveau réseau ou un nouveau \(\gamma\). Le coût est la lecture de \(W\) en chaque point de quadrature (le résidu fermé 3,6 ms, le résidu \(Q_1\) ordinaire 0,58 ms, un résidu \(Q_2\) ordinaire 0,37 ms) : \(g\) n'est pas lu sur des tables, et les moteurs tensoriel et factorisé par sommes refusent un espace post-traité. Vérifications : \(G=0\) redonne le schéma bit à bit ; un \(g\) connu redonne le schéma à source décalée de \(-(\nabla g,\nabla v)\) à \(10^{-14}\) ; le point fixe rejoint le Newton composé à \(2\cdot10^{-13}\) ; le gradient coïncide avec des différences centrées extrapolées (Richardson) à \(3\cdot10^{-11}\)–\(1{,}6\cdot10^{-10}\) sur les chemins dense, BiCGSTAB, GMRES et point fixe.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the solve entries</span><span lang="fr">les entrées de résolution</span></td><td><code>ClosedScheme.solve_pure / ClosedScheme.solve_pure_batch</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:372, 433</code></a></td></tr>
+<tr><td><span lang="en">the fixed-point program</span><span lang="fr">le programme de point fixe</span></td><td><code>_fixed_point_program</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:637</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="training">
+<div class="path">galerkin/fem/closed_scheme.py · nonlinear_approximation/approximation_spaces/dg_approximation_spaces.py</div>
+<h1 lang="en">4. Training through the Projector</h1>
+<h1 lang="fr">4. Entraînement par le Projector</h1>
+<p lang="en">The idiom of the learned bases: the closed solve sits inside a <code>GalerkinEllipticApproximationSpace</code> (= <code>DGEllipticApproximationSpace</code>) whose assembler is the <code>ClosedScheme</code>, and the <code>Projector</code> trains \(G\)'s parameters. The optimiser never sees the DOFs; the space is the map</p>
+<p lang="fr">L'idiome des bases apprises : la résolution fermée est placée dans un <code>GalerkinEllipticApproximationSpace</code> (= <code>DGEllipticApproximationSpace</code>) dont l'assembleur est le <code>ClosedScheme</code>, et le <code>Projector</code> entraîne les paramètres de \(G\). L'optimiseur ne voit jamais les DOFs ; l'espace est l'application</p>
+<div class="math">\[ \theta\mapsto u_\theta=u_h(\theta)+g_\theta,\qquad J(\theta)=\frac1N\sum_{n=1}^N\big|u_\theta(x_n)-u(x_n)\big|^2, \]</div>
+<div class="math">\[ \frac{du_\theta}{d\theta}=\frac{\partial g}{\partial\theta}+\Big(\varphi+\frac{\partial g}{\partial\alpha}\Big)\frac{d\alpha}{d\theta},\qquad \frac{d\alpha}{d\theta}=-\Big(\frac{\partial R}{\partial\alpha}\Big)^{-1}\frac{\partial R}{\partial\theta}. \]</div>
+<p lang="en">\(\theta\) reaches \(u\) twice: through \(g\) directly, and through the solve.</p>
+<p lang="fr">\(\theta\) atteint \(u\) deux fois : directement par \(g\), et à travers la résolution.</p>
+<h2 lang="en">One branch in the space: <code>evaluation_variables</code></h2>
+<h2 lang="fr">Une branche dans l'espace : <code>evaluation_variables</code></h2>
+<p lang="en">The space evaluated <code>assembler.variables</code> at the DOFs it is given, so \(u\) read the \(\gamma\) <em>stored</em> in the <code>ClosureOp</code>: stale, and constant in \(\theta\) (wrong value and wrong gradient). A scheme may now define <code>evaluation_variables(dofsl)</code>; the <code>ClosedScheme</code>'s writes \(G(\alpha)\) into the operator, so \(u=u_h+G(\alpha)\) depends on \(\theta\) directly and through \(\alpha\). Under the vmap over the points, \(G(\alpha)\) has unbatched inputs and is computed once.</p>
+<p lang="fr">L'espace évaluait <code>assembler.variables</code> aux DOFs qu'on lui donne, donc \(u\) lisait le \(\gamma\) <em>stocké</em> dans le <code>ClosureOp</code> : périmé, et constant en \(\theta\) (valeur fausse et gradient faux). Un schéma peut désormais définir <code>evaluation_variables(dofsl)</code> ; celui du <code>ClosedScheme</code> écrit \(G(\alpha)\) dans l'opérateur, donc \(u=u_h+G(\alpha)\) dépend de \(\theta\) directement et via \(\alpha\). Sous le vmap sur les points, \(G(\alpha)\) a des entrées non batchées et n'est calculé qu'une fois.</p>
+<h2 lang="en">The derivative of \(u_\theta\) by both paths, ENG</h2>
+<h2 lang="fr">La dérivée de \(u_\theta\) par les deux chemins, ENG</h2>
+<p lang="en">Nothing else changed. ENG's chain rule (<code>_residual_jacobians</code>: the direct Jacobian plus \(\partial u/\partial\alpha\cdot d\alpha/d\theta\)) sees both paths. <code>jac_intermediate_value_theta</code> takes the forward parameter Jacobian of the closed residual (it goes through \(G\)), and \(K=\partial F/\partial\alpha\) comes from <code>level_from_scheme</code>, whose level has no blocks here, so its columns are probed with the closed JVP (the composite \(J\) of section 2). Measured: the ENG Jacobian equals <code>jacrev</code> of the values through the solve to \(7.5\cdot10^{-16}\) (\(g(x)\)) and \(4.0\cdot10^{-16}\) (\(G(\alpha)\)).</p>
+<p lang="fr">Rien d'autre n'a changé. La règle de dérivation en chaîne de l'ENG (<code>_residual_jacobians</code> : le jacobien direct plus \(\partial u/\partial\alpha\cdot d\alpha/d\theta\)) voit les deux chemins. <code>jac_intermediate_value_theta</code> prend le jacobien direct (forward) en paramètres du résidu fermé (il passe par \(G\)), et \(K=\partial F/\partial\alpha\) vient de <code>level_from_scheme</code>, dont le niveau n'a pas de blocs ici : ses colonnes sont sondées par le JVP fermé (le \(J\) composé de la section 2). Mesuré : le jacobien ENG coïncide avec le <code>jacrev</code> des valeurs à travers la résolution à \(7{,}5\cdot10^{-16}\) (\(g(x)\)) et \(4{,}0\cdot10^{-16}\) (\(G(\alpha)\)).</p>
+<h2 lang="en"><code>FieldClosure</code>: \(g\) as a function of \(x\)</h2>
+<h2 lang="fr"><code>FieldClosure</code> : \(g\) fonction de \(x\)</h2>
+<p lang="en"><code>FieldClosure(N, W)</code> sets \(G(\alpha)=N(x_k)\) at \(W\)'s nodes: a closure of \(x\) alone, the nodal interpolant of a network on \(W\), masked like any closure. It does not read \(\alpha\); it is the simplest closure to train, and an enrichment \(u_h+N\) written as a closure.</p>
+<p lang="fr"><code>FieldClosure(N, W)</code> pose \(G(\alpha)=N(x_k)\) aux nœuds de \(W\) : une fermeture de \(x\) seul, l'interpolant nodal d'un réseau sur \(W\), masqué comme toute fermeture. Elle ne lit pas \(\alpha\) ; c'est la fermeture la plus simple à entraîner, et un enrichissement \(u_h+N\) écrit comme une fermeture.</p>
+<h2 lang="en">Measured (2D, 8 × 8 \(Q_1\), \(W=Q_2\), \(-\Delta u+3u^3=f\), ENG)</h2>
+<h2 lang="fr">Mesuré (2D, 8 × 8 \(Q_1\), \(W=Q_2\), \(-\Delta u+3u^3=f\), ENG)</h2>
+<p lang="en">\(u=\sin\pi x\sin\pi y+0.3\sin3\pi x\sin2\pi y\); data loss on 400 values of \(u\); relative \(L^2\) error on a 41 × 41 grid. Plain \(Q_1\) FE: \(3.4\cdot10^{-2}\); plain \(Q_2\) FE: \(2.7\cdot10^{-3}\).</p>
+<p lang="fr">\(u=\sin\pi x\sin\pi y+0{,}3\sin3\pi x\sin2\pi y\) ; loss de données sur 400 valeurs de \(u\) ; erreur \(L^2\) relative sur une grille 41 × 41. EF \(Q_1\) ordinaire : \(3{,}4\cdot10^{-2}\) ; EF \(Q_2\) ordinaire : \(2{,}7\cdot10^{-3}\).</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Closure</span><span lang="fr">Fermeture</span></th><th>Loss</th><th><span lang="en">Untrained</span><span lang="fr">Non entraînée</span></th><th><span lang="en">Trained</span><span lang="fr">Entraînée</span></th><th><span lang="en">Epochs</span><span lang="fr">Époques</span></th><th><span lang="en">ms / epoch</span><span lang="fr">ms / époque</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">\(g(x)\), MLP 2-16-16-1 (337)</span><span lang="fr">\(g(x)\), MLP 2-16-16-1 (337)</span></td><td><span lang="en">data</span><span lang="fr">données</span></td><td>8.3e-2</td><td>1.47e-2 / 5.2e-3</td><td>200 / 1000</td><td>22–25</td></tr>
+<tr><td><span lang="en">\(G(\alpha)\), MLP 81-16-289 (6225), output × 0.01</span><span lang="fr">\(G(\alpha)\), MLP 81-16-289 (6225), sortie × 0,01</span></td><td><span lang="en">data</span><span lang="fr">données</span></td><td>3.4e-2</td><td>5.3e-3</td><td>50</td><td>360</td></tr>
+<tr><td>\(g(x)\)</td><td><span lang="en">strong residual, 2000 points</span><span lang="fr">résidu fort, 2000 points</span></td><td>8.3e-2</td><td>1.42e-2</td><td>200</td><td>66</td></tr>
+<tr><td>\(G(\alpha)\)</td><td><span lang="en">strong residual</span><span lang="fr">résidu fort</span></td><td>3.4e-2</td><td>1.55e-2</td><td>50</td><td><span lang="en">600 (with compilation)</span><span lang="fr">600 (compilation comprise)</span></td></tr>
+</tbody></table></div>
+<ul>
+<li><span lang="en">With data, \(g(x)\) divides the \(Q_1\) error by 6.5 and comes within a factor 2 of \(Q_2\).</span><span lang="fr">Avec des données, \(g(x)\) divise l'erreur \(Q_1\) par 6,5 et arrive à un facteur 2 de \(Q_2\).</span></li>
+<li><span lang="en">\(G(\alpha)\) on <em>one</em> problem learns one \(\gamma\): 6225 parameters for 400 data, the loss falls to \(10^{-6}\) in the first ENG step and the error stays at \(5.3\cdot10^{-3}\) (between the data points). Its use is a family of problems (parameters, sources), not measured. The 360 ms per epoch follow \(n_\theta=6225\) (forward parameter Jacobian in chunks of 16, the Gram), not profiled.</span><span lang="fr">\(G(\alpha)\) sur <em>un</em> problème apprend un seul \(\gamma\) : 6225 paramètres pour 400 données, la loss tombe à \(10^{-6}\) au premier pas ENG et l'erreur reste à \(5{,}3\cdot10^{-3}\) (entre les points de données). Son usage est une famille de problèmes (paramètres, sources), non mesuré. Les 360 ms par époque suivent \(n_\theta=6225\) (jacobien direct en paramètres par paquets de 16, le Gram), non profilé.</span></li>
+<li><span lang="en">The strong residual \(-\Delta(u_h+g)+3(u_h+g)^3-f\) at random points (no data) also trains: it sees the fine scales, which the Galerkin equation tested on \(V_h\) does not. But \(\Delta u_h=0\) in each \(Q_1\) cell, so it reads \(g\)'s Laplacian, and the jumps of \(\nabla u_h\) across the faces are not seen: error \(1.4\cdot10^{-2}\) to \(1.55\cdot10^{-2}\), between \(Q_1\) and \(Q_2\), short of the data loss.</span><span lang="fr">Le résidu fort \(-\Delta(u_h+g)+3(u_h+g)^3-f\) en des points aléatoires (sans données) entraîne aussi : il voit les petites échelles, que l'équation de Galerkin testée sur \(V_h\) ne voit pas. Mais \(\Delta u_h=0\) dans chaque maille \(Q_1\), il lit donc le laplacien de \(g\), et les sauts de \(\nabla u_h\) à travers les faces ne sont pas vus : erreur \(1{,}4\cdot10^{-2}\) à \(1{,}55\cdot10^{-2}\), entre \(Q_1\) et \(Q_2\), en deçà de la loss de données.</span></li>
+</ul>
+<h2 lang="en">Costs and compilations</h2>
+<h2 lang="fr">Coûts et compilations</h2>
+<p lang="en">One training program (<code>_scan_train</code>), no compilation between epochs; 0 compilation for a further <code>project</code> call with the same number of epochs (the epoch count is the scan's length: another count compiles it again, as for every space); 6 programs at the first <code>project</code> call. The example runs in 31 s (0.75 GB). An <code>EnsemblePINNProjector</code> over 3 closed spaces (different networks, Adam, strong residual) runs as one program, 51 ms per epoch for the 3 against 3 ms per epoch for one member in <code>Projector</code> (its scan): the ensemble steps in a Python loop. A closed solve costs 4 to 5 times the plain one (section 3): the read of \(W\), not the network (0.17 ms).</p>
+<p lang="fr">Un programme d'entraînement (<code>_scan_train</code>), aucune compilation entre époques ; 0 compilation pour un nouvel appel à <code>project</code> avec le même nombre d'époques (le nombre d'époques est la longueur du scan : un autre nombre le recompile, comme pour tout espace) ; 6 programmes au premier appel à <code>project</code>. L'exemple tourne en 31 s (0,75 Go). Un <code>EnsemblePINNProjector</code> sur 3 espaces fermés (réseaux différents, Adam, résidu fort) tourne en un programme, 51 ms par époque pour les 3 contre 3 ms par époque pour un membre dans <code>Projector</code> (son scan) : l'ensemble avance par une boucle Python. Une résolution fermée coûte 4 à 5 fois la résolution ordinaire (section 3) : la lecture de \(W\), pas le réseau (0,17 ms).</p>
+<p lang="en">Open: a family of problems for \(G(\alpha)\) (a batch of sources or coefficients, <code>solve_pure_batch</code> inside a batched space); a weak (Petrov-Galerkin on \(V_h+W\)) residual loss.</p>
+<p lang="fr">Ouvert : une famille de problèmes pour \(G(\alpha)\) (un lot de sources ou de coefficients, <code>solve_pure_batch</code> dans un espace par lot) ; une loss de résidu faible (Petrov-Galerkin sur \(V_h+W\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the space evaluated by the closed scheme</span><span lang="fr">l'espace évalué par le schéma fermé</span></td><td><code>ClosedScheme.evaluation_variables</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:272</code></a></td></tr>
+<tr><td><span lang="en">the closure of \(x\) alone</span><span lang="fr">la fermeture de \(x\) seul</span></td><td><code>FieldClosure</code></td><td><a href="../closed_scheme.py"><code>linear_approximation/galerkin/fem/closed_scheme.py:150</code></a></td></tr>
+<tr><td><span lang="en">the branch in the space</span><span lang="fr">la branche dans l'espace</span></td><td><code>DGEllipticApproximationSpace.create_variables</code></td><td><a href="../../../../nonlinear_approximation/approximation_spaces/dg_approximation_spaces.py"><code>nonlinear_approximation/approximation_spaces/dg_approximation_spaces.py:397</code></a></td></tr>
+<tr><td><span lang="en">the parameter Jacobian through the solve</span><span lang="fr">le jacobien en paramètres à travers la résolution</span></td><td><code>DGEllipticApproximationSpace.jac_intermediate_value_theta</code></td><td><a href="../../../../nonlinear_approximation/approximation_spaces/dg_approximation_spaces.py"><code>nonlinear_approximation/approximation_spaces/dg_approximation_spaces.py:295</code></a></td></tr>
+<tr><td><span lang="en">ENG's chain rule</span><span lang="fr">la dérivation en chaîne de l'ENG</span></td><td><code>_residual_jacobians</code></td><td><a href="../../../../nonlinear_approximation/optimizers/optimizers.py"><code>nonlinear_approximation/optimizers/optimizers.py:1275</code></a></td></tr>
+<tr><td><span lang="en">\(K\) from the scheme</span><span lang="fr">\(K\) depuis le schéma</span></td><td><code>level_from_scheme</code></td><td><a href="../../../transfer/hierarchy.py"><code>linear_approximation/transfer/hierarchy.py:615</code></a></td></tr>
+</tbody></table></div></div>
+<p lang="en">Example: <code>examples/examples_jax/fem/learnable_approach/cubic_reaction_trained_closure.py</code> (README section “Trained closure of a nonlinear solve, 2D”); test: <code>tests/test_jax/linear_approximation/test_closed_scheme_training.py</code>.</p>
+<p lang="fr">Exemple : <code>examples/examples_jax/fem/learnable_approach/cubic_reaction_trained_closure.py</code> (section du README « Trained closure of a nonlinear solve, 2D ») ; test : <code>tests/test_jax/linear_approximation/test_closed_scheme_training.py</code>.</p>
+</section>
+<section id="evaluation">
+<div class="path">linear_approximation/variables/cell_expansion.py</div>
+<h1 lang="en">5. Evaluation after the solve: one program</h1>
+<h1 lang="fr">5. Évaluation après la résolution : un programme</h1>
+<p lang="en">The evaluation of a space carrying a post-processing (<code>ClosureOp</code>, <code>FeatureOp</code>) was eager: its operations compiled one by one. It now goes through one compiled function (<code>concrete_jit</code>, the idiom of the plain evaluation), at points and at quadrature points. Measured on an identity <code>FeatureOp</code> at 4096 points: 47 programs, 564 ms the first call then 4.0 ms, became 1 program, 59 ms then 0.28 ms (the plain evaluation: 0.28 ms); a curl <code>FeatureOp</code>, 20 programs to 1; values bitwise identical. (Before this change the notes measured, for the closure, 118 small programs and 0.98 s the first time.)</p>
+<p lang="fr">L'évaluation d'un espace porteur d'un post-traitement (<code>ClosureOp</code>, <code>FeatureOp</code>) était eager : ses opérations compilées une à une. Elle passe désormais par une seule fonction compilée (<code>concrete_jit</code>, l'idiome de l'évaluation ordinaire), aux points et aux points de quadrature. Mesuré sur un <code>FeatureOp</code> identité en 4096 points : 47 programmes, 564 ms au premier appel puis 4,0 ms, devenus 1 programme, 59 ms puis 0,28 ms (l'évaluation ordinaire : 0,28 ms) ; un <code>FeatureOp</code> rotationnel, de 20 programmes à 1 ; valeurs identiques bit à bit. (Avant ce changement, les notes mesuraient pour la fermeture 118 petits programmes et 0,98 s au premier appel.)</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the compiled evaluation</span><span lang="fr">l'évaluation compilée</span></td><td><code>_postprocessing_evaluate_compiled</code></td><td><a href="../../../variables/cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:43</code></a></td></tr>
+<tr><td><span lang="en">its entry</span><span lang="fr">son entrée</span></td><td><code>CellExpansionVariables._local_postprocessing_evaluate</code></td><td><a href="../../../variables/cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:498</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Design notes: <a href="../notes/global_closure.md">fem/notes/global_closure.md</a>; plan: <code>notes/post_processing_closures_plan.md</code>, section 9.</span>
+<span lang="fr">Notes de conception : <a href="../notes/global_closure.md">fem/notes/global_closure.md</a> ; plan : <code>notes/post_processing_closures_plan.md</code>, section 9.</span>
+</footer>
+</div>
+</html>

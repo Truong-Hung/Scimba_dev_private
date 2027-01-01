@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Champs de vecteurs et déroulés">
+<title>Vector fields and rollouts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · ode_approx · mathematical documentation</span><span lang="fr">scimba · jax · ode_approx · documentation mathématique</span></div>
+<h1 lang="en" class="site">Structured vector fields, flow spaces and rollouts</h1>
+<h1 lang="fr" class="site">Champs de vecteurs structurés, espaces de flots et déroulements</h1>
+<p lang="en">The vector fields that carry a structure (Hamiltonian, Lagrangian, non-canonical, gradient flow, metriplectic) and plug into the generic integrators of page 1, then the approximation spaces that wrap a flow for training and the rollouts that apply it over many steps.</p>
+<p lang="fr">Les champs de vecteurs porteurs d'une structure (hamiltonien, lagrangien, non canonique, flot de gradient, métriplectique) qui se branchent sur les intégrateurs génériques de la page 1, puis les espaces d'approximation qui enveloppent un flot pour l'entraînement et les déroulements qui l'appliquent sur de nombreux pas.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_discrete_flows.html"><span lang="en">1 · Discrete flows</span><span lang="fr">1 · Flots discrets</span></a>
+<a class="tab on" href="02_vector_fields_and_rollouts.html" aria-current="page"><span lang="en">2 · Vector fields and rollouts</span><span lang="fr">2 · Champs de vecteurs et déroulements</span></a>
+<a class="tab" href="03_time_composition_benchmarks.html"><span lang="en">3 · Time composition and benchmarks</span><span lang="fr">3 · Composition en temps et benchmarks</span></a>
+<a class="tab" href="04_rollout_engine.html"><span lang="en">4 · Rollout engine</span><span lang="fr">4 · Moteur de déroulement</span></a>
+<a class="tab" href="05_neural_operator_flows.html"><span lang="en">5 · Neural operators in flows</span><span lang="fr">5 · Opérateurs neuronaux dans les flots</span></a>
+</nav>
+
+<section id="fields">
+<div class="path">ode_approx/vector_fields.py</div>
+<h1 lang="en">1. Structured vector fields</h1>
+<h1 lang="fr">1. Champs de vecteurs structurés</h1>
+<p lang="en">Each class builds \(F(t,u,\mu)\) from potentials (scalars, 1-forms or matrices), each an approximation space or a callable, read at call time like the fields of page 1. <code>create_variables()</code> returns \((F,)\), so the class is the <code>vector_field</code> of <code>ExplicitEulerFlow</code>, <code>Rk2Flow</code>, <code>Rk4Flow</code>... The state is one variable \(u\) (default name <code>"u"</code>); for the Hamiltonian, Lagrangian and degenerate fields it is split in two halves, \(u=[q,p]\) (or \([q,v]\)), each in \(\RR^{d/2}\).</p>
+<p lang="fr">Chaque classe construit \(F(t,u,\mu)\) à partir de potentiels (scalaires, 1-formes ou matrices), chacun étant un espace d'approximation ou une fonction appelable, lu à l'appel comme les champs de la page 1. <code>create_variables()</code> renvoie \((F,)\), si bien que la classe est le <code>vector_field</code> de <code>ExplicitEulerFlow</code>, <code>Rk2Flow</code>, <code>Rk4Flow</code>... L'état est une seule variable \(u\) (de nom <code>"u"</code> par défaut) ; pour les champs hamiltonien, lagrangien et dégénéré, il est coupé en deux moitiés, \(u=[q,p]\) (ou \([q,v]\)), chacune dans \(\RR^{d/2}\).</p>
+<h2 lang="en">1.1 Hamiltonian</h2>
+<h2 lang="fr">1.1 Hamiltonien</h2>
+<div class="math">\[ F=J\nabla H=\begin{bmatrix}\partial_pH\\-\partial_qH\end{bmatrix},\qquad J=\begin{bmatrix}0&amp;\bI\\-\bI&amp;0\end{bmatrix}, \]</div>
+<p lang="en">from one gradient of \(H\) sliced in two.</p>
+<p lang="fr">à partir d'un seul gradient de \(H\) découpé en deux.</p>
+<h2 lang="en">1.2 Lagrangian</h2>
+<h2 lang="fr">1.2 Lagrangien</h2>
+<p lang="en">With \(u=[q,v]\) and a Lagrangian \(\mathcal L(q,v)\), the Euler-Lagrange equation \(\frac{d}{dt}\partial_v\mathcal L=\partial_q\mathcal L\) gives</p>
+<p lang="fr">Avec \(u=[q,v]\) et un lagrangien \(\mathcal L(q,v)\), l'équation d'Euler-Lagrange \(\frac{d}{dt}\partial_v\mathcal L=\partial_q\mathcal L\) donne</p>
+<div class="math">\[ F=\begin{bmatrix}v\\ a\end{bmatrix},\qquad a=\big(\partial^2_{vv}\mathcal L\big)^{-1}\big(\partial_q\mathcal L-\partial^2_{vq}\mathcal L\,v\big), \]</div>
+<p lang="en">from the gradient and the Hessian of \(\mathcal L\) in the whole state, sliced.</p>
+<p lang="fr">à partir du gradient et de la hessienne de \(\mathcal L\) par rapport à l'état entier, découpés.</p>
+<h2 lang="en">1.3 Non-canonical Hamiltonian</h2>
+<h2 lang="fr">1.3 Hamiltonien non canonique</h2>
+<p lang="en">With a 1-form potential \(\phi:\RR^d\to\RR^d\), the 2-form \(W=D\phi-D\phi^T\), \(W_{ij}=\partial_j\phi_i-\partial_i\phi_j\), is closed by construction, and</p>
+<p lang="fr">Avec un potentiel 1-forme \(\phi:\RR^d\to\RR^d\), la 2-forme \(W=D\phi-D\phi^T\), \(W_{ij}=\partial_j\phi_i-\partial_i\phi_j\), est fermée par construction, et</p>
+<div class="math">\[ F=W^{-1}\nabla H . \]</div>
+<h2 lang="en">1.4 Degenerate Lagrangian</h2>
+<h2 lang="fr">1.4 Lagrangien dégénéré</h2>
+<p lang="en">For \(\phi=(0,\vartheta)\), \(\vartheta(q,p)\in\RR^{d/2}\) (\(\mathcal L=\vartheta\cdot\dot q-H\)), \(F=W^{-1}\nabla H\) is solved by blocks:</p>
+<p lang="fr">Pour \(\phi=(0,\vartheta)\), \(\vartheta(q,p)\in\RR^{d/2}\) (\(\mathcal L=\vartheta\cdot\dot q-H\)), \(F=W^{-1}\nabla H\) se résout par blocs :</p>
+<div class="math">\[ \dot p=-\big(D_q\vartheta\big)^{-T}\nabla_qH,\qquad \dot q=\big(D_q\vartheta\big)^{-1}\Big(\nabla_pH+\big(D_p\vartheta-D_p\vartheta^T\big)\big(D_q\vartheta\big)^{-T}\nabla_qH\Big). \]</div>
+<p lang="en">The discrete counterpart that discretises the variational principle itself is the integrator of page 1, section 7.</p>
+<p lang="fr">Le pendant discret qui discrétise le principe variationnel lui-même est l'intégrateur de la page 1, section 7.</p>
+<h2 lang="en">1.5 Gradient flow</h2>
+<h2 lang="fr">1.5 Flot de gradient</h2>
+<div class="math" lang="en">\[ F=-G\,\nabla E\qquad(G=\bI\ \text{without a metric}),\qquad \frac{dE}{dt}=-\nabla E^TG\nabla E\le0\ \ \text{if } G \text{ is symmetric positive semi-definite}, \]</div>
+<div class="math" lang="fr">\[ F=-G\,\nabla E\qquad(G=\bI\ \text{sans métrique}),\qquad \frac{dE}{dt}=-\nabla E^TG\nabla E\le0\ \ \text{si } G \text{ est symétrique semi-définie positive}, \]</div>
+<p lang="en">a property of the metric model, which the class does not enforce.</p>
+<p lang="fr">une propriété du modèle de métrique, que la classe n'impose pas.</p>
+<h2 lang="en">1.6 Metriplectic (GENERIC)</h2>
+<h2 lang="fr">1.6 Métriplectique (GENERIC)</h2>
+<div class="math">\[ F=J\nabla H+G\nabla S , \]</div>
+<p lang="en">with \(J\) (reversible) and \(G\) (irreversible) given as matrices. The structure (\(J\) skew, \(G\) symmetric positive semi-definite, \(J\nabla S=0\), \(G\nabla H=0\)) is the caller's to encode. The projected variant builds the two degeneracy conditions in:</p>
+<p lang="fr">avec \(J\) (réversible) et \(G\) (irréversible) donnés sous forme de matrices. La structure (\(J\) antisymétrique, \(G\) symétrique semi-définie positive, \(J\nabla S=0\), \(G\nabla H=0\)) est à encoder par l'appelant. La variante projetée intègre les deux conditions de dégénérescence :</p>
+<div class="math">\[ F=L\nabla H+M\nabla S,\qquad L=P^\perp_S\,A\,P^\perp_S,\qquad M=P^\perp_H\,B\,D\,B^T\,P^\perp_H,\qquad P^\perp_f\,w=w-\frac{\nabla f\cdot w}{\nabla f\cdot\nabla f+10^{-30}}\,\nabla f , \]</div>
+<p lang="en">so that \(L\nabla S=0\) (\(dH/dt=0\)) and \(M\nabla H=0\) (\(dS/dt=\nabla S^TM\nabla S\)); with \(A\) skew and \(D\) symmetric positive semi-definite (not enforced), \(L\) is skew, \(M\) is symmetric positive semi-definite and the entropy does not decrease. Only \(A\), \(B\) (\(d\times r\), \(r\) = <code>rank</code>) and \(D\) are formed; the projectors are applied to vectors.</p>
+<p lang="fr">de sorte que \(L\nabla S=0\) (\(dH/dt=0\)) et \(M\nabla H=0\) (\(dS/dt=\nabla S^TM\nabla S\)) ; avec \(A\) antisymétrique et \(D\) symétrique semi-définie positive (non imposé), \(L\) est antisymétrique, \(M\) est symétrique semi-définie positive et l'entropie ne décroît pas. Seuls \(A\), \(B\) (\(d\times r\), \(r\) = <code>rank</code>) et \(D\) sont formés ; les projecteurs sont appliqués aux vecteurs.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(J\nabla H\)</td><td><code>HamiltonianVectorFieldSpace.create_variables</code></td><td><a href="../vector_fields.py"><code>ode_approx/vector_fields.py:106</code></a></td></tr><tr><td><span lang="en">Euler-Lagrange field</span><span lang="fr">champ d'Euler-Lagrange</span></td><td><code>LagrangianVectorFieldSpace.create_variables</code></td><td><a href="../vector_fields.py"><code>ode_approx/vector_fields.py:150</code></a></td></tr><tr><td>\(W^{-1}\nabla H\)</td><td><code>NonCanonicalHamiltonianVectorFieldSpace.create_variables</code></td><td><a href="../vector_fields.py"><code>ode_approx/vector_fields.py:206</code></a></td></tr><tr><td><span lang="en">degenerate field by blocks</span><span lang="fr">champ dégénéré par blocs</span></td><td><code>LagrangianDegenerateVectorFieldSpace.create_variables</code></td><td><a href="../vector_fields.py"><code>ode_approx/vector_fields.py:256</code></a></td></tr><tr><td>\(-G\nabla E\)</td><td><code>GradientFlowVectorFieldSpace.create_variables</code></td><td><a href="../vector_fields.py"><code>ode_approx/vector_fields.py:317</code></a></td></tr><tr><td>\(J\nabla H+G\nabla S\)</td><td><code>GenericVectorFieldSpace.create_variables</code></td><td><a href="../vector_fields.py"><code>ode_approx/vector_fields.py:372</code></a></td></tr><tr><td>\(L\nabla H+M\nabla S\)</td><td><code>GenericVectorFieldWithProjectionSpace.create_variables</code></td><td><a href="../vector_fields.py"><code>ode_approx/vector_fields.py:438</code></a></td></tr><tr><td><span lang="en">scalar and matrix potentials</span><span lang="fr">potentiels scalaires et matriciels</span></td><td><code>_scalar_pf / _matrix_pf</code></td><td><a href="../vector_fields.py"><code>ode_approx/vector_fields.py:40, 47</code></a></td></tr><tr><td>\(P^\perp_f w\)</td><td><code>project_off</code></td><td><a href="../../nonlinear_approximation/model_class/funcparam_vectorial.py"><code>scimba_jax/nonlinear_approximation/model_class/funcparam_vectorial.py:15</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="spaces">
+<div class="path">nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py</div>
+<h1 lang="en">2. Flow approximation spaces</h1>
+<h1 lang="fr">2. Espaces d'approximation de flots</h1>
+<p lang="en">A flow becomes an approximation space, the object a <code>Projector</code> trains, by one of four wrappers. Its variable is a function of the initial state(s), \(t\) and \(\mu\):</p>
+<p lang="fr">Un flot devient un espace d'approximation, l'objet qu'un <code>Projector</code> entraîne, par l'un de quatre enveloppeurs. Sa variable est une fonction du ou des états initiaux, de \(t\) et de \(\mu\) :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Space</span><span lang="fr">Espace</span></th><th><span lang="en">model_type</span><span lang="fr">model_type</span></th><th><span lang="en">Variable (training)</span><span lang="fr">Variable (entraînement)</span></th></tr></thead>
+<tbody>
+<tr><td><code>FlowsApproximationSpace</code></td><td><code>"(t_)u_mu"</code></td><td><span lang="en">\((u_0,t_0,\mu)\mapsto(u_1,\dots,u_r)\), \(u_{k+1}=\Phi^{\Delta t}(t_k,u_k,\mu)\), \(t_{k+1}=t_k+\Delta t\), flat, \(r\) = <code>rollout</code></span><span lang="fr">\((u_0,t_0,\mu)\mapsto(u_1,\dots,u_r)\), \(u_{k+1}=\Phi^{\Delta t}(t_k,u_k,\mu)\), \(t_{k+1}=t_k+\Delta t\), aplatie, \(r\) = <code>rollout</code></span></td></tr>
+<tr><td><code>PhaseSpaceFlowApproximationSpace</code></td><td><code>"(t_)q_p_mu"</code></td><td><span lang="en">the same with \((q,p)\) kept apart, flat \((q_1,p_1,\dots,q_r,p_r)\)</span><span lang="fr">idem avec \((q,p)\) séparés, aplatie \((q_1,p_1,\dots,q_r,p_r)\)</span></td></tr>
+<tr><td><code>MultistepFlowsApproxSpace</code></td><td><code>"(t_)un_unm1(_unm2)_mu"</code></td><td><span lang="en">one step of a \(k\)-step flow, \(u_{n+1}\)</span><span lang="fr">un pas d'un flot à \(k\) pas, \(u_{n+1}\)</span></td></tr>
+<tr><td><code>MultistepPhaseSpaceApproxSpace</code></td><td><code>"(t_)q_p_qm_pm_mu"</code></td><td><span lang="en">one step of a two- or three-step phase-space flow, \((q_{n+1},p_{n+1})\)</span><span lang="fr">un pas d'un flot de l'espace des phases à deux ou trois pas, \((q_{n+1},p_{n+1})\)</span></td></tr>
+</tbody></table></div>
+<p lang="en">The rolled variable is the step composed with itself by a <code>lax.scan</code> (<code>self_compose_traj</code>), \(t\) advanced by the flow's \(\Delta t\) read at call time; it can then be compared with observed states, for instance by a data residual. A <code>FlowsApproximationSpace</code> may also wrap a raw callable model, applied as \(u_{k+1}=\mathcal N([u_k,t,\mu])\) with \(t\) a fixed input of every call. The number of degrees of freedom of a space is the trainable size of its flow.</p>
+<p lang="fr">La variable déroulée est le pas composé avec lui-même par un <code>lax.scan</code> (<code>self_compose_traj</code>), \(t\) avançant du \(\Delta t\) du flot lu à l'appel ; elle peut ensuite être comparée à des états observés, par exemple par un résidu de données. Un <code>FlowsApproximationSpace</code> peut aussi envelopper un modèle appelable brut, appliqué sous la forme \(u_{k+1}=\mathcal N([u_k,t,\mu])\) avec \(t\) entrée fixe de chaque appel. Le nombre de degrés de liberté d'un espace est la taille entraînable de son flot.</p>
+<p lang="en">A composed-flow space trains one flow at a time: setting <code>idx_current_flow</code> marks flow \(i\) trainable and the others frozen.</p>
+<p lang="fr">Un espace de flots composés entraîne un flot à la fois : fixer <code>idx_current_flow</code> marque le flot \(i\) comme entraînable et les autres comme gelés.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">merged state, rolled variable</span><span lang="fr">état fusionné, variable déroulée</span></td><td><code>FlowsApproximationSpace.create_variables</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:452</code></a></td></tr><tr><td><span lang="en">raw callable model, rolled</span><span lang="fr">modèle appelable brut, déroulé</span></td><td><code>FlowsApproximationSpace.rolled_fn</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:371</code></a></td></tr><tr><td><span lang="en">step composed \(r\) times, args sliced</span><span lang="fr">pas composé \(r\) fois, arguments découpés</span></td><td><code>_FlowSpace._rolled_step_variable</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:198</code></a></td></tr><tr><td><span lang="en">one step as the variable (multistep)</span><span lang="fr">un pas comme variable (multipas)</span></td><td><code>_FlowSpace._step_variable</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:192</code></a></td></tr><tr><td><span lang="en">phase space</span><span lang="fr">espace des phases</span></td><td><code>PhaseSpaceFlowApproximationSpace.create_variables</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:658</code></a></td></tr><tr><td><span lang="en">multistep, merged and phase space</span><span lang="fr">multipas, fusionné et espace des phases</span></td><td><code>MultistepFlowsApproxSpace.create_variables / MultistepPhaseSpaceApproxSpace.create_variables</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:531, 793</code></a></td></tr><tr><td><span lang="en">train flow \(i\), freeze the others</span><span lang="fr">entraîner le flot \(i\), geler les autres</span></td><td><code>AbstractFlowsApproxSpace._declare_current_flow</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:261</code></a></td></tr><tr><td><span lang="en">the composition by scan, time advance</span><span lang="fr">la composition par scan, avance en temps</span></td><td><code>ParamVecFunction.self_compose_traj / _self_compose_scan</code></td><td><a href="../../nonlinear_approximation/model_class/funcparam_matrix.py"><code>scimba_jax/nonlinear_approximation/model_class/funcparam_matrix.py:451, 373</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="rollouts">
+<div class="path">flow_approximation_spaces.py · rollout_trajectory</div>
+<h1 lang="en">3. Rollouts</h1>
+<h1 lang="fr">3. Déroulements</h1>
+<p lang="en"><code>rollout_trajectory(space, ..., n_steps)</code> applies the trained flow \(n\) times, one step of \(\Delta t\) per call whatever the training <code>rollout</code>, and returns the trajectory with the initial state first:</p>
+<p lang="fr"><code>rollout_trajectory(space, ..., n_steps)</code> applique \(n\) fois le flot entraîné, un pas de \(\Delta t\) par appel quel que soit le <code>rollout</code> d'entraînement, et renvoie la trajectoire avec l'état initial en premier :</p>
+<div class="math" lang="en">\[ (u_0,u_1,\dots,u_n),\qquad u_{k+1}=\Phi^{\Delta t}_\theta(t_0+k\Delta t,\ u_k,\ \mu),\qquad\text{shape }(n+1,d). \]</div>
+<div class="math" lang="fr">\[ (u_0,u_1,\dots,u_n),\qquad u_{k+1}=\Phi^{\Delta t}_\theta(t_0+k\Delta t,\ u_k,\ \mu),\qquad\text{forme }(n+1,d). \]</div>
+<p lang="en">The multistep spaces start from a window \((u_0,u_{-1},\dots)\) (see <code>bootstrap_multistep_window</code>) and shift it after each step, \((u_{n+1},u_n,\dots)\); the phase-space spaces return the \(q\) and \(p\) trajectories. The loop is a <code>lax.scan</code> inside one jitted function at module level, compiled once per space structure and \(n\).</p>
+<p lang="fr">Les espaces multipas partent d'une fenêtre \((u_0,u_{-1},\dots)\) (voir <code>bootstrap_multistep_window</code>) et la décalent après chaque pas, \((u_{n+1},u_n,\dots)\) ; les espaces des phases renvoient les trajectoires de \(q\) et de \(p\). La boucle est un <code>lax.scan</code> dans une fonction jitée unique au niveau du module, compilée une fois par structure d'espace et par \(n\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">merged state</span><span lang="fr">état fusionné</span></td><td><code>FlowsApproximationSpace.rollout_trajectory / _rollout</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:399, 427</code></a></td></tr><tr><td><span lang="en">window shift</span><span lang="fr">décalage de la fenêtre</span></td><td><code>MultistepFlowsApproxSpace._rollout</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:565</code></a></td></tr><tr><td>\((q,p)\)</td><td><code>PhaseSpaceFlowApproximationSpace._rollout</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:695</code></a></td></tr><tr><td><span lang="en">phase-space window shift</span><span lang="fr">décalage de la fenêtre de l'espace des phases</span></td><td><code>MultistepPhaseSpaceApproxSpace._rollout</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:829</code></a></td></tr><tr><td><span lang="en">jitted entry (the scan is the rollout engine, page 4)</span><span lang="fr">point d'entrée jité (le scan est le moteur de déroulement, page 4)</span></td><td><code>_jit_rollout / _compiled_rollout</code></td><td><a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py"><code>scimba_jax/nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:114, 124</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/ode_approx/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../vector_fields.py">vector_fields.py</a>, <a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py">flow_approximation_spaces.py</a>; design notes in <a href="../NOTES.md">ode_approx/NOTES.md</a>; tests in <code>tests/test_jax/ode_approx/test_vector_fields.py</code> and <code>test_flow_rollouts.py</code>; training of the flows by the projectors in <a href="../../nonlinear_approximation/numerical_solvers/doc_math/index.html">numerical_solvers/doc_math</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/ode_approx/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../vector_fields.py">vector_fields.py</a>, <a href="../../nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py">flow_approximation_spaces.py</a> ; notes de conception dans <a href="../NOTES.md">ode_approx/NOTES.md</a> ; tests dans <code>tests/test_jax/ode_approx/test_vector_fields.py</code> et <code>test_flow_rollouts.py</code> ; entraînement des flots par les projecteurs dans <a href="../../nonlinear_approximation/numerical_solvers/doc_math/index.html">numerical_solvers/doc_math</a>.</span>
+</footer>
+</div>
+</html>

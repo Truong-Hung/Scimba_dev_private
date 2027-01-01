@@ -1,0 +1,5 @@
+# Local, short-lived agent execution history.
+episodes/*.jsonl
+
+# Generated index; source code remains the authority.
+code_index.json

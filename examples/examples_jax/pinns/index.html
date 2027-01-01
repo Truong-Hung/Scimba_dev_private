@@ -1,0 +1,1538 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba PINN examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · physics-informed neural network examples</div>
+<h1 class="site">PINN examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#elliptic_pdes" data-key="elliptic_pdes">elliptic pdes<span class="count">13</span></a>
+<a class="tab" href="#elliptic_systems" data-key="elliptic_systems">elliptic systems<span class="count">7</span></a>
+<a class="tab" href="#parabolic_pdes" data-key="parabolic_pdes">parabolic pdes<span class="count">9</span></a>
+<a class="tab" href="#parabolic_systems" data-key="parabolic_systems">parabolic systems<span class="count">3</span></a>
+<a class="tab" href="#hyperbolic_pdes" data-key="hyperbolic_pdes">hyperbolic pdes<span class="count">4</span></a>
+<a class="tab" href="#hyperbolic_systems" data-key="hyperbolic_systems">hyperbolic systems<span class="count">4</span></a>
+<a class="tab" href="#dispersive" data-key="dispersive">dispersive<span class="count">1</span></a>
+<a class="tab" href="#odes" data-key="odes">odes<span class="count">1</span></a>
+<a class="tab" href="#inverse_problems" data-key="inverse_problems">inverse problems<span class="count">1</span></a>
+<a class="tab" href="#optimal_transport" data-key="optimal_transport">optimal transport<span class="count">5</span></a>
+</nav>
+<main>
+<section id="elliptic_pdes" class="folder"><div class="path">examples/examples_jax/pinns/stationary_pdes/elliptic_pdes/</div><h1>Elliptic PDEs, PINNs</h1><p>Scalar elliptic problems solved by physics-informed neural networks: Poisson on simple and complex domains, parametric problems, curvilinear coordinates, and multi-material interfaces.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>conditions</th>
+<th>optimizer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/laplacian_2d_square.py"><code>laplacian_2d_square.py</code></a></td>
+<td>Poisson, \((-1,1)^2\)</td>
+<td>Dirichlet, strong then weak</td>
+<td>ENG, Adam, SS-BFGS</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/laplacian_4d_hypercube.py"><code>laplacian_4d_hypercube.py</code></a></td>
+<td>Poisson, \((-1,1)^4\)</td>
+<td>Dirichlet, strong then weak</td>
+<td>ENG</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/laplacian_2d_fish.py"><code>laplacian_2d_fish.py</code></a></td>
+<td>Poisson, fish-shaped domain</td>
+<td>Dirichlet, weak</td>
+<td>ENG, against CG-FEM</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/laplacian_2d_square_parametric_dirichlet_neumann.py"><code>laplacian_2d_square_parametric_dirichlet_neumann.py</code></a></td>
+<td>Poisson, \(\mu\in[1,2]\) in the data</td>
+<td>mixed, weak</td>
+<td>SS-BFGS, ENG</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/laplacian_2d_disk_parametric_dirichlet_neumann.py"><code>laplacian_2d_disk_parametric_dirichlet_neumann.py</code></a></td>
+<td>\(-\mu\Delta u=f\), unit disk</td>
+<td>mixed, weak</td>
+<td>SS-BFGS, ENG</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/reaction_diffusion_2d.py"><code>reaction_diffusion_2d.py</code></a></td>
+<td>\(-\Delta u+u=f\)</td>
+<td>Dirichlet, strong</td>
+<td>ENG, adaptive regularization</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/helmholtz_2d_square_with_features.py"><code>helmholtz_2d_square_with_features.py</code></a></td>
+<td>Helmholtz, parametric</td>
+<td>periodic, by embedding</td>
+<td>ENG</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/poisson_2d_cylindrical.py"><code>poisson_2d_cylindrical.py</code></a></td>
+<td>Poisson in \((r,\theta)\)</td>
+<td>Dirichlet, weak</td>
+<td>ENG</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/poisson_3d_axisymmetric.py"><code>poisson_3d_axisymmetric.py</code></a></td>
+<td>Poisson in \((r,z)\)</td>
+<td>Dirichlet, weak</td>
+<td>ENG</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/bi_material_electrostatic_2d.py"><code>bi_material_electrostatic_2d.py</code></a></td>
+<td>electrostatics, two materials</td>
+<td>Dirichlet, Neumann, interface, weak</td>
+<td>ENG</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/magnetostatic_2d.py"><code>magnetostatic_2d.py</code></a></td>
+<td>magnet in vacuum</td>
+<td>hard, by RBF correction</td>
+<td>ENG, SS-Broyden</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/magnetostatic_2d_tri_material.py"><code>magnetostatic_2d_tri_material.py</code></a></td>
+<td>magnet, polar piece, vacuum</td>
+<td>hard, by RBF correction</td>
+<td>ENG</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_pdes/magnetostatic_2d_without_interface.py"><code>magnetostatic_2d_without_interface.py</code></a></td>
+<td>magnet in vacuum</td>
+<td>lifting + RBF correction</td>
+<td>ENG</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><strong>Loss.</strong> The unknown is a network \(u_\theta\), an MLP unless stated otherwise. Each residual of the physical model (interior, one per boundary label, data) is evaluated at collocation points drawn by the sampler, and</p>
+<div class="math">\[
+L(\theta)=\sum_\ell w_\ell\,\frac1{N_\ell}\sum_{i=1}^{N_\ell}\big|R_\ell(u_\theta)(x_i)\big|^2 ,
+\]</div>
+<p>with the weights \(w_\ell\) keyed by residual label (<code>weights={&quot;interior&quot;: [1.0], &quot;boundary&quot;: [40.0]}</code>), 1 by default.</p>
+<p><strong>Boundary conditions.</strong> <em>Weak</em>: the boundary residual is one more term of \(L\). <em>Strong</em>: a post-processing builds the condition into the ansatz, e.g. \(u=\varphi\,N_\theta\) with \(\varphi=0\) on \(\partial\Omega\), and the boundary term disappears.</p>
+<p><strong>Optimizer.</strong> <code>Projector</code> defaults to energy natural gradient (ENG): a Gauss-Newton step \((G+\lambda I)^{-1}\nabla L\), \(G\) the Gram matrix of the residual Jacobian, \(\lambda\) the <code>matrix_regularization</code>, followed by a line search. Adam, SS-BFGS and SS-Broyden are chosen with <code>optimizer=</code>.</p>
+<hr />
+<h2>1. Poisson on the square</h2>
+<p><a href="stationary_pdes/elliptic_pdes/laplacian_2d_square.py"><code>laplacian_2d_square.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=f\) in \((-1,1)^2\), \(u=0\) on the boundary, <span class="mdisp">\[u=\sin(\pi x_1)\sin(\pi x_2)\,.\]</span></p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>MLP \([32,32]\), 1000 collocation points.</li>
+<li>Strong condition, <span class="mdisp">\[u=(x_1+1)(1-x_1)(x_2+1)(1-x_2)\,N_\theta\,,\]</span> trained three times: ENG (50 epochs), Adam (1000), SS-BFGS (100).</li>
+<li>Weak condition, boundary weight 40, ENG.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; each run is plotted against the exact solution, which compares the optimizers.</p>
+<hr />
+<h2>2. Poisson on the 4D hypercube</h2>
+<p><a href="stationary_pdes/elliptic_pdes/laplacian_4d_hypercube.py"><code>laplacian_4d_hypercube.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=f\) in \((-1,1)^4\), \(u=0\) on the boundary, <span class="mdisp">\[u=\prod_{i=1}^4\sin(\pi x_i)\,,\]</span> \(f=4\pi^2u\).</p>
+<p><span class="label">Method</span> MLP \([24,24,24]\), \(10^4\) collocation points, 200 ENG epochs; strong condition by a post-processing that vanishes on \(\partial\Omega\), then weak condition (<code>matrix_regularization=1e-4</code>).</p>
+<p><span class="label">Results</span> None recorded; the solution is plotted on 2D slices of the hypercube.</p>
+<hr />
+<h2>3. Poisson on a fish, PINN against FEM</h2>
+<p><a href="stationary_pdes/elliptic_pdes/laplacian_2d_fish.py"><code>laplacian_2d_fish.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=50\) in the fish (<code>Fish2D</code>: body ellipse, dorsal, tail and pelvic fins), \(u=0\) on the boundary; no closed form.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>PINN: MLP \([16,16,16]\), 7500 interior and 4000 boundary points, boundary weight 40, 1500 ENG epochs.</li>
+<li>Reference: CG-FEM \(\mathbb Q_3\) on an unstructured quadrilateral mesh (\(h=0.025\)) built with GMSH from the fish's own boundary curves, Dirichlet imposed on the boundary DOFs. The mesh is cached in <code>mesh_fish_p3_h0.025.npz</code>.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; both solutions and their pointwise difference are plotted.</p>
+<hr />
+<h2>4. Parametric Dirichlet-Neumann problems</h2>
+<p><a href="stationary_pdes/elliptic_pdes/laplacian_2d_square_parametric_dirichlet_neumann.py"><code>laplacian_2d_square_parametric_dirichlet_neumann.py</code></a>, <a href="stationary_pdes/elliptic_pdes/laplacian_2d_disk_parametric_dirichlet_neumann.py"><code>laplacian_2d_disk_parametric_dirichlet_neumann.py</code></a></p>
+<p><span class="label">Problem</span> The network takes \((x,\mu)\), \(\mu\in[1,2]\), and solves a whole family at once.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>domain</th>
+<th>equation</th>
+<th>Dirichlet</th>
+<th>Neumann</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>square</td>
+<td>\((0,1)^2\)</td>
+<td>\(-\Delta u=1\)</td>
+<td>\(u=\mu\) on the other three sides</td>
+<td>\(\partial_nu=0\) on top</td>
+</tr>
+<tr>
+<td>disk</td>
+<td>unit disk</td>
+<td>\(-\mu\Delta u=f\)</td>
+<td>lower half circle</td>
+<td>upper half circle</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the disk, \(f\), \(g_D\) and \(g_N\) come from <span class="mdisp">\[u=\log(1+x_1^2+x_2^2+x_1x_2)\,.\]</span></p>
+<p><span class="label">Method</span> MLP \([20,20,20]\) on \((x_1,x_2,\mu)\), boundary weights 30; SS-BFGS (500 epochs), then a fresh network with ENG (50 epochs).</p>
+<p><span class="label">Results</span> None recorded; both trainings are plotted.</p>
+<hr />
+<h2>5. Reaction-diffusion with adaptive ENG regularization</h2>
+<p><a href="stationary_pdes/elliptic_pdes/reaction_diffusion_2d.py"><code>reaction_diffusion_2d.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u+u=f\) in \((0,1)^2\), \(u=0\) on the boundary (strong), <span class="mdisp">\[u=\sin(\pi x_1)\sin(\pi x_2)\,.\]</span></p>
+<p><span class="label">Method</span> MLP \([16,16]\), 100 ENG epochs with Armijo line search and <code>adaptive_matrix_regularization=True</code>: \(\lambda\) starts at \(10^{-6}\) and is adjusted every epoch from the line-search outcome (relaxed when the full step is accepted, tightened when it fails), in the Levenberg-Marquardt manner.</p>
+<p><span class="label">Results</span> None recorded. A fixed \(\lambda\) has to be hand-tuned: too large and the step degenerates into a slow gradient step, too small and the near-singular Gram matrix gives steps the line search keeps rejecting.</p>
+<hr />
+<h2>6. Helmholtz with a periodic embedding</h2>
+<p><a href="stationary_pdes/elliptic_pdes/helmholtz_2d_square_with_features.py"><code>helmholtz_2d_square_with_features.py</code></a></p>
+<p><span class="label">Problem</span> \(\mu\in(0,1)\), \(k=1\), in \((-1,1)^2\):</p>
+<div class="math">\[
+-\Delta u+k^2u=f,\qquad u(x_1,x_2,\mu)=\cos(k\pi x_1)\cos(k\pi x_2)\,e^{-\mu^2}.
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li>The solution is 2-periodic, so the network receives \((\cos(\pi x_i),\sin(\pi x_i))\) instead of \(x_i\) (<code>embedding=&quot;periodic&quot;</code>, <code>embedding_axes=[0, 1]</code>), and \(\mu\) unchanged. The ansatz is periodic by construction: no boundary residual.</li>
+<li>MLP \([16,16]\), 2000 points, 150 ENG epochs.</li>
+</ul>
+<p><span class="label">Results</span> Relative \(L^2\) error \(2.8\cdot10^{-4}\) at 150 epochs with one feature per axis; three features give \(2.6\cdot10^{-4}\) for a longer training.</p>
+<hr />
+<h2>7. Poisson in curvilinear coordinates</h2>
+<p><a href="stationary_pdes/elliptic_pdes/poisson_2d_cylindrical.py"><code>poisson_2d_cylindrical.py</code></a>, <a href="stationary_pdes/elliptic_pdes/poisson_3d_axisymmetric.py"><code>poisson_3d_axisymmetric.py</code></a></p>
+<p><span class="label">Problem</span> The network takes the curvilinear coordinates directly and the operator carries the metric factors:</p>
+<div class="math">\[
+-\Big(\partial_{rr}u+\frac1r\partial_ru+\frac1{r^2}\partial_{\theta\theta}u\Big)=f
+\qquad\text{or}\qquad
+-\Big(\partial_{rr}u+\frac1r\partial_ru+\partial_{zz}u\Big)=f .
+\]</div>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>domain</th>
+<th>exact \(u\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cylindrical</td>
+<td>\((r,\theta)\in(1,2)\times(0,2\pi)\)</td>
+<td>\(\sin(\pi(r-1))\cos(2\theta)\)</td>
+</tr>
+<tr>
+<td>axisymmetric</td>
+<td>\((r,z)\in(0,1)^2\)</td>
+<td>\((1-r^2)\sin(\pi z)\), regular on the axis</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="label">Method</span> The physical domain is the image of the unit square by a <code>DomainMapping</code>. Non-homogeneous Dirichlet data from the exact solution, weak, weight 40; MLP \([16,16,16]\), 2000 points, 50 ENG epochs.</p>
+<p><span class="label">Results</span> None recorded; solution and error are plotted.</p>
+<hr />
+<h2>8. Two-material electrostatics</h2>
+<p><a href="stationary_pdes/elliptic_pdes/bi_material_electrostatic_2d.py"><code>bi_material_electrostatic_2d.py</code></a></p>
+<p><span class="label">Problem</span> \(\Omega=(-1,1)^2\) with an inclusion \((-0.5,0.5)\times(-0.25,0.25)\). One network with two outputs, \(u_{\text{out}}\) and \(u_{\text{in}}\), each harmonic:</p>
+<ul>
+<li>\(u_{\text{out}}=1\) on the west side, \(-1\) on the east side, <span class="mdisp">\[\partial_nu_{\text{out}}=0\]</span> on south and north;</li>
+<li>on the interface, \(u_{\text{out}}=u_{\text{in}}\) and <span class="mdisp">\[\partial_nu_{\text{out}}=\varepsilon_r\,\partial_nu_{\text{in}}\,,\]</span> \(\varepsilon_r=3.3\).</li>
+</ul>
+<p><span class="label">Method</span> All conditions weak; MLP \([16,16,16]\), 2000 interior and 6000 boundary points, 400 ENG epochs.</p>
+<p><span class="label">Results</span> None recorded; both outputs are plotted.</p>
+<hr />
+<h2>9. Magnetostatics with hard interface conditions</h2>
+<p><a href="stationary_pdes/elliptic_pdes/magnetostatic_2d.py"><code>magnetostatic_2d.py</code></a>, <a href="stationary_pdes/elliptic_pdes/magnetostatic_2d_tri_material.py"><code>magnetostatic_2d_tri_material.py</code></a>, <a href="stationary_pdes/elliptic_pdes/magnetostatic_2d_without_interface.py"><code>magnetostatic_2d_without_interface.py</code></a></p>
+<p><span class="label">Problem</span> \(\Omega=(0,1)^2\), magnet <span class="mdisp">\[\Omega_m=(0.3,0.5)\times(0.3,0.6)\]</span> with \(\mu_m=1.01\) and \(B_c=1\); in the three-material case, a polar piece <span class="mdisp">\[\Omega_p=(0.5,0.6)\times(0.2,0.7)\]</span> with \(\mu_p=2000\). The potential is harmonic in each material, zero on \(\partial\Omega\), continuous across interfaces, and its flux jumps by the magnetisation; with \(\mathbf n\) leaving the magnet:</p>
+<div class="math">\[
+\mu_m\,\partial_nu_{\text{vac}}-\partial_nu_{\text{mag}}=-B_c\,n_y .
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li>One network per material. All boundary and interface conditions are hard: the vacuum field is <span class="mdisp">\[N_\theta+\sum_jc_j\varphi_j\,,\]</span> with Gaussian RBFs centred on boundary and interface points, and at every evaluation \(c\) solves (pseudo-inverse, cut-off <code>rcond</code>) the linear system that imposes the conditions at those points. The loss holds only the Laplacian residuals.</li>
+<li><a href="stationary_pdes/elliptic_pdes/magnetostatic_2d.py"><code>magnetostatic_2d.py</code></a>: MLPs \([16]\times5\) (SiLU), 2000 ENG epochs. Optional harmonic corner functions \(\operatorname{Re},\operatorname{Im}(w\log w)\) (<code>USE_CORNER_SINGULARITY</code>). If <code>Magneto_bi_validation.csv</code> (FEM reference, not shipped) is present, a second network is trained with 500 FEM data points added to the loss (SS-Broyden, 400 epochs), and both are compared to the reference.</li>
+<li><a href="stationary_pdes/elliptic_pdes/magnetostatic_2d_tri_material.py"><code>magnetostatic_2d_tri_material.py</code></a>: three MLPs \([14]\times4\), seven blocks of constraints (outer boundary, continuity and flux on the three interfaces), 4000 ENG epochs.</li>
+<li><a href="stationary_pdes/elliptic_pdes/magnetostatic_2d_without_interface.py"><code>magnetostatic_2d_without_interface.py</code></a>: a single network for \(v=u-w\), where the piecewise-linear lifting \(w\) satisfies the flux jump exactly (<span class="mdisp">\[w=-\tfrac{B_c}{\mu_m}(y-0.6)\]</span> above the magnet, \(\tfrac{B_c}{\mu_m}(0.3-y)\) below, 0 elsewhere). \(v\) is then harmonic with no jump, up to \(\mu_m\approx1\); only the outer Dirichlet condition goes through the RBF correction. 2000 ENG epochs with Armijo.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the scripts plot the potential and, when the CSV reference is present, print the relative \(L^2\) error to it.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../elliptic_systems/</code>: Navier-Stokes, the vector case.</li>
+<li><code>fem/solve/classical_approach/multi_materials/</code>, <code>dg/classical_approach/multi_materials/</code>: the same magnetostatic problems by FEM and DG.</li>
+<li><code>examples/how_to_jax/pinns/helmholtz_2d_square_with_features.py</code>: several embeddings compared on the Helmholtz case.</li>
+</ul>
+</section>
+<section id="elliptic_systems" class="folder"><div class="path">examples/examples_jax/pinns/stationary_pdes/elliptic_systems/</div><h1>Stationary Navier-Stokes, PINNs</h1><p>Incompressible stationary flows: two lid-driven cavities, a channel with a cylinder, a heated cavity (Boussinesq) and a 3D aneurysm reconstructed from wall and slice data, then transferred to a stretched aneurysm.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>flow</th>
+<th>conditions</th>
+<th>network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_NS2d-C.py"><code>navier_stokes_2d_NS2d-C.py</code></a></td>
+<td>lid-driven cavity, \(Re=100\) (PINNacle NS2d-C)</td>
+<td>weak, \(p(0,0)=0\) by a data term</td>
+<td>one MLP, \((u,v,p)\)</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_lid_driven.py"><code>navier_stokes_2d_lid_driven.py</code></a></td>
+<td>lid-driven cavity, regularised lid, \(\nu=5\cdot10^{-4}\)</td>
+<td>hard</td>
+<td>one MLP or two</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_cylinder.py"><code>navier_stokes_2d_cylinder.py</code></a></td>
+<td>channel with a cylinder, \(\nu=2\cdot10^{-3}\)</td>
+<td>hard</td>
+<td>one MLP or two</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_square.py"><code>navier_stokes_2d_square.py</code></a></td>
+<td>differentially heated cavity</td>
+<td>hard on \(\mathbf u\) and \(T\), weak \(\partial_nT=0\)</td>
+<td>one, three or four MLPs</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_systems/navier_stokes_3d_aneurysm.py"><code>navier_stokes_3d_aneurysm.py</code></a></td>
+<td>3D fusiform aneurysm, \(Re=100\), WS-PINN</td>
+<td>weak no-slip on the wall, slice data, no inlet or outlet condition</td>
+<td>one MLP \(5\times16\), \((u,v,w,p)\)</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_systems/navier_stokes_3d_aneurysm_transfer.py"><code>navier_stokes_3d_aneurysm_transfer.py</code></a></td>
+<td>the same, transferred to a stretched bulge</td>
+<td>as above</td>
+<td>the same, full weights or PiSSA / LoRA adapters</td>
+</tr>
+<tr>
+<td><a href="stationary_pdes/elliptic_systems/aneurysm_pinn.py"><code>aneurysm_pinn.py</code></a></td>
+<td>reference reading, network, models, stages and errors of the aneurysm PINNs</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<div class="math">\[
+(\mathbf u\cdot\nabla)\mathbf u-\nu\Delta\mathbf u+\nabla p=\mathbf f,\qquad \nabla\cdot\mathbf u=0 .
+\]</div>
+<p>The loss is the weighted sum of mean squared residuals at collocation points, one weight per component (<code>weights={&quot;interior&quot;: [1.0, 1.0, 10.0]}</code> weights momentum and divergence separately). <em>Hard</em> conditions are built into the ansatz by a post-processing of the network output, so that their boundary terms disappear. All files train with ENG, the <code>Projector</code> default.</p>
+<p>Except NS2d-C, the files use <code>NavierStokesND</code> (or <code>NavierStokesThermalND</code>), and <code>MODE</code> selects the layout: <code>&quot;vec&quot;</code> (one network for all fields), <code>&quot;field_scalar&quot;</code> (one network for \(\mathbf u\), one per scalar field) or, for the heated cavity, <code>&quot;scalar&quot;</code> (one per component).</p>
+<hr />
+<h2>1. Lid-driven cavity, PINNacle NS2d-C</h2>
+<p><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_NS2d-C.py"><code>navier_stokes_2d_NS2d-C.py</code></a></p>
+<p><span class="label">Problem</span> \((0,1)^2\), \(\nu=1/Re=10^{-2}\), \(\mathbf u=(4x(1-x),0)\) on the lid, no-slip on the other walls; the pressure is fixed by \(p(0,0)=0\). Problem 11 of the PINNacle benchmark (Hao et al., 2023, appendix B1).</p>
+<p><span class="label">Method</span> MLP \([18,20,20,18]\) with output \((u,v,p)\); residual written in the file; Dirichlet on \((u,v)\) weak; \(p(0,0)=0\) as a one-point data residual; 200 ENG epochs.</p>
+<p><span class="label">Results</span> None recorded; the three fields are plotted.</p>
+<hr />
+<h2>2. Lid-driven cavity, all conditions hard</h2>
+<p><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_lid_driven.py"><code>navier_stokes_2d_lid_driven.py</code></a></p>
+<p><span class="label">Problem</span> \((0,1)^2\), \(\nu=5\cdot10^{-4}\), lid <span class="mdisp">\[\mathbf u=(\sin^2(\pi x),0)\,,\]</span> no-slip elsewhere. The regularised lid vanishes at the top corners, which removes the corner singularity of \(u=1\).</p>
+<p><span class="label">Method</span> With \(\varphi=x(1-x)y(1-y)\), <span class="mdisp">\[u=\varphi\,N_u+y\sin^2(\pi x)\,,\]</span> \(v=\varphi\,N_v\), \(p\) free: no boundary residual at all. <code>MODE=&quot;vec&quot;</code>, MLP \([16]\times4\), 7000 points, 500 epochs.</p>
+<p><span class="label">Results</span> None recorded; streamlines, vorticity and pressure are plotted.</p>
+<hr />
+<h2>3. Flow around a cylinder</h2>
+<p><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_cylinder.py"><code>navier_stokes_2d_cylinder.py</code></a></p>
+<p><span class="label">Problem</span> Channel \((0,2.2)\times(0,0.41)\), cylinder of radius \(0.05\) centred at \((0.2,0.2)\), \(\nu=2\cdot10^{-3}\); parabolic inflow <span class="mdisp">\[u=4u_0\,y(H-y)/H^2\,,\]</span> \(u_0=0.3\); no-slip on the walls and the cylinder; \(p=0\) at the outlet. Setting of arXiv:2402.03153.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>No-slip by multiplication by \((r-r_c)\,y\,(H-y)\,x\), inflow profile added, \(p\) multiplied by \((L-x)\).</li>
+<li>The momentum and divergence residuals are scaled by \(r-r_c\), \(r\) the distance to the cylinder centre, as in the torch version; weights \([1,1,10]\).</li>
+<li><code>MODE=&quot;field_scalar&quot;</code>: MLP \([14]\times4\) for \(\mathbf u\), \([12,12]\) for \(p\); 7000 points, 500 epochs.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; \(u\), \(v\), \(p\) are plotted with contours.</p>
+<hr />
+<h2>4. Differentially heated cavity (Boussinesq)</h2>
+<p><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_square.py"><code>navier_stokes_2d_square.py</code></a></p>
+<p><span class="label">Problem</span> \((-1,1)^2\), \(\nu=\kappa=0.01\), \(\alpha=0.1\), \(T_{\text{ref}}=0\), \(\mathbf g=(0,-9.81)\):</p>
+<div class="math">\[
+(\mathbf u\cdot\nabla)\mathbf u-\nu\Delta\mathbf u+\nabla p=\alpha(T-T_{\text{ref}})\,\mathbf g,\qquad
+\nabla\cdot\mathbf u=0,\qquad
+\mathbf u\cdot\nabla T-\kappa\Delta T=0 ,
+\]</div>
+<p>with \(\mathbf u=0\) on all walls, \(T=1\) on the west wall, \(T=-1\) on the east wall, \(\partial_nT=0\) on south and north.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(\mathbf u=\varphi\,N_{\mathbf u}\) with <span class="mdisp">\[\varphi=(1-x^2)(1-y^2)\,,\]</span> \(T=(1-x^2)\,N_T-x\); the adiabatic walls are a weak residual (weight 20).</li>
+<li><code>MODE=&quot;vec&quot;</code>: MLP \([20,20,20]\) with output \((u,v,p,T)\); 5000 interior and 3000 boundary points, 100 epochs.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the four fields are plotted.</p>
+<hr />
+<h2>5. 3D fusiform aneurysm from wall and slice data (WS-PINN)</h2>
+<p><a href="stationary_pdes/elliptic_systems/navier_stokes_3d_aneurysm.py"><code>navier_stokes_3d_aneurysm.py</code></a> (with <a href="stationary_pdes/elliptic_systems/aneurysm_pinn.py"><code>aneurysm_pinn.py</code></a>)</p>
+<p><span class="label">Problem</span> The vessel of <code>fem/solve/classical_approach/navier_stokes/</code> (case 5): \(0&lt;z&lt;12\),
+<span class="mdisp">\[|(x,y)|&lt;R(z)=1+0.6\,e^{-((z-5)/(1.25\lambda))^2}\,,\]</span> \(\lambda=1\), stationary Navier-Stokes with \(\nu=0.02\)
+(\(Re=100\), a ring vortex in the bulge). The PINN is given neither the inflow nor the outflow: only</p>
+<div class="math">\[
+\mathbf u=0\ \text{on the wall},\qquad \mathbf u(\mathbf x_i)=\mathbf u_i^{\text{obs}}\ \text{on slices } z=\text{const},
+\]</div>
+<p>the setting of a phase-contrast MRI. The measurements are the FEM reference (<code>--reference</code>, written by
+<code>solve_aneurysm_3d.py</code>) on 23 planes \(z=0.5,\dots,11.5\) (in-plane step 0.1, 9 211 points), a share
+<code>--fraction</code> of each plane, Gaussian noise <code>--noise</code> relative to the peak speed (<code>noisy_subset</code>).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>One MLP \(5\times16\) tanh \(\mathbf x\mapsto(u,v,w,p)\), 1 220 parameters, its input mapped from the bounding box onto
+\([-1,1]^3\) (<code>embedding=&quot;box&quot;</code>).</li>
+<li>Stage 1, data only: <code>Projector</code> (ENG) on <code>CollocComponentsDataResidual</code> (the velocity of the network).</li>
+<li>Stage 2, physics: <code>NavierStokesND</code> with <code>bc_residuals={&quot;wall&quot;: VelocityDirichletResidual(...)}</code> (no other
+boundary term), plus the data; weights 1 (momentum, data), <code>--continuity-weight</code> (1), 10 (wall).</li>
+<li>Per epoch: 2 000 interior, 1 000 wall and 2 000 data points, redrawn.</li>
+<li>Errors: relative \(L^2\) of the velocity on the reference's 20 000 validation points, and on the bulge
+\(3&lt;z&lt;7\); pressure up to its mean (no outlet condition fixes its constant).</li>
+</ul>
+<p><span class="label">Results</span> (reference <code>aneurysm_s6_l3.npz</code>, 51 764 DOFs; 300 + 1 000 ENG epochs; relative \(L^2\); CPU, 12 cores,
+2026-11-29; peak memory 0.64 GB):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>measurements</th>
+<th>stage</th>
+<th>epochs</th>
+<th>time</th>
+<th>velocity</th>
+<th>bulge</th>
+<th>pressure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 %, no noise (9 211 points)</td>
+<td>data only</td>
+<td>300</td>
+<td>16.7 s</td>
+<td>3.9e-3</td>
+<td>6.6e-3</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td></td>
+<td>data + physics</td>
+<td>1 000</td>
+<td>250 s</td>
+<td>2.7e-3</td>
+<td>4.4e-3</td>
+<td>5.3e-3</td>
+</tr>
+<tr>
+<td>20 %, noise 15 % (1 836 points)</td>
+<td>data only</td>
+<td>300</td>
+<td>17.0 s</td>
+<td>0.62</td>
+<td>0.59</td>
+<td>1.3</td>
+</tr>
+<tr>
+<td></td>
+<td>data + physics</td>
+<td>1 000</td>
+<td>246 s</td>
+<td>7.1e-2</td>
+<td>7.6e-2</td>
+<td>6.9e-2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Dense clean slices (0.5 apart) give the velocity to 0.4 % by themselves; the physics gains a factor 1.4 on it and
+is the only source of the pressure. With 20 % of the points and 15 % noise (a standard deviation of 0.3 per
+component, 52 % of the velocity in relative \(L^2\)) the data-only fit follows the noise; momentum, continuity and
+the wall bring the velocity to 7 %. The other slice shares and noise levels are options (<code>--fraction 0.6</code>,
+<code>--noise 0.05</code>...).</p>
+<hr />
+<h2>6. Transfer to a stretched aneurysm</h2>
+<p><a href="stationary_pdes/elliptic_systems/navier_stokes_3d_aneurysm_transfer.py"><code>navier_stokes_3d_aneurysm_transfer.py</code></a></p>
+<p><span class="label">Problem</span> The WS-PINN of case 5 (the source, \(\lambda=1\)) is moved to the bulge stretched by \(\lambda=1.3\)
+(same tube length, inlet and outlet; a longer bulge and a weaker vortex), with a new FEM reference
+(<code>solve_aneurysm_3d.py --stretch 1.3</code>) and its slices.</p>
+<p><span class="label">Method</span> Three <code>Projector</code> (ENG) stages on the target:</p>
+<ol>
+<li>boundary warm-up: no-slip on the new wall and the old slices (all inside the larger vessel);</li>
+<li>the new slices, with the wall;</li>
+<li>physics: the WS-PINN of case 5 on the target.</li>
+</ol>
+<p>Variants: <code>full</code> (every weight), <code>pissa</code> and <code>lora</code> (rank 4 adapters on every layer, <code>fine_tune</code>, base weights
+frozen, ENG damped by <code>second_order_options(&quot;ENG&quot;)</code>), <code>scratch</code> (case 5 on the target from a new network).</p>
+<p><span class="label">Results</span> (stretch 1.3, reference <code>aneurysm_stretch13_s6_l3.npz</code>; 100 % of the slices, no noise; source: the
+network of case 5, velocity \(2.7\cdot10^{-3}\) on its own geometry and \(7.3\cdot10^{-2}\) on the target before any
+transfer; 100 + 100 + 300 ENG epochs; times include compilation; CPU, 12 cores, 2026-11-29, peak memory 1.1 GB):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>variant</th>
+<th>trainable</th>
+<th>stage</th>
+<th>time</th>
+<th>velocity</th>
+<th>bulge</th>
+<th>pressure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>full weights</td>
+<td>1 220</td>
+<td>new wall + old slices</td>
+<td>9.2 s</td>
+<td>5.9e-2</td>
+<td>8.5e-2</td>
+<td>0.53</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>new wall + new slices</td>
+<td>8.8 s</td>
+<td>3.0e-3</td>
+<td>4.7e-3</td>
+<td>0.36</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>physics</td>
+<td>80.3 s</td>
+<td>2.16e-3</td>
+<td>3.19e-3</td>
+<td>4.1e-3</td>
+</tr>
+<tr>
+<td>PiSSA, rank 4</td>
+<td>649</td>
+<td>new wall + old slices</td>
+<td>4.7 s</td>
+<td>5.5e-2</td>
+<td>7.7e-2</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>new wall + new slices</td>
+<td>4.3 s</td>
+<td>3.4e-3</td>
+<td>4.8e-3</td>
+<td>0.14</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>physics</td>
+<td>49.2 s</td>
+<td>2.23e-3</td>
+<td>3.29e-3</td>
+<td>3.9e-3</td>
+</tr>
+<tr>
+<td>LoRA, rank 4</td>
+<td>649</td>
+<td>new wall + old slices</td>
+<td>4.7 s</td>
+<td>5.2e-2</td>
+<td>7.2e-2</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>new wall + new slices</td>
+<td>4.7 s</td>
+<td>3.6e-3</td>
+<td>5.3e-3</td>
+<td>0.19</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>physics</td>
+<td>50.1 s</td>
+<td>2.26e-3</td>
+<td>3.32e-3</td>
+<td>3.8e-3</td>
+</tr>
+<tr>
+<td>from scratch (case 5 on the target)</td>
+<td>1 220</td>
+<td>300 + 1 000 epochs</td>
+<td>266.9 s</td>
+<td>2.15e-3</td>
+<td>3.16e-3</td>
+<td>4.0e-3</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three transfers reach the accuracy of the training from scratch, in 98 s (full weights) and 58-60 s
+(adapters) against 267 s; an ENG step costs about the square of the trainable count (the first layer, 3 inputs,
+gets a rank 3 adapter). With clean dense slices the measurements fix the velocity after stage 2; the physics stage
+brings the pressure. Sparse or noisy slices (<code>--fraction</code>, <code>--noise</code>), other ranks (<code>--rank</code>) and other stretches
+(a new reference) are options.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><a href="time_dependent_pdes/parabolic_systems/navier_stokes_2d.py"><code>../../time_dependent_pdes/parabolic_systems/navier_stokes_2d.py</code></a>: the unsteady flow around a cylinder.</li>
+<li><code>fem/solve/classical_approach/navier_stokes/</code>, <code>dg/classical_approach/navier_stokes/</code>: the lid-driven cavity by FEM and DG.</li>
+</ul>
+</section>
+<section id="parabolic_pdes" class="folder"><div class="path">examples/examples_jax/pinns/time_dependent_pdes/parabolic_pdes/</div><h1>Parabolic PDEs, PINNs</h1><p>Space-time PINNs for scalar parabolic equations: heat equations in 1D, in \(d\) dimensions and in curvilinear coordinates, viscous Burgers and Allen-Cahn.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>equation</th>
+<th>conditions (BC, IC)</th>
+<th>checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/heat_1d.py"><code>heat_1d.py</code></a></td>
+<td>heat, \((0,1)\)</td>
+<td>weak, weak</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/heat_1d_strong_bc_strong_ic.py"><code>heat_1d_strong_bc_strong_ic.py</code></a></td>
+<td>heat, \((0,1)\)</td>
+<td>strong, strong</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/heat_1d_variable_diffusion.py"><code>heat_1d_variable_diffusion.py</code></a></td>
+<td>\(\partial_tu-\partial_x(k\,\partial_xu)=f\)</td>
+<td>weak, weak</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/heat_nd.py"><code>heat_nd.py</code></a></td>
+<td>heat, \((-1,1)^d\), \(d=2\)</td>
+<td>strong, strong</td>
+<td>relative \(L^2\) and \(L^\infty\) errors</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/heat_2d_cylindrical.py"><code>heat_2d_cylindrical.py</code></a></td>
+<td>heat in \((r,\theta)\)</td>
+<td>weak, weak</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/heat_3d_axisymmetric.py"><code>heat_3d_axisymmetric.py</code></a></td>
+<td>heat in \((r,z)\)</td>
+<td>weak, weak</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/viscous_burgers_1d.py"><code>viscous_burgers_1d.py</code></a></td>
+<td>viscous Burgers</td>
+<td>weak, weak</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/viscous_burgers_1d_with_source.py"><code>viscous_burgers_1d_with_source.py</code></a></td>
+<td>viscous Burgers with a source</td>
+<td>weak, weak</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_pdes/allen_cahn_1d.py"><code>allen_cahn_1d.py</code></a></td>
+<td>Allen-Cahn</td>
+<td>weak periodic, weak</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p>The network takes \((t,x)\). The loss sums the weighted mean squared residuals of the PDE in \(\Omega\times(0,T)\), of the boundary conditions on \(\partial\Omega\times(0,T)\) and of the initial condition at \(t=0\) (label <code>&quot;ic interior&quot;</code>). A <em>strong</em> condition is built into the ansatz instead; for a homogeneous Dirichlet condition and an initial datum \(u_0\),</p>
+<div class="math">\[
+u_\theta(t,x)=u_0(x)+t\,\varphi(x)\,N_\theta(t,x),\qquad \varphi=0\text{ on }\partial\Omega .
+\]</div>
+<p>Unless stated otherwise, the files train with ENG, the <code>Projector</code> default.</p>
+<hr />
+<h2>1. Heat 1D</h2>
+<p><a href="time_dependent_pdes/parabolic_pdes/heat_1d.py"><code>heat_1d.py</code></a>, <a href="time_dependent_pdes/parabolic_pdes/heat_1d_strong_bc_strong_ic.py"><code>heat_1d_strong_bc_strong_ic.py</code></a></p>
+<p><span class="label">Problem</span> <span class="mdisp">\[\partial_tu-\partial_{xx}u=0\]</span> in \((0,1)\times(0,1)\), \(u=0\) at \(x=0,1\), \(u=e^{-\pi^2t}\sin(\pi x)\).</p>
+<p><span class="label">Method</span> <code>HeatND</code>, MLP \([16,16]\), 900 collocation points, 50 epochs. Weak: 2000 boundary and 2000 initial points. Strong: <span class="mdisp">\[u=u_0(x)+t\,x(1-x)\,N_\theta\,.\]</span></p>
+<p><span class="label">Results</span> None recorded; solution, error and derivatives are plotted at \(t=0\), \(10^{-3}\), \(0.1\).</p>
+<hr />
+<h2>2. Variable diffusion</h2>
+<p><a href="time_dependent_pdes/parabolic_pdes/heat_1d_variable_diffusion.py"><code>heat_1d_variable_diffusion.py</code></a></p>
+<p><span class="label">Problem</span> \((-1,1)\times(0,1)\), Dirichlet data from the exact solution:</p>
+<div class="math">\[
+\partial_tu-\partial_x\big(k\,\partial_xu\big)=f,\qquad
+u=\tanh(xt),\quad k=\frac1{\cosh(xt)},\quad f=\frac1{\cosh^2(xt)}\Big(\frac{3t^2\tanh(xt)}{\cosh(xt)}+x\Big).
+\]</div>
+<p><span class="label">Method</span> <code>AnisotropicHeatND</code>, MLP \([12]\times3\), 1000 epochs; ENG with strong-Wolfe line search and adaptive matrix regularization.</p>
+<p><span class="label">Results</span> None recorded; solution and error are plotted.</p>
+<hr />
+<h2>3. Heat in \(d\) dimensions</h2>
+<p><a href="time_dependent_pdes/parabolic_pdes/heat_nd.py"><code>heat_nd.py</code></a></p>
+<p><span class="label">Problem</span> <span class="mdisp">\[\partial_tu-\Delta u=0\]</span> in \((-1,1)^d\), \(d=2\) by default, <span class="mdisp">\[u=e^{-d\pi^2t}\prod_i\sin(\pi x_i)\,;\]</span> \(T\) is chosen so that the amplitude falls to \(0.2\).</p>
+<p><span class="label">Method</span> Strong conditions, <span class="mdisp">\[u=u_0(x)+t\prod_i(1-x_i^2)\,N_\theta\,;\]</span> MLP \([12]\times(d+1)\), \(1500(d+1)\) points; the epoch count also grows with \(d\).</p>
+<p><span class="label">Results</span> None recorded; the relative \(L^2\) and \(L^\infty\) errors at \(T\) are printed (on \(1.5\cdot10^5\) points).</p>
+<hr />
+<h2>4. Heat in curvilinear coordinates</h2>
+<p><a href="time_dependent_pdes/parabolic_pdes/heat_2d_cylindrical.py"><code>heat_2d_cylindrical.py</code></a>, <a href="time_dependent_pdes/parabolic_pdes/heat_3d_axisymmetric.py"><code>heat_3d_axisymmetric.py</code></a></p>
+<p><span class="label">Problem</span> The time-dependent twins of <code>stationary_pdes/elliptic_pdes/poisson_2d_cylindrical.py</code> and <code>poisson_3d_axisymmetric.py</code>, on the same domains, \(t\in(0,1)\):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>operator</th>
+<th>exact \(u\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cylindrical</td>
+<td>\(\partial_tu-\big(\partial_{rr}u+\frac1r\partial_ru+\frac1{r^2}\partial_{\theta\theta}u\big)\)</td>
+<td>\(e^{-t}\sin(\pi(r-1))\cos(2\theta)\)</td>
+</tr>
+<tr>
+<td>axisymmetric</td>
+<td>\(\partial_tu-\big(\partial_{rr}u+\frac1r\partial_ru+\partial_{zz}u\big)\)</td>
+<td>\(e^{-t}(1-r^2)\sin(\pi z)\)</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="label">Method</span> Domain mapped from the unit square (<code>DomainMapping</code>), network on \((t,r,\theta)\) or \((t,r,z)\), MLP \([16]\times3\), 100 epochs.</p>
+<p><span class="label">Results</span> None recorded; solution and error are plotted.</p>
+<hr />
+<h2>5. Viscous Burgers</h2>
+<p><a href="time_dependent_pdes/parabolic_pdes/viscous_burgers_1d.py"><code>viscous_burgers_1d.py</code></a>, <a href="time_dependent_pdes/parabolic_pdes/viscous_burgers_1d_with_source.py"><code>viscous_burgers_1d_with_source.py</code></a></p>
+<p><span class="label">Problem</span> \((-1,1)\times(0,1)\), \(\sigma=10^{-2}/\pi\), \(u=0\) at \(x=\pm1\):</p>
+<div class="math">\[
+\partial_tu+\partial_x\frac{u^2}2-\sigma\,\partial_{xx}u=f .
+\]</div>
+<p>Without source, \(u_0=-\sin(\pi x)\) and the solution steepens into a front at \(x=0\). With source, \(f\) is manufactured from \(u=e^{-t}\sin(2\pi x)\).</p>
+<p><span class="label">Method</span> <code>ViscousBurgers1D</code>, 2000 interior, boundary and initial points, 200 epochs; MLP \([12,12,12]\), and \([16,32,16]\) with source.</p>
+<p><span class="label">Results</span> None recorded; the solution is plotted (against the exact one with source).</p>
+<hr />
+<h2>6. Allen-Cahn</h2>
+<p><a href="time_dependent_pdes/parabolic_pdes/allen_cahn_1d.py"><code>allen_cahn_1d.py</code></a></p>
+<p><span class="label">Problem</span> \((-1,1)\times(0,1)\), periodic:</p>
+<div class="math">\[
+\partial_tu-10^{-4}\,\partial_{xx}u+5u^3-5u=0,\qquad u(0,x)=x^2\cos(\pi x),\qquad u(t,-1)=u(t,1).
+\]</div>
+<p><span class="label">Method</span> <code>AllenCahnND</code> with <code>bc=&quot;periodic&quot;</code>: a weak residual pairs \(x\) with \(-x\) on the boundary. MLP \([18]\times3\), 8000 interior and 6000 initial points, weights 5 on the boundary and initial terms, 400 epochs.</p>
+<p><span class="label">Results</span> None recorded; the space-time solution is plotted as a heat map.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../parabolic_systems/</code>: Gray-Scott and unsteady Navier-Stokes.</li>
+<li><code>fem/solve/time_dependent/</code>, <code>dg/time_dependent/</code>: heat equations by FEM and DG with time stepping.</li>
+</ul>
+</section>
+<section id="parabolic_systems" class="folder"><div class="path">examples/examples_jax/pinns/time_dependent_pdes/parabolic_systems/</div><h1>Parabolic systems, PINNs</h1><p>Three coupled time-dependent systems: the Gray-Scott reaction-diffusion model, trained window by window, the unsteady flow around a cylinder, parametrised by the viscosity, and the 3D Ethier-Steinman flow, an exact solution of Navier-Stokes.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>system</th>
+<th>conditions (BC, IC)</th>
+<th>extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_systems/gray_scott_2d.py"><code>gray_scott_2d.py</code></a></td>
+<td>Gray-Scott, \((-1,1)^2\) periodic</td>
+<td>periodic by embedding, weak IC</td>
+<td>7 time windows, finite-difference reference</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_systems/navier_stokes_2d.py"><code>navier_stokes_2d.py</code></a></td>
+<td>Navier-Stokes around a cylinder</td>
+<td>weak, weak</td>
+<td>\(\nu\in[0.09,0.11]\) as an input</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/parabolic_systems/navier_stokes_3d_beltrami.py"><code>navier_stokes_3d_beltrami.py</code></a></td>
+<td>3D Navier-Stokes, Ethier-Steinman flow in \((-1,1)^3\)</td>
+<td>weak (velocity), weak (velocity)</td>
+<td>exact solution, ENG against SS-BFGS, cost per epoch</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p>Space-time PINNs: the network takes \((t,x)\) (and \(\mu\)), the loss sums the weighted mean squared residuals of the PDE, of the boundary conditions and of the initial condition (label <code>&quot;ic interior&quot;</code>), one weight per component. The files train with ENG, the <code>Projector</code> default.</p>
+<hr />
+<h2>1. Gray-Scott, time-marching</h2>
+<p><a href="time_dependent_pdes/parabolic_systems/gray_scott_2d.py"><code>gray_scott_2d.py</code></a></p>
+<p><span class="label">Problem</span> \(\Omega=(-1,1)^2\) periodic, \(t\in(0,0.7)\); \(\varepsilon_1=0.2\), \(\varepsilon_2=0.1\), \(b_1=40\), \(b_2=100\), \(c_1=c_2=1000\):</p>
+<div class="math">\[
+\left\{
+\begin{aligned}
+\partial_tu&amp;=\varepsilon_1\Delta u+b_1(1-u)-c_1uv^2,\\
+\partial_tv&amp;=\varepsilon_2\Delta v-b_2v+c_2uv^2,
+\end{aligned}
+\right.
+\qquad
+\begin{aligned}
+u_0&amp;=1-e^{-10((x+0.05)^2+(y+0.02)^2)},\\
+v_0&amp;=e^{-10((x-0.05)^2+(y-0.02)^2)} .
+\end{aligned}
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li><code>MultiTimeProjector</code>: 7 windows of length \(0.1\), one network each; the initial condition of window \(k+1\) is the solution of window \(k\) at its end.</li>
+<li>Periodicity by construction: the network receives \((t,\cos\pi x,\sin\pi x,\cos\pi y,\sin\pi y)\) (<code>embedding=&quot;periodic&quot;</code>), no boundary residual.</li>
+<li>MLP \([12]\times5\) (SiLU), 5000 to 6000 points and 700 to 1000 epochs per window; weights \(10^{-2}\) on the PDE, \((10,20)\) on the initial condition.</li>
+<li>Reference: periodic finite differences, \(240\times240\), RK4 with \(\Delta t=10^{-4}\).</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the PINN and the reference are plotted side by side at several times.</p>
+<hr />
+<h2>2. Unsteady flow around a cylinder</h2>
+<p><a href="time_dependent_pdes/parabolic_systems/navier_stokes_2d.py"><code>navier_stokes_2d.py</code></a></p>
+<p><span class="label">Problem</span> Box \((-2.5,7.5)\times(-2.5,2.5)\) minus the unit disk, \(t\in(0,10)\), setting of arXiv:2402.03153:</p>
+<div class="math">\[
+\partial_t\mathbf u+(\mathbf u\cdot\nabla)\mathbf u+\nabla p-\nu\Delta\mathbf u=0,\qquad\nabla\cdot\mathbf u=0,
+\]</div>
+<p>with \(\mathbf u=(1,0)\) at the inlet (west), \(\mathbf u=0\) on south, north and the cylinder, \(p=0\) at the outlet (east), and zero initial data.</p>
+<p><span class="label">Method</span> \(\nu\in[0.09,0.11]\) is a network input, so one training covers the range. MLP \([16,32,16]\) on \((t,x,y,\nu)\) with output \((u,v,p)\); residuals written in the file; 8000 interior, boundary and initial points, weights 10 on momentum and boundary terms; 150 epochs.</p>
+<p><span class="label">Results</span> None recorded; velocity, pressure, speed and vorticity are plotted.</p>
+<hr />
+<h2>3. Ethier-Steinman flow in 3D</h2>
+<p><a href="time_dependent_pdes/parabolic_systems/navier_stokes_3d_beltrami.py"><code>navier_stokes_3d_beltrami.py</code></a></p>
+<p><span class="label">Problem</span> \((-1,1)^3\times(0,1)\), \(\rho=1\), \(\nu=1\), no source, the exact Beltrami flow of Ethier and Steinman (1994), \(a=\pi/4\), \(d=\pi/2\):</p>
+<div class="math">\[
+u=-a\left[e^{ax}\sin(ay+dz)+e^{az}\cos(ax+dy)\right]e^{-\nu d^2t},
+\]</div>
+<p>\(v\) and \(w\) by the cyclic permutation \(x\to y\to z\to x\), and</p>
+<div class="math">\[
+p=-\frac{a^2}{2}\Big[e^{2ax}+e^{2ay}+e^{2az}+2\sin(ax+dy)\cos(az+dx)e^{a(y+z)}+2\sin(ay+dz)\cos(ax+dy)e^{a(z+x)}+2\sin(az+dx)\cos(ay+dz)e^{a(x+y)}\Big]e^{-2\nu d^2t}.
+\]</div>
+<p>NSFnets (Jin et al., J. Comput. Phys. 426, 2021) use \(a=d=1\) on the same cube (<code>--a 1 --d 1</code>). The momentum and continuity residuals of the library model on this solution are below \(3\cdot10^{-15}\) (<code>tests/test_jax/physical_models/test_navier_stokes_unsteady.py</code>).</p>
+<p><span class="label">Method</span> <code>IncompressibleNavierStokesND</code> (<code>physical_models/temporal_pde/navier_stokes.py</code>): interior residual \(\partial_t\mathbf u+(\mathbf u\cdot\nabla)\mathbf u-\nu\Delta\mathbf u+\nabla p\), \(\nabla\cdot\mathbf u\); Dirichlet data on the velocity on the six faces and initial velocity, both from the exact solution; no condition on \(p\), compared after subtracting its mean. One MLP from \((t,x,y,z)\) to \((u,v,w,p)\), by default \(5\times16\) (tanh, 1236 parameters, the network budget of the 3D aneurysm examples), \(4\times32\) (3460 parameters) with <code>--hidden 32,32,32,32</code>; 2000 interior, 1000 boundary and 1000 initial points; weights 1 (interior) and 10 (boundary, initial).</p>
+<p><span class="label">Results</span> Relative \(L^2\) errors on a \(21^3\) grid, one run each, CPU (12 cores), 2026-11-29:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>network, optimiser</th>
+<th>time</th>
+<th>\(t\)</th>
+<th>\(u\)</th>
+<th>\(v\)</th>
+<th>\(w\)</th>
+<th>\(p\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(5\times16\) (default), ENG, 1000 epochs, points redrawn every epoch, peak memory 0.6 GB</td>
+<td>223 s</td>
+<td>0</td>
+<td>3.6e-4</td>
+<td>3.2e-4</td>
+<td>3.2e-4</td>
+<td>6.5e-3</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>0.5</td>
+<td>8.8e-4</td>
+<td>8.0e-4</td>
+<td>8.1e-4</td>
+<td>2.5e-2</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>1</td>
+<td>6.0e-3</td>
+<td>6.0e-3</td>
+<td>4.3e-3</td>
+<td>6.5e-1</td>
+</tr>
+<tr>
+<td>\(4\times32\), ENG, 300 epochs, points redrawn every epoch</td>
+<td>335 s</td>
+<td>0</td>
+<td>6.0e-5</td>
+<td>7.2e-5</td>
+<td>6.7e-5</td>
+<td>1.7e-3</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>0.5</td>
+<td>1.3e-4</td>
+<td>1.6e-4</td>
+<td>1.2e-4</td>
+<td>5.4e-3</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>1</td>
+<td>7.6e-4</td>
+<td>7.4e-4</td>
+<td>1.0e-3</td>
+<td>1.1e-1</td>
+</tr>
+<tr>
+<td>\(4\times32\), SS-BFGS, 4000 epochs, fixed points</td>
+<td>164 s</td>
+<td>0</td>
+<td>1.1e-4</td>
+<td>1.2e-4</td>
+<td>1.1e-4</td>
+<td>3.1e-3</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>0.5</td>
+<td>3.0e-4</td>
+<td>2.8e-4</td>
+<td>2.4e-4</td>
+<td>8.2e-3</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>1</td>
+<td>1.5e-3</td>
+<td>1.4e-3</td>
+<td>1.4e-3</td>
+<td>1.4e-1</td>
+</tr>
+</tbody>
+</table></div>
+<p>At \(t=1\) the pressure is <span class="mdisp">\[e^{-2d^2}\approx7\cdot10^{-3}\]</span> of its initial size, hence its larger relative error. For orientation only (other \(a\), \(d\) and network): NSFnets report 0.06-0.07 % on the velocity and 0.7 % on the pressure at \(t=0\), 0.4-0.6 % and 4.8 % at \(t=1\) (VP form, \(10\times100\) network, Adam then L-BFGS-B).</p>
+<p><strong>Cost of ENG</strong> (<code>--scaling</code>, warm epoch, 3460 parameters): 0.57, 1.09, 2.26, 4.70 s per epoch for 1000, 2000, 4000, 8000 interior points (7000 to 56 000 residual rows), peak memory 0.83, 1.13, 1.75, 3.02 GB. At 4000 points, 1420 parameters cost 0.40 s per epoch and 8900 parameters 12.3 s (4.3 GB): the time grows like rows \(\times\) parameters\(^2\) (the Gram product), the memory like rows \(\times\) parameters (the residual Jacobian). SS-BFGS costs 41 ms per epoch and 0.56 GB on the same problem.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>dg/time_dependent/</code>, <code>fem/solve/time_dependent/</code>: the same Gray-Scott case by DG and FEM with implicit time stepping.</li>
+<li><a href="stationary_pdes/elliptic_systems/navier_stokes_2d_cylinder.py"><code>../../stationary_pdes/elliptic_systems/navier_stokes_2d_cylinder.py</code></a>: the stationary flow around a cylinder.</li>
+</ul>
+</section>
+<section id="hyperbolic_pdes" class="folder"><div class="path">examples/examples_jax/pinns/time_dependent_pdes/hyperbolic_pdes/</div><h1>Hyperbolic PDEs, PINNs</h1><p>Linear transport with a space-time PINN whose output is non-negative by construction, and scalar conservation laws with shocks, solved by shock fitting (one network per side of the shock, one for its position).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>conditions (BC, IC)</th>
+<th>network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="time_dependent_pdes/hyperbolic_pdes/transport_2d.py"><code>transport_2d.py</code></a></td>
+<td>Gaussian pulse, \((0,1)^2\)</td>
+<td>weak, weak</td>
+<td>MLP, \(\mathrm{ReLU}^4\) output</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/hyperbolic_pdes/burgers_riemann_shock_fitting_1d.py"><code>burgers_riemann_shock_fitting_1d.py</code></a></td>
+<td>Burgers, Riemann problem, one shock</td>
+<td>weak, weak</td>
+<td>3 MLPs (NDNN)</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/hyperbolic_pdes/concave_flux_shock_rarefaction_1d.py"><code>concave_flux_shock_rarefaction_1d.py</code></a></td>
+<td>\(f(u)=4u(2-u)\), one shock, one rarefaction</td>
+<td>weak, weak</td>
+<td>3 MLPs (NDNN)</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/hyperbolic_pdes/burgers_shock_formation_1d.py"><code>burgers_shock_formation_1d.py</code></a></td>
+<td>Burgers, one shock at \(t=0\), one formed from smooth data, their merger</td>
+<td>weak, weak</td>
+<td>5 MLPs (NDNN, 2 lines)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Transport of a Gaussian pulse</h2>
+<p><a href="time_dependent_pdes/hyperbolic_pdes/transport_2d.py"><code>transport_2d.py</code></a></p>
+<p><span class="label">Problem</span> \(\Omega=(0,1)^2\), \(t\in(0,0.5)\), \(\mathbf v=(0.9,0.6)\), Dirichlet data from the exact solution on the whole boundary:</p>
+<div class="math">\[
+\partial_t\rho+\mathbf v\cdot\nabla\rho=0,\qquad
+\rho(t,\mathbf x)=\exp\Big(-\frac{|\mathbf x-\mathbf x_0-\mathbf vt|^2}{2\sigma^2}\Big),\quad \mathbf x_0=(0.3,0.3),\ \sigma=0.08 .
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li><code>AdvectionND</code>, boundary and initial conditions weak.</li>
+<li>MLP \([16]\times3\) (tanh) with output activation \(\mathrm{ReLU}(x)^4\): the approximation is non-negative everywhere, like the exact density.</li>
+<li>2500 interior, 2000 boundary and 2000 initial points, 100 ENG epochs.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the solution is plotted against the exact one.</p>
+<hr />
+<h2>2. Shock fitting (NDNN): the method</h2>
+<p>Both shock examples use the non-diffusive neural network (NDNN) method of Lorin and Novruzi (J. Comput. Phys. 513, 2024), in the &quot;modified&quot; form of Pascal, Duvigneau and Monasse (Inria research report RR-9605, 2025, <a href="https://inria.hal.science/hal-05405130/">hal-05405130</a>). Three networks are trained together: \(N_-(t,x)\) left of the shock, \(N_+(t,x)\) right of it, and \(s(t)\) for the shock position. Each collocation point goes to the network of its side of \(s(t)\), and the Rankine-Hugoniot condition ties them together:</p>
+<div class="math">\[
+s&#x27;(t)\,\big[N_+-N_-\big](t,s(t))=\big[f(N_+)-f(N_-)\big](t,s(t)).
+\]</div>
+<p>The solution stays sharp across the shock. The method is in the library, for \(K\) shock lines (\(K+1\) networks in the cells):</p>
+<ul>
+<li><code>ShockFittingApproximationSpace</code> (<code>approximation_spaces/shock_fitting_approximation_spaces.py</code>): an <code>ApproximationSpace</code> with the state networks and the shock networks. Its first variable is the composite solution <span class="mdisp">\[u=\chi N_-+(1-\chi)N_+\,,\]</span> \(\chi=H(s(t)-x)\), so the existing <code>ProjectionResidual</code> and <code>DirichletResidual</code> apply to \(u\) unchanged. A shock network sees \(t\) only, and \(s(T_0)=s_0\) is imposed exactly (<code>s0=None</code> leaves it free).</li>
+<li><code>ShockFittingResidual</code> (<code>physical_models/temporal_pde/shock_fitting.py</code>): the PDE residual of the network of each cell, the RH residual of each line, evaluated at \(x=s(t)\) by <code>ParamFunction</code> substitution (<code>&lt;&lt; {&quot;x&quot;: s}</code>), and optional attraction terms (section 5).</li>
+<li><code>ShockFittingConservationLaw1D</code>: the physical model. The flux comes from an <code>AbstractConservativePDE</code>, the conservation law the finite-volume schemes use; <code>ConservationLawPDE(flux)</code> wraps a pointwise flux.</li>
+</ul>
+<hr />
+<h2>3. Riemann problem for Burgers</h2>
+<p><a href="time_dependent_pdes/hyperbolic_pdes/burgers_riemann_shock_fitting_1d.py"><code>burgers_riemann_shock_fitting_1d.py</code></a></p>
+<p><span class="label">Problem</span> <span class="mdisp">\[\partial_t u+\partial_x(u^2/2)=0\,,\]</span> \(\Omega=(-1,1)\), \(t\in(0,1)\), \(u_0=1\) for \(x&lt;0\) and \(0\) otherwise. The shock moves at speed \(1/2\).</p>
+<p><span class="label">Method</span> Section 2. MLPs \([10]\), \([10]\), \([5]\) (98 parameters), 400 interior, 100 boundary and 200 initial points, 300 ENG epochs.</p>
+<p><span class="label">Results</span> About 1 s of training on a laptop CPU. Final loss 2.9e-11, <span class="mdisp">\[\max_t|s-s_{\rm exact}|=2.6\times10^{-7}\,.\]</span></p>
+<hr />
+<h2>4. One shock, one rarefaction, concave flux</h2>
+<p><a href="time_dependent_pdes/hyperbolic_pdes/concave_flux_shock_rarefaction_1d.py"><code>concave_flux_shock_rarefaction_1d.py</code></a></p>
+<p><span class="label">Problem</span> Experiment 1 of Lorin and Novruzi. \(f(u)=4u(2-u)\), \(\Omega=(-4,3)\), \(T=0.75\), \(u=1,\ 0.5,\ 1.5\) on \(x&lt;-2\), \(-2&lt;x&lt;0\), \(x&gt;0\) at \(t=0\). A rarefaction leaves \(x=-2\). The shock at \(x=0\) is at rest until the rarefaction reaches it at \(t=0.5\), then <span class="mdisp">\[s(t)=4\sqrt{2t}-4t-2\,.\]</span> Dirichlet data from the exact solution.</p>
+<p><span class="label">Method</span> Section 2. MLPs \([20]\times2\) for all three networks (1483 parameters), 2000 interior, 200 boundary and 500 initial points. The computation starts at \(T_0=0.1\) from the exact solution, which removes the singularity of the fan at \((0,-2)\) (the &quot;shifted domain&quot; of RR-9605). The last layers of \(N_\pm\) are scaled by 0.1 at initialisation, so both start close to 0. Training: 100 Adam epochs (learning rate 2e-3), then 500 ENG epochs.</p>
+<p><span class="label">Results</span> About 33 s on a laptop CPU. Final loss 2.6e-7, <span class="mdisp">\[\max_t|s-s_{\rm exact}|=7.4\times10^{-5}\,,\]</span> MSE 5.7e-8 on a \(131\times701\) grid, leaving out points within 0.02 of the shock (they compare the two sides of the jump). For comparison, RR-9605 reports an MSE of 6.2e-5 on this case.</p>
+<ul>
+<li><strong>ENG alone failed</strong> in an earlier version (weak conditions, no output scaling): from a random initialisation it placed the shock in a wrong position early and did not recover (shock error 0.49 at \(T_0=0.1\), 2.3 at \(T_0=0\), after 500 epochs). A short Adam phase is enough: 100 epochs did better than 750 (shock error 7.4e-5 against 1.7e-4).</li>
+<li><strong>\(T_0=0\) also works</strong> (set <code>T0 = 0.0</code>): with 3000 Adam and 300 ENG epochs, shock error 6.2e-3, off-shock MSE 5.2e-5. The ENG phase then oscillates, and the error concentrates in the fan near \((0,-2)\).</li>
+</ul>
+<hr />
+<h2>5. Shock formed from smooth data, and shock merger</h2>
+<p><a href="time_dependent_pdes/hyperbolic_pdes/burgers_shock_formation_1d.py"><code>burgers_shock_formation_1d.py</code></a></p>
+<p><span class="label">Problem</span> Experiment 4 of Lorin and Novruzi, on which the modified method of RR-9605 failed. Burgers on \(\Omega=(-1,2)\), \(u_0=3/4-\tanh(2x)\) for \(x&lt;1.5\) and \(-1/2\) for \(x&gt;1.5\). The jump at \(x=1.5\) is a shock from \(t=0\), moving left to \(x=1.277\) at \(t=0.6\). Characteristics of the smooth part first cross at <span class="mdisp">\[t=1/\max(-u_0&#x27;)=0.5\,,\]</span> at \(x=0.375\); since \(u_0-3/4\) is odd, the solution is odd around \(x=3t/4\) and the second shock sits at \(s(t)=3t/4\), with a jump of 1.32 at \(t=0.6\). The two shocks merge at \(t\approx1.32\), \(x\approx1.0\), into one shock moving right, at \(x=1.416\) with a jump of 2.25 at \(t=2\). The example trains two versions: \(T=0.6\) (as in RR-9605) and \(T=2\) (with the merger). The reference is the exact entropy solution, from the Hopf-Lax formula, jitted. Dirichlet data from it.</p>
+<p><span class="label">Method</span> Section 2 with two lines: networks \(N_0,N_1,N_2\) and lines \(s_1,s_2\), one RH residual per line, \(s_2(0)=1.5\) imposed.</p>
+<ul>
+<li><strong>Formation.</strong> Before \(t=0.5\) the solution is continuous and the RH residual of \(s_1\) vanishes wherever the line is, so nothing places it. The attraction term proposed in the conclusion of RR-9605 does, as one more residual component: \((x-s_1(t))\,|\partial_x u|\), with \(|\partial_x u|\) frozen (<code>ParamFunction.freeze</code>) and restricted to the two cells next to \(s_1\). It pulls the line to the gradient-weighted mean position of the steep region. \(s_1(0)\) is then free.</li>
+<li><strong>Merger.</strong> Nothing tells the method when or where the shocks meet. The cells tolerate crossing lines (\(N_0\) left of \(\min(s_1,s_2)\), \(N_2\) right of \(\max(s_1,s_2)\), \(N_1\) between them in either order), and the RH residual of a line crossed by its neighbour uses the network beyond that neighbour (gate \(H(s_2-s_1)\)). Once \(s_1\ge s_2\), both lines satisfy the RH condition of the merged shock, between \(N_0\) and \(N_2\), and move together. Before the crossing nothing changes: the \(T=0.6\) version gives the same losses as without this logic.</li>
+<li>MLPs \([20]\times2\) (2465 parameters), 200 boundary and 500 initial points, 100 Adam epochs (learning rate 2e-3), then 300 ENG epochs; 3000 interior points for \(T=0.6\), 6000 for \(T=2\). The trained projectors are saved with <code>Projector.save</code> and loaded on the next run with the same settings (final time, points and epochs are part of the checkpoint name).</li>
+</ul>
+<p><span class="label">Results</span> Training on a laptop CPU: about 2 min for \(T=0.6\), 3.6 min for \(T=2\); 13 s for both when loaded. Line errors: largest distance to the nearest exact shock (for \(s_1\), once its shock has formed).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>version</th>
+<th>\(s_1\)</th>
+<th>\(s_2\)</th>
+<th>MSE off the shocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(T=0.6\)</td>
+<td>3.2e-3 (\(t=0.51\))</td>
+<td>2.9e-4</td>
+<td>2.0e-5</td>
+</tr>
+<tr>
+<td>\(T=2\)</td>
+<td>1.8e-2 (\(t=1.40\))</td>
+<td>6.5e-2 (\(t=1.33\))</td>
+<td>9.4e-5</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>
+<p>At \(T=2\) the lines meet and move together along the merged shock, which they follow to \(x=1.416\). The largest errors are at the merger: \(s_2\) arrives a little late, by up to 0.065, as the middle cell closes. 600 ENG epochs instead of 300 give the same line errors (1.8e-2, 6.8e-2) and a larger MSE (1.7e-4).</p>
+</li>
+<li>
+<p>With the attraction term, \(s_1\) follows the steepening front \(3t/4\) from \(t=0\) and is the shock once it forms.</p>
+</li>
+<li>
+<p>Without it (\(s_1(0)=0.5\) imposed as in RR-9605, <code>ATTRACTION = False</code>, \(T=0.6\); line error 1.1e-1, MSE 2.6e-4 with the previous version of the script), \(s_1\) stays at \(x=0.5\) for the whole run: the failure reported in RR-9605 (a line &quot;almost constant over time&quot;). A prototype run (3000 Adam epochs, 300 ENG epochs, constant Dirichlet data) did reach the shock after \(t=0.5\), from a line that wandered before: without the attraction term, the outcome depends on the run.</p>
+</li>
+<li>
+<p>The attraction residual does not vanish at the optimum (it measures the spread of the steep region around the line), so the total loss stays near 0.03 (\(T=0.6\)) or 0.01 (\(T=2\)); the other components end below 2e-4.</p>
+</li>
+<li>
+<p><strong>Training schedule</strong> (\(T=0.6\)). One run each, attraction term on:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Adam + ENG epochs</th>
+<th><span class="mdisp">\[\max_{t\ge0.5}\lvert s_1-3t/4\rvert\]</span></th>
+<th>MSE off the shocks</th>
+<th>time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3000 + 100</td>
+<td>2.1e-3</td>
+<td>2.6e-5</td>
+<td>92 s</td>
+</tr>
+<tr>
+<td>300 + 300</td>
+<td>3.4e-4</td>
+<td>2.1e-5</td>
+<td>114 s</td>
+</tr>
+<tr>
+<td>100 + 300 (the example)</td>
+<td>3.1e-3</td>
+<td>2.3e-5</td>
+<td>115 s</td>
+</tr>
+<tr>
+<td>0 + 300 (ENG alone)</td>
+<td>6.5e-4</td>
+<td>2.5e-6</td>
+<td>113 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The differences between schedules are of the order of the differences between runs. ENG alone works here; in section 4 it failed, in an earlier version of that example.</p>
+</li>
+<li>
+<p><strong>ENG oscillations.</strong> After 100 Adam epochs, ENG reaches its plateau in about 10 epochs without oscillating. ENG alone oscillates while the lines find their place (first ~150 epochs), then settles; <code>project</code> keeps the best space. So does ENG in the <code>ATTRACTION = False</code> variant, where nothing constrains \(s_1\). They come from the new collocation points drawn at each epoch: a Gauss-Newton step that moves a line reassigns points between networks, and the next sample lands where the receiving network was not trained. <code>linesearch_keep_current=True</code> changes nothing (every step lowers the loss on its own sample), and neither does <code>linesearch=&quot;strong-wolfe&quot;</code> with <code>adaptive_matrix_regularization=True</code> (initial regularization 1e-6, 1e-3 or 1e-2: it shrinks back to about 1e-5). Fixed points (<code>project(..., resample=False)</code>) remove the oscillations and converge in about 100 ENG epochs, but on one set of points: line error 3.0e-3 and MSE 3.3e-6 against 6.5e-4 and 2.5e-6 with resampling (ENG alone, 300 epochs). Pre-sampling only the space points (<code>DomainSampler(..., pre_sampling=True)</code>, times still drawn at each epoch) gave 7.3e-3 and 4.5e-5.</p>
+</li>
+</ul>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../hyperbolic_systems/</code>: linearized Euler and the wave equation.</li>
+<li><code>dg/time_dependent/</code>: transport by DG with explicit time stepping.</li>
+</ul>
+</section>
+<section id="hyperbolic_systems" class="folder"><div class="path">examples/examples_jax/pinns/time_dependent_pdes/hyperbolic_systems/</div><h1>Hyperbolic systems, PINNs</h1><p>Linear wave propagation with space-time PINNs: the 1D linearized Euler system, with weak or strong boundary conditions, and the wave equation in \(d\) dimensions. And a nonlinear system with a shock: the shallow water dam break, by shock fitting.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>conditions (BC, IC)</th>
+<th>checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="time_dependent_pdes/hyperbolic_systems/linearized_euler_1d.py"><code>linearized_euler_1d.py</code></a></td>
+<td>linearized Euler, \((-1,3)\)</td>
+<td>weak, weak</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/hyperbolic_systems/linearized_euler_1d_strong_bc.py"><code>linearized_euler_1d_strong_bc.py</code></a></td>
+<td>same</td>
+<td>strong, weak</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/hyperbolic_systems/wave_nd.py"><code>wave_nd.py</code></a></td>
+<td>wave, \((0,1)^d\), \(d=2\)</td>
+<td>periodic by embedding, weak</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="time_dependent_pdes/hyperbolic_systems/shallow_water_dam_break_1d.py"><code>shallow_water_dam_break_1d.py</code></a></td>
+<td>shallow water dam break, \((-1,1)\), shock fitting and classical PINN</td>
+<td>weak, weak</td>
+<td>exact solution (Stoker)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Space-time PINNs as in <code>../parabolic_pdes/</code>: the loss sums the weighted mean squared residuals of the PDE, of the boundary conditions and of the initial condition; ENG, the <code>Projector</code> default.</p>
+<hr />
+<h2>1. Linearized Euler</h2>
+<p><a href="time_dependent_pdes/hyperbolic_systems/linearized_euler_1d.py"><code>linearized_euler_1d.py</code></a>, <a href="time_dependent_pdes/hyperbolic_systems/linearized_euler_1d_strong_bc.py"><code>linearized_euler_1d_strong_bc.py</code></a></p>
+<p><span class="label">Problem</span> \(\Omega=(-1,3)\), \(t\in(0,0.5)\):</p>
+<div class="math">\[
+\partial_tp+\partial_xu=0,\qquad \partial_tu+\partial_xp=0 .
+\]</div>
+<p>The initial pressure is a Gaussian centred at \(x=1\) (\(D=0.02\)), which splits into two pulses travelling at speed \(\pm1\):</p>
+<div class="math">\[
+p=\tfrac12(w_++w_-),\quad u=\tfrac12(w_+-w_-),\qquad
+w_\pm=\frac1{\sqrt{4\pi D}}\exp\Big(-\frac{(x\mp t-1)^2}{4D}\Big).
+\]</div>
+<p>\(p=u=0\) on the boundary, which the pulses do not reach by \(T\).</p>
+<p><span class="label">Method</span> <code>LinearizedEuler</code>, MLP \([32,32]\) with output \((p,u)\), 1000 interior and 2000 initial points, 50 epochs. Weak: 2000 boundary points. Strong: <span class="mdisp">\[(p,u)=(x+1)(x-3)\,N_\theta\,,\]</span> no boundary term.</p>
+<p><span class="label">Results</span> None recorded; \(p\), \(u\) and \(\|(p,u)\|\) are plotted against the exact solution.</p>
+<hr />
+<h2>2. Wave equation in \(d\) dimensions</h2>
+<p><a href="time_dependent_pdes/hyperbolic_systems/wave_nd.py"><code>wave_nd.py</code></a></p>
+<p><span class="label">Problem</span> \(\Omega=(0,1)^d\) periodic, \(d=2\), \(t\in(0,0.2)\):</p>
+<div class="math">\[
+\partial_{tt}u-\Delta u=0,\qquad u(0,\mathbf x)=e^{-75|\mathbf x-\mathbf x_c|^2},\qquad \partial_tu(0,\mathbf x)=0,
+\]</div>
+<p>\(\mathbf x_c\) the centre of the domain.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li><code>WaveND</code>; periodicity by a periodic embedding of the spatial inputs (period 1), the squared distance to the centre added as an input feature.</li>
+<li>MLP \([16]\times(d+1)\) with sine activation; both initial conditions weak, weight 100; \(1500(d+1)\) points, <code>matrix_regularization=1e-6</code>.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the solution is plotted for \(d\le2\).</p>
+<hr />
+<h2>3. Shallow water dam break: shock fitting and classical PINN</h2>
+<p><a href="time_dependent_pdes/hyperbolic_systems/shallow_water_dam_break_1d.py"><code>shallow_water_dam_break_1d.py</code></a></p>
+<p><span class="label">Problem</span> \(\Omega=(-1,1)\), \(g=9.81\), water at rest with \(h=2\) for \(x&lt;0\) and \(h=1\) for \(x&gt;0\):</p>
+<div class="math">\[
+\partial_t h+\partial_x q=0,\qquad \partial_t q+\partial_x\Big(\frac{q^2}{h}+\frac{gh^2}{2}\Big)=0 .
+\]</div>
+<p>The exact solution (Stoker) is a rarefaction moving left, between \(x=-c_Lt\) and \(x=(u_*-c_*)t\), a constant state \(h_*=1.4538\), \(u_*=1.3058\), and a shock moving right at <span class="mdisp">\[S=h_*u_*/(h_*-h_R)=4.1831\,.\]</span> Up to \(T=0.2\) neither wave reaches the boundary.</p>
+<p><span class="label">Method</span> The non-diffusive neural network (NDNN) method of the scalar examples in <code>../hyperbolic_pdes/</code> (section 2 of its README), for a system: networks \(N_\pm\) with outputs \((h,q)\) on each side of the shock, a network \(s(t)\) for its position, and one Rankine-Hugoniot residual per conserved variable, <span class="mdisp">\[s&#x27;[W_+-W_-]=[F(W_+)-F(W_-)]\]</span> at \(x=s(t)\). The flux is the library's shallow water flux (<code>make_shallow_water_flux_fns</code>), in a <code>ConservationLawPDE</code>. The rarefaction is smooth for \(t&gt;0\) and is left to \(N_-\). Both waves start from the jump at \(x=0\), a singular point: as in the scalar shock-rarefaction example, the computation starts at \(T_0=0.02\) from the exact solution, and \(s(T_0)=ST_0\) is imposed. Both networks are offset by \((h,q)=(1,0)\), so the depth starts away from 0. MLPs \([20]\times2\) (1525 parameters), 2000 interior, 200 boundary and 500 initial points, 100 Adam epochs (learning rate 2e-3), then 300 ENG epochs. The trained projectors are saved and loaded on the next run.</p>
+<p><strong>Classical PINN.</strong> Trained after the NDNN, for comparison (<code>ConservationLawND</code>, same flux): one MLP \([36]\times2\) for \((h,q)\) on the whole domain (1514 parameters), the same start at \(T_0\), collocation points and Adam phase, and 500 ENG epochs instead of 300, since its epochs are cheaper: both trainings take about 37 s on a laptop CPU. Its shock is smeared, as expected; its initial and boundary conditions needed care. With the NDNN's settings (weak conditions, weights 1 and 10, default ENG), the PDE residual stays large around the shock and the optimiser trades the conditions for it: <span class="mdisp">\[(h,q)=(1.81,0.21)\]</span> instead of \((2,0)\) at \(x=-1\), \(t=0.2\); with exact Dirichlet conditions but the same weights, the initial depth was still off by up to 0.29 away from the waves. What fixed it, for the classical PINN only:</p>
+<ul>
+<li>Dirichlet conditions imposed exactly, <span class="mdisp">\[W=W_g(x)+(x-x_L)(x_R-x)\,N(t,x)\,,\]</span> \(W_g\) linear between the boundary states (weak conditions with weight 100 still left errors of 0.28 on \(q\));</li>
+<li>an initial-condition weight of 1000. With the line search below, the IC MSE away from the waves is 2.8e-3 with weight 10, 5.4e-4 with 100 and 3.0e-5 with 1000; 10000 is no better and doubles the PDE residual;</li>
+<li>ENG with <code>linesearch=&quot;strong-wolfe&quot;</code>, <code>adaptive_matrix_regularization=True</code> and <code>matrix_regularization=1e-1</code>: the default line search diverges with a weight of 100 or more (loss up to 110). Starting the regularization at 1e-1 rather than 1e-3 halves the IC error and the PDE residual on \(q\). With weight 10, Adam alone (3000 epochs in the same time) fitted the initial condition 10 times worse than this ENG.</li>
+</ul>
+<p><span class="label">Results</span> Off the shock, points within 0.02 of it left out. For the classical PINN, the shock position is where \(h\) crosses \((h_*+h_R)/2\).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>\(\max_t\lvert s-St\rvert\)</th>
+<th>MSE on \(h\)</th>
+<th>MSE on \(q\)</th>
+<th>max error on \(h\)</th>
+<th>max error on \(q\)</th>
+<th>IC MSE away from the waves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NDNN</td>
+<td>2.6e-5</td>
+<td>2.6e-6</td>
+<td>3.8e-5</td>
+<td>0.026</td>
+<td>0.12</td>
+<td>3.7e-7</td>
+</tr>
+<tr>
+<td>classical PINN</td>
+<td>1.2e-2</td>
+<td>3.7e-4</td>
+<td>6.3e-3</td>
+<td>0.13</td>
+<td>0.73</td>
+<td>3.0e-5</td>
+</tr>
+<tr>
+<td>classical PINN, NDNN's settings</td>
+<td>9.4e-2</td>
+<td>1.8e-2</td>
+<td>1.8e-1</td>
+<td>0.32</td>
+<td>1.2</td>
+<td>not measured</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>NDNN: the largest errors are along the rarefaction head \(x=-c_Lt\), where the solution is continuous with a kink that the network smooths.</li>
+<li>Classical PINN: boundary values exact, initial condition close to the NDNN's; the shock travels at the right speed but is smeared over 0.043 at \(T\) (from 90% to 10% of the jump), with overshoots around it, and the errors concentrate in that band.</li>
+</ul>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../hyperbolic_pdes/</code>: scalar transport.</li>
+<li><code>../dispersive_systems/</code>: the KdV equation.</li>
+</ul>
+</section>
+<section id="dispersive" class="folder"><div class="path">examples/examples_jax/pinns/time_dependent_pdes/dispersive_systems/</div><h1>Dispersive equations, PINNs</h1><p>The Korteweg-De Vries equation with a space-time PINN, periodic by construction.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>conditions (BC, IC)</th>
+<th>network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="time_dependent_pdes/dispersive_systems/kdv_1d.py"><code>kdv_1d.py</code></a></td>
+<td>KdV, \((-1,1)\) periodic</td>
+<td>periodic by embedding, weak</td>
+<td>MLP, periodic embedding of \(x\)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Korteweg-De Vries</h2>
+<p><a href="time_dependent_pdes/dispersive_systems/kdv_1d.py"><code>kdv_1d.py</code></a></p>
+<p><span class="label">Problem</span> \(x\in(-1,1)\) periodic, \(t\in(0,1)\), \(\eta=1\), \(\mu=0.022\):</p>
+<div class="math">\[
+\partial_tu+\eta\,u\,\partial_xu+\mu^2\,\partial_{xxx}u=0,\qquad u(0,x)=\cos(\pi x).
+\]</div>
+<p>The cosine steepens and breaks into a train of solitary waves.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li><code>KdV1D</code> with no boundary residual: the network receives \(t\) and 4 periodic features of \(x\) (period 2), so the ansatz is periodic by construction.</li>
+<li>Initial condition weak, weight 5; MLP \([16,16,16]\), 6000 interior and 4000 initial points, 700 ENG epochs.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the solution is plotted as a space-time heat map.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><a href="time_dependent_pdes/parabolic_pdes/allen_cahn_1d.py"><code>../parabolic_pdes/allen_cahn_1d.py</code></a>: the same domain with a weak periodic condition.</li>
+</ul>
+</section>
+<section id="odes" class="folder"><div class="path">examples/examples_jax/pinns/odes/</div><h1>ODEs, PINNs</h1><p>The smallest PINN of the collection: a scalar ODE in time, with the residuals written in the file.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>initial condition</th>
+<th>optimizer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="odes/malthus_equation.py"><code>malthus_equation.py</code></a></td>
+<td>\(u&#x27;=u\) on \((0,1)\)</td>
+<td>weak</td>
+<td>ENG</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Malthus equation</h2>
+<p><a href="odes/malthus_equation.py"><code>malthus_equation.py</code></a></p>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+u&#x27;(t)=u(t)\quad\text{on }(0,1),\qquad u(0)=1,\qquad u=e^t .
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li><code>MalthusEquation</code> holds two residuals, both written in the file: <code>MalthusResidual</code> (\(u&#x27;-u\), interior) and <code>InitialValueResidual</code> (\(u(t_0)-a\), one point).</li>
+<li>MLP \([8,8]\) on \(t\), 150 collocation points, 150 ENG epochs.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the loss, the solution against \(e^t\) and the error are plotted.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../time_dependent_pdes/parabolic_pdes/</code>: space-time PINNs, where the initial condition is a residual in the same way.</li>
+</ul>
+</section>
+<section id="inverse_problems" class="folder"><div class="path">examples/examples_jax/pinns/inverse_problems/</div><h1>Inverse problems, PINNs</h1><p>Identifying a coefficient of the PDE from observations, by training it together with the solution.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>unknown</th>
+<th>data</th>
+<th>optimizer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="inverse_problems/helmholtz_inverse_nu.py"><code>helmholtz_inverse_nu.py</code></a></td>
+<td>reaction coefficient \(\nu\)</td>
+<td>300 point values of \(u\)</td>
+<td>ENG</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>1. Reaction coefficient of a Helmholtz problem</h2>
+<p><a href="inverse_problems/helmholtz_inverse_nu.py"><code>helmholtz_inverse_nu.py</code></a></p>
+<p><span class="label">Problem</span> Find \((u,\nu)\) with, on \((0,1)^2\),</p>
+<div class="math">\[
+-\Delta u+\nu u=f,\qquad u=0\text{ on }\partial\Omega,\qquad u(\mathbf x_i)=u^{\text{obs}}_i,\ i=1,\dots,300,
+\]</div>
+<p>where \(u^{\text{obs}}\) and <span class="mdisp">\[f=(8\pi^2+\nu_{\text{true}})\,u\]</span> come from <span class="mdisp">\[u=\sin(2\pi x)\sin(2\pi y)\]</span> and \(\nu_{\text{true}}=2\).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(\nu\) is a second variable of the <code>ApproximationSpace</code>: a <code>ScalarParam</code> (one trainable value, initialised at 1) next to the MLP \([20,20,20]\) for \(u\). <code>Projector</code> optimises both jointly.</li>
+<li>Loss: PDE residual (weight 1, 2000 points), Dirichlet residual (weight 10, 500 points), <code>CollocDataResidual</code> on the observations (weight 50); 200 epochs.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the script prints \(\nu\) recovered and its error, and plots \(u\), its error and the loss history.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>dg/learnable_approach/dgelliptic_inverse_reaction_coeff.py</code>: an inverse reaction-coefficient problem by DG.</li>
+</ul>
+</section>
+<section id="optimal_transport" class="folder"><div class="path">examples/examples_jax/pinns/optimal_transport/</div><h1>Optimal transport, PINNs</h1><p>Density-to-density transport maps \(T=\nabla u\), with \(u\) a convex potential learned by an input-convex network (ICNN) from the Monge-Ampère equation, then inverted to move a mesh.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>domain, target \(g\)</th>
+<th>boundary condition</th>
+<th>variant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="optimal_transport/density_transport_2d.py"><code>density_transport_2d.py</code></a></td>
+<td>\((0,1)^2\), spiral</td>
+<td>weak</td>
+<td>direct MA against Picard MA</td>
+</tr>
+<tr>
+<td><a href="optimal_transport/density_transport_2d_strong_bc.py"><code>density_transport_2d_strong_bc.py</code></a></td>
+<td>\((0,1)^2\), ring</td>
+<td>strong</td>
+<td>boundary post-processing in the residual</td>
+</tr>
+<tr>
+<td><a href="optimal_transport/density_transport_2d_composed.py"><code>density_transport_2d_composed.py</code></a></td>
+<td>\((0,1)^2\), spiral</td>
+<td>weak</td>
+<td>\(T=\nabla u_2\circ\nabla u_1\)</td>
+</tr>
+<tr>
+<td><a href="optimal_transport/density_transport_2d_circle_weak_bc.py"><code>density_transport_2d_circle_weak_bc.py</code></a></td>
+<td>unit disk, three rings</td>
+<td>weak</td>
+<td>mesh by <code>Mapping</code></td>
+</tr>
+<tr>
+<td><a href="optimal_transport/density_transport_2d_circle_strong_bc.py"><code>density_transport_2d_circle_strong_bc.py</code></a></td>
+<td>unit disk, three rings</td>
+<td>strong</td>
+<td>mesh by <code>Mapping</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><span class="label">Problem</span> Given a source density \(f=1\) and a target \(g\) (normalised by Monte-Carlo to mass \(|\Omega|\)), find a convex \(u\) such that \(T=\nabla u\) maps \(\Omega\) onto itself and pushes \(f\) to \(g\):</p>
+<div class="math">\[
+g(\nabla u)\,\det\nabla^2u=f\quad\text{in }\Omega,\qquad \nabla u(\partial\Omega)=\partial\Omega .
+\]</div>
+<p><strong>Boundary condition.</strong> <em>Weak</em> (<code>MongeAmpere2D(bc=&quot;weak&quot;)</code>): the residual \(\nabla u\cdot\mathbf n-\mathbf x\cdot\mathbf n\) on \(\partial\Omega\), weight 6. <em>Strong</em>: the map is corrected near each boundary piece \(\{\phi_i=0\}\),</p>
+<div class="math">\[
+T_{\text{post}}(\mathbf x)=T(\mathbf x)-\sum_ie^{-\phi_i(\mathbf x)/\varepsilon}\,(\mathbf n_i\otimes\mathbf n_i)\big(T(\mathbf x)-\mathbf x\big),
+\]</div>
+<p>so that \(T_{\text{post}}\approx\mathbf x\) in the normal direction on \(\partial\Omega\); the residual becomes \(g(T_{\text{post}})\det J_{T_{\text{post}}}-f\), with no boundary term.</p>
+<p><strong>Pipeline.</strong></p>
+<ol>
+<li>ICNN (softplus) pre-trained to \(\tfrac12|\mathbf x|^2\), the identity map, on a larger square.</li>
+<li>Monge-Ampère training (ENG, 6000 to 8000 points).</li>
+<li>Inverse map: an MLP \(v\) with <span class="mdisp">\[v(T_{\text{post}}(\mathbf x))=\mathbf x\]</span> (<code>InverseFlowMongeAmpere2D</code>, 500 epochs).</li>
+<li><code>InvertibleNetBasedICNN</code> assembles \(T\) and its inverse: \(T^{-1}\) is 5 Newton steps on \(\nabla u\) started from \(v\).</li>
+</ol>
+<p>The targets are taken from Bahari et al.: a ring <span class="mdisp">\[1+5e^{-100|\,|\mathbf y-\mathbf c|^2-0.09|}\,;\]</span> a spiral centred at \((0.7,0.5)\) (their Eq. 5.7); three rings on the disk (Eq. 5.8); two \(\operatorname{sech}\) rings (Eq. 5.9, <code>TEST_CASE=&quot;sech&quot;</code>).</p>
+<hr />
+<h2>1. Direct against Picard Monge-Ampère</h2>
+<p><a href="optimal_transport/density_transport_2d.py"><code>density_transport_2d.py</code></a></p>
+<p><span class="label">Problem</span> Spiral target on \((0,1)^2\) (<code>TEST_CASE=&quot;ring&quot;</code> for the ring).</p>
+<p><span class="label">Method</span> Two ICNNs \([12]\times5\), 1200 epochs each:</p>
+<ul>
+<li>A, direct: the residual \(g(\nabla u)\det\nabla^2u-f\);</li>
+<li>B, Picard (<code>MongeAmperePicard2D</code>, Eq. 4.3 of Bahari et al.): \(-\Delta u+\varepsilon u+G(u^*)\) with \(\varepsilon=10^{-8}\), <span class="mdisp">\[G(v)=\big((\Delta v)^2+f/g(\nabla v)-\det\nabla^2v\big)^{1/2}\]</span> and \(u^*\) a frozen copy of \(u\).</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the target, the potential, the two transported meshes, the losses, \(|T_A-T_B|\) and the round trip \(T_A^{-1}(T_A(\mathbf x))\) are plotted.</p>
+<hr />
+<h2>2. Strong boundary condition on the square</h2>
+<p><a href="optimal_transport/density_transport_2d_strong_bc.py"><code>density_transport_2d_strong_bc.py</code></a></p>
+<p><span class="label">Problem</span> Ring target on \((0,1)^2\).</p>
+<p><span class="label">Method</span> \(T_{\text{post}}\) inside the residual, four level sets (\(x\), \(1-x\), \(y\), \(1-y\)), \(\varepsilon=0.012\); ICNN \([16]\times3\), 6000 points, 800 epochs.</p>
+<p><span class="label">Results</span> None recorded; source and target densities and the transported meshes are plotted.</p>
+<hr />
+<h2>3. Composition of two maps</h2>
+<p><a href="optimal_transport/density_transport_2d_composed.py"><code>density_transport_2d_composed.py</code></a></p>
+<p><span class="label">Problem</span> Spiral target on \((0,1)^2\), reached in two steps.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(u_1\) (ICNN \([16]\times3\)) trained on the Monge-Ampère equation, 500 epochs, then frozen.</li>
+<li>\(u_2\) trained on the composed residual, 500 epochs:</li>
+</ul>
+<div class="math">\[
+g\big(\nabla u_2(\nabla u_1(\mathbf x))\big)\,\det\nabla^2u_2(\nabla u_1(\mathbf x))\,\det\nabla^2u_1(\mathbf x)-f(\mathbf x)=0 .
+\]</div>
+<ul>
+<li>Inverse map of <span class="mdisp">\[T=\nabla u_2\circ\nabla u_1\,,\]</span> then assembly as above.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; source and target densities and the transported meshes are plotted.</p>
+<hr />
+<h2>4. Transport on the disk</h2>
+<p><a href="optimal_transport/density_transport_2d_circle_weak_bc.py"><code>density_transport_2d_circle_weak_bc.py</code></a>, <a href="optimal_transport/density_transport_2d_circle_strong_bc.py"><code>density_transport_2d_circle_strong_bc.py</code></a></p>
+<p><span class="label">Problem</span> Unit disk, three-ring target (<code>TEST_CASE=&quot;sech&quot;</code> for Example 5.6 of Bahari et al.).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Weak: ICNN \([12]\times5\), 8000 interior and 4000 boundary points, 800 epochs; \(\varepsilon=0.05\) for the post-processing used by the inverse map.</li>
+<li>Strong: one level set \(\phi=1-|\mathbf x|\); ICNN \([16]\times5\), 1000 epochs.</li>
+<li>Mesh: a squircle map sends a Cartesian mesh of the square onto the disk, composed with the learned map through <code>Mapping([sq_to_disk, T])</code>.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; source and target densities and the transported meshes are plotted.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>dg/classical_approach/general_elliptic/solve_2d_monge_ampere_picard.py</code>: the Picard iteration for Monge-Ampère by DG.</li>
+</ul>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

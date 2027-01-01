@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Le problème de collocation">
+<title>The collocation problem</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · collocation · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · collocation · documentation mathématique</span></div>
+<h1 lang="en" class="site">The collocation problem</h1>
+<h1 lang="fr" class="site">Le problème de collocation</h1>
+<p lang="en">How a stationary PDE becomes a system of collocation equations in <code>scimba_jax.linear_approximation.collocation</code>: the expansion of the unknown on a kernel (or random-feature, or deep) basis, the interior and boundary equations at fixed points, their least-squares weights, the method of fundamental solutions, and the two Jacobians the solvers and the training loops need. Each section names the file and the function that implement it.</p>
+<p lang="fr">Comment une EDP stationnaire devient un système d'équations de collocation dans <code>scimba_jax.linear_approximation.collocation</code> : le développement de l'inconnue sur une base à noyau (ou à caractéristiques aléatoires, ou profonde), les équations intérieures et de bord en des points fixes, leurs poids des moindres carrés, la méthode des solutions fondamentales, et les deux jacobiennes dont ont besoin les solveurs et les boucles d'entraînement. Chaque section nomme le fichier et la fonction qui les implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab on" href="01_collocation_problem.html" aria-current="page"><span lang="en">1 · The collocation problem</span><span lang="fr">1 · Le problème de collocation</span></a>
+<a class="tab" href="02_least_squares.html"><span lang="en">2 · Least squares and adjoints</span><span lang="fr">2 · Moindres carrés et adjoints</span></a>
+<a class="tab" href="03_time_discrete.html"><span lang="en">3 · Time-dependent collocation</span><span lang="fr">3 · Collocation dépendante du temps</span></a>
+</nav>
+
+<section id="expansion">
+<div class="path">variables/collocation_variables.py · basis/kernel_basis.py</div>
+<h1 lang="en">1. The expansion</h1>
+<h1 lang="fr">1. Le développement</h1>
+<p lang="en">The unknown \(u:\Omega\subset\RR^d\to\RR^k\) is a linear combination of \(N\) basis functions, optionally completed by all monomials of total degree at most \(m\) (there are \(Q=\binom{m+d}{d}\) of them). With \(T\) the coordinate mapping of the basis (the identity by default) and \(c_1,\dots,c_N\) its centres,</p>
+<p lang="fr">L'inconnue \(u:\Omega\subset\RR^d\to\RR^k\) est une combinaison linéaire de \(N\) fonctions de base, éventuellement complétée par tous les monômes de degré total au plus \(m\) (il y en a \(Q=\binom{m+d}{d}\)). Avec \(T\) l'application de coordonnées de la base (l'identité par défaut) et \(c_1,\dots,c_N\) ses centres,</p>
+<div class="math">\[ u(x) \;=\; \sum_{i=1}^{N} \boldsymbol\alpha_i\, \varphi_i\big(T(x)\big) \;+\; \sum_{j=1}^{Q} \boldsymbol\beta_j\, p_j\big(T(x)\big), \qquad \boldsymbol\alpha_i,\boldsymbol\beta_j\in\RR^k . \]</div>
+<p lang="en">For a kernel basis \(\varphi_i(y)=K(y,T(c_i))\), possibly with a parameter per centre (the per-centre width of <code>GaussianKernelLocal</code> calls the kernel with the index \(i\)). The coefficients are stored as one array <code>dofsl</code> of shape \((N+Q,\,k)\): the kernel part \(\boldsymbol\alpha\) first, then the polynomial part \(\boldsymbol\beta\). The evaluation is linear in <code>dofsl</code>; the basis parameters (centres, widths, network weights) enter nonlinearly and are what a training loop may learn.</p>
+<p lang="fr">Pour une base à noyau \(\varphi_i(y)=K(y,T(c_i))\), éventuellement avec un paramètre par centre (la largeur par centre de <code>GaussianKernelLocal</code> appelle le noyau avec l'indice \(i\)). Les coefficients sont stockés dans un seul tableau <code>dofsl</code> de forme \((N+Q,\,k)\) : d'abord la partie noyau \(\boldsymbol\alpha\), puis la partie polynomiale \(\boldsymbol\beta\). L'évaluation est linéaire en <code>dofsl</code> ; les paramètres de la base (centres, largeurs, poids du réseau) interviennent de façon non linéaire, et ce sont ceux qu'une boucle d'entraînement peut apprendre.</p>
+<p lang="en">When a polynomial part is present, the expansion is made unique by the moment conditions, one per monomial and component:</p>
+<p lang="fr">Lorsqu'une partie polynomiale est présente, le développement est rendu unique par les conditions de moments, une par monôme et par composante :</p>
+<div class="math">\[ \bP^{T}\boldsymbol\alpha = 0,\qquad \bP_{ij}=p_j\big(T(c_i)\big)\in\RR^{N\times Q}. \]</div>
+<p lang="en">They are appended to the collocation equations as \(Q\) extra rows (section 2). The monomials are computed by repeated products and indexed by a static table of exponents: a power with an array exponent would have a NaN derivative at \(x=0\).</p>
+<p lang="fr">Elles sont ajoutées aux équations de collocation comme \(Q\) lignes supplémentaires (section 2). Les monômes sont calculés par produits répétés et indexés par une table statique d'exposants : une puissance à exposant tableau aurait une dérivée NaN en \(x=0\).</p>
+<p lang="en">The same container serves other bases. A basis that evaluates all its functions at once (an <code>all_values</code> method: random features with a shared network, deep bases) is called once per point instead of once per function; a random-feature basis evaluates \(\varphi_j(x)=\sigma\big(W_j(x-x_j)/s+b_j\big)\) with frozen \((W_j,b_j)\) by default.</p>
+<p lang="fr">Le même conteneur sert d'autres bases. Une base qui évalue toutes ses fonctions d'un coup (une méthode <code>all_values</code> : caractéristiques aléatoires avec un réseau partagé, bases profondes) est appelée une fois par point au lieu d'une fois par fonction ; une base à caractéristiques aléatoires évalue \(\varphi_j(x)=\sigma\big(W_j(x-x_j)/s+b_j\big)\) avec \((W_j,b_j)\) figés par défaut.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the variables (coefficients, polynomial table)</span><span lang="fr">les variables (coefficients, table polynomiale)</span></td><td><code>CollocationVariables</code></td><td><a href="../../variables/collocation_variables.py"><code>linear_approximation/variables/collocation_variables.py:40</code></a></td></tr><tr><td><span lang="en">\(u(x)\) at one point</span><span lang="fr">\(u(x)\) en un point</span></td><td><code>CollocationVariables._classical_evaluate_vmap_pure</code></td><td><a href="../../variables/collocation_variables.py"><code>linear_approximation/variables/collocation_variables.py:113</code></a></td></tr><tr><td><span lang="en">exponents of the monomials of degree \(\le m\)</span><span lang="fr">exposants des monômes de degré \(\le m\)</span></td><td><code>CollocationVariables._generate_monomials</code></td><td><a href="../../variables/collocation_variables.py"><code>linear_approximation/variables/collocation_variables.py:102</code></a></td></tr><tr><td><span lang="en">\(p_j(x)\) by repeated products</span><span lang="fr">\(p_j(x)\) par produits répétés</span></td><td><code>monomials</code></td><td><a href="../../variables/collocation_variables.py"><code>linear_approximation/variables/collocation_variables.py:20</code></a></td></tr><tr><td>\(\bP^T\boldsymbol\alpha\)</td><td><code>CollocationVariables.moment_conditions</code></td><td><a href="../../variables/collocation_variables.py"><code>linear_approximation/variables/collocation_variables.py:186</code></a></td></tr><tr><td><span lang="en">kernel basis (centres, mapping)</span><span lang="fr">base à noyau (centres, application)</span></td><td><code>KernelBasis</code></td><td><a href="../../basis/kernel_basis.py"><code>linear_approximation/basis/kernel_basis.py:62</code></a></td></tr><tr><td><span lang="en">Gaussian, per-centre Gaussian, Matérn kernels</span><span lang="fr">noyaux gaussien, gaussien par centre, Matérn</span></td><td><code>GaussianKernel / GaussianKernelLocal / Matern52Kernel</code></td><td><a href="../../basis/kernel_function.py"><code>linear_approximation/basis/kernel_function.py:143, 164, 229</code></a></td></tr><tr><td><span lang="en">random features</span><span lang="fr">caractéristiques aléatoires</span></td><td><code>RandomFeaturesBasis</code></td><td><a href="../../basis/random_network_basis.py"><code>linear_approximation/basis/random_network_basis.py:95</code></a></td></tr><tr><td><span lang="en">the expansion as a ParamFunction of the scheme</span><span lang="fr">le développement comme ParamFunction du schéma</span></td><td><code>CollocationScheme.local_variables</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:43</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="equations">
+<div class="path">collocation/collocation_elliptic.py · EllipticCollocationScheme</div>
+<h1 lang="en">2. The collocation equations</h1>
+<h1 lang="fr">2. Les équations de collocation</h1>
+<p lang="en">The physical model provides an interior residual \(\mathcal L u = f\) (key <code>"interior"</code>) and a boundary residual \(\mathcal B u = g\) (key <code>"boundary"</code>), written as ParamFunctions of the trial variable. The scheme holds fixed points: \(n_I\) interior points \(x_p\), \(n_B\) boundary points \(y_q\) with outward normals \(n_q\). The collocation equations are the residuals at these points:</p>
+<p lang="fr">Le modèle physique fournit un résidu intérieur \(\mathcal L u = f\) (clé <code>"interior"</code>) et un résidu de bord \(\mathcal B u = g\) (clé <code>"boundary"</code>), écrits comme ParamFunctions de la variable d'essai. Le schéma tient des points fixes : \(n_I\) points intérieurs \(x_p\), \(n_B\) points de bord \(y_q\) avec leurs normales sortantes \(n_q\). Les équations de collocation sont les résidus en ces points :</p>
+<div class="math">\[ \br_I(\boldsymbol\alpha)_p = \mathcal L u(x_p) - f(x_p), \qquad \br_B(\boldsymbol\alpha)_q = \mathcal B u(y_q,n_q) - g(y_q,n_q), \]</div>
+<p lang="en">each of size \(k\). With least-squares weights \(w_I,w_B\in\RR^k\) (one per component, the same dict as the <code>weights</code> of a <code>Projector</code>), the residual vector of the scheme is</p>
+<p lang="fr">chacune de taille \(k\). Avec des poids des moindres carrés \(w_I,w_B\in\RR^k\) (un par composante, le même dictionnaire que les <code>weights</code> d'un <code>Projector</code>), le vecteur de résidus du schéma est</p>
+<div class="math">\[ F(\theta,\boldsymbol\alpha) \;=\; \begin{pmatrix} \sqrt{w_I}\odot\br_I \\ \sqrt{w_B}\odot\br_B \\ \bP^T\boldsymbol\alpha \end{pmatrix} \in \RR^{(n_I+n_B+Q)\,k}, \qquad \|F\|_2^2 = \sum_p w_I\,|\br_{I,p}|^2 + \sum_q w_B\,|\br_{B,q}|^2 + \|\bP^T\boldsymbol\alpha\|^2 , \]</div>
+<p lang="en">where \(\theta\) collects everything in the scheme pytree that is not <code>dofsl</code> (basis parameters, model coefficients). Scaling a block by \(\sqrt w\) makes the plain sum of squares the weighted one. A zero weight gives zero rows: the component is left free on that block. There are \((N+Q)k\) unknowns; the system is square when \(n_I+n_B=N\) (plain interpolation) and overdetermined in the usual case \(n_I+n_B&gt;N\). The moment rows are not weighted.</p>
+<p lang="fr">où \(\theta\) rassemble tout ce qui, dans le pytree du schéma, n'est pas <code>dofsl</code> (paramètres de la base, coefficients du modèle). Multiplier un bloc par \(\sqrt w\) rend la somme des carrés simple égale à la somme pondérée. Un poids nul donne des lignes nulles : la composante est laissée libre sur ce bloc. Il y a \((N+Q)k\) inconnues ; le système est carré lorsque \(n_I+n_B=N\) (interpolation simple), et surdéterminé dans le cas usuel \(n_I+n_B&gt;N\). Les lignes de moments ne sont pas pondérées.</p>
+<p lang="en">Some choices of the code:</p>
+<p lang="fr">Quelques choix du code :</p>
+<ul>
+<li lang="en">The right-hand side returned per point is reshaped to the shape of the left-hand side, so that a datum returning \((1,k)\) per point does not broadcast the residual to \((n,n,k)\).</li>
+<li lang="fr">Le second membre renvoyé par point est remis à la forme du membre de gauche, de sorte qu'une donnée renvoyant \((1,k)\) par point ne diffuse pas le résidu vers \((n,n,k)\).</li>
+<li lang="en">A residual may carry an <code>rhs_shift</code>, a map applied to the whole batch of points before \(f\) (or \(g\)) is evaluated: \(f(\psi(x_p))\) with a non-local \(\psi\) (a particle push). The left-hand side keeps the unshifted points.</li>
+<li lang="fr">Un résidu peut porter un <code>rhs_shift</code>, une application appliquée à tout le lot de points avant l'évaluation de \(f\) (ou \(g\)) : \(f(\psi(x_p))\) avec un \(\psi\) non local (un poussage de particules). Le membre de gauche garde les points non décalés.</li>
+<li lang="en"><code>bc_normals=None</code> passes \(n=None\) to the boundary residual: fine for a Dirichlet residual, an error for a residual that reads its normal (Neumann, Robin).</li>
+<li lang="fr"><code>bc_normals=None</code> passe \(n=None\) au résidu de bord : convenable pour un résidu de Dirichlet, une erreur pour un résidu qui lit sa normale (Neumann, Robin).</li>
+<li lang="en">The points are numpy arrays (static <code>aux_data</code>): fixed sampling locations, never a target of differentiation. As dynamic children they entered the active parameters of ENG (NOTES: 600 spurious dimensions on a 200 + 100 point example).</li>
+<li lang="fr">Les points sont des tableaux numpy (<code>aux_data</code> statique) : des lieux d'échantillonnage fixes, jamais une cible de différentiation. Comme enfants dynamiques, ils entraient dans les paramètres actifs de ENG (NOTES : 600 dimensions parasites sur un exemple de 200 + 100 points).</li>
+<li lang="en">The Tikhonov weight <code>matrix_regularization</code> is a property of the problem and a constructor argument; it enters the solve (page 2), not \(F\).</li>
+<li lang="fr">La régularisation de Tikhonov <code>matrix_regularization</code> est une propriété du problème et un argument du constructeur ; elle entre dans la résolution (page 2), non dans \(F\).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class (points, normals, weights, ridge)</span><span lang="fr">la classe (points, normales, poids, ridge)</span></td><td><code>EllipticCollocationScheme</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:184</code></a></td></tr><tr><td>\(\sqrt{w_I}\br_I\), \(\sqrt{w_B}\br_B\)</td><td><code>EllipticCollocationScheme._residual</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:349</code></a></td></tr><tr><td><span lang="en">\(F\): residual plus moment rows</span><span lang="fr">\(F\) : résidu plus lignes de moments</span></td><td><code>CollocationScheme._assembly_scheme_pure</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:81</code></a></td></tr><tr><td><span lang="en">\(F\) at the stored coefficients</span><span lang="fr">\(F\) aux coefficients stockés</span></td><td><code>CollocationScheme.assembly_scheme</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:67</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="mfs">
+<div class="path">collocation/kernel_mfs.py · EllipticMFSScheme</div>
+<h1 lang="en">3. The method of fundamental solutions</h1>
+<h1 lang="fr">3. La méthode des solutions fondamentales</h1>
+<p lang="en">For the Laplace equation the basis can be chosen to satisfy the interior equation exactly. With sources \(y_i\) placed outside \(\overline\Omega\) and \(G\) the free-space fundamental solution,</p>
+<p lang="fr">Pour l'équation de Laplace, la base peut être choisie pour satisfaire exactement l'équation intérieure. Avec des sources \(y_i\) placées hors de \(\overline\Omega\) et \(G\) la solution fondamentale en espace libre,</p>
+<div class="math" lang="en">\[ u(x) = \sum_{i=1}^{N} c_i\, G(x,y_i), \qquad \Delta_x G(x,y_i) = 0 \ \text{ for } x\neq y_i , \]</div>
+<div class="math" lang="fr">\[ u(x) = \sum_{i=1}^{N} c_i\, G(x,y_i), \qquad \Delta_x G(x,y_i) = 0 \ \text{ pour } x\neq y_i , \]</div>
+<p lang="en">so only the boundary equations remain: \(F(\bc) = \big(\mathcal B u(y_q) - g(y_q)\big)_q\), no interior points, no derivative of the basis. <code>FundamentalSolutionKernel</code> provides \(G\): \(-|x-y|/2\) in 1D, \(\log r/(2\pi)\) in 2D, \(-1/(4\pi r)\) in 3D, with \(r\) floored at <code>eps</code>; the sign convention changes the sign of the coefficients only. The boundary residual is called with \(n=None\).</p>
+<p lang="fr">de sorte qu'il ne reste que les équations de bord : \(F(\bc) = \big(\mathcal B u(y_q) - g(y_q)\big)_q\), sans point intérieur ni dérivée de la base. <code>FundamentalSolutionKernel</code> fournit \(G\) : \(-|x-y|/2\) en 1D, \(\log r/(2\pi)\) en 2D, \(-1/(4\pi r)\) en 3D, avec \(r\) minoré par <code>eps</code> ; la convention de signe ne change que le signe des coefficients. Le résidu de bord est appelé avec \(n=None\).</p>
+<p lang="en">The boundary matrix of the MFS is notoriously ill-conditioned, hence the ridge solve <code>solve_least_squares(reg)</code> (default \(10^{-8}\)):</p>
+<p lang="fr">La matrice de bord de la MFS est réputée très mal conditionnée, d'où la résolution des moindres carrés avec régularisation <code>solve_least_squares(reg)</code> (défaut \(10^{-8}\)) :</p>
+<div class="math">\[ \min_{\bc}\ \|\bJ\bc - \bg\|_2^2 + \text{reg}\,\|\bc\|_2^2 , \]</div>
+<p lang="en">which is the linear least-squares strategy of page 2 with that ridge. NOTES report an error of 3.4e-9 at radius 1.5 on <code>examples/devel_jax/kernel/test_MFS.py</code>. Everything else (evaluation, Jacobian, solve, adjoints) is inherited from <code>CollocationScheme</code>; in particular the Jacobian is the generic forward-mode one (section 4).</p>
+<p lang="fr">qui est la stratégie des moindres carrés linéaires de la page 2 avec cette régularisation. Les NOTES rapportent une erreur de 3.4e-9 pour un rayon de 1.5 sur <code>examples/devel_jax/kernel/test_MFS.py</code>. Tout le reste (évaluation, jacobienne, résolution, adjoints) est hérité de <code>CollocationScheme</code> ; en particulier la jacobienne est la jacobienne générique en mode direct (section 4).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>EllipticMFSScheme</code></td><td><a href="../kernel_mfs.py"><code>linear_approximation/collocation/kernel_mfs.py:24</code></a></td></tr><tr><td>\(u(y_q)-g(y_q)\)</td><td><code>EllipticMFSScheme._residual</code></td><td><a href="../kernel_mfs.py"><code>linear_approximation/collocation/kernel_mfs.py:55</code></a></td></tr><tr><td><span lang="en">ridge least squares</span><span lang="fr">moindres carrés avec régularisation</span></td><td><code>EllipticMFSScheme.solve_least_squares</code></td><td><a href="../kernel_mfs.py"><code>linear_approximation/collocation/kernel_mfs.py:72</code></a></td></tr><tr><td><span lang="en">\(G\) in 1D, 2D, 3D</span><span lang="fr">\(G\) en 1D, 2D, 3D</span></td><td><code>FundamentalSolutionKernel</code></td><td><a href="../../basis/kernel_function.py"><code>linear_approximation/basis/kernel_function.py:248</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="jacobian">
+<div class="path">collocation/collocation_elliptic.py · _jacobian_scheme</div>
+<h1 lang="en">4. The Jacobian in the coefficients</h1>
+<h1 lang="fr">4. La jacobienne en les coefficients</h1>
+<p lang="en">The solvers need \(\bJ = \partial F/\partial\boldsymbol\alpha\in\RR^{M\times n}\), \(M=(n_I+n_B+Q)k\) rows and \(n=(N+Q)k\) columns, for the flattened <code>dofsl</code>. For a linear operator \(\mathcal L\) the residual is affine in \(\boldsymbol\alpha\) and \(\bJ\) does not depend on it. Two constructions exist.</p>
+<p lang="fr">Les solveurs ont besoin de \(\bJ = \partial F/\partial\boldsymbol\alpha\in\RR^{M\times n}\), avec \(M=(n_I+n_B+Q)k\) lignes et \(n=(N+Q)k\) colonnes, pour le <code>dofsl</code> aplati. Pour un opérateur linéaire \(\mathcal L\), le résidu est affine en \(\boldsymbol\alpha\) et \(\bJ\) n'en dépend pas. Deux constructions existent.</p>
+<h2 lang="en">4.1 Forward mode (the base class)</h2>
+<h2 lang="fr">4.1 Mode direct (la classe de base)</h2>
+<p lang="en">\(\bJ\bv\) is a JVP. Since \(M\ge n\), forward mode (one tangent per column) needs fewer sweeps than reverse mode (one per row). The base class calls <code>linearize</code> once on the residual and maps the linear JVP over the \(n\) unit vectors:</p>
+<p lang="fr">\(\bJ\bv\) est un JVP. Comme \(M\ge n\), le mode direct (une tangente par colonne) demande moins de passes que le mode inverse (une par ligne). La classe de base appelle <code>linearize</code> une fois sur le résidu et applique le JVP linéaire aux \(n\) vecteurs unitaires :</p>
+<div class="math">\[ \bJ^{T} = \big[\, \bJ\be_1,\ \dots,\ \bJ\be_n \,\big]^{T}. \]</div>
+<p lang="en"><code>linearize</code> traces the primal pass (which already differentiates each basis function in \(x\) for the gradient or the Laplacian) once and reuses it; NOTES measure a 5x faster compilation than <code>jacfwd</code> on a 1000-centre 2D basis (49 s to 9 s), bit-identical. The MFS and any subclass assembling its own residual use this one.</p>
+<p lang="fr"><code>linearize</code> trace la passe primale (qui différentie déjà chaque fonction de base en \(x\) pour le gradient ou le laplacien) une seule fois et la réutilise ; les NOTES mesurent une compilation 5 fois plus rapide que <code>jacfwd</code> sur une base 2D de 1000 centres (de 49 s à 9 s), bit à bit identique. La MFS et toute sous-classe qui assemble son propre résidu utilisent celle-ci.</p>
+<h2 lang="en">4.2 Reverse mode per point (the elliptic scheme)</h2>
+<h2 lang="fr">4.2 Mode inverse par point (le schéma elliptique)</h2>
+<p lang="en">Each row of \(F\) is the equation at one point, so its gradient is a reverse pass through the expansion at that point alone:</p>
+<p lang="fr">Chaque ligne de \(F\) est l'équation en un point, donc son gradient est une passe inverse à travers le développement en ce seul point :</p>
+<div class="math">\[ \bJ_{p,:} = \sqrt{w}\;\nabla_{\boldsymbol\alpha}\big(\mathcal L u(x_p) - f(x_p)\big), \]</div>
+<p lang="en">mapped over the points by <code>lax.map</code> in chunks of <code>JACOBIAN_CHUNK</code> \(=256\), then the moment rows (few) by one <code>jacrev</code>. A row costs about one evaluation of the expansion, so \(\bJ\) costs \(O(n_{\text{points}}\, n)\); pushing \(n\) tangents through a basis evaluated by one shared network keeps \((n,\,n_{\text{points}},\,n)\) intermediates. NOTES, on a 3D random-feature partition-of-unity basis: 400 functions and 1500 rows, 1.6 s to 0.66 s, equal to 1.4e-14; 1350 functions and 5000 rows, killed for memory before and 0.76 s, 0.6 GB after. The per-point path is used only when the class keeps the elliptic <code>_residual</code> and the base <code>_assembly_scheme_pure</code>; otherwise it falls back to 4.1.</p>
+<p lang="fr">appliquée sur les points par <code>lax.map</code> par blocs de <code>JACOBIAN_CHUNK</code> \(=256\), puis les lignes de moments (peu nombreuses) par un seul <code>jacrev</code>. Une ligne coûte environ une évaluation du développement, donc \(\bJ\) coûte \(O(n_{\text{points}}\, n)\) ; pousser \(n\) tangentes à travers une base évaluée par un réseau partagé garde des intermédiaires \((n,\,n_{\text{points}},\,n)\). NOTES, sur une base 3D à caractéristiques aléatoires en partition de l'unité : 400 fonctions et 1500 lignes, de 1.6 s à 0.66 s, égal à 1.4e-14 près ; 1350 fonctions et 5000 lignes, interrompu par manque de mémoire avant, et 0.76 s, 0.6 Go après. Le chemin par point n'est utilisé que lorsque la classe garde le <code>_residual</code> elliptique et la <code>_assembly_scheme_pure</code> de base ; sinon il se replie sur 4.1.</p>
+<p lang="en">For the matrix-free solver only the product \(\bJ\bv\) is formed, by one JVP of the residual.</p>
+<p lang="fr">Pour le solveur sans matrice, seul le produit \(\bJ\bv\) est formé, par un JVP du résidu.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">forward-mode \(\bJ\), <code>linearize</code> + <code>vmap</code></span><span lang="fr">\(\bJ\) en mode direct, <code>linearize</code> + <code>vmap</code></span></td><td><code>CollocationScheme._jacobian_scheme</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:94</code></a></td></tr><tr><td><span lang="en">per-point reverse-mode \(\bJ\)</span><span lang="fr">\(\bJ\) par point en mode inverse</span></td><td><code>EllipticCollocationScheme._jacobian_scheme</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:318</code></a></td></tr><tr><td><span lang="en">the equation at one point, unweighted</span><span lang="fr">l'équation en un point, non pondérée</span></td><td><code>EllipticCollocationScheme._point_residual</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:281</code></a></td></tr><tr><td><span lang="en">rows of every point, weighted, chunked</span><span lang="fr">lignes de chaque point, pondérées, par blocs</span></td><td><code>EllipticCollocationScheme._per_point_blocks</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:296</code></a></td></tr><tr><td>\(\bJ\bv\)</td><td><code>CollocationScheme._jacobian_vector_product</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:113</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="parameter-jacobian">
+<div class="path">collocation/collocation_elliptic.py · parameter_jacobian</div>
+<h1 lang="en">5. The Jacobian in the basis parameters</h1>
+<h1 lang="fr">5. La jacobienne en les paramètres de la base</h1>
+<p lang="en">A training loop that learns the basis (natural gradient, Gauss-Newton in \(\theta\)) needs \(d\boldsymbol\alpha^*/d\theta\), the derivative of the solved coefficients. With the Gauss-Newton adjoint of page 2 it is</p>
+<p lang="fr">Une boucle d'entraînement qui apprend la base (gradient naturel, Gauss-Newton en \(\theta\)) a besoin de \(d\boldsymbol\alpha^*/d\theta\), la dérivée des coefficients résolus. Avec l'adjoint de Gauss-Newton de la page 2, elle vaut</p>
+<div class="math" lang="en">\[ \frac{d\boldsymbol\alpha^*}{d\theta} = -\big(\bJ^{T}\bJ + \lambda\bI\big)^{-1}\bJ^{T}\,\frac{\partial F}{\partial\theta}\Big|_{\boldsymbol\alpha^*}, \qquad -\bJ^{+}\,\frac{\partial F}{\partial\theta} \ \text{ when } \lambda=0 . \]</div>
+<div class="math" lang="fr">\[ \frac{d\boldsymbol\alpha^*}{d\theta} = -\big(\bJ^{T}\bJ + \lambda\bI\big)^{-1}\bJ^{T}\,\frac{\partial F}{\partial\theta}\Big|_{\boldsymbol\alpha^*}, \qquad -\bJ^{+}\,\frac{\partial F}{\partial\theta} \ \text{ lorsque } \lambda=0 . \]</div>
+<p lang="en">\(\partial F/\partial\theta\) at fixed \(\boldsymbol\alpha^*\) is built like the per-point Jacobian of 4.2, one reverse pass per point with respect to \(\theta\), then the moment rows. The approximation space solves the regularised case through the QR of \([\bJ;\sqrt\lambda\bI]\), never through \(\bJ^T\bJ\) (NOTES: the normal equations were 4e-4 off at \(\lambda=10^{-7}\)). It keeps the generic <code>jacrev</code> of the solve in every other case (matrix-free solve, Danskin, exact adjoint, a scheme without the hook).</p>
+<p lang="fr">\(\partial F/\partial\theta\) à \(\boldsymbol\alpha^*\) fixé se construit comme la jacobienne par point de 4.2, une passe inverse par point par rapport à \(\theta\), puis les lignes de moments. L'espace d'approximation résout le cas régularisé par la QR de \([\bJ;\sqrt\lambda\bI]\), jamais par \(\bJ^T\bJ\) (NOTES : les équations normales étaient fausses de 4e-4 à \(\lambda=10^{-7}\)). Il garde le <code>jacrev</code> générique de la résolution dans tous les autres cas (résolution sans matrice, Danskin, adjoint exact, schéma sans ce point d'accroche).</p>
+<div lang="en" class="warn">The per-point rows evaluate \(f(x_p)\) at the unshifted point: a residual with an <code>rhs_shift</code> whose right-hand side depends on \(\theta\) is not differentiated through the shift on this path. For the Jacobian in \(\boldsymbol\alpha\) (section 4) the right-hand side does not matter.</div>
+<div lang="fr" class="warn">Les lignes par point évaluent \(f(x_p)\) au point non décalé : un résidu avec un <code>rhs_shift</code> dont le second membre dépend de \(\theta\) n'est pas différentié à travers le décalage sur ce chemin. Pour la jacobienne en \(\boldsymbol\alpha\) (section 4), le second membre n'importe pas.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\partial F/\partial\theta\) per point</span><span lang="fr">\(\partial F/\partial\theta\) par point</span></td><td><code>EllipticCollocationScheme.parameter_jacobian</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:238</code></a></td></tr><tr><td><span lang="en">\(d\boldsymbol\alpha^*/d\theta\) in closed form</span><span lang="fr">\(d\boldsymbol\alpha^*/d\theta\) en forme close</span></td><td><code>CollocationEllipticApproximationSpace.jac_intermediate_value_theta</code></td><td><a href="../../../nonlinear_approximation/approximation_spaces/collocation_approximation_spaces.py"><code>nonlinear_approximation/approximation_spaces/collocation_approximation_spaces.py:129</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/collocation/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../collocation_elliptic.py">collocation_elliptic.py</a>, <a href="../kernel_mfs.py">kernel_mfs.py</a>, <a href="../../variables/collocation_variables.py">variables/collocation_variables.py</a>; design notes in <a href="../NOTES.md">collocation/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_solve_laplacian_collocation.py</code> and <code>test_solve_laplacian_mfs.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/collocation/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../collocation_elliptic.py">collocation_elliptic.py</a>, <a href="../kernel_mfs.py">kernel_mfs.py</a>, <a href="../../variables/collocation_variables.py">variables/collocation_variables.py</a> ; notes de conception dans <a href="../NOTES.md">collocation/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_solve_laplacian_collocation.py</code> et <code>test_solve_laplacian_mfs.py</code>.</span>
+</footer>
+</div>
+</html>

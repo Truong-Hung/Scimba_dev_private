@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Variétés à caractéristiques et réseaux">
+<title>Feature manifolds and networks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Feature manifolds and networks</h1>
+<h1 lang="fr" class="site">Variétés à caractéristiques et réseaux</h1>
+<p lang="en">Phase M2 of <code>scimba_jax.rom</code>: every manifold is ONE class, <code>FeatureManifold(phi, modes=None)</code>, with \(D(\bz)=\bB\,\phi(\bz)\). The fixed modes \(\bB\) are optional (<code>None</code> is the identity, never stored) and \(\phi\) is any scimba network. This gives a POD + network manifold (hyper-reduced on \(\bB\), the route of page 8) and a full autoencoder whose last layer is read row by row, so that the sampled entities decode only their own DOFs. A model without hyper-reduction is allowed and says its online cost is \(O(N)\).</p>
+<p lang="fr">Phase M2 de <code>scimba_jax.rom</code> : toute variété est UNE classe, <code>FeatureManifold(phi, modes=None)</code>, avec \(D(\bz)=\bB\,\phi(\bz)\). Les modes fixes \(\bB\) sont optionnels (<code>None</code> est l'identité, jamais stockée) et \(\phi\) est un réseau scimba quelconque. On obtient une variété POD + réseau (hyper-réduite sur \(\bB\), la route de la page 8) et un auto-encodeur complet dont la dernière couche est lue ligne par ligne, de sorte que les entités échantillonnées ne décodent que leurs propres DOFs. Un modèle sans hyper-réduction est permis et annonce un coût en ligne en \(O(N)\).</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab on" href="09_feature_manifolds.html" aria-current="page"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+<section id="one-class">
+<div class="path">rom/manifold/base.py</div>
+<h1 lang="en">1. One class: decode = B phi(z)</h1>
+<h1 lang="fr">1. Une seule classe : decode = B phi(z)</h1>
+<p lang="en">The chain is \(\bz\in\RR^r\ \to\ \phi(\bz)\in\RR^n\ \to\ \bu_h=\bB\,\phi(\bz)\in\RR^N\) (the finite-element DOFs). <code>FeatureManifold(phi, modes=None, space=, r=, encoder=, free=)</code> covers every case; <code>LinearManifold</code> and <code>PODClosureManifold</code> remain as thin constructors with unchanged outputs.</p>
+<p lang="fr">La chaîne est \(\bz\in\RR^r\ \to\ \phi(\bz)\in\RR^n\ \to\ \bu_h=\bB\,\phi(\bz)\in\RR^N\) (les DOFs éléments finis). <code>FeatureManifold(phi, modes=None, space=, r=, encoder=, free=)</code> couvre tous les cas ; <code>LinearManifold</code> et <code>PODClosureManifold</code> restent des constructeurs minces aux sorties inchangées.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Manifold</span><span lang="fr">Variété</span></th><th><code>modes</code> (\(\bB\))</th><th>\(\phi\)</th><th><span lang="en">encoder</span><span lang="fr">encodeur</span></th><th><code>decode_at</code></th></tr></thead>
+<tbody>
+<tr><td><code>LinearManifold</code></td><td>\(\bPhi\)</td><td>id</td><td>\(\bPhi^{\top}\bX\bu\)</td><td><span lang="en">rows of \(\bPhi\)</span><span lang="fr">lignes de \(\bPhi\)</span></td></tr>
+<tr><td><code>PODClosureManifold</code></td><td>\([\bPhi,\bar\bPhi\bW]\)</td><td>\([\bx;\mathrm{vech}(\bx\bx^{\top})]\)</td><td>\(\bPhi^{\top}\bX\bu\)</td><td><span lang="en">rows of \(\bB\)</span><span lang="fr">lignes de \(\bB\)</span></td></tr>
+<tr><td><span lang="en">POD + network</span><span lang="fr">POD + réseau</span></td><td>\(\bPhi\) (\(N\times n\))</td><td>\(D_\theta:\RR^r\to\RR^n\)</td><td>\(E_\theta(\bPhi^{\top}\bX\bu)\)</td><td><span lang="en">rows of \(\bPhi\)</span><span lang="fr">lignes de \(\bPhi\)</span></td></tr>
+<tr><td><span lang="en">full autoencoder (MLP)</span><span lang="fr">auto-encodeur complet (MLP)</span></td><td><code>None</code> (\(\bB=\bI\), \(n=N\))</td><td>\(D_\theta:\RR^r\to\RR^N\)</td><td>\(E_\theta(\bu)\)</td><td><span lang="en">masked last layer</span><span lang="fr">dernière couche masquée</span></td></tr>
+</tbody></table></div>
+<p lang="en">With modes, \(\bJ=\bB\,\bT\) and the identity \(\bJ^{\top}\bR=\bT^{\top}(\bB^{\top}\bR)\) of page 8 holds: the hyper-reductions are fitted on \(\bB\) and only the small chain rule is new. Without modes (\(\bB=\bI\)) the identity says nothing (\(\bB^{\top}\bR=\bR\) has size \(N\)): the projection goes through \(\bJ(\bz)^{\top}\bR\), \(\bJ=\partial\phi/\partial\bz\) by <code>jvp</code>/<code>vjp</code> (<code>ManifoldTangent</code>, no \(N\times r\) matrix is needed), and the hyper-reduction goes through <code>decode_at</code> (section 3). The networks come from <code>nonlinear_approximation/networks</code> (MLP and friends); their weights are pytree leaves, so the trainable gate decides later what an optimiser moves. No training code here: the learned model and its training are phases T3 and L.</p>
+<p lang="fr">Avec des modes, \(\bJ=\bB\,\bT\) et l'identité \(\bJ^{\top}\bR=\bT^{\top}(\bB^{\top}\bR)\) de la page 8 tient : les hyper-réductions sont ajustées sur \(\bB\) et seule la petite règle en chaîne est nouvelle. Sans modes (\(\bB=\bI\)) l'identité ne dit rien (\(\bB^{\top}\bR=\bR\) est de taille \(N\)) : la projection passe par \(\bJ(\bz)^{\top}\bR\), \(\bJ=\partial\phi/\partial\bz\) par <code>jvp</code>/<code>vjp</code> (<code>ManifoldTangent</code>, aucune matrice \(N\times r\) n'est nécessaire), et l'hyper-réduction passe par <code>decode_at</code> (section 3). Les réseaux viennent de <code>nonlinear_approximation/networks</code> (MLP et cie) ; leurs poids sont des feuilles du pytree, la porte « trainable » décidera plus tard ce qu'un optimiseur déplace. Pas de code d'entraînement ici : le modèle appris et son entraînement sont les phases T3 et L.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the one class</span><span lang="fr">la classe unique</span></td><td><code>FeatureManifold</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:445</code></a></td></tr><tr><td><span lang="en">spaces without modes</span><span lang="fr">espaces sans modes</span></td><td><code>SpaceBasis</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:389</code></a></td></tr><tr><td><span lang="en">a network as phi</span><span lang="fr">un réseau comme phi</span></td><td><code>NetworkFeatures</code></td><td><a href="../manifold/networks.py"><code>rom/manifold/networks.py:48</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="rule">
+<div class="path">rom/manifold/base.py</div>
+<h1 lang="en">2. The writing rule: put the linear fixed part in B</h1>
+<h1 lang="fr">2. La règle d'écriture : mettre dans B la partie linéaire fixe</h1>
+<p lang="en">Put in \(\bB\) everything linear and fixed at the end of the decoder, and keep \(\phi\) small. A closure \(\bPhi\bz+\bar\bPhi\,g(\bz)\) is</p>
+<p lang="fr">Mettre dans \(\bB\) tout ce qui est linéaire et fixe en fin de décodeur, et garder \(\phi\) petit. Une fermeture \(\bPhi\bz+\bar\bPhi\,g(\bz)\) s'écrit</p>
+<div class="math">\[ \bB=[\bPhi\ |\ \bar\bPhi],\quad \phi(\bz)=[\bz;\ g(\bz)]\qquad\text{and not}\qquad \bB=\bI,\quad \phi(\bz)=\bPhi\bz+\bar\bPhi\,g(\bz). \]</div>
+<p lang="en">Both decode the same field and both are allowed. The second makes \(\phi\) of size \(N\) and loses the hyper-reduction on \(\bB\): the sampled entities then need \(\phi\) at their own DOFs, which a network can give only through a masked last layer (section 3), and the linear part \(\bPhi\bz\) is paid again at every DOF instead of being a stored matrix whose rows are read. In the first form the online cost does not depend on \(N\) with the existing hyper-reductions. (A quadratic closed form \(g=\bW\,\mathrm{vech}(\bz\bz^{\top})\) absorbs \(\bW\) into \(\bB\); a network \(g_\theta\) keeps \(\bB\) fixed and trains \(\phi\) only.)</p>
+<p lang="fr">Les deux décodent le même champ et les deux sont permises. La seconde donne à \(\phi\) la taille \(N\) et perd l'hyper-réduction sur \(\bB\) : les entités échantillonnées ont alors besoin de \(\phi\) en leurs propres DOFs, qu'un réseau ne peut donner que par une dernière couche masquée (section 3), et la partie linéaire \(\bPhi\bz\) est payée à nouveau à chaque DOF au lieu d'être une matrice stockée dont on lit les lignes. Dans la première forme le coût en ligne ne dépend pas de \(N\) avec les hyper-réductions existantes. (Une forme close quadratique \(g=\bW\,\mathrm{vech}(\bz\bz^{\top})\) absorbe \(\bW\) dans \(\bB\) ; un réseau \(g_\theta\) garde \(\bB\) fixe et n'entraîne que \(\phi\).)</p>
+<div class="warn"><span lang="en">Measured: a full MLP whose last layer is \(\bPhi\) (the POD manifold written as <code>modes=None</code>) gives the same solve as the POD ROM to 4e-10 in \(\bz\), but its sampled solve needs the proxy fit of section 3 and, without hyper-reduction, an online cost that grows like \(N\) (11.0 ms at \(N=801\) against 6.2 ms sampled). The decoder of the second form stores an \(N\times h\) weight matrix, the first an \(N\times n\) one that is only read.</span><span lang="fr">Mesuré : un MLP complet dont la dernière couche est \(\bPhi\) (la variété POD écrite en <code>modes=None</code>) donne la même résolution que le ROM POD à 4e-10 près en \(\bz\), mais sa résolution échantillonnée exige l'ajustement par proxy de la section 3 et, sans hyper-réduction, un coût en ligne qui croît comme \(N\) (11.0 ms à \(N=801\) contre 6.2 ms échantillonné). Le décodeur de la seconde forme stocke une matrice de poids \(N\times h\), la première une \(N\times n\) qui n'est que lue.</span></div>
+</section>
+<section id="pod-network">
+<div class="path">rom/manifold/base.py, rom/manifold/networks.py</div>
+<h1 lang="en">3. POD + network, and the full autoencoder</h1>
+<h1 lang="fr">3. POD + réseau, et l'auto-encodeur complet</h1>
+<h2 lang="en">POD + network: the route of page 8</h2>
+<h2 lang="fr">POD + réseau : la route de la page 8</h2>
+<p lang="en"><code>modes=Phi</code>, \(\phi=D_\theta:\RR^r\to\RR^n\) an MLP, encoder \(E_\theta(\bPhi^{\top}\bX\bu)\). The hyper-reductions are fitted on \(\bB=\bPhi\) as for the quadratic closure, the online programs take the <code>NetworkFeatures</code> (the weights, never \(\bB\)), and <code>decode_at</code> reads the rows of \(\bPhi\) on the closure. With \(\phi=\mathrm{id}\) and no encoder the manifold is <code>LinearManifold</code> and <code>resolve_manifold</code> replaces it by its basis: the models are bitwise the same.</p>
+<p lang="fr"><code>modes=Phi</code>, \(\phi=D_\theta:\RR^r\to\RR^n\) un MLP, encodeur \(E_\theta(\bPhi^{\top}\bX\bu)\). Les hyper-réductions sont ajustées sur \(\bB=\bPhi\) comme pour la fermeture quadratique, les programmes en ligne prennent les <code>NetworkFeatures</code> (les poids, jamais \(\bB\)), et <code>decode_at</code> lit les lignes de \(\bPhi\) sur la fermeture. Avec \(\phi=\mathrm{id}\) et sans encodeur la variété est <code>LinearManifold</code> et <code>resolve_manifold</code> la remplace par sa base : les modèles sont identiques au bit près.</p>
+<h2 lang="en">Full autoencoder: a masked last layer</h2>
+<h2 lang="fr">Auto-encodeur complet : une dernière couche masquée</h2>
+<p lang="en">With \(h(\bz)\) the last hidden state of the MLP, \(\mathbf{W}\in\RR^{N\times h}\) and \(\mathbf{b}\) its last layer, the DOF \(i\) of \(\phi(\bz)\) is</p>
+<p lang="fr">Avec \(h(\bz)\) le dernier état caché du MLP, \(\mathbf{W}\in\RR^{N\times h}\) et \(\mathbf{b}\) sa dernière couche, le DOF \(i\) de \(\phi(\bz)\) vaut</p>
+<div class="math">\[ \phi_i(\bz)=\sigma\big(\mathbf{W}_{i,:}\,h(\bz)+b_i\big),\qquad \text{decode\_at}(\bz,C)=\big(\phi_i(\bz)\big)_{i\in C}, \]</div>
+<p lang="en">\(\sigma\) elementwise (identity by default). Evaluating the closure \(C\) of the sampled entities costs \(O(|C|\,h)\), independent of \(N\): <code>NetworkFeatures.at</code> gathers the rows of \(\mathbf{W}\) and never forms the \(N\) outputs. A decoder it cannot read this way (not an MLP, an adapter on the last layer, a non-elementwise output) falls back to the full decode and a gather; the model report then says <code>O(N)</code>. The mask <code>free</code> (1 on the free DOFs) makes the decoded field zero on the Dirichlet DOFs, as the modes \(\bPhi\) are.</p>
+<p lang="fr">\(\sigma\) agit composante par composante (l'identité par défaut). Évaluer la fermeture \(C\) des entités échantillonnées coûte \(O(|C|\,h)\), indépendamment de \(N\) : <code>NetworkFeatures.at</code> prélève les lignes de \(\mathbf{W}\) sans jamais former les \(N\) sorties. Un décodeur qu'elle ne sait pas lire ainsi (pas un MLP, un adaptateur sur la dernière couche, une sortie non élémentaire) retombe sur le décodage complet suivi d'un prélèvement ; le rapport du modèle dit alors <code>O(N)</code>. Le masque <code>free</code> (1 sur les DOFs libres) annule le champ décodé sur les DOFs de Dirichlet, comme le font les modes \(\bPhi\).</p>
+<h2 lang="en">Hyper-reduction through the closure</h2>
+<h2 lang="fr">Hyper-réduction par la fermeture</h2>
+<p lang="en">With \(\bB=\bI\), \(\bJ^{\top}\bR=\sum_e\bJ^{\top}\bR_e\) and each \(\bR_e\) lives on the closure of its entity \(e\). An empirical quadrature \(\sum_{e\in E}w_e\,\bE_C^{\top}\bR_e\), with \(\bE_C\) the selection of the closure DOFs \(C\) of the sample \(E\) and the decoded closure \(\bE_C^{\top}\bu(\bz)=\) <code>decode_at</code> as the feature vector, is the hyper-reduced \(\bJ^{\top}\bR\). So the whole existing chain applies with \(\bB:=\bE_C\), \(\phi:=\bE_C^{\top}D\), the <code>ClosureDecoder</code>, and the exact Jacobian \(\bT^{\top}\bK\bT+\sum_s\rho_s\,\partial^2\phi_s/\partial\bz^2\) of page 8. The sample \(E\) is not known before the fit, hence two steps (<code>closure_fit</code>):</p>
+<p lang="fr">Avec \(\bB=\bI\), \(\bJ^{\top}\bR=\sum_e\bJ^{\top}\bR_e\) et chaque \(\bR_e\) vit sur la fermeture de son entité \(e\). Une quadrature empirique \(\sum_{e\in E}w_e\,\bE_C^{\top}\bR_e\), avec \(\bE_C\) la sélection des DOFs de fermeture \(C\) de l'échantillon \(E\) et la fermeture décodée \(\bE_C^{\top}\bu(\bz)=\) <code>decode_at</code> comme vecteur de caractéristiques, est le \(\bJ^{\top}\bR\) hyper-réduit. Toute la chaîne existante s'applique donc avec \(\bB:=\bE_C\), \(\phi:=\bE_C^{\top}D\), le <code>ClosureDecoder</code>, et la jacobienne exacte \(\bT^{\top}\bK\bT+\sum_s\rho_s\,\partial^2\phi_s/\partial\bz^2\) de la page 8. L'échantillon \(E\) n'est pas connu avant l'ajustement, d'où deux temps (<code>closure_fit</code>) :</p>
+<div class="algo"><div class="title"><span lang="en">closure_fit</span><span lang="fr">closure_fit</span></div><ol>
+<li><span lang="en">Proxy basis: a POD of the decoded training states \(D(\bz_k)\) and of the tangent columns \(\bJ(\bz_k)\) (the span a Galerkin test function lives in), <code>proxy_rank</code> modes.</span><span lang="fr">Base proxy : une POD des états d'entraînement décodés \(D(\bz_k)\) et des colonnes tangentes \(\bJ(\bz_k)\) (l'espace où vit une fonction test de Galerkin), <code>proxy_rank</code> modes.</span></li>
+<li><span lang="en">The existing fitter (ECSW or residual DEIM) on that basis chooses the entities \(E\) and, for ECSW, the weights.</span><span lang="fr">Le ajusteur existant (ECSW ou DEIM du résidu) sur cette base choisit les entités \(E\) et, pour ECSW, les poids.</span></li>
+<li><span lang="en">The same sample is re-read on \(\bE_C\) (<code>retarget</code>: the entity maps and the sampled rows on the new trial matrix, the weights unchanged).</span><span lang="fr">Le même échantillon est relu sur \(\bE_C\) (<code>retarget</code> : les applications d'entités et les lignes échantillonnées sur la nouvelle matrice d'essai, les poids inchangés).</span></li>
+</ol></div>
+<p lang="en"><code>hyper_reduction="none"</code> (<code>FullDecode</code>) is the reference and never refused: the full decode, the full residual and the exact tangent at every iteration, \(O(N)\) online. Its report says so: <code>online_cost = "O(N): the full decode, residual and tangent"</code>; a sampled model says <code>"independent of N: the sampled entities and their closure only"</code>.</p>
+<p lang="fr"><code>hyper_reduction="none"</code> (<code>FullDecode</code>) est la référence et n'est jamais refusée : le décodage complet, le résidu complet et la tangente exacte à chaque itération, \(O(N)\) en ligne. Son rapport le dit : <code>online_cost = "O(N): the full decode, residual and tangent"</code> ; un modèle échantillonné dit <code>"independent of N: the sampled entities and their closure only"</code>.</p>
+<div class="warn"><span lang="en">The weights are shared once: a model that carries the manifold must not carry the network twice (the partition of the trainable parameters refuses the same array in two places). The <code>ClosureDecoder</code> kept by the model has no network (<code>features=None</code>); the online program completes it with the manifold's own (<code>with_features</code>), and <code>FullDecode</code> reads the manifold from the online model, not from itself.</span><span lang="fr">Les poids sont partagés une seule fois : un modèle qui porte la variété ne doit pas porter deux fois le réseau (la partition des paramètres entraînables refuse le même tableau à deux endroits). Le <code>ClosureDecoder</code> gardé par le modèle n'a pas de réseau (<code>features=None</code>) ; le programme en ligne le complète avec celui de la variété (<code>with_features</code>), et <code>FullDecode</code> lit la variété dans le modèle en ligne, pas en lui-même.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the masked reading</span><span lang="fr">la lecture masquée</span></td><td><code>NetworkFeatures</code></td><td><a href="../manifold/networks.py"><code>rom/manifold/networks.py:48</code></a></td></tr><tr><td><span lang="en">the decoded closure</span><span lang="fr">la fermeture décodée</span></td><td><code>ClosureDecoder</code></td><td><a href="../manifold/networks.py"><code>rom/manifold/networks.py:96</code></a></td></tr><tr><td><span lang="en">fit on the closure</span><span lang="fr">ajustement sur la fermeture</span></td><td><code>closure_fit</code></td><td><a href="../manifold/elliptic.py"><code>rom/manifold/elliptic.py:363</code></a></td></tr><tr><td><span lang="en">no hyper-reduction</span><span lang="fr">sans hyper-réduction</span></td><td><code>FullDecode</code></td><td><a href="../manifold/elliptic.py"><code>rom/manifold/elliptic.py:231</code></a></td></tr><tr><td><span lang="en">re-read a sample</span><span lang="fr">relire un échantillon</span></td><td><code>EmpiricalQuadrature.retarget</code></td><td><a href="../hyperreduction/quadrature.py"><code>rom/hyperreduction/quadrature.py:684</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="acceptance">
+<div class="path">tests/test_jax/rom/test_feature_manifold.py, test_feature_manifold_physic_no.py</div>
+<h1 lang="en">4. Acceptance and measured numbers</h1>
+<h1 lang="fr">4. Acceptation et chiffres mesurés</h1>
+<p lang="en">Moving pulse of page 8 (P1, 200 cells, 40 training parameters, \(r=4\)). The networks are untrained: the tests check the machinery, and where an accuracy is needed the weights are set to a known map (\(\bPhi\,\tanh(w\bz)/w\) as decoder, an identity-activation MLP computing \(\bPhi^{\top}\bX\bu\) as encoder). The accuracy figures therefore equal the linear POD ROM's (2.470e-1 at \(r=4\)) by construction: they show that the hyper-reduced network model reproduces the unreduced one, not that a network is better.</p>
+<p lang="fr">Impulsion mobile de la page 8 (P1, 200 mailles, 40 paramètres d'entraînement, \(r=4\)). Les réseaux ne sont pas entraînés : les tests vérifient la mécanique et, quand une précision est nécessaire, les poids sont fixés à une application connue (\(\bPhi\,\tanh(w\bz)/w\) en décodeur, un MLP à activation identité calculant \(\bPhi^{\top}\bX\bu\) en encodeur). Les précisions égalent donc celle du ROM POD linéaire (2.470e-1 à \(r=4\)) par construction : elles montrent que le modèle réseau hyper-réduit reproduit le non réduit, pas qu'un réseau est meilleur.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Criterion</span><span lang="fr">Critère</span></th><th><span lang="en">Measured</span><span lang="fr">Mesuré</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">identity \(\phi\), <code>modes=Phi</code> vs LinearManifold</span><span lang="fr">\(\phi\) identité, <code>modes=Phi</code> contre LinearManifold</span></td><td><span lang="en">bitwise (decode, encode, tangent, solve)</span><span lang="fr">au bit près (decode, encode, tangent, solve)</span></td></tr>
+<tr><td><span lang="en">POD + MLP: ECSW(all entities), F and J vs unreduced \(\bJ^{\top}\bR\)</span><span lang="fr">POD + MLP : ECSW(toutes les entités), F et J contre \(\bJ^{\top}\bR\) non réduit</span></td><td>5.0e-16</td></tr>
+<tr><td><span lang="en">full MLP: <code>decode_at</code> vs full decode on the closure</span><span lang="fr">MLP complet : <code>decode_at</code> contre décodage complet sur la fermeture</span></td><td>0 (masked and unmasked fallback)</td></tr>
+<tr><td><span lang="en">full MLP: tangent vs central differences</span><span lang="fr">MLP complet : tangente contre différences centrées</span></td><td>2.2e-10</td></tr>
+<tr><td><span lang="en">full MLP: ECSW(all entities) on the closure, F and J vs unreduced</span><span lang="fr">MLP complet : ECSW(toutes les entités) sur la fermeture, F et J contre non réduit</span></td><td>3.3e-16</td></tr>
+<tr><td><span lang="en">sampled solve vs full decode (relative gap in \(\bz\))</span><span lang="fr">résolution échantillonnée contre décodage complet (écart relatif en \(\bz\))</span></td><td><span lang="en">ECSW Galerkin 4.4e-10 (60 cells); residual DEIM LSPG 3.6e-6 (72 cells)</span><span lang="fr">ECSW Galerkin 4.4e-10 (60 mailles) ; DEIM du résidu LSPG 3.6e-6 (72 mailles)</span></td></tr>
+<tr><td><span lang="en">vmap vs loop over mu</span><span lang="fr">vmap contre boucle sur mu</span></td><td>1.6e-16 (ECSW), 2.4e-15 (DEIM), 4.2e-17 (POD + MLP)</td></tr>
+<tr><td><span lang="en">compilations (new mu, new network weights, new ECSW weights)</span><span lang="fr">compilations (nouveaux mu, nouveaux poids du réseau, nouveaux poids ECSW)</span></td><td>0</td></tr>
+<tr><td><span lang="en">gradient in mu vs finite differences (closure route)</span><span lang="fr">gradient en mu contre différences finies (route fermeture)</span></td><td>4.8e-11</td></tr>
+<tr><td><span lang="en">online cost, 16 mu, N=201 / N=801, <code>decode_at</code></span><span lang="fr">coût en ligne, 16 mu, N=201 / N=801, <code>decode_at</code></span></td><td><span lang="en">5.0 / 6.2 ms, 60 entities, largest intermediate dimension 120 / 120</span><span lang="fr">5.0 / 6.2 ms, 60 entités, plus grande dimension intermédiaire 120 / 120</span></td></tr>
+<tr><td><span lang="en">same, <code>hyper_reduction="none"</code></span><span lang="fr">idem, <code>hyper_reduction="none"</code></span></td><td><span lang="en">4.5 / 11.0 ms, largest intermediate dimension 400 / 1600 (grows like \(N\)); report: O(N)</span><span lang="fr">4.5 / 11.0 ms, plus grande dimension intermédiaire 400 / 1600 (croît comme \(N\)) ; rapport : O(N)</span></td></tr>
+<tr><td><span lang="en">NO wrapping (<code>ReducedSolvePhysicNO</code>, 2 problems, 4 configurations)</span><span lang="fr">enveloppe NO (<code>ReducedSolvePhysicNO</code>, 2 problèmes, 4 configurations)</span></td><td><span lang="en">outside = inside to 1e-12, wrapped = the model's own solve, no <code>while</code> with <code>use_propagator=False</code></span><span lang="fr">outside = inside à 1e-12, enveloppe = la résolution propre du modèle, aucun <code>while</code> avec <code>use_propagator=False</code></span></td></tr>
+</tbody></table></div>
+<div class="warn"><span lang="en">Limits. At \(N=201\) the full decode is as fast as the sampled one (4.5 against 5.0 ms): the gain of <code>decode_at</code> appears with \(N\). The proxy basis chooses the sample from the training states and tangents: for a decoder whose tangent at a new \(\bz\) leaves that span the quadrature is not validated here (the test set the tangent inside it). The closure route builds \(\bE_C\) as a dense \(N\times|C|\) array offline.</span><span lang="fr">Limites. À \(N=201\) le décodage complet est aussi rapide que l'échantillonné (4.5 contre 5.0 ms) : le gain de <code>decode_at</code> apparaît avec \(N\). La base proxy choisit l'échantillon à partir des états et des tangentes d'entraînement : pour un décodeur dont la tangente en un nouveau \(\bz\) sort de cet espace, la quadrature n'est pas validée ici (le test place la tangente dedans). La route fermeture construit \(\bE_C\) comme un tableau dense \(N\times|C|\) hors ligne.</span></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-11-21; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code>).<br>Sources: <a href="../manifold/base.py">manifold/base.py</a>, <a href="../manifold/networks.py">manifold/networks.py</a>, <a href="../manifold/elliptic.py">manifold/elliptic.py</a>, <a href="../nonlinear.py">nonlinear.py</a>, <a href="../hyperreduction/quadrature.py">hyperreduction/quadrature.py</a>; design: <code>notes/rom_time_and_manifold_plan.md</code> (M2).</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-11-21 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>).<br>Sources : <a href="../manifold/base.py">manifold/base.py</a>, <a href="../manifold/networks.py">manifold/networks.py</a>, <a href="../manifold/elliptic.py">manifold/elliptic.py</a>, <a href="../nonlinear.py">nonlinear.py</a>, <a href="../hyperreduction/quadrature.py">hyperreduction/quadrature.py</a> ; conception : <code>notes/rom_time_and_manifold_plan.md</code> (M2).</span>
+</footer>
+</div>
+</html>

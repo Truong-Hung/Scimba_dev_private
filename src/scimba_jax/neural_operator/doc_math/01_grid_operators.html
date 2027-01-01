@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Opérateurs discrets sur grilles">
+<title>Grid operators</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · neural operators · mathematical documentation</span><span lang="fr">scimba · jax · opérateurs neuronaux · documentation mathématique</span></div>
+<h1 lang="en" class="site">Discrete neural operators on cartesian grids</h1>
+<h1 lang="fr" class="site">Opérateurs neuronaux discrets sur grilles cartésiennes</h1>
+<p lang="en">The contract of a discrete neural operator, the spectral transforms and their truncation, the spectral convolution and the FNO block, the FNO and its modulated version, padding, the U-Net, phi-FEM-FNO and the discrete reading of a Geo-FNO. Each section names the file and the function that implement it.</p>
+<p lang="fr">Le contrat d'un opérateur neuronal discret, les transformées spectrales et leur troncature, la convolution spectrale et le bloc FNO, le FNO et sa version modulée, le padding, le U-Net, le phi-FEM-FNO et la lecture discrète d'un Geo-FNO. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab on" href="01_grid_operators.html" aria-current="page"><span lang="en">1 · Discrete operators on grids</span><span lang="fr">1 · Opérateurs discrets sur grilles</span></a>
+<a class="tab" href="02_kernels_attention_graphs.html"><span lang="en">2 · Kernel integrals, attention, graphs</span><span lang="fr">2 · Intégrales à noyau, attention, graphes</span></a>
+<a class="tab" href="03_physics_informed.html"><span lang="en">3 · Physics-informed and solver-based</span><span lang="fr">3 · Informés par la physique et fondés sur un solveur</span></a>
+</nav>
+
+<section id="contract">
+<div class="path">neural_operator/discrete_no</div>
+<h1 lang="en">1. Two families, one contract each</h1>
+<h1 lang="fr">1. Deux familles, un contrat chacune</h1>
+<p lang="en">The module holds two families of operators, which draw on the same layers and differ by their output stage:</p>
+<p lang="fr">Le module contient deux familles d'opérateurs, qui s'appuient sur les mêmes couches et diffèrent par leur étage de sortie :</p>
+<ul>
+<li lang="en"><strong>Discrete operators</strong> (<code>discrete_no</code>, pages 1 and 2): the values of \(p\) functions on a support in, the values of \(q\) functions on a support out, for one sample \((u,\mu)\). Nothing is evaluated off the support, which is what allows an FFT or an input-dependent query. The batch axis is added by <code>vmap</code> (<code>DiscreteBatchedProjector</code>), one \(\mu\) per sample. Coordinates, when needed, are input channels.</li>
+<li lang="fr"><strong>Opérateurs discrets</strong> (<code>discrete_no</code>, pages 1 et 2) : en entrée les valeurs de \(p\) fonctions sur un support, en sortie les valeurs de \(q\) fonctions sur un support, pour un échantillon \((u,\mu)\). Rien n'est évalué hors du support, ce qui permet une FFT ou une requête dépendant de l'entrée. L'axe de lot est ajouté par <code>vmap</code> (<code>DiscreteBatchedProjector</code>), un \(\mu\) par échantillon. Les coordonnées, si nécessaire, sont des canaux d'entrée.</li>
+<li lang="en"><strong>Physics-informed operators</strong> (<code>physic_no</code>, page 3): an encoder reads a physical model, a propagator maps its coefficients, and the decoder is a function of \((\beta,x)\), so the output can be differentiated in \(x\) and carry a PDE residual.</li>
+<li lang="fr"><strong>Opérateurs informés par la physique</strong> (<code>physic_no</code>, page 3) : un encodeur lit un modèle physique, un propagateur transforme ses coefficients, et le décodeur est une fonction de \((\beta,x)\), de sorte que la sortie peut être dérivée en \(x\) et porter un résidu d'EDP.</li>
+</ul>
+<p lang="en">Layers act on one sample, channels last, \((n_1,\dots,n_d,c)\) on a grid. <code>ndof</code> counts the parameters through <code>auto_partition</code>, the way the optimiser does, so a frozen block is excluded. The smallest operators are pointwise, \(v(x_i)=W^Tu(x_i)+b\) or an MLP applied at every point: they carry no information between points and serve to validate the API.</p>
+<p lang="fr">Les couches agissent sur un échantillon, canaux en dernier, \((n_1,\dots,n_d,c)\) sur une grille. <code>ndof</code> compte les paramètres via <code>auto_partition</code>, comme le fait l'optimiseur, de sorte qu'un bloc gelé est exclu. Les opérateurs les plus simples sont ponctuels, \(v(x_i)=W^Tu(x_i)+b\) ou un MLP appliqué en chaque point : ils ne transportent aucune information entre les points et servent à valider l'API.</p>
+<p lang="en"><strong>Modulation by a parameter.</strong> A layer whose matrix depends on the PDE parameter \(\mu\in\RR^p\) is written</p>
+<p lang="fr"><strong>Modulation par un paramètre.</strong> Une couche dont la matrice dépend du paramètre d'EDP \(\mu\in\RR^p\) s'écrit</p>
+<div class="math" lang="en">\[ M(\mu) = \sum_{r=1}^{q} W_{\cdot\cdot r}\,\phi_r(\mu),\qquad \phi:\RR^p\to\RR^q \text{ a small MLP}, \]</div>
+<div class="math" lang="fr">\[ M(\mu) = \sum_{r=1}^{q} W_{\cdot\cdot r}\,\phi_r(\mu),\qquad \phi:\RR^p\to\RR^q \text{ un petit MLP}, \]</div>
+<p lang="en">a combination of \(q\) base matrices with coefficients \(\phi(\mu)\). Since the effective matrix is a sum of \(q\) terms, the initial standard deviation is \(1/\sqrt{c_{\text{in}}\,q}\) (and \(1/\sqrt{\text{fan\_in}\,q}\) for a kernel). The same pattern is used for the channel MLP, the convolution and the spectral weights.</p>
+<p lang="fr">combinaison de \(q\) matrices de base de coefficients \(\phi(\mu)\). Comme la matrice effective est une somme de \(q\) termes, l'écart-type initial est \(1/\sqrt{c_{\text{in}}\,q}\) (et \(1/\sqrt{\text{fan\_in}\,q}\) pour un noyau). Le même schéma sert pour le MLP de canaux, la convolution et les poids spectraux.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the contract, <code>ndof</code> by <code>auto_partition</code></span><span lang="fr">le contrat, <code>ndof</code> par <code>auto_partition</code></span></td><td><code>AbstractNeuralOperator / AbstractNeuralOperator.ndof</code></td><td><a href="../discrete_no/abstract_neural_operator.py"><code>neural_operator/discrete_no/abstract_neural_operator.py:18, 29</code></a></td></tr><tr><td><span lang="en">\(W^Tu+b\) at every point; an MLP at every point</span><span lang="fr">\(W^Tu+b\) en chaque point ; un MLP en chaque point</span></td><td><code>PointwiseLinearOperator / PointwiseMLPOperator</code></td><td><a href="../discrete_no/pointwise_operators.py"><code>neural_operator/discrete_no/pointwise_operators.py:15, 57</code></a></td></tr><tr><td>\(M(\mu)=W\cdot\phi(\mu)\)</td><td><code>ModulatedLinear.matrix</code></td><td><a href="../layers/modulated_linear.py"><code>neural_operator/layers/modulated_linear.py:66</code></a></td></tr><tr><td><span lang="en">MLP on the channel axis, plain and modulated</span><span lang="fr">MLP sur l'axe des canaux, simple et modulé</span></td><td><code>ChannelMLP / ModulatedChannelMLP</code></td><td><a href="../layers/channel_mlp.py"><code>neural_operator/layers/channel_mlp.py:17, 68</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="transforms">
+<div class="path">neural_operator/layers/grid_based/spectral_transforms.py</div>
+<h1 lang="en">2. Spectral transforms and truncation</h1>
+<h1 lang="fr">2. Transformées spectrales et troncature</h1>
+<p lang="en">Three changes of basis, none with a learned parameter, each diagonalising the Laplacian for one boundary condition through the extension it implies outside the domain:</p>
+<p lang="fr">Trois changements de base, sans paramètre appris, chacun diagonalisant le laplacien pour une condition aux limites donnée, via le prolongement qu'elle implique hors du domaine :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Basis</span><span lang="fr">Base</span></th><th><span lang="en">Transform</span><span lang="fr">Transformée</span></th><th><span lang="en">Implied extension</span><span lang="fr">Prolongement implicite</span></th><th><span lang="en">Boundary behaviour</span><span lang="fr">Comportement au bord</span></th></tr></thead>
+<tbody>
+<tr><td><code>"fourier"</code></td><td><span lang="en">real FFT (<code>rfftn</code>)</span><span lang="fr">FFT réelle (<code>rfftn</code>)</span></td><td><span lang="en">periodic</span><span lang="fr">périodique</span></td><td><span lang="en">periodic</span><span lang="fr">périodique</span></td></tr>
+<tr><td><code>"cosine"</code></td><td><span lang="en">orthonormal DCT-II</span><span lang="fr">DCT-II orthonormée</span></td><td><span lang="en">even</span><span lang="fr">paire</span></td><td><span lang="en">zero normal derivative</span><span lang="fr">dérivée normale nulle</span></td></tr>
+<tr><td><code>"sine"</code></td><td><span lang="en">orthonormal DST-I</span><span lang="fr">DST-I orthonormée</span></td><td><span lang="en">odd</span><span lang="fr">impaire</span></td><td><span lang="en">zero value</span><span lang="fr">valeur nulle</span></td></tr>
+</tbody></table></div>
+<p lang="en">The DST-I is not provided by JAX; it is computed from the FFT of the odd extension of length \(2n+2\):</p>
+<p lang="fr">La DST-I n'est pas fournie par JAX ; elle est calculée à partir de la FFT du prolongement impair de longueur \(2n+2\) :</p>
+<div class="math">\[ X_k=\sqrt{\tfrac{2}{n+1}}\sum_{j=1}^{n}x_j\sin\Big(\frac{\pi jk}{n+1}\Big),\qquad [0,x_1,\dots,x_n,0,-x_n,\dots,-x_1]\xrightarrow{\ \text{FFT}\ } -\tfrac12\,\mathrm{Im}(\cdot)_{1..n}, \]</div>
+<p lang="en">orthonormal and symmetric, hence its own inverse.</p>
+<p lang="fr">orthonormée et symétrique, donc sa propre inverse.</p>
+<p lang="en"><strong>Truncation</strong> to the lowest \(k\) modes per axis lives in the transform. On a full FFT axis it is symmetric, frequencies \(0,\dots,k-1\) and \(-(k-1),\dots,-1\), so \(2k-1\) entries; keeping \(k\) on each side would keep \(-k\) and drop \(+k\), breaking the Hermitian symmetry \(X_{-k}=\overline{X_k}\) of a real field. The last axis of a real FFT is a half spectrum and keeps \(k\) entries; a DCT or DST keeps \(k\) per axis. The inverse zero-fills: in the middle of a full FFT axis, the cut falling at \((2k-1+1)/2=k\), at the end otherwise. The truncated shapes, and the Nyquist check \(k\le n/2\), are in <code>truncated_mode_shape</code>.</p>
+<p lang="fr">La <strong>troncature</strong> aux \(k\) modes les plus bas par axe se fait dans la transformée. Sur un axe de FFT complète elle est symétrique, fréquences \(0,\dots,k-1\) et \(-(k-1),\dots,-1\), soit \(2k-1\) entrées ; garder \(k\) de chaque côté conserverait \(-k\) et éliminerait \(+k\), ce qui briserait la symétrie hermitienne \(X_{-k}=\overline{X_k}\) d'un champ réel. Le dernier axe d'une FFT réelle est un demi-spectre et garde \(k\) entrées ; une DCT ou une DST garde \(k\) par axe. L'inverse complète par des zéros : au milieu d'un axe de FFT complète, la coupure tombant en \((2k-1+1)/2=k\), à la fin sinon. Les formes tronquées, et la vérification de Nyquist \(k\le n/2\), sont dans <code>truncated_mode_shape</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">truncate, symmetric and one-sided</span><span lang="fr">troncature, symétrique et unilatérale</span></td><td><code>_keep_lowest_signed / _keep_lowest</code></td><td><a href="../layers/grid_based/spectral_transforms.py"><code>neural_operator/layers/grid_based/spectral_transforms.py:43, 38</code></a></td></tr><tr><td><span lang="en">zero-fill, the inverse of the truncation</span><span lang="fr">complétion par des zéros, inverse de la troncature</span></td><td><code>_pad_zeros_signed / _pad_zeros</code></td><td><a href="../layers/grid_based/spectral_transforms.py"><code>neural_operator/layers/grid_based/spectral_transforms.py:61, 52</code></a></td></tr><tr><td><span lang="en">DST-I from the FFT of the odd extension</span><span lang="fr">DST-I à partir de la FFT du prolongement impair</span></td><td><code>discrete_sine_transform</code></td><td><a href="../layers/grid_based/spectral_transforms.py"><code>neural_operator/layers/grid_based/spectral_transforms.py:73</code></a></td></tr><tr><td><span lang="en">forward transforms</span><span lang="fr">transformées directes</span></td><td><code>FourierTransform / CosineTransform / SineTransform</code></td><td><a href="../layers/grid_based/spectral_transforms.py"><code>neural_operator/layers/grid_based/spectral_transforms.py:119, 177, 224</code></a></td></tr><tr><td><span lang="en">inverse transforms</span><span lang="fr">transformées inverses</span></td><td><code>InverseFourierTransform / InverseCosineTransform / InverseSineTransform</code></td><td><a href="../layers/grid_based/spectral_transforms.py"><code>neural_operator/layers/grid_based/spectral_transforms.py:144, 196, 245</code></a></td></tr><tr><td><span lang="en">truncated shapes, Nyquist check</span><span lang="fr">formes tronquées, vérification de Nyquist</span></td><td><code>truncated_mode_shape</code></td><td><a href="../layers/grid_based/fno_block.py"><code>neural_operator/layers/grid_based/fno_block.py:38</code></a></td></tr><tr><td><span lang="en">basis name to transforms</span><span lang="fr">nom de base vers transformées</span></td><td><code>SPECTRAL_BASES</code></td><td><a href="../layers/grid_based/fno_block.py"><code>neural_operator/layers/grid_based/fno_block.py:75</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="spectral">
+<div class="path">neural_operator/layers/grid_based/spectral_linear.py · fno_block.py</div>
+<h1 lang="en">3. Spectral convolution and the FNO block</h1>
+<h1 lang="fr">3. Convolution spectrale et bloc FNO</h1>
+<p lang="en">The only learned part of the spectral branch is a dense channel matrix per retained mode \(\mathbf k\), mixing channels mode by mode and never modes together:</p>
+<p lang="fr">La seule partie apprise de la branche spectrale est une matrice dense de canaux par mode conservé \(\mathbf k\), qui mélange les canaux mode par mode et jamais les modes entre eux :</p>
+<div class="math">\[ \hat v_{\mathbf k,c} = \sum_{c'} R_{\mathbf k,c,c'}\,\hat u_{\mathbf k,c'},\qquad R_{\mathbf k}\in\mathbb C^{c_{\text{in}}\times c_{\text{out}}}\ \text{(Fourier)},\quad \RR^{c_{\text{in}}\times c_{\text{out}}}\ \text{(DCT, DST)} . \]</div>
+<p lang="en">An operator diagonal in Fourier space is a convolution, and its cost is \(\prod_a k_a\,c_{\text{in}}c_{\text{out}}\). The real and imaginary parts are two real arrays recombined at the call, so the optimisers never see a complex parameter; a real spectrum has no imaginary part. <code>separable=True</code> keeps one complex weight per channel and frequency (no channel mixing). The spectral convolution is</p>
+<p lang="fr">Un opérateur diagonal dans l'espace de Fourier est une convolution, et son coût est \(\prod_a k_a\,c_{\text{in}}c_{\text{out}}\). Les parties réelle et imaginaire sont deux tableaux réels recombinés à l'appel, de sorte que les optimiseurs ne voient jamais de paramètre complexe ; un spectre réel n'a pas de partie imaginaire. <code>separable=True</code> garde un poids complexe par canal et par fréquence (sans mélange de canaux). La convolution spectrale est</p>
+<div class="math">\[ \mathcal F(u) = \mathcal T^{-1}_{n}\big(R\cdot \mathcal T_k(u)\big), \]</div>
+<p lang="en">with \(\mathcal T_k\) the truncated transform and \(\mathcal T^{-1}_n\) the zero-filled inverse built at the resolution \(n\) of the input. The weights are indexed by mode, so the same layer acts at any resolution that respects Nyquist: an FNO trained on one grid is evaluated on another.</p>
+<p lang="fr">avec \(\mathcal T_k\) la transformée tronquée et \(\mathcal T^{-1}_n\) l'inverse complété par des zéros, construit à la résolution \(n\) de l'entrée. Les poids sont indexés par mode, donc la même couche agit à toute résolution respectant Nyquist : un FNO entraîné sur une grille est évalué sur une autre.</p>
+<h2 lang="en">3.1 The block</h2>
+<h2 lang="fr">3.1 Le bloc</h2>
+<p lang="en">After arXiv 2512.01421, sections 3.4.3 to 3.4.5, as cited in the code, a block with input \(x_k\) computes</p>
+<p lang="fr">D'après arXiv 2512.01421, sections 3.4.3 à 3.4.5, comme cité dans le code, un bloc d'entrée \(x_k\) calcule</p>
+<div class="math">\[ x_{k+1/2} = \sigma\Big(N\big[\mathcal F(x_k)\big] + S^{\text{FNO}}(x_k)\Big),\qquad x_{k+1} = \sigma\Big(N\big[W(x_{k+1/2}) + S^{\text{MLP}}(x_k)\big]\Big), \]</div>
+<p lang="en">with \(W\) a <code>ChannelMLP</code> (an MLP at every point, hidden width \(0.5\,c\) by default), \(N\) an optional normalisation and the skip paths \(S\) both read on the block input \(x_k\). The code makes a choice here: the second normalisation comes after adding the MLP skip, following the paper's pseudocode, while the paper's equation (42) puts it before (the module docstring wrote it before too until 2026-10-31; it now writes what the code does). The skips are <code>"identity"</code> (\(S(x)=x\)), <code>"linear"</code> (\(S(x)=Wx\), default for the spectral branch) or <code>"soft-gating"</code> (\(S(x)=w\odot x+b\) per channel, initialised to the identity, default for the MLP branch). The <code>basis</code> applies to every block, so a sine latent field vanishes on the boundary through the whole propagator. In the modulated block the spectral weights and the channel MLP are modulated, the skips are not.</p>
+<p lang="fr">avec \(W\) un <code>ChannelMLP</code> (un MLP en chaque point, largeur cachée \(0.5\,c\) par défaut), \(N\) une normalisation optionnelle et les chemins de saut \(S\) lus tous deux sur l'entrée \(x_k\) du bloc. Le code fait ici un choix : la seconde normalisation vient après l'ajout du saut du MLP, suivant le pseudo-code de l'article, alors que l'équation (42) de l'article la place avant (la docstring du module l'écrivait aussi avant jusqu'au 2026-10-31 ; elle écrit maintenant ce que fait le code). Les sauts sont <code>"identity"</code> (\(S(x)=x\)), <code>"linear"</code> (\(S(x)=Wx\), défaut pour la branche spectrale) ou <code>"soft-gating"</code> (\(S(x)=w\odot x+b\) par canal, initialisé à l'identité, défaut pour la branche MLP). La <code>basis</code> s'applique à tous les blocs, de sorte qu'un champ latent en sinus s'annule au bord dans tout le propagateur. Dans le bloc modulé, les poids spectraux et le MLP de canaux sont modulés, pas les sauts.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(R_{\mathbf k}\) mode by mode</span><span lang="fr">\(R_{\mathbf k}\) mode par mode</span></td><td><code>SpectralLinear.__call__</code></td><td><a href="../layers/grid_based/spectral_linear.py"><code>neural_operator/layers/grid_based/spectral_linear.py:88</code></a></td></tr><tr><td>\(R(\mu)=W\cdot\phi(\mu)\)</td><td><code>ModulatedSpectralLinear.matrix</code></td><td><a href="../layers/grid_based/spectral_linear.py"><code>neural_operator/layers/grid_based/spectral_linear.py:154</code></a></td></tr><tr><td><span lang="en">transform, weight, inverse at the input's resolution</span><span lang="fr">transformée, poids, inverse à la résolution de l'entrée</span></td><td><code>SpectralConvolution.__call__</code></td><td><a href="../layers/grid_based/fno_block.py"><code>neural_operator/layers/grid_based/fno_block.py:134</code></a></td></tr><tr><td><span lang="en">the block body</span><span lang="fr">le corps du bloc</span></td><td><code>_AbstractFNOBlock._forward</code></td><td><a href="../layers/grid_based/fno_block.py"><code>neural_operator/layers/grid_based/fno_block.py:313</code></a></td></tr><tr><td><span lang="en">plain and modulated blocks</span><span lang="fr">blocs simples et modulés</span></td><td><code>FNOBlock / ModulatedFNOBlock</code></td><td><a href="../layers/grid_based/fno_block.py"><code>neural_operator/layers/grid_based/fno_block.py:334, 395</code></a></td></tr><tr><td><span lang="en">the three skips</span><span lang="fr">les trois sauts</span></td><td><code>SkipConnection.__call__</code></td><td><a href="../layers/skip_connections.py"><code>neural_operator/layers/skip_connections.py:68</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="fno">
+<div class="path">neural_operator/discrete_no/grid_based/fno.py</div>
+<h1 lang="en">4. The FNO</h1>
+<h1 lang="fr">4. Le FNO</h1>
+<div class="math">\[ \mathcal G = Q\circ B_L\circ\cdots\circ B_1\circ P , \]</div>
+<p lang="en">with the lifting \(P\) and the projection \(Q\) local channel MLPs (one hidden layer each), from \(c_{\text{in}}\) (plus \(d\) coordinates with <code>use_coordinates=True</code>) to the hidden width, and back to \(c_{\text{out}}\). The coordinates are evaluated on the incoming grid from the domain bounds, so a finer input gives finer coordinates. <code>FNOModulated</code> has every weight in the form \(W\cdot\phi(\mu)\) (lifting, spectral weights, channel mixing, projection), so the whole network follows the PDE parameter; <code>param_size</code> is mandatory.</p>
+<p lang="fr">avec le relèvement \(P\) et la projection \(Q\) des MLP de canaux locaux (une couche cachée chacun), de \(c_{\text{in}}\) (plus \(d\) coordonnées avec <code>use_coordinates=True</code>) à la largeur cachée, puis retour à \(c_{\text{out}}\). Les coordonnées sont évaluées sur la grille entrante à partir des bornes du domaine, donc une entrée plus fine donne des coordonnées plus fines. <code>FNOModulated</code> met chaque poids sous la forme \(W\cdot\phi(\mu)\) (relèvement, poids spectraux, mélange de canaux, projection), de sorte que tout le réseau suit le paramètre d'EDP ; <code>param_size</code> est obligatoire.</p>
+<p lang="en"><code>GridData</code> holds the coordinates and spacings of a tensor grid; its domain is in the <code>aux_data</code>, compared by type and bounds, so two grids built alike share one treedef. The FNO reads the bounds at trace time (for the coordinates), so two domains with different bounds give two programs.</p>
+<p lang="fr"><code>GridData</code> contient les coordonnées et les pas d'une grille tensorielle ; son domaine est dans les <code>aux_data</code>, comparé par type et par bornes, donc deux grilles construites de la même façon partagent un même treedef. Le FNO lit les bornes au moment du tracé (pour les coordonnées), donc deux domaines de bornes différentes donnent deux programmes.</p>
+<div lang="en" class="warn">Fixed (2026-10-31, NOTES). The NOTES of <code>discrete_no</code> (section FNO) said the bounds "stay dynamic leaves, as in <code>GridData</code>: two domains of the same shapes with different bounds share an executable", while the NOTES of <code>data_for_no</code> (2026-10-04) and the code (<code>_BoundsKeyed</code> in the aux data, <code>_coordinates</code> reading <code>domain.bounds</code>) say the opposite. The <code>discrete_no</code> NOTES now follow the code: the bounds are compile-time constants.</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, NOTES). Les NOTES de <code>discrete_no</code> (section FNO) disaient que les bornes « restent des feuilles dynamiques, comme dans <code>GridData</code> : deux domaines de mêmes formes et de bornes différentes partagent un exécutable », alors que les NOTES de <code>data_for_no</code> (2026-10-04) et le code (<code>_BoundsKeyed</code> dans les données auxiliaires, <code>_coordinates</code> lisant <code>domain.bounds</code>) disent le contraire. Les NOTES de <code>discrete_no</code> suivent maintenant le code : les bornes sont des constantes de compilation.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">lifting, blocks, projection, coordinates</span><span lang="fr">relèvement, blocs, projection, coordonnées</span></td><td><code>_AbstractFNO.__call__</code></td><td><a href="../discrete_no/grid_based/fno.py"><code>neural_operator/discrete_no/grid_based/fno.py:160</code></a></td></tr><tr><td><span lang="en">coordinates on the input grid</span><span lang="fr">coordonnées sur la grille d'entrée</span></td><td><code>_AbstractFNO._coordinates</code></td><td><a href="../discrete_no/grid_based/fno.py"><code>neural_operator/discrete_no/grid_based/fno.py:120</code></a></td></tr><tr><td><span lang="en">fixed and modulated weights</span><span lang="fr">poids fixes et modulés</span></td><td><code>FNO / FNOModulated</code></td><td><a href="../discrete_no/grid_based/fno.py"><code>neural_operator/discrete_no/grid_based/fno.py:178, 226</code></a></td></tr><tr><td><span lang="en">the grid, its domain keyed by type and bounds</span><span lang="fr">la grille, son domaine indexé par type et bornes</span></td><td><code>GridData / _BoundsKeyed</code></td><td><a href="../data_for_no/grid_data.py"><code>neural_operator/data_for_no/grid_data.py:37, 12</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="padding">
+<div class="path">neural_operator/layers/grid_based/padding.py</div>
+<h1 lang="en">5. Padding: choosing the extension</h1>
+<h1 lang="fr">5. Padding : choisir le prolongement</h1>
+<p lang="en">A spectral transform sees the implicit extension of the field outside the domain; a discontinuous extension costs high modes (Gibbs) that the truncation then misrepresents. <code>Padding</code> chooses the extension before the transform and <code>Cropping</code> removes it after the inverse: <code>zeros</code> (the FNO usage on a non-periodic domain, for the FFT), <code>even</code> (\(2\,1\,|\,1\,2\,3\), DCT-II), <code>mirror</code> (\(3\,2\,|\,1\,2\,3\), DCT-I), <code>odd</code> (antisymmetric about the edge, DST), <code>periodic</code>, <code>edge</code>.</p>
+<p lang="fr">Une transformée spectrale voit le prolongement implicite du champ hors du domaine ; un prolongement discontinu coûte des modes élevés (Gibbs) que la troncature représente mal ensuite. <code>Padding</code> choisit le prolongement avant la transformée et <code>Cropping</code> le retire après l'inverse : <code>zeros</code> (l'usage FNO sur un domaine non périodique, pour la FFT), <code>even</code> (\(2\,1\,|\,1\,2\,3\), DCT-II), <code>mirror</code> (\(3\,2\,|\,1\,2\,3\), DCT-I), <code>odd</code> (antisymétrique par rapport au bord, DST), <code>periodic</code>, <code>edge</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">extension names</span><span lang="fr">noms des prolongements</span></td><td><code>PADDING_MODES</code></td><td><a href="../layers/grid_based/padding.py"><code>neural_operator/layers/grid_based/padding.py:14</code></a></td></tr><tr><td><span lang="en">pad, crop</span><span lang="fr">pad, crop</span></td><td><code>Padding.__call__ / Cropping.__call__</code></td><td><a href="../layers/grid_based/padding.py"><code>neural_operator/layers/grid_based/padding.py:69, 92</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="unet">
+<div class="path">neural_operator/discrete_no/grid_based/unet.py · layers/grid_based/convolution.py</div>
+<h1 lang="en">6. The U-Net</h1>
+<h1 lang="fr">6. Le U-Net</h1>
+<p lang="en">Each level applies two convolutions (\(3^d\) kernels by default, <code>"SAME"</code> padding, activation after each), keeps the result as a skip, and pools by 2 (max or mean); the bottleneck applies two more; going up, each level upsamples by nearest neighbour (parameter free), concatenates the skip and applies two convolutions; a \(1\times1\) convolution projects. The widths double per level from <code>base_channels</code>. The grid must be divisible by \(2^{\text{levels}}\) in every direction (checked). The mean pooling divides each window sum by the number of points the window actually covers. Unlike the FNO, a \(3\times3\) kernel is three cells, so the U-Net is tied to its grid (the input shape is checked against <code>GridData</code>). <code>UNetModulated</code> makes every convolution a <code>ModulatedConvolution</code>, \(K(\mu)=W\cdot\phi(\mu)\).</p>
+<p lang="fr">Chaque niveau applique deux convolutions (noyaux \(3^d\) par défaut, padding <code>"SAME"</code>, activation après chacune), garde le résultat comme saut, et fait un pooling d'un facteur 2 (max ou moyenne) ; le goulot en applique deux de plus ; en remontant, chaque niveau suréchantillonne par plus proche voisin (sans paramètre), concatène le saut et applique deux convolutions ; une convolution \(1\times1\) projette. Les largeurs doublent à chaque niveau à partir de <code>base_channels</code>. La grille doit être divisible par \(2^{\text{levels}}\) dans chaque direction (vérifié). Le pooling en moyenne divise la somme de chaque fenêtre par le nombre de points que la fenêtre couvre réellement. Contrairement au FNO, un noyau \(3\times3\) fait trois cellules, donc le U-Net est lié à sa grille (la forme de l'entrée est vérifiée contre <code>GridData</code>). <code>UNetModulated</code> rend chaque convolution une <code>ModulatedConvolution</code>, \(K(\mu)=W\cdot\phi(\mu)\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">levels, skips, pooling</span><span lang="fr">niveaux, sauts, pooling</span></td><td><code>_AbstractUNet.__call__</code></td><td><a href="../discrete_no/grid_based/unet.py"><code>neural_operator/discrete_no/grid_based/unet.py:161</code></a></td></tr><tr><td><span lang="en">nearest-neighbour upsampling</span><span lang="fr">suréchantillonnage par plus proche voisin</span></td><td><code>_upsample</code></td><td><a href="../discrete_no/grid_based/unet.py"><code>neural_operator/discrete_no/grid_based/unet.py:25</code></a></td></tr><tr><td><span lang="en">convolutions, plain and modulated</span><span lang="fr">convolutions, simples et modulées</span></td><td><code>Convolution / ModulatedConvolution.kernel</code></td><td><a href="../layers/grid_based/convolution.py"><code>neural_operator/layers/grid_based/convolution.py:61, 179</code></a></td></tr><tr><td><span lang="en">pooling, the mean over the covered points</span><span lang="fr">pooling, moyenne sur les points couverts</span></td><td><code>MaxPooling / MeanPooling.__call__</code></td><td><a href="../layers/grid_based/convolution.py"><code>neural_operator/layers/grid_based/convolution.py:195, 263</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="phifem">
+<div class="path">neural_operator/discrete_no/grid_based/phifem_fno.py</div>
+<h1 lang="en">7. phi-FEM-FNO: the domain as an input</h1>
+<h1 lang="fr">7. phi-FEM-FNO : le domaine comme entrée</h1>
+<p lang="en">After Duprez, Lleras, Lozinski, Vigon and Vuillemot (arXiv 2502.10033). The domain travels with the data as a level-set channel \(\varphi\), and the backbone (an FNO, or anything with its call signature) predicts \(w\), from which</p>
+<p lang="fr">D'après Duprez, Lleras, Lozinski, Vigon et Vuillemot (arXiv 2502.10033). Le domaine voyage avec les données sous la forme d'un canal de fonction level-set \(\varphi\), et l'architecture de base (un FNO, ou tout objet de même signature d'appel) prédit \(w\), à partir de quoi</p>
+<div class="math">\[ u = \varphi\,w + g \]</div>
+<p lang="en">vanishes where \(\varphi\) does when \(g=0\): the Dirichlet condition is a property of the architecture. The loss compares \(w\) (<code>__call__</code>); <code>solution</code> rebuilds \(u\); <code>reconstruct</code> does it for a stored prediction. <code>predict_solution=True</code> predicts \(u\) directly and gives up the exact condition. <code>boundary_residual</code> returns \(|u|\) on the band \(|\varphi|&lt;\text{tol}\), bounded by \(\text{tol}\max|w|\).</p>
+<p lang="fr">s'annule là où \(\varphi\) s'annule quand \(g=0\) : la condition de Dirichlet est une propriété de l'architecture. La fonction de perte compare \(w\) (<code>__call__</code>) ; <code>solution</code> reconstruit \(u\) ; <code>reconstruct</code> le fait pour une prédiction stockée. <code>predict_solution=True</code> prédit \(u\) directement et renonce à la condition exacte. <code>boundary_residual</code> renvoie \(|u|\) sur la bande \(|\varphi|&lt;\text{tol}\), borné par \(\text{tol}\max|w|\).</p>
+<div lang="en" class="warn">With a lifting channel \(g\ne0\), the value of \(u\) on the band is close to \(g\), so <code>boundary_residual</code> measures \(|u|\) and its bound \(\text{tol}\max|w|\) only hold for <code>lifting_channel=None</code>; the docstring does not say so.</div>
+<div lang="fr" class="warn">Avec un canal de relèvement \(g\ne0\), la valeur de \(u\) sur la bande est proche de \(g\), donc <code>boundary_residual</code> mesure \(|u|\) et sa borne \(\text{tol}\max|w|\) ne valent que pour <code>lifting_channel=None</code> ; la docstring ne le dit pas.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(w\), or \(u\) under <code>predict_solution</code></span><span lang="fr">\(w\), ou \(u\) sous <code>predict_solution</code></span></td><td><code>PhiFEMFNO.__call__</code></td><td><a href="../discrete_no/grid_based/phifem_fno.py"><code>neural_operator/discrete_no/grid_based/phifem_fno.py:41</code></a></td></tr><tr><td>\(u=\varphi w+g\)</td><td><code>PhiFEMFNO.solution / PhiFEMFNO.reconstruct</code></td><td><a href="../discrete_no/grid_based/phifem_fno.py"><code>neural_operator/discrete_no/grid_based/phifem_fno.py:45, 60</code></a></td></tr><tr><td><span lang="en">\(|u|\) on the band \(|\varphi|&lt;\text{tol}\)</span><span lang="fr">\(|u|\) sur la bande \(|\varphi|&lt;\text{tol}\)</span></td><td><code>PhiFEMFNO.boundary_residual</code></td><td><a href="../discrete_no/grid_based/phifem_fno.py"><code>neural_operator/discrete_no/grid_based/phifem_fno.py:79</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="geofno">
+<div class="path">neural_operator/discrete_no/grid_based/geofno_operator.py</div>
+<h1 lang="en">8. A Geo-FNO read as a discrete operator</h1>
+<h1 lang="fr">8. Un Geo-FNO lu comme opérateur discret</h1>
+<p lang="en"><code>DiscreteGeoFNO</code> stores a support of output points and calls the encoder (<code>encode_values</code>), the propagator and the continuous decoder of a physics-informed <code>GeoFNO</code> (page 3) there: arrays in, arrays out, for a data loss without the physical-model machinery. The weights are shared with the wrapped operator, so a model fitted on data can be handed to a physics-informed projector afterwards. <code>evaluate_at</code> reads the same forward pass at points of the caller's choosing.</p>
+<p lang="fr"><code>DiscreteGeoFNO</code> stocke un support de points de sortie et y appelle l'encodeur (<code>encode_values</code>), le propagateur et le décodeur continu d'un <code>GeoFNO</code> informé par la physique (page 3) : tableaux en entrée, tableaux en sortie, pour une perte sur données sans la machinerie du modèle physique. Les poids sont partagés avec l'opérateur enveloppé, de sorte qu'un modèle ajusté sur des données peut ensuite être confié à un projecteur informé par la physique. <code>evaluate_at</code> lit la même passe avant en des points choisis par l'appelant.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">encoder, propagator, decoder at the stored points</span><span lang="fr">encodeur, propagateur, décodeur aux points stockés</span></td><td><code>DiscreteGeoFNO.__call__</code></td><td><a href="../discrete_no/grid_based/geofno_operator.py"><code>neural_operator/discrete_no/grid_based/geofno_operator.py:30</code></a></td></tr><tr><td><span lang="en">at other points</span><span lang="fr">en d'autres points</span></td><td><code>DiscreteGeoFNO.evaluate_at</code></td><td><a href="../discrete_no/grid_based/geofno_operator.py"><code>neural_operator/discrete_no/grid_based/geofno_operator.py:36</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/neural_operator/doc_math</code> from the repository root).<br>
+Design notes: the <code>NOTES.md</code> of each subfolder (<code>discrete_no</code>, <code>layers</code> and its <code>grid_based</code>, <code>pointcloud_based</code>, <code>graph_based</code>, <code>continuous</code> subfolders, <code>physic_no</code>, <code>physic_no/solver_based</code>, <code>data_for_no</code>); the reduced models are documented in <a href="../../rom/doc_math/index.html">rom/doc_math</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/neural_operator/doc_math</code> depuis la racine du dépôt).<br>
+Notes de conception : le <code>NOTES.md</code> de chaque sous-dossier (<code>discrete_no</code>, <code>layers</code> et ses <code>grid_based</code>, <code>pointcloud_based</code>, <code>graph_based</code>, <code>continuous</code> sous-dossiers, <code>physic_no</code>, <code>physic_no/solver_based</code>, <code>data_for_no</code>) ; les modèles réduits sont documentés dans <a href="../../rom/doc_math/index.html">rom/doc_math</a>.</span>
+</footer>
+</div>
+</html>

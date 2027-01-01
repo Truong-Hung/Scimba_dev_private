@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" font-family="-apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif">
+  <rect x="0" y="0" width="1000" height="420" fill="#ffffff"/>
+  <rect x="14" y="14" width="972" height="392" rx="14" fill="#f6f7fb" stroke="#e3e6f0"/>
+  <text x="36" y="44" font-size="15" font-weight="700" fill="#1c2333">From one cell to the global solve: differentiate locally, then vmap</text>
+  <text x="36" y="63" font-size="12" fill="#5b6378">Every jacobian/jvp call targets a single cell or face — vmap (or lax.map) vectorizes it afterward</text>
+
+  <!-- Stage 1: mesh with highlighted cell -->
+  <g stroke="#aab0d6" stroke-width="1">
+    <line x1="50" y1="150" x2="50" y2="222"/><line x1="74" y1="150" x2="74" y2="222"/>
+    <line x1="98" y1="150" x2="98" y2="222"/><line x1="122" y1="150" x2="122" y2="222"/>
+    <line x1="50" y1="150" x2="122" y2="150"/><line x1="50" y1="174" x2="122" y2="174"/>
+    <line x1="50" y1="198" x2="122" y2="198"/><line x1="50" y1="222" x2="122" y2="222"/>
+  </g>
+  <rect x="50" y="150" width="72" height="72" fill="none" stroke="#3454d1" stroke-width="2"/>
+  <rect x="74" y="174" width="24" height="24" fill="#7c5cdb" fill-opacity="0.35" stroke="#5b3fb8" stroke-width="1.6"/>
+  <text x="86" y="270" font-size="10.5" text-anchor="middle" fill="#5b6378">cell K</text>
+  <text x="86" y="120" font-size="10.5" text-anchor="middle" fill="#1c2333" font-weight="700">1. local residual</text>
+  <text x="86" y="296" font-size="9.5" text-anchor="middle" fill="#5b6378">volume + SIPG face</text>
+  <text x="86" y="310" font-size="9.5" text-anchor="middle" fill="#5b6378">terms, one cell only</text>
+
+  <g stroke="#3454d1" stroke-width="2" fill="none">
+    <line x1="140" y1="186" x2="190" y2="186"/>
+    <path d="M 190 186 L 182 181 M 190 186 L 182 191" stroke-linecap="round"/>
+  </g>
+
+  <!-- Stage 2: jac/jvp on the local fn -->
+  <rect x="200" y="150" width="140" height="72" rx="8" fill="#3454d1" fill-opacity="0.08" stroke="#233a9e" stroke-width="2"/>
+  <text x="270" y="180" font-size="11" text-anchor="middle" fill="#233a9e">jacobian(R_K)</text>
+  <text x="270" y="196" font-size="11" text-anchor="middle" fill="#233a9e">or jvp(R_K, v)</text>
+  <text x="270" y="120" font-size="10.5" text-anchor="middle" fill="#1c2333" font-weight="700">2. differentiate locally</text>
+  <text x="270" y="246" font-size="9.5" text-anchor="middle" fill="#5b6378">small, dense, one cell/face</text>
+
+  <g stroke="#3454d1" stroke-width="2" fill="none">
+    <line x1="350" y1="186" x2="400" y2="186"/>
+    <path d="M 400 186 L 392 181 M 400 186 L 392 191" stroke-linecap="round"/>
+  </g>
+
+  <!-- Stage 3: vmap -->
+  <rect x="410" y="150" width="90" height="72" rx="8" fill="#18b4a8" fill-opacity="0.10" stroke="#0e8c82" stroke-width="2"/>
+  <text x="455" y="190" font-size="13" text-anchor="middle" font-weight="700" fill="#0e8c82">vmap</text>
+  <text x="455" y="120" font-size="10.5" text-anchor="middle" fill="#1c2333" font-weight="700">3. vectorize</text>
+  <text x="455" y="246" font-size="9.5" text-anchor="middle" fill="#5b6378">over all cells / faces</text>
+
+  <!-- Branch out: dense (top) vs matrix-free (bottom) -->
+  <g stroke="#3454d1" stroke-width="2" fill="none">
+    <path d="M 500 168 C 540 168, 540 90, 580 90"/>
+    <path d="M 580 90 L 570 87 M 580 90 L 573 97" stroke-linecap="round"/>
+    <path d="M 500 204 C 540 204, 540 290, 580 290"/>
+    <path d="M 580 290 L 570 287 M 580 290 L 573 297" stroke-linecap="round"/>
+  </g>
+
+  <!-- Dense branch -->
+  <rect x="584" y="60" width="130" height="60" rx="8" fill="#3454d1" fill-opacity="0.08" stroke="#233a9e" stroke-width="2"/>
+  <text x="649" y="86" font-size="10.5" text-anchor="middle" fill="#233a9e">dense J</text>
+  <text x="649" y="102" font-size="9.5" text-anchor="middle" fill="#233a9e">(n_dof × n_dof)</text>
+  <g stroke="#3454d1" stroke-width="2" fill="none">
+    <line x1="714" y1="90" x2="754" y2="90"/>
+    <path d="M 754 90 L 746 85 M 754 90 L 746 95" stroke-linecap="round"/>
+  </g>
+  <rect x="758" y="60" width="200" height="60" rx="8" fill="#7c5cdb" fill-opacity="0.12" stroke="#5b3fb8" stroke-width="2"/>
+  <text x="858" y="86" font-size="10.5" text-anchor="middle" fill="#5b3fb8">Newton: solve(J, −F)</text>
+  <text x="858" y="102" font-size="9.5" text-anchor="middle" fill="#5b3fb8">newton_solve(...)</text>
+
+  <!-- Matrix-free branch -->
+  <rect x="584" y="260" width="130" height="60" rx="8" fill="#3454d1" fill-opacity="0.08" stroke="#233a9e" stroke-width="2"/>
+  <text x="649" y="286" font-size="10.5" text-anchor="middle" fill="#233a9e">matvec</text>
+  <text x="649" y="302" font-size="9.5" text-anchor="middle" fill="#233a9e">v ↦ Jv (no J stored)</text>
+  <g stroke="#3454d1" stroke-width="2" fill="none">
+    <line x1="714" y1="290" x2="754" y2="290"/>
+    <path d="M 754 290 L 746 285 M 754 290 L 746 295" stroke-linecap="round"/>
+  </g>
+  <rect x="758" y="260" width="200" height="60" rx="8" fill="#7c5cdb" fill-opacity="0.12" stroke="#5b3fb8" stroke-width="2"/>
+  <text x="858" y="282" font-size="10.5" text-anchor="middle" fill="#5b3fb8">CG / PCG, M⁻¹ = block-Jacobi</text>
+  <text x="858" y="298" font-size="9.5" text-anchor="middle" fill="#5b3fb8">newton_solve_matrix_free(...)</text>
+
+  <text x="649" y="40" font-size="10.5" text-anchor="middle" fill="#1c2333" font-weight="700">4. solve (per Newton step)</text>
+
+  <text x="500" y="370" font-size="10" text-anchor="middle" fill="#5b6378" font-style="italic">
+    Always vmap(jacobian(local_fn)) / vmap(jvp(local_fn, v)) — never jacobian(vmap(...)): each call stays small.
+  </text>
+</svg>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique de l'approximation d'EDO">
+<title>ODE approximation math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · ode_approx · mathematical documentation</span><span lang="fr">scimba · jax · ode_approx · documentation mathématique</span></div>
+<h1 lang="en" class="site">ODE approximation mathematical documentation</h1>
+<h1 lang="fr" class="site">Documentation mathématique de l'approximation d'EDO</h1>
+<p lang="en">The mathematics of <code>scimba_jax.ode_approx</code> (learned discrete flows and structured vector fields) and of the flow approximation spaces that wrap them, page by page, with the files and functions that implement each formula. Open the pages in a browser from this folder; the links to the sources are relative.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.ode_approx</code> (flots discrets appris et champs de vecteurs structurés) et des espaces d'approximation de flots qui les enveloppent, page par page, avec les fichiers et fonctions qui implémentent chaque formule. Ouvrez les pages dans un navigateur depuis ce dossier ; les liens vers les sources sont relatifs.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab on" href="index.html" aria-current="page"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_discrete_flows.html"><span lang="en">1 · Discrete flows</span><span lang="fr">1 · Flots discrets</span></a>
+<a class="tab" href="02_vector_fields_and_rollouts.html"><span lang="en">2 · Vector fields and rollouts</span><span lang="fr">2 · Champs de vecteurs et déroulements</span></a>
+<a class="tab" href="03_time_composition_benchmarks.html"><span lang="en">3 · Time composition and benchmarks</span><span lang="fr">3 · Composition en temps et benchmarks</span></a>
+<a class="tab" href="04_rollout_engine.html"><span lang="en">4 · Rollout engine</span><span lang="fr">4 · Moteur de déroulement</span></a>
+<a class="tab" href="05_neural_operator_flows.html"><span lang="en">5 · Neural operators in flows</span><span lang="fr">5 · Opérateurs neuronaux dans les flots</span></a>
+</nav>
+<section>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_discrete_flows.html">1 · Discrete flows</a></span><span lang="fr"><a href="01_discrete_flows.html">1 · Flots discrets</a></span></td><td><span lang="en">a flow as a parametric step; explicit Euler, RK2, RK4 with stage times; implicit and IMEX Euler by Newton; exponential and IMEX exponential flows; Adams-Bashforth and the first window; symplectic Euler and Störmer-Verlet, separable and general; the degenerate variational integrator</span><span lang="fr">un flot comme pas paramétrique ; Euler explicite, RK2, RK4 avec temps d'étage ; Euler implicite et IMEX par Newton ; flots exponentiels et exponentiels IMEX ; Adams-Bashforth et première fenêtre ; Euler symplectique et Störmer-Verlet, séparables et généraux ; l'intégrateur variationnel dégénéré</span></td><td><code>basic_discrete_ode_nets.py</code>, <code>symplec_discrete_ode_nets.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_vector_fields_and_rollouts.html">2 · Vector fields and rollouts</a></span><span lang="fr"><a href="02_vector_fields_and_rollouts.html">2 · Champs de vecteurs et déroulements</a></span></td><td><span lang="en">Hamiltonian, Lagrangian, non-canonical and degenerate fields; gradient flows; metriplectic fields, with the degeneracy built in by projections; the four flow approximation spaces and their training variable; rollouts</span><span lang="fr">champs hamiltonien, lagrangien, non canonique et dégénéré ; flots de gradient ; champs métriplectiques, avec la dégénérescence intégrée par des projections ; les quatre espaces d'approximation de flots et leur variable d'entraînement ; déroulements</span></td><td><code>vector_fields.py</code>, <code>approximation_spaces/flow_approximation_spaces.py</code></td></tr>
+<tr><td><span lang="en"><a href="03_time_composition_benchmarks.html">3 · Time composition and benchmarks</a></span><span lang="fr"><a href="03_time_composition_benchmarks.html">3 · Composition en temps et benchmarks</a></span></td><td><span lang="en">where a step is composed with itself today (training, evaluation, batches, fine-tuning); the benchmark protocol: results, compilations, time and memory against a reference</span><span lang="fr">où un pas est composé avec lui-même aujourd'hui (entraînement, évaluation, lots, fine-tuning) ; le protocole de benchmark : résultats, compilations, temps et mémoire par rapport à une référence</span></td><td><code>flow_approximation_spaces.py</code>, <code>funcparam_matrix.py</code></td></tr>
+<tr><td><span lang="en"><a href="04_rollout_engine.html">4 · Rollout engine</a></span><span lang="fr"><a href="04_rollout_engine.html">4 · Moteur de déroulement</a></span></td><td><span lang="en">the single composition engine: kept states, checkpointing, a runtime number of steps; the time step read from the flow at run time; what changed for the existing paths, measured</span><span lang="fr">le moteur unique de composition : états gardés, recalcul, nombre de pas à l'exécution ; le pas de temps lu sur le flot à l'exécution ; ce qui a changé pour les chemins existants, mesuré</span></td><td><code>utils/rollout.py</code>, <code>basic_discrete_ode_nets.py</code></td></tr>
+<tr><td><span lang="en"><a href="05_neural_operator_flows.html">5 · Neural operators in flows</a></span><span lang="fr"><a href="05_neural_operator_flows.html">5 · Opérateurs neuronaux dans les flots</a></span></td><td><span lang="en">a grid operator as the field of an explicit scheme: the flat-state/grid adapter, the guard against weights baked into the step, an FNO-RK4 time stepper learned from DG trajectories</span><span lang="fr">un opérateur sur grille comme champ d'un schéma explicite : l'adaptateur état à plat/grille, la garde contre des poids figés dans le pas, un pas FNO-RK4 appris sur des trajectoires DG</span></td><td><code>grid_state_field.py</code>, <code>basic_discrete_ode_nets.py</code></td></tr>
+</tbody></table></div>
+<p lang="en">The flows are trained by the projectors and optimizers documented in <a href="../../nonlinear_approximation/numerical_solvers/doc_math/index.html">numerical_solvers/doc_math</a> and <a href="../../nonlinear_approximation/optimizers/doc_math/index.html">optimizers/doc_math</a>.</p>
+<p lang="fr">Les flots sont entraînés par les projecteurs et optimiseurs documentés dans <a href="../../nonlinear_approximation/numerical_solvers/doc_math/index.html">numerical_solvers/doc_math</a> et <a href="../../nonlinear_approximation/optimizers/doc_math/index.html">optimizers/doc_math</a>.</p>
+</section>
+</div>
+</html>

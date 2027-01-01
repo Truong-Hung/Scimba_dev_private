@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Formes fixes et level-sets apprenables">
+<title>Fixed-shape phi-FEM</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · phi_fem · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · phi_fem · documentation mathématique</span></div>
+<h1 lang="en" class="site">Fixed shapes and learnable level sets</h1>
+<h1 lang="fr" class="site">Formes fixes et level-sets apprenables</h1>
+<p lang="en">The scheme of page 1 assembles on lists of cells and faces whose lengths depend on the level set, which a traced program cannot do. The two variants of this page assemble on every cell and face and weight each contribution instead: a volume-only solver that vectorises over level sets (<code>masked_poisson.py</code>), and the full scheme as one matrix-free residual on the Galerkin infrastructure (<code>PhiFEMscheme</code>), differentiable with respect to the level set. Each section names the file and the function that implement it.</p>
+<p lang="fr">Le schéma de la page 1 assemble sur des listes de cellules et de faces dont les longueurs dépendent de la level-set, ce qu'un programme tracé ne peut pas faire. Les deux variantes de cette page assemblent sur chaque cellule et chaque face, et pondèrent chaque contribution : un solveur au seul volume qui vectorise sur des level-sets (<code>masked_poisson.py</code>), et le schéma complet comme un résidu sans matrice sur l'infrastructure galerkinienne (<code>PhiFEMscheme</code>), différentiable par rapport à la level-set. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_phifem_method.html"><span lang="en">1 · The phi-FEM method</span><span lang="fr">1 · La méthode phi-FEM</span></a>
+<a class="tab on" href="02_fixed_shape.html" aria-current="page"><span lang="en">2 · Fixed shapes, learnable level sets</span><span lang="fr">2 · Formes fixes, level-sets apprenables</span></a>
+</nav>
+
+<section id="weights">
+<div class="path">meshes/levelset_masks.py</div>
+<h1 lang="en">1. Weights instead of selection</h1>
+<h1 lang="fr">1. Des poids au lieu de la sélection</h1>
+<p lang="en">Every cell is assembled and its local contribution is multiplied by a weight \(\chi_T\):</p>
+<p lang="fr">Chaque cellule est assemblée et sa contribution locale est multipliée par un poids \(\chi_T\) :</p>
+<div class="math" lang="en">\[ \bM=\sum_{T}\chi_T\,\bP_T^T\bM_T\bP_T, \qquad \chi_T=\begin{cases}1 & T\ \text{interior or cut}\\ 0 & T\ \text{exterior}\end{cases} \]</div>
+<div class="math" lang="fr">\[ \bM=\sum_{T}\chi_T\,\bP_T^T\bM_T\bP_T, \qquad \chi_T=\begin{cases}1 & T\ \text{intérieure ou coupée}\\ 0 & T\ \text{extérieure}\end{cases} \]</div>
+<p lang="en">(the hard mask), so the shapes are fixed. The weight multiplies the assembled local blocks once, outside the quadrature, and the formulation is untouched: the boundary condition is still imposed by \(u=\phi w\). This differs from a fictitious-domain (ersatz material) method, which solves the equation everywhere with a small stiffness outside and loses accuracy at the interface. NOTES: 52 active cells for a circle of radius 0.20 and 120 for 0.35 on a 32x32 mesh, a varying length a traced program cannot hold.</p>
+<p lang="fr">(le masque dur), de sorte que les formes sont fixes. Le poids multiplie une fois les blocs locaux assemblés, hors de la quadrature, et la formulation reste inchangée : la condition aux limites est toujours imposée par \(u=\phi w\). Cela diffère d'une méthode de domaine fictif (matériau fictif), qui résout l'équation partout avec une petite rigidité à l'extérieur et perd en précision à l'interface. NOTES : 52 cellules actives pour un cercle de rayon 0.20 et 120 pour 0.35 sur un maillage 32x32, une longueur variable qu'un programme tracé ne peut pas contenir.</p>
+<p lang="en">A threshold of \(\phi\) is a step function, whose derivative is zero almost everywhere (measured exactly 0.0, NOTES). To make the selection differentiable in the level set, the smooth weight uses the mean of \(\phi\) at the cell corners:</p>
+<p lang="fr">Un seuil sur \(\phi\) est une fonction en escalier, dont la dérivée est nulle presque partout (mesurée exactement à 0.0, NOTES). Pour rendre la sélection différentiable par rapport à la level-set, le poids lisse utilise la moyenne de \(\phi\) aux coins de la cellule :</p>
+<div class="math">\[ \chi_T^\varepsilon = \operatorname{sigmoid}\!\Big(-\frac{\overline{\phi}_T}{\varepsilon}\Big)\in(0,1), \qquad \overline\phi_T=\frac1{n_v}\sum_{\text{corners}}\phi . \]</div>
+<p lang="en">As \(\varepsilon\to0\) it tends to 1 on cells whose mean is negative and to 0 on cells whose mean is positive: on a cut cell with \(\overline\phi_T&gt;0\) it differs from the hard mask, which counts every cut cell.</p>
+<p lang="fr">Quand \(\varepsilon\to0\), il tend vers 1 sur les cellules dont la moyenne est négative et vers 0 sur celles dont la moyenne est positive : sur une cellule coupée avec \(\overline\phi_T&gt;0\), il diffère du masque dur, qui compte toute cellule coupée.</p>
+<p lang="en">The DOF weight is the largest weight of the cells that touch the DOF (one <code>segment_max</code> over the flat connectivity), and a DOF with weight 0 is inactive.</p>
+<p lang="fr">Le poids d'un DOF est le plus grand poids des cellules qui touchent ce DOF (un <code>segment_max</code> sur la connectivité aplatie), et un DOF de poids 0 est inactif.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">cell tags, fixed shape</span><span lang="fr">étiquettes de cellules, forme fixe</span></td><td><code>cell_tags</code></td><td><a href="../../meshes/levelset_masks.py"><code>linear_approximation/meshes/levelset_masks.py:41</code></a></td></tr><tr><td><span lang="en">hard mask \(\chi_T\)</span><span lang="fr">masque dur \(\chi_T\)</span></td><td><code>active_mask</code></td><td><a href="../../meshes/levelset_masks.py"><code>linear_approximation/meshes/levelset_masks.py:59</code></a></td></tr><tr><td><span lang="en">smooth weight \(\chi^\varepsilon_T\)</span><span lang="fr">poids lisse \(\chi^\varepsilon_T\)</span></td><td><code>smooth_active_weight</code></td><td><a href="../../meshes/levelset_masks.py"><code>linear_approximation/meshes/levelset_masks.py:71</code></a></td></tr><tr><td><span lang="en">DOF weights</span><span lang="fr">poids des DOFs</span></td><td><code>active_dof_mask</code></td><td><a href="../../meshes/levelset_masks.py"><code>linear_approximation/meshes/levelset_masks.py:141</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="masked">
+<div class="path">phi_fem/masked_poisson.py · solve_phifem</div>
+<h1 lang="en">2. The volume-only masked solver</h1>
+<h1 lang="fr">2. Le solveur masqué au seul volume</h1>
+<p lang="en"><code>solve_phifem</code> assembles the volume terms of page 1 on every cell, weighted:</p>
+<p lang="fr"><code>solve_phifem</code> assemble les termes de volume de la page 1 sur chaque cellule, pondérés :</p>
+<div class="math">\[ \bM_{ij}=\sum_T\chi_T\int_T\nabla(\phi\psi_j)\cdot\nabla(\phi\psi_i), \qquad \mathbf b_i=\sum_T\chi_T\int_T f\,\phi\,\psi_i , \]</div>
+<p lang="en">then pins the inactive DOFs with mask arithmetic, \(\bM\leftarrow \mathbf a\mathbf a^T\odot\bM+\operatorname{diag}(1-\mathbf a)\), \(\mathbf b\leftarrow\mathbf a\odot\mathbf b\), \(\mathbf a_i=[\text{DOF weight}_i&gt;0]\) (what the reference does by indexing), and solves the dense system. The result is the coefficient array \(w\); <code>evaluate</code> returns \(\phi(x)\,w_h(x)\).</p>
+<p lang="fr">puis fixe les DOFs inactifs par arithmétique de masques, \(\bM\leftarrow \mathbf a\mathbf a^T\odot\bM+\operatorname{diag}(1-\mathbf a)\), \(\mathbf b\leftarrow\mathbf a\odot\mathbf b\), \(\mathbf a_i=[\text{poids de DOF}_i&gt;0]\) (ce que fait la référence par indexation), et résout le système dense. Le résultat est le tableau de coefficients \(w\) ; <code>evaluate</code> renvoie \(\phi(x)\,w_h(x)\).</p>
+<p lang="en">It has <strong>no boundary-face term and no ghost penalty</strong>: it shows that the solve vectorises over geometries and does not replace the full scheme (the conditioning degrades as a cut cell becomes small). <code>batched_solver</code> returns <code>jit(vmap(solve_phifem))</code> over a batched pytree of level sets: one compiled program for the batch. NOTES: on a 32x32 mesh with a circle of radius 0.3, 1024 cells are assembled instead of 88 (about 12x the local work), and the classification of 128 geometries went from 40 s to 0.9 ms.</p>
+<p lang="fr">Il n'a <strong>ni terme sur les faces de bord, ni pénalité fantôme</strong> : il montre que la résolution se vectorise sur des géométries, sans remplacer le schéma complet (le conditionnement se dégrade lorsqu'une cellule coupée devient petite). <code>batched_solver</code> renvoie <code>jit(vmap(solve_phifem))</code> sur un pytree de level-sets par lots : un seul programme compilé pour le lot. NOTES : sur un maillage 32x32 avec un cercle de rayon 0.3, 1024 cellules sont assemblées au lieu de 88 (environ 12 fois le travail local), et la classification de 128 géométries est passée de 40 s à 0.9 ms.</p>
+<div lang="en" class="warn">With the smooth weight every cell has \(\chi^\varepsilon_T&gt;0\), so every DOF has a positive weight and none is pinned: the rows of the DOFs far outside are scaled by very small weights (which may underflow to zero in floating point), and the dense system can become singular there.</div>
+<div lang="fr" class="warn">Avec le poids lisse, chaque cellule a \(\chi^\varepsilon_T&gt;0\), donc chaque DOF a un poids positif et aucun n'est fixé : les lignes des DOFs très éloignés sont mises à l'échelle par des poids très petits (qui peuvent tomber à zéro en arithmétique flottante), et le système dense peut y devenir singulier.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">weighted volume terms</span><span lang="fr">termes de volume pondérés</span></td><td><code>assemble_volume</code></td><td><a href="../masked_poisson.py"><code>linear_approximation/phi_fem/masked_poisson.py:16</code></a></td></tr><tr><td><span lang="en">pinning by masks</span><span lang="fr">fixation par masques</span></td><td><code>constrain_inactive</code></td><td><a href="../masked_poisson.py"><code>linear_approximation/phi_fem/masked_poisson.py:88</code></a></td></tr><tr><td><span lang="en">weights, assembly, pinning, solve</span><span lang="fr">poids, assemblage, fixation, résolution</span></td><td><code>solve_phifem</code></td><td><a href="../masked_poisson.py"><code>linear_approximation/phi_fem/masked_poisson.py:106</code></a></td></tr><tr><td><span lang="en">\(\phi\,w_h\) at a point</span><span lang="fr">\(\phi\,w_h\) en un point</span></td><td><code>evaluate</code></td><td><a href="../masked_poisson.py"><code>linear_approximation/phi_fem/masked_poisson.py:144</code></a></td></tr><tr><td><span lang="en">one program for a batch of level sets</span><span lang="fr">un seul programme pour un lot de level-sets</span></td><td><code>batched_solver</code></td><td><a href="../masked_poisson.py"><code>linear_approximation/phi_fem/masked_poisson.py:162</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="scheme">
+<div class="path">phi_fem/phifem_scheme.py · PhiFEMscheme</div>
+<h1 lang="en">3. The full scheme as one residual</h1>
+<h1 lang="fr">3. Le schéma complet comme un résidu</h1>
+<p lang="en"><code>PhiFEMscheme</code> is the scheme of page 1 written as a pure residual \(F(\text{scheme},w)\) that a Galerkin solve linearises: nothing dense is formed, the Krylov solve, the adjoint and the batching are those of <code>EllipticFEschemeMonoSpace</code>. The trial and test functions of the parent are multiplied by \(\phi\) (<code>local_variables</code>, <code>local_test_field</code>, <code>local_test_basis</code>), so the volume term is the user's weak form \(a(u_h,v_h)-l(v_h)\) on the composed ParamFunctions: a reaction term or a coefficient is written in the form only. The boundary term and the ghost penalties are the Poisson-type terms of the reference. The model must register no boundary condition (Dirichlet is the ansatz), the space must be scalar, and the mesh 2D for now (the classification is).</p>
+<p lang="fr"><code>PhiFEMscheme</code> est le schéma de la page 1 écrit comme un résidu pur \(F(\text{scheme},w)\) que linéarise une résolution galerkinienne : rien de dense n'est formé, et la résolution de Krylov, l'adjoint et le traitement par lots sont ceux de <code>EllipticFEschemeMonoSpace</code>. Les fonctions d'essai et test du parent sont multipliées par \(\phi\) (<code>local_variables</code>, <code>local_test_field</code>, <code>local_test_basis</code>), de sorte que le terme de volume est la forme faible \(a(u_h,v_h)-l(v_h)\) de l'utilisateur sur les ParamFunctions composées : un terme de réaction ou un coefficient s'écrit dans la forme seulement. Le terme de bord et les pénalités fantômes sont les termes de type Poisson de la référence. Le modèle ne doit enregistrer aucune condition aux limites (Dirichlet est l'ansatz), l'espace doit être scalaire, et le maillage 2D pour l'instant (la classification l'est)."</p>
+<p lang="en">In the residual convention \(a-l\), the residual row of a test function \(\psi_i\) is</p>
+<p lang="fr">Dans la convention de résidu \(a-l\), la ligne de résidu d'une fonction test \(\psi_i\) vaut</p>
+<div class="math">\[ F_i \;=\; \sum_T \chi_T\big(a(u_h,\phi\psi_i)-l(\phi\psi_i)\big)_T \;+\; \sum_{T}\kappa_T\,\sigma h^2\Big(\int_T\Delta u_h\,\Delta(\phi\psi_i) + l\big(\Delta(\phi\psi_i)\big)_T\Big) \;+\; \sum_{E}\Big(g_E\,\sigma h\int_E[\partial_n u_h]\,[\partial_n(\phi\psi_i)] - b_E\int_E\partial_n u_h\,\phi\psi_i\Big), \]</div>
+<p lang="en">with \(\kappa_T=1\) on cut cells, \(g_E=1\) on ghost faces, \(b_E=1\) on boundary faces (0 elsewhere), the sums running over every cell and every interior face. The volume ghost penalty \(-\sigma h^2\int f\Delta v\) of the reference moves to the left as \(+\sigma h^2\,l(\Delta v)\), \(l\) the model's linear form applied to the Laplacian of the test function: a source written in the form is honoured without being read by name. On a face, \(n\) is the mesh normal from left to right, the jump is left minus right, the left rows get \(+[\partial_n u]\partial_n v_L\) and the right rows \(-[\partial_n u]\partial_n v_R\); the boundary term is carried by one side with \(n\) outward from it. Inactive DOFs are pinned by a blend, \(F\leftarrow\mathbf a\odot F+(1-\mathbf a)\odot w\), which keeps the operator transposable.</p>
+<p lang="fr">avec \(\kappa_T=1\) sur les cellules coupées, \(g_E=1\) sur les faces fantômes, \(b_E=1\) sur les faces de bord (0 ailleurs), les sommes parcourant chaque cellule et chaque face intérieure. La pénalité fantôme de volume \(-\sigma h^2\int f\Delta v\) de la référence passe à gauche sous la forme \(+\sigma h^2\,l(\Delta v)\), \(l\) étant la forme linéaire du modèle appliquée au laplacien de la fonction test : une source écrite dans la forme est prise en compte sans être lue par son nom. Sur une face, \(n\) est la normale du maillage de gauche à droite, le saut est gauche moins droite, les lignes de gauche reçoivent \(+[\partial_n u]\partial_n v_L\) et celles de droite \(-[\partial_n u]\partial_n v_R\) ; le terme de bord est porté par un seul côté, avec \(n\) sortant de lui. Les DOFs inactifs sont fixés par un mélange, \(F\leftarrow\mathbf a\odot F+(1-\mathbf a)\odot w\), qui garde l'opérateur transposable.</p>
+<p lang="en">Each local row block is obtained as the <code>jacfwd</code> in the test coefficients of the corresponding integral (a linear function of them). The ghost penalty couples two cells across a face, which the CG-FEM block layout has no slot for: the scheme sets <code>linearization="jvp"</code> and every product is a JVP of \(F\) (<code>JACOBIAN_COUPLES_FACES</code>); a dense Jacobian by <code>jacrev</code> exists for the tests. Checked against the reference to the last bit of the residual (NOTES, tests).</p>
+<p lang="fr">Chaque bloc de ligne local est obtenu comme le <code>jacfwd</code> en les coefficients test de l'intégrale correspondante (une fonction linéaire de ceux-ci). La pénalité fantôme couple deux cellules à travers une face, ce que la disposition des blocs du CG-FEM ne prévoit pas : le schéma fixe <code>linearization="jvp"</code>, et chaque produit est un JVP de \(F\) (<code>JACOBIAN_COUPLES_FACES</code>) ; une jacobienne dense par <code>jacrev</code> existe pour les tests. Vérifié contre la référence jusqu'au dernier bit du résidu (NOTES, tests).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>PhiFEMscheme</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:67</code></a></td></tr><tr><td>\(\phi\,w_h\), \(\phi\,s_h\), \(\phi\,\psi_i\)</td><td><code>PhiFEMscheme.local_variables / local_test_field / local_test_basis</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:202, 229, 254</code></a></td></tr><tr><td><span lang="en">\(F\): weighted cells, faces, blend</span><span lang="fr">\(F\) : cellules pondérées, faces, mélange</span></td><td><code>PhiFEMscheme._assembly_scheme_pure</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:356</code></a></td></tr><tr><td><span lang="en">volume ghost penalty of one cell</span><span lang="fr">pénalité fantôme de volume d'une cellule</span></td><td><code>PhiFEMscheme._ghost_volume_rows</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:279</code></a></td></tr><tr><td><span lang="en">ghost and boundary rows of one face, both sides</span><span lang="fr">lignes fantômes et de bord d'une face, des deux côtés</span></td><td><code>PhiFEMscheme._face_rows</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:309</code></a></td></tr><tr><td><span lang="en">\(\bJ\bv\), dense \(\bJ\)</span><span lang="fr">\(\bJ\bv\), \(\bJ\) dense</span></td><td><code>PhiFEMscheme._jacobian_vector_product / _jacobian_scheme</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:404, 403</code></a></td></tr><tr><td><span lang="en">the parent volume term per cell</span><span lang="fr">le terme de volume du parent par cellule</span></td><td><code>EllipticFEschemeMonoSpace._assembly_local_volume_cell_pure</code></td><td><a href="../../galerkin/fem/elliptic_fe_scheme_mono_space.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme_mono_space.py:263</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="masks">
+<div class="path">phi_fem/phifem_scheme.py · _set_masks · face_endpoint_values</div>
+<h1 lang="en">4. The classification with fixed shapes</h1>
+<h1 lang="fr">4. La classification à forme fixe</h1>
+<p lang="en">The masks reproduce the reference's classification on interior faces: cell tags by the corners; a face between an interior and a cut cell is a ghost face, between an exterior and a cut cell a boundary face; between two cut cells it is a boundary face when \(\phi&gt;0\) at both endpoints, a ghost face otherwise. The endpoints are the two corners of the reference face pushed through the face map and the global mapping (the physical points the reference evaluates). The active cell carries the boundary term; between two cut cells, the left one. All masks are float arrays (an integer leaf would make <code>jax.grad</code> of the scheme refuse); the face and ghost masks stay hard even with smooth <code>cell_weights</code>, and the inactive DOFs come from the hard mask.</p>
+<p lang="fr">Les masques reproduisent la classification de la référence sur les faces intérieures : étiquettes des cellules par les coins ; une face entre une cellule intérieure et une cellule coupée est une face fantôme, entre une cellule extérieure et une cellule coupée une face de bord ; entre deux cellules coupées, c'est une face de bord lorsque \(\phi&gt;0\) aux deux extrémités, une face fantôme sinon. Les extrémités sont les deux coins de la face de référence, poussés à travers l'application de la face et l'application globale (les points physiques que la référence évalue). La cellule active porte le terme de bord ; entre deux cellules coupées, c'est la cellule de gauche. Tous les masques sont des tableaux flottants (une feuille entière ferait refuser <code>jax.grad</code> du schéma) ; les masques de face et fantômes restent durs même avec des <code>cell_weights</code> lisses, et les DOFs inactifs proviennent du masque dur.</p>
+<p lang="en">An (interior, exterior) pair, which the reference tags <code>F_CUT</code> with a warning and penalises, gets no ghost term here.</p>
+<p lang="fr">Une paire (intérieure, extérieure), que la référence étiquette <code>F_CUT</code> avec un avertissement et pénalise, n'obtient ici aucun terme fantôme.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">every mask from \(\phi\)</span><span lang="fr">chaque masque à partir de \(\phi\)</span></td><td><code>PhiFEMscheme._set_masks</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:155</code></a></td></tr><tr><td><span lang="en">\(\phi\) at the endpoints of each face</span><span lang="fr">\(\phi\) aux extrémités de chaque face</span></td><td><code>face_endpoint_values</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:39</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="learnable">
+<div class="path">phi_fem/phifem_scheme.py · with_level_set</div>
+<h1 lang="en">5. The level set as a parameter</h1>
+<h1 lang="fr">5. La level-set comme paramètre</h1>
+<p lang="en">When \(\phi\) is a pytree with array leaves (a circle with a learnable radius, a network), its leaves are children of the scheme, and <code>solve_with_implicit_diff</code> gives the gradient of anything downstream of \(w\) with respect to them: through \(u_h=\phi w_h\) in every term and through smooth <code>cell_weights</code> if given. Whether \(\phi\) is dynamic is decided once in the constructor and carried as metadata: a flatten that asked \(\phi\) for its leaves would answer differently in the backward pass, where JAX unflattens with sentinels.</p>
+<p lang="fr">Quand \(\phi\) est un pytree à feuilles tableaux (un cercle au rayon apprenable, un réseau), ses feuilles sont des enfants du schéma, et <code>solve_with_implicit_diff</code> donne le gradient de tout ce qui est en aval de \(w\) par rapport à elles : à travers \(u_h=\phi w_h\) dans chaque terme, et à travers les <code>cell_weights</code> lisses s'il y en a. Le fait que \(\phi\) soit dynamique est décidé une fois dans le constructeur et porté comme métadonnée : un aplatissement qui demanderait à \(\phi\) ses feuilles répondrait différemment dans la passe rétrograde, où JAX déplie avec des sentinelles.</p>
+<p lang="en">The constructor is not traceable (it inherits the host-side boundary geometry of the FE scheme) and reads \(h\) once. A batch is derived from one built scheme with <code>with_level_set</code>, which recomputes the masks with fixed shapes, for instance <code>vmap(lambda r: scheme.with_level_set(Circle(r)))</code>. The errors are integrated over the active cells with the cell weights.</p>
+<p lang="fr">Le constructeur n'est pas traçable (il hérite de la géométrie de bord côté hôte du schéma EF) et lit \(h\) une fois. Un lot se dérive d'un schéma construit par <code>with_level_set</code>, qui recalcule les masques à formes fixes, par exemple <code>vmap(lambda r: scheme.with_level_set(Circle(r)))</code>. Les erreurs sont intégrées sur les cellules actives avec les poids des cellules.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the same scheme on another level set</span><span lang="fr">le même schéma sur une autre level-set</span></td><td><code>PhiFEMscheme.with_level_set</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:133</code></a></td></tr><tr><td><span lang="en">array leaves only</span><span lang="fr">feuilles tableaux seulement</span></td><td><code>_is_dynamic</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:33</code></a></td></tr><tr><td><span lang="en">\(u_h\) at points; errors on \(\Omega_h\)</span><span lang="fr">\(u_h\) aux points ; erreurs sur \(\Omega_h\)</span></td><td><code>PhiFEMscheme.evaluate_u / l2_error / h1_seminorm_error</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:409, 448, 461</code></a></td></tr><tr><td><span lang="en">the implicit-differentiation solve</span><span lang="fr">la résolution de différentiation implicite</span></td><td><code>solve_with_implicit_diff</code></td><td><a href="../../solvers/base.py"><code>linear_approximation/solvers/base.py:173</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/phi_fem/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../masked_poisson.py">masked_poisson.py</a>, <a href="../phifem_scheme.py">phifem_scheme.py</a>, <a href="../../meshes/levelset_masks.py">meshes/levelset_masks.py</a>; design notes in <a href="../NOTES.md">phi_fem/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_phifem_scheme.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/phi_fem/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../masked_poisson.py">masked_poisson.py</a>, <a href="../phifem_scheme.py">phifem_scheme.py</a>, <a href="../../meshes/levelset_masks.py">meshes/levelset_masks.py</a> ; notes de conception dans <a href="../NOTES.md">phi_fem/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_phifem_scheme.py</code>.</span>
+</footer>
+</div>
+</html>

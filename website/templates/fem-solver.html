@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}FEM solver · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="mesh-based-solvers.html">← Back to Mesh-based solvers</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>FEM solver</h1>
+    <p>
+      The FEM solver uses continuous, node-based finite elements. Each degree
+      of freedom is located at a node and is <strong>shared</strong> by all
+      the cells that contain this node. Therefore, the discrete solution is
+      continuous across cell boundaries by construction.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row stacked">
+      <div>
+        <h3>1. 2D Laplacian problem</h3>
+        <p class="equation">\(-\Delta u = f\)</p>
+        <p>
+          The solver requires a <code>Mesh</code> (see
+          <a href="domains-and-meshes.html">Domains &amp; meshes</a>), a
+          <a href="basis-functions.html">basis</a> of local shape functions,
+          and <code>VariablesFE</code>, which combines them into a single
+          global vector of nodal values. <code>EllipticFEscheme</code> then
+          assembles the weak form and solves the linear system. Here, the
+          system is solved matrix-free with the conjugate gradient method,
+          since a pure diffusion operator is symmetric positive definite.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-fem-hello">Copy</button>
+        <pre id="code-fem-hello"><code class="hl">{{ code.hello }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>2. Nonlinear diffusion coefficient</h3>
+        <p class="equation">\(-\nabla\cdot(A(u)\nabla u) = f\)</p>
+        <p>
+          When the diffusion coefficient <code>A</code> depends on
+          <code>u</code>, the problem becomes nonlinear, and a single CG solve
+          is no longer sufficient. <code>NLEllipticWeakForm</code> computes
+          the derivative of <code>A(u)</code> automatically, and
+          <code>NewtonSolver</code> solves the nonlinear problem. Other
+          nonlinear solvers are presented on the
+          <a href="nonlinear-solvers.html">Nonlinear solvers</a> page.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-fem-newton">Copy</button>
+        <pre id="code-fem-newton"><code class="hl">{{ code.newton }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>3. Time-dependent problems</h3>
+        <p class="equation">\(\partial_t u - \Delta u = 0\)</p>
+        <p>
+          <code>TimeDiscreteFEscheme</code> uses the elliptic scheme above as
+          one stage of a Butcher tableau, and solves it at every stage of
+          every time step. The basis, the mesh and the Dirichlet lift stay
+          the same, and only the right-hand side changes. Explicit Euler has
+          the lowest cost per time step, but it is only conditionally stable.
+          Implicit Euler and the second-order Pareschi-Russo scheme require
+          solving an implicit stage, which is still linear and is solved with
+          the same tools. In exchange, their time step does not decrease when
+          the mesh is refined.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-fem-time">Copy</button>
+        <pre id="code-fem-time"><code class="hl">{{ code.time }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>4. Mixed problems, elasticity and more</h3>
+        <p>
+          A problem with several unknowns, such as Stokes (velocity and pressure), uses one space per unknown, and <code>EllipticSaddleScheme</code> solves the saddle-point system with Krylov methods preconditioned block by block (a multigrid V-cycle on the velocity block, an approximate Schur complement on the pressure). Linear and hyperelastic solids use the same weak form and scheme classes, with <code>EnergyWeakForm</code> for models written as a potential.
+        </p>
+        <p>
+          In time, <code>TimeDiscreteFEscheme</code> accepts explicit, diagonally implicit (SDIRK, TR-BDF2) and Crank-Nicolson tableaux, and a Schur-complement form of Crank-Nicolson is available for linear systems in which only one unknown has a mass term.
+        </p>
+      </div>
+    </div>
+
+    <p style="color: var(--color-text-muted);">
+      On a finer mesh, each Krylov iteration is more expensive, and the
+      number of iterations also increases. The
+      <a href="multigrid.html">Multigrid</a> page presents a method that
+      keeps the number of iterations constant as the mesh is refined.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

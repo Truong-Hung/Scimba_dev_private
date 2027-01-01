@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Opérateurs et ensembles">
+<title>Operators and ensembles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · numerical solvers · mathematical documentation</span><span lang="fr">scimba · jax · solveurs numériques · documentation mathématique</span></div>
+<h1 lang="en" class="site">Neural operators and ensembles of PINNs</h1>
+<h1 lang="fr" class="site">Opérateurs neuronaux et ensembles de PINN</h1>
+<p lang="en">Projectors that train over a family of problems: the shared base of the batched projectors, a discrete one (a neural operator fitted to data pairs), a continuous one (a neural operator trained on the residuals of a family of physical models), and an ensemble of independent PINNs, one per model, trained in one batched program.</p>
+<p lang="fr">Des projecteurs qui entraînent sur une famille de problèmes : la base commune des projecteurs par lots, un projecteur discret (un opérateur neuronal ajusté sur des couples de données), un projecteur continu (un opérateur neuronal entraîné sur les résidus d'une famille de modèles physiques), et un ensemble de PINN indépendants, un par modèle, entraînés dans un seul programme par lots.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_projector.html"><span lang="en">1 · Projector</span><span lang="fr">1 · Projecteur</span></a>
+<a class="tab" href="02_time_dependent.html"><span lang="en">2 · Time-dependent solvers</span><span lang="fr">2 · Solveurs dépendant du temps</span></a>
+<a class="tab on" href="03_operators_and_ensembles.html" aria-current="page"><span lang="en">3 · Operators and ensembles</span><span lang="fr">3 · Opérateurs et ensembles</span></a>
+</nav>
+
+<section id="batched">
+<div class="path">numerical_solvers/batched_projectors.py · AbstractBatchedProjector</div>
+<h1 lang="en">1. The batched projectors: one loss, two spatial natures</h1>
+<h1 lang="fr">1. Les projecteurs par lots : une perte, deux natures spatiales</h1>
+<p lang="en">Both operator projectors minimise a double integral, over the law of the problems \(s\) (input functions, parameters, physical models) and over the points of each problem:</p>
+<p lang="fr">Les deux projecteurs d'opérateurs minimisent une intégrale double, sur la loi des problèmes \(s\) (fonctions d'entrée, paramètres, modèles physiques) et sur les points de chaque problème :</p>
+<div class="math">\[ L(\theta)=\mathbb E_{s}\int_\Omega \ell\big(r_s(\theta;x)\big)\,d\mu_s(x)\ \approx\ \sum_{s\in B}\sum_{i}\omega_{s,i}\,\ell\big(r_{s,i}(\theta)\big), \]</div>
+<p lang="en">where \(r_{s,i}\) is the data residual (prediction minus target), the physical residual, or both. The quadrature weights \(\omega_{s,i}\) are those of the loss itself (the mean of <code>ScimbaMSE</code> over \(S\times N\) entries gives \(\omega=w/(SN)\)), and ENG, MFENG and ANaGRAM use the rows \((s,i)\) with exactly these weights: the Gram matrix is \(\sum_{s,i}\omega_{s,i}\,\nabla r_{s,i}\nabla r_{s,i}^T\), the Gauss-Newton matrix of the loss.</p>
+<p lang="fr">où \(r_{s,i}\) est le résidu de données (prédiction moins cible), le résidu physique, ou les deux. Les poids de quadrature \(\omega_{s,i}\) sont ceux de la perte elle-même (la moyenne de <code>ScimbaMSE</code> sur \(S\times N\) entrées donne \(\omega=w/(SN)\)), et ENG, MFENG et ANaGRAM utilisent les lignes \((s,i)\) avec exactement ces poids : la matrice de Gram est \(\sum_{s,i}\omega_{s,i}\,\nabla r_{s,i}\nabla r_{s,i}^T\), la matrice de Gauss-Newton de la perte.</p>
+<p lang="en">The two classes differ by the spatial nature of the output, because the evaluation is not the same:</p>
+<p lang="fr">Les deux classes diffèrent par la nature spatiale de la sortie, car l'évaluation n'est pas la même :</p>
+<ul>
+<li lang="en"><b>Discrete</b> (<code>DiscreteBatchedProjector</code>): the output is a field on fixed nodes, DOFs or a grid. One model call gives the whole field of a sample, the targets and the operators are fixed, and the rows \((s,m)\) are the entries of the field. This covers the grid neural operators (FNO, U-Net, GNO), the hybrid FEM/DG operators seen through <code>GridEvaluation</code> (one solve per model, then the expansion on the grid) and, later, ROM coefficients.</li>
+<li lang="fr"><b>Discret</b> (<code>DiscreteBatchedProjector</code>) : la sortie est un champ sur des nœuds, des ddl ou une grille fixes. Un appel du modèle donne tout le champ d'un échantillon, les cibles et les opérateurs sont fixes, et les lignes \((s,m)\) sont les entrées du champ. Cela couvre les opérateurs neuronaux sur grille (FNO, U-Net, GNO), les opérateurs hybrides EF/DG vus à travers <code>GridEvaluation</code> (une résolution par modèle, puis le développement sur la grille) et, plus tard, des coefficients de ROM.</li>
+<li lang="en"><b>Continuous</b> (<code>ContinuousBatchedProjector</code>): the solution is evaluated at any \(x\); points are sampled at each step and the rows \((s,i)\) are (model, point) pairs, optionally subsampled in space (<code>points_per_model</code>).</li>
+<li lang="fr"><b>Continu</b> (<code>ContinuousBatchedProjector</code>) : la solution s'évalue en tout \(x\) ; les points sont tirés à chaque pas et les lignes \((s,i)\) sont des couples (modèle, point), éventuellement sous-échantillonnés en espace (<code>points_per_model</code>).</li>
+</ul>
+<p lang="en"><b>Jacobian of the rows.</b> One model call gives all the rows of a model, so the Jacobian \(\partial r_{s,\cdot}/\partial\theta\) is taken model by model and vmapped over the models: forward mode (one tangent per parameter) when \(n_\theta\) is at most the rows of one model, reverse mode (one cotangent per row) otherwise. <code>rows_jacobian</code> makes the choice in one place for both projectors. A model whose forward pass holds a reverse-only rule declares <code>supports_forward_mode = False</code>: <code>GalerkinSolverOperator</code> does, its propagator being a solve differentiated by a <code>custom_vjp</code> (the implicit function theorem). A forward trace that the backend refuses for the same reason is retried in reverse mode, so a model that declares nothing still trains; any other error is raised. Before, a closure with fewer parameters than rows (one value of \(\tau\) per cell, 256 against 289 nodal rows) failed at trace time.</p>
+<p lang="fr"><b>Jacobienne des lignes.</b> Un appel du modèle donne toutes les lignes d'un modèle, donc la jacobienne \(\partial r_{s,\cdot}/\partial\theta\) se prend modèle par modèle, vmappée sur les modèles : mode direct (une tangente par paramètre) quand \(n_\theta\) ne dépasse pas les lignes d'un modèle, mode inverse (une cotangente par ligne) sinon. <code>rows_jacobian</code> fait ce choix en un seul endroit pour les deux projecteurs. Un modèle dont la passe avant contient une règle sans mode direct déclare <code>supports_forward_mode = False</code> : c'est le cas de <code>GalerkinSolverOperator</code>, dont le propagateur est une résolution dérivée par un <code>custom_vjp</code> (théorème des fonctions implicites). Une trace en mode direct refusée par le backend pour cette raison est reprise en mode inverse, de sorte qu'un modèle qui ne déclare rien s'entraîne quand même ; toute autre erreur est levée. Auparavant, une fermeture avec moins de paramètres que de lignes (une valeur de \(\tau\) par maille, 256 contre 289 lignes nodales) échouait à la trace.</p>
+<p lang="en"><code>AbstractBatchedProjector</code> holds what does not depend on that nature: loss composition and weights, the partition of trainable parameters (so that fine-tuning adapters work through both), the choice of optimizer, the epoch loop with the best iterate, the rebuild of the projector after training, save and load. <code>NOProjector</code> and <code>PhysicNOProjector</code> are the former names, kept as aliases of the two classes (same objects, same results to the bit). On the discrete projector, the data-only loss is the Gauss-Newton problem on the rows \((s,m)\); physical terms on discrete fields and node subsampling are not available yet.</p>
+<p lang="fr"><code>AbstractBatchedProjector</code> porte ce qui ne dépend pas de cette nature : composition et poids de la perte, partition des paramètres entraînables (pour que les adaptateurs de fine-tuning fonctionnent avec les deux), choix de l'optimiseur, boucle d'époques avec meilleur itéré, reconstruction du projecteur après entraînement, sauvegarde et chargement. <code>NOProjector</code> et <code>PhysicNOProjector</code> sont les anciens noms, conservés comme alias des deux classes (mêmes objets, mêmes résultats au bit près). Sur le projecteur discret, la perte de données seule est le problème de Gauss-Newton sur les lignes \((s,m)\) ; les termes physiques sur des champs discrets et le sous-échantillonnage des nœuds ne sont pas encore disponibles.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the shared base</span><span lang="fr">la base commune</span></td><td><code>AbstractBatchedProjector</code></td><td><a href="../batched_projectors.py"><code>numerical_solvers/batched_projectors.py:187</code></a></td></tr><tr><td><span lang="en">forward or reverse Jacobian of the rows</span><span lang="fr">jacobienne des lignes, mode direct ou inverse</span></td><td><code>rows_jacobian / supports_forward_mode</code></td><td><a href="../batched_projectors.py"><code>numerical_solvers/batched_projectors.py:153, 110</code></a></td></tr><tr><td><span lang="en">optimizer choice</span><span lang="fr">choix de l'optimiseur</span></td><td><code>AbstractBatchedProjector._build_optimizer</code></td><td><a href="../batched_projectors.py"><code>numerical_solvers/batched_projectors.py:222</code></a></td></tr><tr><td><span lang="en">epoch loop and best iterate</span><span lang="fr">boucle d'époques et meilleur itéré</span></td><td><code>AbstractBatchedProjector._run_epochs</code></td><td><a href="../batched_projectors.py"><code>numerical_solvers/batched_projectors.py:271</code></a></td></tr><tr><td><span lang="en">rows (sample, node) of the discrete loss</span><span lang="fr">lignes (échantillon, nœud) de la perte discrète</span></td><td><code>DiscreteResidualRows.residual_jacobians</code></td><td><a href="../discrete_batched_projectors.py"><code>numerical_solvers/discrete_batched_projectors.py:209</code></a></td></tr><tr><td><span lang="en">hybrid solver operator on a grid</span><span lang="fr">opérateur hybride sur une grille</span></td><td><code>GridEvaluation.__call__</code></td><td><a href="../discrete_batched_projectors.py"><code>numerical_solvers/discrete_batched_projectors.py:478</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="no">
+<div class="path">numerical_solvers/discrete_batched_projectors.py · DiscreteBatchedProjector (alias NOProjector)</div>
+<h1 lang="en">2. The discrete projector: a neural operator fitted to pairs</h1>
+<h1 lang="fr">2. Le projecteur discret : un opérateur neuronal ajusté sur des couples</h1>
+<p lang="en">Given \(N_s\) pairs of discrete functions \((a_j,u_j)\), optionally with parameters \(\mu_j\), an operator \(\mathcal G_\theta\) written for one sample is fitted by</p>
+<p lang="fr">Étant donnés \(N_s\) couples de fonctions discrètes \((a_j,u_j)\), éventuellement accompagnés de paramètres \(\mu_j\), un opérateur \(\mathcal G_\theta\) écrit pour un seul échantillon est ajusté par</p>
+<div class="math">\[ L(\theta)=w\,\frac{1}{|B|}\sum_{j\in B}\mathrm{mean}\big(\mathcal G_\theta(a_j,\mu_j)-u_j\big)^2 , \]</div>
+<p lang="en">the batch axis added by <code>vmap</code>, the mean taken over the whole output (no split by channel), on a minibatch \(B\) of <code>batch_size</code> pairs drawn without replacement at each epoch (the whole data set by default). The loss is filed under the single label <code>"data"</code>, weight \(w=1\) by default; the optimizer is any native rule (default Adam). The best operator over the epochs is returned.</p>
+<p lang="fr">l'axe de lot ajouté par <code>vmap</code>, la moyenne prise sur toute la sortie (sans découpage par canal), sur un mini-lot \(B\) de <code>batch_size</code> couples tirés sans remise à chaque époque (l'ensemble des données par défaut). La perte est rangée sous l'unique étiquette <code>"data"</code>, de poids \(w=1\) par défaut ; l'optimiseur est une règle native quelconque (Adam par défaut). Le meilleur opérateur sur l'ensemble des époques est renvoyé.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DiscreteBatchedProjector</code></td><td><a href="../discrete_batched_projectors.py"><code>numerical_solvers/discrete_batched_projectors.py:280</code></a></td></tr><tr><td><span lang="en">the loss</span><span lang="fr">la perte</span></td><td><code>_memoised_losses_function</code></td><td><a href="../discrete_batched_projectors.py"><code>numerical_solvers/discrete_batched_projectors.py:59</code></a></td></tr><tr><td><span lang="en">one minibatch step</span><span lang="fr">un pas sur mini-lot</span></td><td><code>_one_step</code></td><td><a href="../discrete_batched_projectors.py"><code>numerical_solvers/discrete_batched_projectors.py:93</code></a></td></tr><tr><td><span lang="en">the training loop</span><span lang="fr">la boucle d'entraînement</span></td><td><code>DiscreteBatchedProjector.project</code></td><td><a href="../discrete_batched_projectors.py"><code>numerical_solvers/discrete_batched_projectors.py:416</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="physic-no">
+<div class="path">numerical_solvers/continuous_batched_projectors.py · ContinuousBatchedProjector (alias PhysicNOProjector)</div>
+<h1 lang="en">3. The continuous projector: a neural operator trained on residuals</h1>
+<h1 lang="fr">3. Le projecteur continu : un opérateur neuronal entraîné sur les résidus</h1>
+<p lang="en">The models of a family (a coefficient, a source, a domain parameter as pytree leaves) are batched, \(\{\mathcal P_q\}_{q=1}^{Q}\), and the operator space takes the model as an input. At each epoch <code>n_models</code> models are sampled with the collocation points, and the residuals of every model are evaluated by one <code>vmap</code> over the batch of models:</p>
+<p lang="fr">Les modèles d'une famille (un coefficient, un second membre, un paramètre de domaine, en tant que feuilles de pytree) sont regroupés par lots, \(\{\mathcal P_q\}_{q=1}^{Q}\), et l'espace d'opérateurs prend le modèle comme entrée. À chaque époque, <code>n_models</code> modèles sont tirés avec les points de collocation, et les résidus de chaque modèle sont évalués par un seul <code>vmap</code> sur le lot de modèles :</p>
+<div class="math">\[ L(\theta)=\sum_{\ell}\sum_{c}w_{\ell,c}\ \frac{1}{Q N_\ell}\sum_{q=1}^{Q}\sum_{i=1}^{N_\ell}\big(R^{(q)}_{\ell,c}(u_\theta(\cdot;\mathcal P_q))(x_{\ell,i})-f^{(q)}_{\ell,c}(x_{\ell,i})\big)^2 , \]</div>
+<p lang="en">the same points for all models; data residuals may carry per-model points. With <code>only_data</code> the physical residuals are skipped. The weights default as in the <code>Projector</code>, and the optimizer is a native rule (default Adam), given the batched models as its third argument, or one of ENG, MFENG and ANaGRAM, which receive the batched models inside the sample dict and read their rows (model \(s\), point \(i\)) through <code>PhysicNOResidualRows</code>: the Gram is the Gauss-Newton matrix of the double integral over inputs and points (optimizers, <a href="../../optimizers/doc_math/05_physics_neural_operators.html">page 5</a>).</p>
+<p lang="fr">les mêmes points pour tous les modèles ; les résidus de données peuvent porter des points propres à chaque modèle. Avec <code>only_data</code>, les résidus physiques sont omis. Les poids sont ceux du <code>Projector</code> par défaut, et l'optimiseur est une règle native (Adam par défaut), recevant les modèles regroupés comme troisième argument, ou bien ENG, MFENG ou ANaGRAM, qui reçoivent les modèles regroupés dans le dictionnaire d'échantillons et lisent leurs lignes (modèle \(s\), point \(i\)) via <code>PhysicNOResidualRows</code> : la Gram est la matrice de Gauss-Newton de l'intégrale double sur les entrées et les points (optimiseurs, <a href="../../optimizers/doc_math/05_physics_neural_operators.html">page 5</a>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>ContinuousBatchedProjector</code></td><td><a href="../continuous_batched_projectors.py"><code>numerical_solvers/continuous_batched_projectors.py:415</code></a></td></tr><tr><td><span lang="en">(LHS, RHS) for one model</span><span lang="fr">(membres gauche et droit) pour un modèle</span></td><td><code>ContinuousBatchedProjector.assembly_post_sampling</code></td><td><a href="../continuous_batched_projectors.py"><code>numerical_solvers/continuous_batched_projectors.py:624</code></a></td></tr><tr><td><span lang="en">vmapped over the models</span><span lang="fr">vectorisé sur les modèles</span></td><td><code>ContinuousBatchedProjector.batched_assembly_post_sampling</code></td><td><a href="../continuous_batched_projectors.py"><code>numerical_solvers/continuous_batched_projectors.py:684</code></a></td></tr><tr><td><span lang="en">the loss</span><span lang="fr">la perte</span></td><td><code>ContinuousBatchedProjector.build_losses_function</code></td><td><a href="../continuous_batched_projectors.py"><code>numerical_solvers/continuous_batched_projectors.py:794</code></a></td></tr><tr><td><span lang="en">the training loop</span><span lang="fr">la boucle d'entraînement</span></td><td><code>ContinuousBatchedProjector.project</code></td><td><a href="../continuous_batched_projectors.py"><code>numerical_solvers/continuous_batched_projectors.py:1019</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="ensemble">
+<div class="path">numerical_solvers/ensemble_projectors.py · EnsemblePINNProjector</div>
+<h1 lang="en">4. An ensemble of independent PINNs</h1>
+<h1 lang="fr">4. Un ensemble de PINN indépendants</h1>
+<p lang="en">For \(Q\) models \(\mathcal P_q\) that differ only through pytree leaves, \(Q\) networks \(\theta_q\) of the same architecture are trained independently, each on its own loss \(L_q(\theta_q)\) (the loss of page 1 for model \(\mathcal P_q\)), in one program: the spaces are stacked leaf by leaf, the models batched by <code>create_batch</code>, the optimizer state replicated, and one step is</p>
+<p lang="fr">Pour \(Q\) modèles \(\mathcal P_q\) qui ne diffèrent que par des feuilles de pytree, \(Q\) réseaux \(\theta_q\) de même architecture sont entraînés indépendamment, chacun sur sa propre perte \(L_q(\theta_q)\) (la perte de la page 1 pour le modèle \(\mathcal P_q\)), dans un seul programme : les espaces sont empilés feuille par feuille, les modèles regroupés par <code>create_batch</code>, l'état de l'optimiseur répliqué, et un pas s'écrit</p>
+<div class="math" lang="en">\[ \theta_q\leftarrow\text{update}_q(\theta_q;\ \mathcal P_q,\ \text{sample})\quad\text{for all } q,\ \text{by one } \texttt{vmap}, \]</div>
+<div class="math" lang="fr">\[ \theta_q\leftarrow\text{update}_q(\theta_q;\ \mathcal P_q,\ \text{sample})\quad\text{pour tout } q,\ \text{par un seul } \texttt{vmap}, \]</div>
+<p lang="en">with the same collocation points for every member. Each member keeps its own best parameters. The members share nothing, so the spread of \(\{u_{\theta_q}\}\) measures the effect of the model's variation (uncertainty quantification), and <code>evaluate</code> returns all of them.</p>
+<p lang="fr">avec les mêmes points de collocation pour chaque membre. Chaque membre conserve ses propres meilleurs paramètres. Les membres ne partagent rien, si bien que la dispersion de \(\{u_{\theta_q}\}\) mesure l'effet de la variation du modèle (quantification d'incertitude), et <code>evaluate</code> les renvoie tous.</p>
+<div lang="en" class="warn">The constructor rebuilds the optimizer with the four-argument signature of the native rules, <code>(space, losses_function, partition, combine, **kwargs)</code>, and the step calls <code>update(space, sample_dict, model)</code>, which the physics-informed optimizers refuse with a model argument. The docstring says "Which rule, by name, as in Projector"; in practice the native rules are the ones that fit (the default is Adam).</div>
+<div lang="fr" class="warn">Le constructeur reconstruit l'optimiseur avec la signature à quatre arguments des règles natives, <code>(space, losses_function, partition, combine, **kwargs)</code>, et le pas appelle <code>update(space, sample_dict, model)</code>, que les optimiseurs informés par la physique refusent avec un argument de modèle. La docstring indique « quelle règle, par son nom, comme dans Projector » ; en pratique, ce sont les règles natives qui conviennent (le défaut est Adam).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>EnsemblePINNProjector</code></td><td><a href="../ensemble_projectors.py"><code>numerical_solvers/ensemble_projectors.py:224</code></a></td></tr><tr><td><span lang="en">stacked spaces, replicated state</span><span lang="fr">espaces empilés, état répliqué</span></td><td><code>stack_spaces / replicate</code></td><td><a href="../ensemble_projectors.py"><code>numerical_solvers/ensemble_projectors.py:42, 67</code></a></td></tr><tr><td><span lang="en">(LHS, RHS) of one member, its model an argument</span><span lang="fr">(membres gauche et droit) d'un membre, son modèle en argument</span></td><td><code>EnsemblePINNProjector.assembly_post_sampling</code></td><td><a href="../ensemble_projectors.py"><code>numerical_solvers/ensemble_projectors.py:279</code></a></td></tr><tr><td><span lang="en">vmapped step</span><span lang="fr">pas vectorisé</span></td><td><code>EnsemblePINNProjector.build_one_step_optim</code></td><td><a href="../ensemble_projectors.py"><code>numerical_solvers/ensemble_projectors.py:308</code></a></td></tr><tr><td><span lang="en">training, best per member</span><span lang="fr">entraînement, meilleur par membre</span></td><td><code>EnsemblePINNProjector.project / _keep_better</code></td><td><a href="../ensemble_projectors.py"><code>numerical_solvers/ensemble_projectors.py:339, 82</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/numerical_solvers/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../no_projectors.py">no_projectors.py</a>, <a href="../physic_no_projectors.py">physic_no_projectors.py</a>, <a href="../ensemble_projectors.py">ensemble_projectors.py</a>; design notes in <a href="../NOTES.md">numerical_solvers/NOTES.md</a>; tests in <code>tests/test_jax/nonlinear_approximation/numerical_solvers/test_physic_no_projectors.py</code>, <code>test_physic_no_projectors_with_data.py</code>, <code>test_ensemble_projectors.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/numerical_solvers/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../no_projectors.py">no_projectors.py</a>, <a href="../physic_no_projectors.py">physic_no_projectors.py</a>, <a href="../ensemble_projectors.py">ensemble_projectors.py</a> ; notes de conception dans <a href="../NOTES.md">numerical_solvers/NOTES.md</a> ; tests dans <code>tests/test_jax/nonlinear_approximation/numerical_solvers/test_physic_no_projectors.py</code>, <code>test_physic_no_projectors_with_data.py</code>, <code>test_ensemble_projectors.py</code>.</span>
+</footer>
+</div>
+</html>

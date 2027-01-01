@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Espaces d'interpolation">
+<title>Interpolation spaces</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · approximation spaces · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · espaces d'approximation · documentation mathématique</span></div>
+<h1 lang="en" class="site">Interpolation spaces</h1>
+<h1 lang="fr" class="site">Espaces d'interpolation</h1>
+<p lang="en">A mesh field whose parameters are the data an interpolation reads: nodal values (Lagrange), values at the Greville points (B-splines), the vertex jets (Hermite-Bezier). It is the reconstruction block of a semi-Lagrangian or particle method on any mesh of scimba, from one Cartesian patch to the glued tokamak meshes: the method computes the data at the interpolation points (from the feet of the characteristics), the space rebuilds the field and evaluates it, fast, at many points. Projections (DG, FEM, neural) are elsewhere; this page is the interpolation.</p>
+<p lang="fr">Un champ sur maillage dont les paramètres sont les données que lit une interpolation : valeurs nodales (Lagrange), valeurs aux points de Greville (B-splines), jets aux sommets (Hermite-Bézier). C'est la brique de reconstruction d'une méthode semi-lagrangienne ou particulaire sur tout maillage de scimba, d'un patch cartésien aux maillages recollés des tokamaks : la méthode calcule les données aux points d'interpolation (à partir des pieds des caractéristiques), l'espace reconstruit le champ et l'évalue, vite, en beaucoup de points. Les projections (DG, EF, neuronales) sont ailleurs ; cette page traite de l'interpolation.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_spaces_and_variables.html"><span lang="en">1 · Spaces and variables</span><span lang="fr">1 · Espaces et variables</span></a>
+<a class="tab" href="02_structured_neural_spaces.html"><span lang="en">2 · Windows, shocks, operators</span><span lang="fr">2 · Fenêtres, chocs, opérateurs</span></a>
+<a class="tab" href="03_learned_bases_through_a_solve.html"><span lang="en">3 · Learned bases through a solve</span><span lang="fr">3 · Bases apprises par une résolution</span></a>
+<a class="tab" href="04_flows_and_densities.html"><span lang="en">4 · Flows and densities</span><span lang="fr">4 · Flots et densités</span></a>
+<a class="tab" href="05_inverse_problems.html"><span lang="en">5 · Inverse problems</span><span lang="fr">5 · Problèmes inverses</span></a>
+<a class="tab on" href="06_interpolation_spaces.html" aria-current="page"><span lang="en">6 · Interpolation spaces</span><span lang="fr">6 · Espaces d'interpolation</span></a>
+</nav>
+<section id="field">
+<div class="path">interpolation_approximation_spaces.py</div>
+<h1 lang="en">1. The field and its weights</h1>
+<h1 lang="fr">1. Le champ et ses poids</h1>
+<div class="math">\[ u_\theta(x)=\sum_{j} B_j(x)\,c_j,\qquad c=E\,\theta,\qquad \theta=A\,d . \]</div>
+<p lang="en"><b>What is stored.</b> The weights \(\theta\) are the global DOFs \(g\) (the spline coefficients, the glued DOFs of a container), as a DG space stores its coefficients; the interpolation data \(d\) at <code>points</code> are kept beside them (<code>values</code>). \(A\) is applied once, when data come in (<code>with_values</code>, <code>weights_of</code>, <code>with_function</code>), never at an evaluation: <code>evaluate</code> is \(c=E\theta\) and a contraction (nothing at all on one mesh). DOFs set directly (<code>with_weights</code>: a least-squares fit, the coefficients of a projection) give their data by evaluation at the points. Until 2026-11-22 the weights were the data and \(M=EA\) ran at every evaluation, the interpolation recomputed while the data had not changed.</p>
+<p lang="fr"><b>Ce qui est stocké.</b> Les poids \(\theta\) sont les DOFs globaux \(g\) (les coefficients splines, les DOFs recollés d'un conteneur), comme un espace DG stocke ses coefficients ; les données d'interpolation \(d\) aux <code>points</code> sont gardées à côté (<code>values</code>). \(A\) est appliqué une fois, quand des données arrivent (<code>with_values</code>, <code>weights_of</code>, <code>with_function</code>), jamais à une évaluation : <code>evaluate</code> est \(c=E\theta\) et une contraction (rien du tout sur un seul maillage). Des DOFs donnés directement (<code>with_weights</code> : un ajustement par moindres carrés, les coefficients d'une projection) donnent leurs données par évaluation aux points. Jusqu'au 2026-11-22 les poids étaient les données et \(M=EA\) tournait à chaque évaluation : l'interpolation était recalculée alors que les données n'avaient pas changé.</p>
+<p lang="en">\(B_j\) are the cells' basis functions (patch-local, \(c\) the patches' coefficients end to end), \(E\) the extraction of a glued container (\(c_p=E_p g\); the identity on one mesh), \(A\) the map from the data \(d\) to the global DOFs. The weights \(\theta\in\RR^{n_\theta\times k}\) are the only trainable field; a leading batch axis evaluates several states (several \(\mu\)) at once, and they depend on neither \(t\) nor \(\mu\). The bases are kept apart from the weights, so that a basis can later be multiplied by a network.</p>
+<p lang="fr">\(B_j\) sont les fonctions de base des cellules (locales aux patchs, \(c\) les coefficients des patchs mis bout à bout), \(E\) l'extraction d'un conteneur recollé (\(c_p=E_p g\) ; l'identité sur un seul maillage), \(A\) l'application des données \(d\) vers les DOFs globaux. Les poids \(\theta\in\RR^{n_\theta\times k}\) sont le seul champ entraînable ; un axe de lot en tête évalue plusieurs états (plusieurs \(\mu\)) d'un coup, et ils ne dépendent ni de \(t\) ni de \(\mu\). Les bases restent séparées des poids, pour qu'une base puisse plus tard être multipliée par un réseau.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Space</span><span lang="fr">Espace</span></th><th><span lang="en">data \(d\)</span><span lang="fr">données \(d\)</span></th><th>\(A\)</th><th><span lang="en">exact on</span><span lang="fr">exact sur</span></th></tr></thead><tbody>
+<tr><td><code>LagrangeInterpolationSpace</code></td><td><span lang="en">values at the global nodes</span><span lang="fr">valeurs aux nœuds globaux</span></td><td>\(I\)</td><td>\(Q_q\)</td></tr>
+<tr><td><code>BSplineInterpolationSpace</code></td><td><span lang="en">values at the (merged) Greville points</span><span lang="fr">valeurs aux points de Greville (fusionnés)</span></td><td><span lang="en">quasi-interpolant \(L\,Q\,G\), or collocation (one patch)</span><span lang="fr">quasi-interpolant \(L\,Q\,G\), ou collocation (un patch)</span></td><td>\(Q_p\)</td></tr>
+<tr><td><code>HermiteBezierInterpolationSpace</code></td><td><span lang="en">vertex DOFs: \(\partial^q u\) (physical frame), \(\partial^q_Y(u\circ F)\) (parametric), frame DOFs (glued)</span><span lang="fr">DOFs aux sommets : \(\partial^q u\) (repère physique), \(\partial^q_Y(u\circ F)\) (paramétrique), DOFs de repère (recollé)</span></td><td>\(I\)</td><td>\(Q_{2n+1}\)</td></tr>
+</tbody></table></div>
+<p lang="en">For Lagrange and HB the weights are the global DOFs themselves, and the point of a global DOF is that of the local DOF the left inverse \(L\) of \(E\) reads it from. <code>values_of(f)</code> gives the data of a function and <code>weights_of(f)</code> its DOFs \(A\,d\): its values at <code>points</code>, or for HB the jets of \(f\) by forward-mode differentiation, read back to the global frame DOFs by \(L\).</p>
+<p lang="fr">Pour Lagrange et HB les poids sont les DOFs globaux eux-mêmes, et le point d'un DOF global est celui du DOF local à partir duquel l'inverse à gauche \(L\) de \(E\) le lit. <code>values_of(f)</code> donne les données d'une fonction et <code>weights_of(f)</code> ses DOFs \(A\,d\) : ses valeurs aux <code>points</code>, ou pour HB les jets de \(f\) par différentiation en mode direct, ramenés aux DOFs de repère globaux par \(L\).</p>
+</section>
+<section id="bspline">
+<h1 lang="en">2. B-splines: quasi-interpolant and collocation</h1>
+<h1 lang="fr">2. B-splines : quasi-interpolant et collocation</h1>
+<p lang="en">In one direction, on the open knot vector of degree \(p\) and regularity \(r\), the Greville points are \(\gamma_k=(t_{k+1}+\dots+t_{k+p})/p\). For each \(B_j\): take the \(p+1\) Greville points \(S_j\) nearest to \(j\), the polynomial \(\pi_j\) interpolating the data there, a knot span \(I\subset\operatorname{supp}B_j\) of positive length, on which the \(p+1\) B-splines alive span \(P_p\); write \(\pi_j\) in them and keep the coefficient of \(B_j\):</p>
+<p lang="fr">Dans une direction, sur le vecteur de nœuds ouvert de degré \(p\) et de régularité \(r\), les points de Greville sont \(\gamma_k=(t_{k+1}+\dots+t_{k+p})/p\). Pour chaque \(B_j\) : prendre les \(p+1\) points de Greville \(S_j\) les plus proches de \(j\), le polynôme \(\pi_j\) qui y interpole les données, un intervalle de nœuds \(I\subset\operatorname{supp}B_j\) de longueur positive, sur lequel les \(p+1\) B-splines vivantes engendrent \(P_p\) ; écrire \(\pi_j\) dans celles-ci et garder le coefficient de \(B_j\) :</p>
+<div class="math">\[ c_j=\lambda_j(\theta)=\big[\,D_I^{-1}\,\Lambda_{S_j}(z)\,\big]_{j,\cdot}\;\theta_{S_j},\qquad D_I=\big(B_{i}(z_a)\big)_{a,\,i\in I},\quad \Lambda_{S_j}(z)=\big(\ell_b(z_a)\big)_{a,\,b\in S_j}, \]</div>
+<p lang="en">with \(z\) Chebyshev points of \(I\) and \(\ell_b\) the Lagrange polynomials of \(S_j\). If the data are those of a polynomial of degree \(\le p\), \(\pi_j\) is that polynomial and \(c_j\) its exact B-spline coefficient: the quasi-interpolant is exact on \(P_p\), hence of order \(p+1\), with \(p+1\) entries per row and no solve. In \(d\) directions \(A=A_1\otimes\dots\otimes A_d\) (C order, the numbering of <code>BSplineDofMap</code>). It reproduces \(Q_p\), not the whole spline space: \(u(\gamma_k)\ne\theta_k\) in general. The option <code>coefficients="collocation"</code> inverts the 1D Greville collocation matrices \(G_a=(B_i(\gamma_k))\) once and applies \(G_1^{-1}\otimes\dots\otimes G_d^{-1}\) axis by axis: the interpolant itself, on one tensor patch.</p>
+<p lang="fr">avec \(z\) des points de Tchebychev de \(I\) et \(\ell_b\) les polynômes de Lagrange de \(S_j\). Si les données sont celles d'un polynôme de degré \(\le p\), \(\pi_j\) est ce polynôme et \(c_j\) son coefficient B-spline exact : le quasi-interpolant est exact sur \(P_p\), donc d'ordre \(p+1\), avec \(p+1\) entrées par ligne et sans résolution. En \(d\) directions \(A=A_1\otimes\dots\otimes A_d\) (ordre C, la numérotation de <code>BSplineDofMap</code>). Il reproduit \(Q_p\), pas tout l'espace de splines : \(u(\gamma_k)\ne\theta_k\) en général. L'option <code>coefficients="collocation"</code> inverse une fois les matrices de collocation de Greville 1D \(G_a=(B_i(\gamma_k))\) et applique \(G_1^{-1}\otimes\dots\otimes G_d^{-1}\) axe par axe : l'interpolant lui-même, sur un patch tensoriel.</p>
+</section>
+<section id="periodic">
+<h1 lang="en">2b. Periodic axes (semi-Lagrangian splines)</h1>
+<h1 lang="fr">2b. Axes périodiques (splines semi-lagrangiennes)</h1>
+<p lang="en">On one tensor patch, <code>BSplineInterpolationSpace(..., coefficients="collocation", periodic=(axis, ...))</code> interpolates with the periodic splines along those axes, the classic spline of semi-Lagrangian Vlasov solvers (Cheng-Knorr; Sonnendrücker, Roche, Bertrand, Ghizzo 1999). In one direction, with maximal smoothness \(r=p-1\), the periodic splines are the open splines whose derivatives of order \(j\le p-1\) agree at the two ends; a basis \(E\) of the null space of these \(p\) end conditions has \(n\) columns (\(n\) cells). The data points are the periodic Greville points \(y_j=(j+(p+1)/2)/n \bmod 1\) (the breakpoints for odd \(p\), the midpoints for even \(p\)), and</p>
+<p lang="fr">Sur un patch tensoriel, <code>BSplineInterpolationSpace(..., coefficients="collocation", periodic=(axe, ...))</code> interpole avec les splines périodiques selon ces axes, la spline classique des solveurs Vlasov semi-lagrangiens (Cheng-Knorr ; Sonnendrücker, Roche, Bertrand, Ghizzo 1999). Dans une direction, en régularité maximale \(r=p-1\), les splines périodiques sont les splines ouvertes dont les dérivées d'ordre \(j\le p-1\) coïncident aux deux bouts ; une base \(E\) du noyau de ces \(p\) conditions a \(n\) colonnes (\(n\) cellules). Les points de données sont les points de Greville périodiques \(y_j=(j+(p+1)/2)/n \bmod 1\) (les points de rupture pour \(p\) impair, les milieux pour \(p\) pair), et</p>
+<div class="math">\[ c = E\,\big(B(y)\,E\big)^{-1}\,\theta ,\qquad B(y)=\big(B_i(y_j)\big)_{j,i}, \]</div>
+<p lang="en">which does not depend on the choice of \(E\). The factor is rectangular (\((n+p)\times n\)), applied axis by axis with the other axes' collocation inverses (<code>_PatchwiseOperator</code>, unchanged). Measured: interpolatory to round-off, derivatives \(0..p-1\) equal at the two ends, max-error rate 4.3 (cubic) and 3.4 (quadratic) from 16 to 32 cells. A product (<code>kron</code>) extraction stays refused: the periodic factor is built here from the knots, the space needs nothing else. The map must be affine along a periodic axis (an interval onto a period).</p>
+<p lang="fr">qui ne dépend pas du choix de \(E\). Le facteur est rectangulaire (\((n+p)\times n\)), appliqué axe par axe avec les inverses de collocation des autres axes (<code>_PatchwiseOperator</code>, inchangé). Mesuré : interpolant à l'arrondi près, dérivées \(0..p-1\) égales aux deux bouts, taux de l'erreur max 4,3 (cubique) et 3,4 (quadratique) de 16 à 32 cellules. Une extraction produit (<code>kron</code>) reste refusée : le facteur périodique est construit ici à partir des nœuds, l'espace n'a besoin de rien d'autre. L'application doit être affine le long d'un axe périodique (un intervalle sur une période).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">1D periodic interpolant</span><span lang="fr">interpolant 1D périodique</span></td><td><code>interpolation_1d</code></td><td><a href="../../../splines/projections.py"><code>splines/projections.py:174</code></a></td></tr><tr><td><span lang="en">the axis-by-axis operator with periodic axes</span><span lang="fr">l'opérateur axe par axe avec axes périodiques</span></td><td><code>BSplineInterpolationSpace._periodic_operator</code></td><td><a href="../interpolation_approximation_spaces.py"><code>approximation_spaces/interpolation_approximation_spaces.py:1265</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="glued">
+<h1 lang="en">3. Glued containers</h1>
+<h1 lang="fr">3. Conteneurs recollés</h1>
+<div class="math">\[ A=L\,\operatorname{blockdiag}(Q_p)\,G,\qquad c=E\,\theta,\qquad L\,E=I . \]</div>
+<p lang="en">The data are the values at the patches' Greville points, merged where they coincide (an interface, the collapsed side of a pole: one weight); \(G\) gathers each patch's points from the merged set, \(Q_p\) is the patch quasi-interpolant, \(L\) reads the glued DOFs off the raw coefficients (the masters of \(E\), or its left inverse by small solves for a vertex-frame \(E\)) and \(E\) gives the patch coefficients back, now in the glued (C^1) space. \(A\) is assembled once (scipy) and stored as fixed-width rows. Well posed: \(L E=I\), so a field of the glued space whose raw coefficients are exact is returned unchanged; this is the case of a polynomial of degree \(\le p\) on affine patches. On curved patches the raw coefficients of a smooth function satisfy the gluing rows up to \(O(h^{p+1})\), so the order is kept (measured below). With <code>coefficients="collocation"</code>, \(Q_p\) is replaced by each patch's Greville interpolant \(C_p=G_1^{-1}\otimes G_2^{-1}\) (patch-local 1D factorisations): each patch then reproduces its own splines, so \(A\) is exact on the whole glued space. A global square collocation is not posed (a C^1 space has fewer DOFs than Greville points); the patchwise one needs no global solve. Lagrange containers have a permutation \(E\) (shared nodes, merged pole), HB containers the vertex-frame \(E\).</p>
+<p lang="fr">Les données sont les valeurs aux points de Greville des patchs, fusionnées là où ils coïncident (une interface, le côté écrasé d'un pôle : un seul poids) ; \(G\) rassemble les points de chaque patch depuis l'ensemble fusionné, \(Q_p\) est le quasi-interpolant du patch, \(L\) lit les DOFs recollés sur les coefficients bruts (les maîtres de \(E\), ou son inverse à gauche par petites résolutions pour un \(E\) à repères aux sommets) et \(E\) rend les coefficients des patchs, désormais dans l'espace recollé (C^1). \(A\) est assemblée une fois (scipy) et stockée en lignes de largeur fixe. Bien posé : \(L E=I\), donc un champ de l'espace recollé dont les coefficients bruts sont exacts est rendu inchangé ; c'est le cas d'un polynôme de degré \(\le p\) sur des patchs affines. Sur des patchs courbes, les coefficients bruts d'une fonction régulière vérifient les lignes de recollement à \(O(h^{p+1})\) près, donc l'ordre est conservé (mesuré plus bas). Avec <code>coefficients="collocation"</code>, \(Q_p\) est remplacé par l'interpolant de Greville de chaque patch \(C_p=G_1^{-1}\otimes G_2^{-1}\) (factorisations 1D locales au patch) : chaque patch reproduit alors ses propres splines, donc \(A\) est exacte sur tout l'espace recollé. Une collocation carrée globale n'est pas posée (un espace C^1 a moins de DOFs que de points de Greville) ; la collocation patch par patch ne demande aucune résolution globale. Les conteneurs de Lagrange ont un \(E\) de permutation (nœuds partagés, pôle fusionné), les conteneurs HB le \(E\) à repères aux sommets.</p>
+</section>
+<section id="prepare">
+<h1 lang="en">4. Prepared points</h1>
+<h1 lang="fr">4. Points préparés</h1>
+<p lang="en"><code>prepare(points, derivatives, hint_cells)</code> locates a point set once and stores, per point, the rows of its \((p+1)^d\) functions in \(c\) and their values, physical gradients and Hessians; <code>evaluate(prepared, theta)</code> is then \(c=E\theta\) (one sparse product per state, none on one mesh) and a gather-contraction \(u(x_i)=\sum_b B_{ib}\,c_{r_{ib}}\). Unprepared points go through the same program, one <code>jit</code>. Location: on one structured patch by index arithmetic behind the inverse map; on an unstructured mesh by the walk of <code>CellLocator</code>, started at <code>hint_cells</code> when given (the cells of the previous step); on a container, the best-ranked patch of every group of patches is inverted and the first that maps back wins. The derivatives come from the second-order local inverse around the located preimage \(y_0\),</p>
+<p lang="fr"><code>prepare(points, derivatives, hint_cells)</code> localise une fois un ensemble de points et stocke, par point, les lignes de ses \((p+1)^d\) fonctions dans \(c\) et leurs valeurs, gradients et hessiennes physiques ; <code>evaluate(prepared, theta)</code> est alors \(c=E\theta\) (un produit creux par état, aucun sur un seul maillage) et une contraction après rassemblement \(u(x_i)=\sum_b B_{ib}\,c_{r_{ib}}\). Les points non préparés passent par le même programme, un seul <code>jit</code>. Localisation : sur un patch structuré par arithmétique d'indices derrière l'application inverse ; sur un maillage non structuré par la marche de <code>CellLocator</code>, partie de <code>hint_cells</code> si on les donne (les mailles du pas précédent) ; sur un conteneur, le patch le mieux classé de chaque groupe de patchs est inversé et le premier qui revient sur le point l'emporte. Les dérivées viennent de l'inverse local d'ordre deux autour de la préimage localisée \(y_0\),</p>
+<div class="math">\[ y(x)=y_0+J^{-1}\delta-\tfrac12 J^{-1}D^2F\big[J^{-1}\delta,J^{-1}\delta\big],\qquad \delta=x-F(y_0), \]</div>
+<p lang="en">exact in value, gradient and Hessian at the point; \(\nabla_x B=\partial_x[\hat B(y(x))]\) by forward differentiation. The same function is the space's <code>ParamFunction</code> variable, differentiable in \(x\) (<code>u.gradient("x")</code>) for the projectors and optimisers. When the patch bases form one cell family, the values go through one kernel on each cell's parameters.</p>
+<p lang="fr">exact en valeur, gradient et hessienne au point ; \(\nabla_x B=\partial_x[\hat B(y(x))]\) par différentiation directe. La même fonction est la variable <code>ParamFunction</code> de l'espace, dérivable en \(x\) (<code>u.gradient("x")</code>) pour les projecteurs et les optimiseurs. Quand les bases des patchs forment une seule famille de cellules, les valeurs passent par un seul noyau sur les paramètres de chaque cellule.</p>
+</section>
+<section id="measured">
+<h1 lang="en">5. Measured</h1>
+<h1 lang="fr">5. Mesures</h1>
+<p lang="en">Largest error at random points, observed order between two meshes (tests in <code>tests/test_jax/nonlinear_approximation/approximation_spaces/test_interpolation_approximation_spaces.py</code>).</p>
+<p lang="fr">Plus grande erreur en des points aléatoires, ordre observé entre deux maillages (tests dans <code>tests/test_jax/nonlinear_approximation/approximation_spaces/test_interpolation_approximation_spaces.py</code>).</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">mesh</span><span lang="fr">maillage</span></th><th><span lang="en">space</span><span lang="fr">espace</span></th><th><span lang="en">cells per side</span><span lang="fr">mailles par côté</span></th><th><span lang="en">order</span><span lang="fr">ordre</span></th></tr></thead><tbody>
+<tr><td><span lang="en">mapped rectangle</span><span lang="fr">rectangle transformé</span></td><td>Lagrange Q2 / Q3</td><td>4, 8, 16</td><td>2.9, 3.0 / 4.0</td></tr>
+<tr><td><span lang="en">mapped rectangle</span><span lang="fr">rectangle transformé</span></td><td><span lang="en">cubic B-spline, QI / collocation</span><span lang="fr">B-spline cubique, QI / collocation</span></td><td>4, 8, 16</td><td>3.8, 3.9 / 4.3, 4.0</td></tr>
+<tr><td><span lang="en">mapped rectangle</span><span lang="fr">rectangle transformé</span></td><td><span lang="en">bicubic HB</span><span lang="fr">HB bicubique</span></td><td>4, 8, 16</td><td>4.0, 4.0</td></tr>
+<tr><td><span lang="en">4 C^1 annulus sectors</span><span lang="fr">4 secteurs d'anneau C^1</span></td><td><span lang="en">cubic B-spline, QI through \(E L\)</span><span lang="fr">B-spline cubique, QI par \(E L\)</span></td><td>2 to 32</td><td>2.2, 3.1, 3.6, 3.9</td></tr>
+<tr><td><span lang="en">4 C^1 annulus sectors</span><span lang="fr">4 secteurs d'anneau C^1</span></td><td><span lang="en">cubic B-spline, patch collocation through \(E L\)</span><span lang="fr">B-spline cubique, collocation par patch par \(E L\)</span></td><td>2 to 16</td><td>2.3, 4.6, 3.9</td></tr>
+<tr><td><span lang="en">4 C^1 annulus sectors</span><span lang="fr">4 secteurs d'anneau C^1</span></td><td><span lang="en">bicubic HB, vertex frames</span><span lang="fr">HB bicubique, repères aux sommets</span></td><td>2 to 16</td><td>3.7, 4.1, 4.0</td></tr>
+<tr><td><span lang="en">curved unstructured quads</span><span lang="fr">quadrangles courbes non structurés</span></td><td>Lagrange Q2</td><td>4, 8, 16</td><td>2.6, 2.9</td></tr>
+</tbody></table></div>
+<h2 lang="en">JET, whole poloidal plane</h2>
+<h2 lang="fr">JET, plan poloïdal entier</h2>
+<p lang="en">The wall mesh of scimba-plasma-dev (292 pieces in 18 groups, cubic C^1 B-splines, <code>examples/meshes/flux_aligned_wall_interpolation.py</code>), \(u=\sin(2y_R)\cos(1.5y_Z)\), about 4 000 random points drawn in the pieces, CPU:</p>
+<p lang="fr">Le maillage jusqu'à la paroi de scimba-plasma-dev (292 morceaux en 18 groupes, B-splines cubiques C^1, <code>examples/meshes/flux_aligned_wall_interpolation.py</code>), \(u=\sin(2y_R)\cos(1.5y_Z)\), environ 4 000 points tirés au hasard dans les morceaux, CPU :</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th><span lang="en">refine 1</span><span lang="fr">raffinement 1</span></th><th><span lang="en">refine 2</span><span lang="fr">raffinement 2</span></th></tr></thead><tbody>
+<tr><td><span lang="en">weights</span><span lang="fr">poids</span></td><td>8 255</td><td>21 077</td></tr>
+<tr><td><span lang="en">max error, quasi-interpolant</span><span lang="fr">erreur max, quasi-interpolant</span></td><td>1.8e-2</td><td>7.5e-3</td></tr>
+<tr><td><span lang="en">max error, collocation (core / cap)</span><span lang="fr">erreur max, collocation (cœur / calotte)</span></td><td>1.7e-2 (3.9e-3 / 1.2e-4)</td><td>4.8e-3 (3.2e-4 / 3.8e-6)</td></tr>
+<tr><td><span lang="en">prepared evaluation</span><span lang="fr">évaluation préparée</span></td><td>0.1 to 0.2 µs / point</td><td>0.2 µs / point</td></tr>
+<tr><td><span lang="en">prepare (with gradients) / unprepared evaluation</span><span lang="fr">préparation (avec gradients) / évaluation non préparée</span></td><td>0.4 / 0.5 ms / point</td><td>0.6 / 0.6 ms / point</td></tr>
+<tr><td><span lang="en">compilation of the prepare program</span><span lang="fr">compilation du programme de préparation</span></td><td>45 to 110 s</td><td>50 to 60 s</td></tr>
+</tbody></table></div>
+<p lang="en">The error is limited by the geometry: the pieces' spline maps have more knot spans than the analysis cells (a wall piece is one cell on a 3 x 16 map), so \(u\circ F\) is only \(C^2\) inside a cell. The same interpolation patch by patch without gluing has the same error (1.1e-2 and 8.7e-3), so the gluing is not the limit; the core and the cap, whose cells resolve their maps better, converge at order 3.6 to 5. The location dominates the cost: 2 inverse maps per group per point; a single kernel for every patch map would divide it by the number of groups.</p>
+<p lang="fr">L'erreur est limitée par la géométrie : les applications splines des morceaux ont plus d'intervalles de nœuds que de mailles d'analyse (un morceau de paroi est une maille sur une application 3 x 16), si bien que \(u\circ F\) n'est que \(C^2\) dans une maille. La même interpolation patch par patch sans recollement a la même erreur (1,1e-2 et 8,7e-3), donc le recollement n'est pas la limite ; le cœur et la calotte, dont les mailles résolvent mieux leurs applications, convergent à l'ordre 3,6 à 5. La localisation domine le coût : 2 inversions d'application par groupe et par point ; un noyau unique pour toutes les applications de patch le diviserait par le nombre de groupes.</p>
+<p lang="en">The <code>g1</code> fill (wall corners rounded, 245 pieces in 18 groups), refine 1: 8 020 weights, max error 8.9e-3 (quasi-interpolant) and 9.6e-3 (collocation, cap 1.2e-4), 2 of 3 920 points not located, the same costs (0.1 to 0.2 µs per prepared point, 0.35 to 0.45 ms per located point, about 50 s of compilation).</p>
+<p lang="fr">Le remplissage <code>g1</code> (coins de paroi arrondis, 245 morceaux en 18 groupes), raffinement 1 : 8 020 poids, erreur max 8,9e-3 (quasi-interpolant) et 9,6e-3 (collocation, calotte 1,2e-4), 2 points sur 3 920 non localisés, les mêmes coûts (0,1 à 0,2 µs par point préparé, 0,35 à 0,45 ms par point localisé, environ 50 s de compilation).</p>
+
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the space</span><span lang="fr">l'espace</span></td><td><code>AbstractApproximationInterpolationSpace</code></td><td><a href="../interpolation_approximation_spaces.py"><code>approximation_spaces/interpolation_approximation_spaces.py</code></a></td></tr>
+<tr><td><span lang="en">1D quasi-interpolant, collocation</span><span lang="fr">quasi-interpolant 1D, collocation</span></td><td><code>bspline_interpolation_1d</code></td><td><a href="../interpolation_approximation_spaces.py"><code>approximation_spaces/interpolation_approximation_spaces.py</code></a></td></tr>
+<tr><td>\(A=L Q G\)</td><td><code>BSplineInterpolationSpace._data_operator</code></td><td><a href="../interpolation_approximation_spaces.py"><code>approximation_spaces/interpolation_approximation_spaces.py</code></a></td></tr>
+<tr><td><span lang="en">location, local inverse</span><span lang="fr">localisation, inverse local</span></td><td><code>_Pieces._locate_in_blocks</code>, <code>_local_inverse</code></td><td><a href="../interpolation_approximation_spaces.py"><code>approximation_spaces/interpolation_approximation_spaces.py</code></a></td></tr>
+<tr><td><span lang="en">walk start</span><span lang="fr">départ de la marche</span></td><td><code>CellLocator.locate</code></td><td><a href="../../../linear_approximation/meshes/point_location.py"><code>linear_approximation/meshes/point_location.py</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Sources: <a href="../interpolation_approximation_spaces.py">interpolation_approximation_spaces.py</a>; design notes in <a href="../NOTES.md">approximation_spaces/NOTES.md</a>; tokamak check <code>scimba-plasma-dev/examples/meshes/flux_aligned_wall_interpolation.py</code>.</span>
+<span lang="fr">Sources : <a href="../interpolation_approximation_spaces.py">interpolation_approximation_spaces.py</a> ; notes de conception dans <a href="../NOTES.md">approximation_spaces/NOTES.md</a> ; vérification tokamak <code>scimba-plasma-dev/examples/meshes/flux_aligned_wall_interpolation.py</code>.</span>
+</footer>
+</div>
+</html>

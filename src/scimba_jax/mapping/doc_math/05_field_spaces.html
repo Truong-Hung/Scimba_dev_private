@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Espaces de champs">
+<title>Field spaces</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · mapping · mathematical documentation</span><span lang="fr">scimba · jax · mapping · documentation mathématique</span></div>
+<h1 lang="en" class="site">Field spaces, field mappings and field fitting</h1>
+<h1 lang="fr" class="site">Espaces de champs, applications de champ et ajustement de champ</h1>
+<p lang="en">Tensor-product spaces of B-spline, Hermite-Bezier, Lagrange or Bernstein factors, the patch maps that are fields of such spaces, and the least-squares fit of a field through an extraction operator.</p>
+<p lang="fr">Espaces produit tensoriel de facteurs B-spline, Hermite-Bézier, Lagrange ou Bernstein, applications de patch qui sont des champs de tels espaces, et ajustement aux moindres carrés d'un champ à travers un opérateur d'extraction.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_patch_mappings.html"><span lang="en">1 · Patch mappings</span><span lang="fr">1 · Applications de patch</span></a>
+<a class="tab" href="02_macro_meshes.html"><span lang="en">2 · Macro-meshes and hierarchies</span><span lang="fr">2 · Macro-maillages et hiérarchies</span></a>
+<a class="tab" href="03_bsplines.html"><span lang="en">3 · B-splines</span><span lang="fr">3 · B-splines</span></a>
+<a class="tab" href="04_fitting_gluing.html"><span lang="en">4 · Fitting and G¹ gluing</span><span lang="fr">4 · Ajustement et recollement G¹</span></a>
+<a class="tab on" href="05_field_spaces.html" aria-current="page"><span lang="en">5 · Field spaces</span><span lang="fr">5 · Espaces de champs</span></a>
+</nav>
+<section id="space">
+<div class="path">mapping/field_mapping.py · FieldSpace</div>
+<h1 lang="en">1. Tensor-product field spaces</h1>
+<h1 lang="fr">1. Espaces de champs produit tensoriel</h1>
+<p lang="en">A <code>FieldSpace</code> on \([0,1]^d\) is the tensor product of \(d\) one-dimensional factors of one <em>kind</em>,</p>
+<p lang="fr">Un <code>FieldSpace</code> sur \([0,1]^d\) est le produit tensoriel de \(d\) facteurs unidimensionnels d'un même <em>type</em>,</p>
+<div class="math">\[ \psi_{\mathbf j}(y)=\prod_{a=1}^{d}\psi^{(a)}_{j_a}(y_a),\qquad u(y)=\sum_{\mathbf j}X_{\mathbf j}\,\psi_{\mathbf j}(y),\qquad X\in\RR^{n_1\times\cdots\times n_d\times D}, \]</div>
+<p lang="en">coefficients in C order over the directions. The four kinds and how each numbers its functions:</p>
+<p lang="fr">coefficients en ordre C sur les directions. Les quatre types et la façon dont chacun numérote ses fonctions :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Kind</span><span lang="fr">Type</span></th><th><span lang="en">1D space</span><span lang="fr">Espace 1D</span></th><th><span lang="en">Size \(n_a\)</span><span lang="fr">Taille \(n_a\)</span></th><th><span lang="en">Function index</span><span lang="fr">Indice de fonction</span></th></tr></thead>
+<tbody>
+<tr><td><code>"bspline"</code></td><td><span lang="en">B-splines on any knot vector, open or periodic (page 3)</span><span lang="fr">B-splines sur un vecteur de nœuds quelconque, ouvert ou périodique (page 3)</span></td><td><span lang="en">knots \(-p-1\) (open), knots \(-2p-1\) (periodic)</span><span lang="fr">nœuds \(-p-1\) (ouvert), nœuds \(-2p-1\) (périodique)</span></td><td><span lang="en">as the knot vector</span><span lang="fr">comme le vecteur de nœuds</span></td></tr>
+<tr><td><code>"hermite_bezier"</code></td><td><span lang="en">\(C^n\) piecewise polynomials of degree \(2n+1\) on breaks</span><span lang="fr">polynômes par morceaux \(C^n\) de degré \(2n+1\) sur des points de rupture</span></td><td>\((E+1)(n+1)\)</td><td><span lang="en">\(v(n+1)+q\): \(\partial_t^qu\) at break \(v\)</span><span lang="fr">\(v(n+1)+q\) : \(\partial_t^qu\) au point de rupture \(v\)</span></td></tr>
+<tr><td><code>"lagrange"</code></td><td><span lang="en">\(C^0\) piecewise \(\mathbb P_p\), equispaced nodes per cell</span><span lang="fr">\(\mathbb P_p\) par morceaux \(C^0\), nœuds équirépartis par cellule</span></td><td>\(Ep+1\)</td><td><span lang="en">\(ep+j\): local node \(j\) of cell \(e\)</span><span lang="fr">\(ep+j\) : nœud local \(j\) de la cellule \(e\)</span></td></tr>
+<tr><td><code>"bernstein"</code></td><td><span lang="en">\(C^0\) piecewise Bezier of degree \(p\)</span><span lang="fr">Bézier par morceaux \(C^0\) de degré \(p\)</span></td><td>\(Ep+1\)</td><td>\(ep+j\)</td></tr>
+</tbody></table></div>
+<p lang="en">(\(E\) cells; <code>degrees</code> holds \(p\), or the order \(n\) for Hermite-Bezier.) Breaks and knots are children, so a parametrisation can be learned and two patches of one structure share a treedef; kind, degrees and periodic flags are auxiliary data (NOTES, "Field patch mappings").</p>
+<p lang="fr">(\(E\) cellules ; <code>degrees</code> contient \(p\), ou l'ordre \(n\) pour Hermite-Bézier.) Les points de rupture et les nœuds sont des enfants, de sorte qu'une paramétrisation peut être apprise et que deux patchs d'une même structure partagent un treedef ; le type, les degrés et les indicateurs de périodicité sont des données auxiliaires (NOTES, « Field patch mappings »).</p>
+<h2 lang="en">1.1 One factor</h2>
+<h2 lang="fr">1.1 Un facteur</h2>
+<p lang="en"><code>factor(axis, t, n_deriv)</code> returns, at each parameter, the global indices of the functions alive there and their derivatives with respect to the direction's global parameter \(t\). B-spline factors use the evaluation of page 3. For the piecewise-polynomial kinds the cell is found by counting the interior breaks at or below \(t\) (equivalent to <code>searchsorted</code>, which fails with batched knots under torch's <code>vmap</code>), \(s=(t-\xi_e)/h_e\in[0,1]\), and the local functions are fixed monomial tables (Python floats, cached per kind and degree) evaluated by Horner's rule:</p>
+<p lang="fr"><code>factor(axis, t, n_deriv)</code> renvoie, pour chaque paramètre, les indices globaux des fonctions non nulles en ce point et leurs dérivées par rapport au paramètre global \(t\) de la direction. Les facteurs B-spline utilisent l'évaluation de la page 3. Pour les types polynomiaux par morceaux, la cellule est trouvée en comptant les points de rupture intérieurs inférieurs ou égaux à \(t\) (équivalent à <code>searchsorted</code>, qui échoue avec des nœuds par lot sous le <code>vmap</code> de torch), \(s=(t-\xi_e)/h_e\in[0,1]\), et les fonctions locales sont des tables de monômes fixes (flottants Python, mis en cache par type et degré) évaluées par la règle de Horner :</p>
+<div class="math" lang="en">\[ \partial_t^{\,q}\psi_j(t)=h_e^{-q}\,\big(\partial_s^{\,q}\hat\psi_j\big)(s)\times\begin{cases}h_e^{\,j\bmod(n+1)}&\text{Hermite-Bezier}\\ 1&\text{Lagrange, Bernstein.}\end{cases} \]</div>
+<div class="math" lang="fr">\[ \partial_t^{\,q}\psi_j(t)=h_e^{-q}\,\big(\partial_s^{\,q}\hat\psi_j\big)(s)\times\begin{cases}h_e^{\,j\bmod(n+1)}&\text{Hermite-Bézier}\\ 1&\text{Lagrange, Bernstein.}\end{cases} \]</div>
+<p lang="en">The Hermite-Bezier reference function \(\hat\psi_j\) on \([0,1]\) has \(\partial_s^r\hat\psi_j=\delta_{rk}\) at its own end for \(k=j\bmod(n+1)\) and vanishes to order \(n\) at the other end; the factor \(h_e^k\) turns \(\partial_s^k=1\) into \(\partial_t^k=1\), so the coefficient is a derivative in the global parameter and is shared by the two cells at a break. The powers \(h^k\) and \(h^{-q}\) are formed by repeated multiplication, with no power operation in the trace. Lagrange tables come from the inverse Vandermonde matrix on the nodes \(j/p\), Bernstein tables from \(\binom pk s^k(1-s)^{p-k}\) expanded.</p>
+<p lang="fr">La fonction de référence d'Hermite-Bézier \(\hat\psi_j\) sur \([0,1]\) vérifie \(\partial_s^r\hat\psi_j=\delta_{rk}\) à sa propre extrémité pour \(k=j\bmod(n+1)\) et s'annule à l'ordre \(n\) à l'autre extrémité ; le facteur \(h_e^k\) transforme \(\partial_s^k=1\) en \(\partial_t^k=1\), de sorte que le coefficient est une dérivée dans le paramètre global et est partagé par les deux cellules en un point de rupture. Les puissances \(h^k\) et \(h^{-q}\) sont formées par multiplications répétées, sans opération de puissance dans la trace. Les tables de Lagrange viennent de l'inverse de la matrice de Vandermonde sur les nœuds \(j/p\), celles de Bernstein de \(\binom pk s^k(1-s)^{p-k}\) développé.</p>
+<h2 lang="en">1.2 Jets</h2>
+<h2 lang="fr">1.2 Jets</h2>
+<p lang="en"><code>jets(X, y, n_deriv)</code> gathers the local coefficients \((m,w_1,\dots,w_d,D)\) and contracts them with the \(d\) factor tables in one <code>einsum</code>; entry \([a_1,\dots,a_d]\) of the result is \(\partial_{y_1}^{a_1}\cdots\partial_{y_d}^{a_d}u\), every \(a_i\le n_d\). Measured: jets equal nested <code>jacfwd</code> of the forward map to \(10^{-11}\) (second derivatives) and each kind reproduces a degree-3 polynomial map to \(10^{-13}\) (NOTES). <code>basis_matrix(y, alpha)</code> is the dense \((m,\prod n_a)\) matrix of \(\partial^\alpha\psi_{\mathbf j}(y_i)\) in numpy, for set-up systems; <code>interpolation_points</code> is a unisolvent grid (Greville abscissae for B-splines, cell nodes for Lagrange and Bernstein, for Hermite-Bezier as many points spread over the breaks as functions).</p>
+<p lang="fr"><code>jets(X, y, n_deriv)</code> rassemble les coefficients locaux \((m,w_1,\dots,w_d,D)\) et les contracte avec les \(d\) tables de facteurs en un seul <code>einsum</code> ; l'entrée \([a_1,\dots,a_d]\) du résultat est \(\partial_{y_1}^{a_1}\cdots\partial_{y_d}^{a_d}u\), chaque \(a_i\le n_d\). Mesuré : les jets égalent des <code>jacfwd</code> imbriqués de l'application directe à \(10^{-11}\) près (dérivées secondes) et chaque type reproduit une application polynomiale de degré 3 à \(10^{-13}\) près (NOTES). <code>basis_matrix(y, alpha)</code> est la matrice dense \((m,\prod n_a)\) des \(\partial^\alpha\psi_{\mathbf j}(y_i)\) en numpy, pour les systèmes de mise en place ; <code>interpolation_points</code> est une grille unisolvante (abscisses de Greville pour les B-splines, nœuds de cellule pour Lagrange et Bernstein, pour Hermite-Bézier autant de points répartis sur les points de rupture que de fonctions).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>FieldSpace</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:103</code></a></td></tr><tr><td><span lang="en">uniform cells</span><span lang="fr">cellules uniformes</span></td><td><code>FieldSpace.uniform</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:163</code></a></td></tr><tr><td><span lang="en">one direction: indices and derivatives</span><span lang="fr">une direction : indices et dérivées</span></td><td><code>FieldSpace.factor</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:268</code></a></td></tr><tr><td><span lang="en">monomial tables, powers</span><span lang="fr">tables de monômes, puissances</span></td><td><code>_local_polynomials / _repeated_powers</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:62, 92</code></a></td></tr><tr><td><span lang="en">Horner evaluation</span><span lang="fr">évaluation de Horner</span></td><td><code>horner</code></td><td><a href="../../lagrange.py"><code>lagrange.py:259</code></a></td></tr><tr><td><span lang="en">\(\partial^\alpha u\) at points</span><span lang="fr">\(\partial^\alpha u\) en des points</span></td><td><code>FieldSpace.jets / evaluate</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:330, 378</code></a></td></tr><tr><td><span lang="en">dense \(\partial^\alpha\psi_{\mathbf j}(y_i)\)</span><span lang="fr">\(\partial^\alpha\psi_{\mathbf j}(y_i)\) dense</span></td><td><code>FieldSpace.basis_matrix</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:394</code></a></td></tr><tr><td><span lang="en">unisolvent points</span><span lang="fr">points unisolvants</span></td><td><code>FieldSpace.interpolation_points</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:422</code></a></td></tr><tr><td><span lang="en">Hermite-Bezier monomial coefficients</span><span lang="fr">coefficients monomiaux d'Hermite-Bézier</span></td><td><code>_monomial_coefficients</code></td><td><a href="../../linear_approximation/basis/hermite_bezier.py"><code>linear_approximation/basis/hermite_bezier.py:119</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="patch">
+<div class="path">mapping/field_mapping.py · FieldPatchMapping</div>
+<h1 lang="en">2. Field patch mappings</h1>
+<h1 lang="fr">2. Applications de patch de champ</h1>
+<p lang="en">A <code>FieldPatchMapping</code> is a patch map that is a vector field of a field space, \(F(y)=\sum_{\mathbf j}X_{\mathbf j}\psi_{\mathbf j}(y)\in\RR^D\): the isoparametric geometry of a patch. It is a <code>_QuadMapping</code> (page 1), so it plugs into a <code>MacroMesh</code> like any other; <code>jets(y, k)</code> gives its parametric derivatives, which the \(C^1\) and \(G^k\) machinery of the bases reads. Its inverse uses the sampled seed of page 1, section 3.1: the images of a grid of \(\min(\max(n_a,3),32)\) points per direction are computed once (they do not depend on the point, so <code>vmap</code> hoists them), the nearest one competes with the bilinear seed and the one with the smaller residual starts the projected Newton steps. On a 340-degree annulus sector the bilinear seed alone left Newton 0.92 away; with the grid seed the round trip is \(10^{-14}\) (NOTES).</p>
+<p lang="fr">Une <code>FieldPatchMapping</code> est une application de patch qui est un champ vectoriel d'un espace de champs, \(F(y)=\sum_{\mathbf j}X_{\mathbf j}\psi_{\mathbf j}(y)\in\RR^D\) : la géométrie isoparamétrique d'un patch. C'est une <code>_QuadMapping</code> (page 1), elle se branche donc dans un <code>MacroMesh</code> comme toute autre ; <code>jets(y, k)</code> donne ses dérivées paramétriques, que lit la machinerie \(C^1\) et \(G^k\) des bases. Son inverse utilise le point de départ échantillonné de la page 1, section 3.1 : les images d'une grille de \(\min(\max(n_a,3),32)\) points par direction sont calculées une fois (elles ne dépendent pas du point, donc <code>vmap</code> les sort de la boucle), la plus proche est mise en concurrence avec le point de départ bilinéaire et celui de plus petit résidu lance les pas de Newton projetés. Sur un secteur d'anneau de 340 degrés, le point de départ bilinéaire seul laissait Newton à 0,92 ; avec le point de départ par grille l'aller-retour est de \(10^{-14}\) (NOTES).</p>
+<h2 lang="en">2.1 Hermite interpolant of a map</h2>
+<h2 lang="fr">2.1 Interpolant d'Hermite d'une application</h2>
+<p lang="en">For a Hermite-Bezier space, <code>hermite_interpolant(space, mapping)</code> sets the coefficient of vertex \(\mathbf v\) and orders \(\mathbf q\) (each \(q_a\le n_a\)) to the mixed derivative of the given map there,</p>
+<p lang="fr">Pour un espace d'Hermite-Bézier, <code>hermite_interpolant(space, mapping)</code> fixe le coefficient du sommet \(\mathbf v\) et des ordres \(\mathbf q\) (chaque \(q_a\le n_a\)) à la dérivée mixte de l'application donnée en ce point,</p>
+<div class="math">\[ X_{(v_a(n_a+1)+q_a)_a}=\partial_{y_1}^{q_1}\cdots\partial_{y_d}^{q_d}F(\mathbf v), \]</div>
+<p lang="en">all derivative tensors up to order \(\sum_an_a\) being computed in one compiled call (nested <code>jacfwd</code>, the map passed as a pytree argument so that maps of one treedef share the compilation). The interpolant reproduces every polynomial of degree \(2n+1\) per direction, and two maps that agree to order \(n\) along a side give fields that agree there; the polar disk of page 2 is built this way.</p>
+<p lang="fr">tous les tenseurs de dérivées jusqu'à l'ordre \(\sum_an_a\) étant calculés en un seul appel compilé (<code>jacfwd</code> imbriqués, l'application passée comme argument pytree pour que des applications de même treedef partagent la compilation). L'interpolant reproduit tout polynôme de degré \(2n+1\) par direction, et deux applications qui coïncident à l'ordre \(n\) le long d'un côté donnent des champs qui y coïncident ; le disque polaire de la page 2 est construit ainsi.</p>
+<h2 lang="en">2.2 Restriction of a B-spline surface</h2>
+<h2 lang="fr">2.2 Restriction d'une surface B-spline</h2>
+<p lang="en"><code>from_bspline_surface(surface, box)</code> gives the B-spline field equal to the surface on a parameter box: the box edges are inserted as knots of multiplicity \(p\), the knots inside the box are kept and rescaled to \([0,1]\), with the control points between. It equals <code>SplinePatchMapping(surface, box)</code> to \(4.4\cdot10^{-16}\) (NOTES); a periodic direction must be clamped first.</p>
+<p lang="fr"><code>from_bspline_surface(surface, box)</code> donne le champ B-spline égal à la surface sur une boîte de paramètres : les bords de la boîte sont insérés comme nœuds de multiplicité \(p\), les nœuds à l'intérieur de la boîte sont conservés et remis à l'échelle sur \([0,1]\), avec les points de contrôle intermédiaires. Il égale <code>SplinePatchMapping(surface, box)</code> à \(4.4\cdot10^{-16}\) près (NOTES) ; une direction périodique doit d'abord être clampée.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>FieldPatchMapping</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:538</code></a></td></tr><tr><td>\(F(y)\), \(\partial^\alpha F\)</td><td><code>FieldPatchMapping.forward / jets</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:578, 620</code></a></td></tr><tr><td><span lang="en">grid and bilinear seeds, Newton</span><span lang="fr">points de départ par grille et bilinéaire, Newton</span></td><td><code>FieldPatchMapping.seed</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:589</code></a></td></tr><tr><td><span lang="en">Hermite interpolant</span><span lang="fr">interpolant d'Hermite</span></td><td><code>FieldPatchMapping.hermite_interpolant</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:633</code></a></td></tr><tr><td><span lang="en">\(F, DF, \dots, D^kF\) in one call</span><span lang="fr">\(F, DF, \dots, D^kF\) en un appel</span></td><td><code>_derivative_tensors</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:720</code></a></td></tr><tr><td><span lang="en">restriction to a box</span><span lang="fr">restriction à une boîte</span></td><td><code>FieldPatchMapping.from_bspline_surface</code></td><td><a href="../field_mapping.py"><code>mapping/field_mapping.py:680</code></a></td></tr><tr><td><span lang="en">one direction restricted by insertion</span><span lang="fr">une direction restreinte par insertion</span></td><td><code>restrict</code></td><td><a href="../../splines/insertion.py"><code>splines/insertion.py:85</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="fit">
+<div class="path">mapping/field_fitting.py · fit_field</div>
+<h1 lang="en">3. Fitting a field through an extraction</h1>
+<h1 lang="fr">3. Ajuster un champ à travers une extraction</h1>
+<p lang="en">On a multi-patch geometry the local coefficients are not free: a continuity condition ties them to global DOFs \(\bg\in\RR^{N\times D}\) through an extraction matrix \(\bE\) (built in <code>linear_approximation/basis</code>), \(\bX=\bE\bg\). <code>fit_field</code> fits such a field to target points \(\bx\): with \(\bB\) the block-diagonal matrix of every patch's basis at its data's reference coordinates and \(\bW\) the data weights,</p>
+<p lang="fr">Sur une géométrie multipatch, les coefficients locaux ne sont pas libres : une condition de continuité les relie à des DOFs globaux \(\bg\in\RR^{N\times D}\) par une matrice d'extraction \(\bE\) (construite dans <code>linear_approximation/basis</code>), \(\bX=\bE\bg\). <code>fit_field</code> ajuste un tel champ à des points cibles \(\bx\) : avec \(\bB\) la matrice bloc-diagonale de la base de chaque patch aux coordonnées de référence de ses données et \(\bW\) les poids des données,</p>
+<div class="math">\[ \min\ \big\|\bW^{1/2}\big(\bB\,\bE\,\bg-\bx\big)\big\|^2 \]</div>
+<p lang="en">over the free DOFs (some held at given values by <code>fixed</code>) and, optionally, over chosen entries of \(\bE\) (<code>fit_entries</code>: the scaling factors \(\beta\) of an isoparametric Hermite-Bezier mesh). DOFs listed in <code>unit</code> (the directions of a vertex frame) are parametrised as \(g_j=v_j/\|v_j\|\).</p>
+<p lang="fr">sur les DOFs libres (certains maintenus à des valeurs données par <code>fixed</code>) et, en option, sur des entrées choisies de \(\bE\) (<code>fit_entries</code> : les facteurs d'échelle \(\beta\) d'un maillage isoparamétrique d'Hermite-Bézier). Les DOFs listés dans <code>unit</code> (les directions d'un repère de sommet) sont paramétrés par \(g_j=v_j/\|v_j\|\).</p>
+<ul>
+<li lang="en"><strong>Linear case.</strong> When no fitted entry multiplies a free DOF and no DOF is unit, the residual is affine in the unknowns, \(r(z)=r(z_0)+J(z-z_0)\): one dense least-squares solve, refused if \(J\) is rank deficient.</li>
+<li lang="fr"><strong>Cas linéaire.</strong> Lorsqu'aucune entrée ajustée ne multiplie un DOF libre et qu'aucun DOF n'est unitaire, le résidu est affine en les inconnues, \(r(z)=r(z_0)+J(z-z_0)\) : une seule résolution dense aux moindres carrés, refusée si \(J\) est de rang déficient.</li>
+<li><strong>Nonlinear case.</strong> Otherwise Levenberg-Marquardt (<code>scipy.optimize.least_squares</code>, <code>method="lm"</code>) with the analytic Jacobian
+<div class="math">\[ \frac{\partial r_{:,c}}{\partial E_{ij}}=\bB_{:,i}\,g_{jc},\qquad \frac{\partial r_{:,c}}{\partial g_{jc}}=(\bB\bE)_{:,j},\qquad \frac{\partial g_j}{\partial v_j}=\frac{I-\hat g_j\hat g_j^T}{\|v_j\|}, \]</div>
+started from the given entries and the linear fit of the DOFs at those entries.</li>
+</ul>
+<p lang="en">It returns the global DOFs, the local coefficients \(\bE\bg\) per patch, the fitted \(\bE\) and the max and rms misfits. This is a separate core from <code>fit_curve</code>: a fit through an extraction imposes its constraints structurally, and the curve cases need no fairing; a plain B-spline <code>fit_field</code> equals <code>fit_curve</code> to \(10^{-12}\) (NOTES, "Field fitting").</p>
+<p lang="fr">Elle renvoie les DOFs globaux, les coefficients locaux \(\bE\bg\) par patch, le \(\bE\) ajusté et les écarts maximal et quadratique moyen. C'est un noyau distinct de <code>fit_curve</code> : un ajustement à travers une extraction impose ses contraintes structurellement, et les cas de courbes n'ont pas besoin de lissage ; un <code>fit_field</code> B-spline simple égale <code>fit_curve</code> à \(10^{-12}\) près (NOTES, « Field fitting »).</p>
+<p lang="en">Measured on the curve cases of Guillard and Nkonga (NOTES): with a Hermite-Bezier chain of degree 3, the misfit decreases at rate 4.0 from 4 to 6 elements, degree 5 reaches rate 6.5 on the non-polynomial curve and reproduces the quartic one to \(3\cdot10^{-14}\); fitting the frame directions too (case 2) is never worse in rms, and takes 17 to 56 evaluations.</p>
+<p lang="fr">Mesuré sur les cas de courbes de Guillard et Nkonga (NOTES) : avec une chaîne d'Hermite-Bézier de degré 3, l'écart décroît au taux 4,0 de 4 à 6 éléments, le degré 5 atteint le taux 6,5 sur la courbe non polynomiale et reproduit la courbe quartique à \(3\cdot10^{-14}\) près ; ajuster aussi les directions du repère (cas 2) n'est jamais pire en écart quadratique moyen, et demande de 17 à 56 évaluations.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">linear or Levenberg-Marquardt fit</span><span lang="fr">ajustement linéaire ou de Levenberg-Marquardt</span></td><td><code>fit_field</code></td><td><a href="../field_fitting.py"><code>mapping/field_fitting.py:51</code></a></td></tr><tr><td><span lang="en">the result</span><span lang="fr">le résultat</span></td><td><code>FitResult</code></td><td><a href="../field_fitting.py"><code>mapping/field_fitting.py:23</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/mapping/doc_math</code> from the repository root).<br>
+Sources: <a href="../field_mapping.py">field_mapping.py</a>, <a href="../field_fitting.py">field_fitting.py</a>; design notes in <a href="../NOTES.md">mapping/NOTES.md</a> (Field patch mappings, Field fitting, Inverse of a field mapping); tests in <code>tests/test_jax/mapping/test_field_mapping.py</code> and <code>test_field_fitting.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/mapping/doc_math</code> depuis la racine du dépôt).<br>
+Sources : <a href="../field_mapping.py">field_mapping.py</a>, <a href="../field_fitting.py">field_fitting.py</a> ; notes de conception dans <a href="../NOTES.md">mapping/NOTES.md</a> (Field patch mappings, Field fitting, Inverse of a field mapping) ; tests dans <code>tests/test_jax/mapping/test_field_mapping.py</code> et <code>test_field_fitting.py</code>.</span>
+</footer>
+</div>
+</html>

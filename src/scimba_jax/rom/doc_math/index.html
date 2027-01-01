@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique du ROM">
+<title>ROM math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">ROM mathematical documentation</h1>
+<h1 lang="fr" class="site">Documentation mathématique du ROM</h1>
+<p lang="en">The mathematics of <code>scimba_jax.rom</code>, page by page, with the files and functions that implement each formula. Open the pages in a browser from this folder; the links to the sources are relative.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.rom</code>, page par page, avec les fichiers et les fonctions qui implémentent chaque formule. Ouvrir les pages dans un navigateur depuis ce dossier ; les liens vers les sources sont relatifs.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab on" href="index.html" aria-current="page"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+<section>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_reduced_bases.html">1 · Bases, inner products, reconstruction</a></span><span lang="fr"><a href="01_reduced_bases.html">1 · Bases, produits scalaires, reconstruction</a></span></td><td><span lang="en">DOF layout and snapshots with lifting; inner products (L2 masses, lumped, energy, block diagonal) and dual norm; a reduced basis and its projector; scalar, shared, field and monolithic blocks; structured bases; the block-diagonal product; reconstruction in the FE/DG space</span><span lang="fr">disposition des DOFs et snapshots avec relèvement ; produits scalaires (masses L2, condensées, énergie, bloc diagonal) et norme duale ; une base réduite et son projecteur ; blocs scalaire, partagé, de champ et monolithique ; bases structurées ; produit bloc diagonal ; reconstruction dans l'espace EF/DG</span></td><td><code>structure.py</code>, <code>inner_product.py</code>, <code>basis.py</code>, <code>field.py</code>, <code>snapshots.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_basis_construction.html">2 · Building the bases</a></span><span lang="fr"><a href="02_basis_construction.html">2 · Construction des bases</a></span></td><td><span lang="en">the common builder (r or tol, static sizes, vmap; tol + r_max under jit with a mask); POD (SVD, Cholesky, method of snapshots with Newton-Schulz); strong greedy; weak greedy with the residual estimator; which algorithm to use</span><span lang="fr">le constructeur commun (r ou tol, tailles statiques, vmap ; tol + r_max sous jit avec un masque) ; POD (SVD, Cholesky, méthode des snapshots avec Newton-Schulz) ; glouton fort ; glouton faible avec l'estimateur du résidu ; quel algorithme choisir</span></td><td><code>basis.py</code>, <code>reduced_solve.py</code>, <code>snapshots.py</code></td></tr>
+<tr><td><span lang="en"><a href="03_hyper_reduction.html">3 · Hyper-reduction</a></span><span lang="fr"><a href="03_hyper_reduction.html">3 · Hyper-réduction</a></span></td><td><span lang="en">why a second basis; collateral (EIM / DEIM) bases, their interpolant and its error bound; DEIM indices; the hyper-reduction as an input of the reduced model (None, OperatorEIM, EmpiricalQuadrature; the learned H1/H2 interface); the empirical quadrature (ECSW) and its nonnegative least squares; on a feature manifold, the Jacobian assembled on each entity's tangent columns (galerkin_tangent, per-entity factors by SVD); the sampled lifting; ECSW against EIM, measured; what phase B3 adds</span><span lang="fr">pourquoi une seconde base ; bases collatérales (EIM / DEIM), leur interpolant et sa borne d'erreur ; indices DEIM ; l'hyper-réduction comme entrée du modèle réduit (None, OperatorEIM, EmpiricalQuadrature ; l'interface H1/H2 apprise) ; la quadrature empirique (ECSW) et ses moindres carrés non négatifs ; sur une variété à caractéristiques, la jacobienne assemblée sur les colonnes tangentes de chaque entité (galerkin_tangent, facteurs par entité par SVD) ; le relèvement échantillonné ; ECSW contre EIM, mesuré ; ce qu'ajoute la phase B3</span></td><td><code>hyperreduction/collateral.py</code>, <code>hyperreduction/base.py</code>, <code>hyperreduction/quadrature.py</code>, <code>utils/nnls.py</code></td></tr>
+<tr><td><span lang="en"><a href="04_reduced_models.html">4 · Reduced models</a></span><span lang="fr"><a href="04_reduced_models.html">4 · Modèles réduits</a></span></td><td><span lang="en">the parametric problem; the flux and its tangent at the quadrature points (cells, FEM boundary faces, DG interior and boundary faces) and the operators assembled from them; detection of the structure (linear in u, where mu enters, constant part, affine) with exact verifications; empirical interpolation of the operator per entity kind; offline and online stages; Galerkin and LSPG (Gram tensors, residual norm); supremizers and the reduced inf-sup constant; lifting; implicit differentiation; measured errors</span><span lang="fr">le problème paramétrique ; le flux et sa tangente aux points de quadrature (cellules, faces de bord EF, faces intérieures et de bord DG) et les opérateurs assemblés à partir d'eux ; détection de la structure (linéaire en u, où entre mu, partie constante, affine) avec vérifications exactes ; interpolation empirique de l'opérateur par type d'entité ; étapes hors ligne et en ligne ; Galerkin et LSPG (tenseurs de Gram, norme du résidu) ; supremizers et constante inf-sup réduite ; relèvement ; différentiation implicite ; erreurs mesurées</span></td><td><code>problem.py</code>, <code>detect.py</code>, <code>linear.py</code>, <code>supremizer.py</code>, <code>hyperreduction/operator_eim.py</code>, <code>linear_approximation/galerkin/pointwise.py</code></td></tr>
+<tr><td><span lang="en"><a href="05_nonlinear_models.html">5 · Nonlinear models</a></span><span lang="fr"><a href="05_nonlinear_models.html">5 · Modèles non linéaires</a></span></td><td><span lang="en">the reduced Newton iteration of a nonlinear problem (Galerkin, LSPG by Gauss-Newton with the exact adjoint); training states; the empirical quadrature (ECSW) on states; the DEIM / Q-DEIM of the residual, with oversampled points, and why its snapshots are Newton states; the classical DEIM of the nonlinear term (the split at the lifting, the linear part by operator EIM, snapshots at the FOM solutions); the default choices; the closure state (no array of size N online); a tolerance inside jit and vmap (r_max, masks); learned H1/H2 fitted by the Projector (SS-BFGS by default, ENG over-fits; provisional); measured accuracy, convergence and online cost</span><span lang="fr">l'itération de Newton réduite d'un problème non linéaire (Galerkin, LSPG par Gauss-Newton avec l'adjoint exact) ; états d'entraînement ; la quadrature empirique (ECSW) sur les états ; le DEIM / Q-DEIM du résidu, avec points suréchantillonnés, et pourquoi ses snapshots sont des états de Newton ; le DEIM classique du terme non linéaire (la coupure au relèvement, la partie linéaire par EIM d'opérateur, snapshots aux solutions du FOM) ; les choix par défaut ; l'état de fermeture (aucun tableau de taille N en ligne) ; une tolérance dans jit et vmap (r_max, masques) ; H1/H2 appris ajustés par le Projector (SS-BFGS par défaut, ENG sur-apprend ; provisoire) ; précision, convergence et coût en ligne mesurés</span></td><td><code>nonlinear.py</code>, <code>hyperreduction/quadrature.py</code>, <code>hyperreduction/residual_deim.py</code>, <code>hyperreduction/learned.py</code>, <code>basis.py</code></td></tr>
+<tr><td><span lang="en"><a href="06_time_reduced_models.html">6 · Time-dependent models</a></span><span lang="fr"><a href="06_time_reduced_models.html">6 · Modèles en temps</a></span></td><td><span lang="en">time as one more entry of the parameter; the FOM as an <code>ode_approx</code> flow (<code>FOMField</code>, <code>FlowStep</code>, the single rollout engine); time snapshots; pooled, nested and greedy POD, DMD and parametric DMD; the hyper-reduced Galerkin field fitted on the pairs (mu, t); the reduced residual as a function of z; the reduced model as a neural operator (outside / inside, use_propagator); measured errors, compilations and online cost; learned reduced models (learned field, closure and step, four losses trained through the Projector)</span><span lang="fr">le temps comme entrée de plus du paramètre ; le FOM comme flot de <code>ode_approx</code> (<code>FOMField</code>, <code>FlowStep</code>, l'unique moteur de rollout) ; snapshots en temps ; POD regroupée, emboîtée et gloutonne, DMD et DMD paramétrique ; le champ de Galerkin hyper-réduit ajusté sur les paires (mu, t) ; le résidu réduit comme fonction de z ; le modèle réduit comme opérateur neuronal (outside / inside, use_propagator) ; erreurs, compilations et coût en ligne mesurés ; modèles réduits appris (champ, fermeture et pas appris, quatre pertes entraînées par le Projector)</span></td><td><code>time_snapshots.py</code>, <code>time_bases.py</code>, <code>dynamics.py</code>, <code>residual.py</code>, <code>physic_no.py</code></td></tr>
+<tr><td><span lang="en"><a href="07_structured_time_models.html">7 · Structured time models</a></span><span lang="fr"><a href="07_structured_time_models.html">7 · Modèles en temps structurés</a></span></td><td><span lang="en">the reduced energy by a line integral of the ECSW residual (gradient flow); the structured field at the Galerkin cost (exact gradient S g, structured=None by default follows the model); the FOM energy TimeProblem.energy; the semilinear split with IMEX and exponential flows; symplectic bases (cotangent lift, complex SVD) and the canonical Hamiltonian ROM with symplectic flows; the non-canonical slot (A_theta, DVI); the projected time-discrete residual (Galerkin, LSPG); reduced residuals of levels 2 and 3; measured acceptance</span><span lang="fr">l'énergie réduite par intégrale de ligne du résidu ECSW (flot de gradient) ; le champ structuré au coût de Galerkin (gradient exact S g, structured=None par défaut suit le modèle) ; l'énergie du FOM TimeProblem.energy ; la coupure semilinéaire avec flots IMEX et exponentiels ; bases symplectiques (relèvement cotangent, SVD complexe) et ROM hamiltonien canonique avec flots symplectiques ; l'emplacement non canonique (A_theta, DVI) ; le résidu temps-discret projeté (Galerkin, LSPG) ; résidus réduits de niveaux 2 et 3 ; acceptation mesurée</span></td><td><code>time_structures.py</code>, <code>semilinear.py</code>, <code>symplectic.py</code>, <code>time_scheme.py</code>, <code>residual.py</code>, <code>dynamics.py</code></td></tr>
+<tr><td><span lang="en"><a href="08_trial_manifolds.html">8 · Trial manifolds</a></span><span lang="fr"><a href="08_trial_manifolds.html">8 · Variétés d'essai</a></span></td><td><span lang="en">the trial manifold interface (decode, encode, tangent, decode_at) and feature manifolds; LinearManifold (the existing models, bitwise); the quadratic closure in closed form (Geelen-Willcox); Galerkin and LSPG on a manifold through the feature basis, hyper-reduction by ECSW / residual DEIM and the exact Jacobian; the elliptic NO wrapper; measured acceptance</span><span lang="fr">l'interface de variété d'essai (decode, encode, tangent, decode_at) et les variétés à caractéristiques ; LinearManifold (les modèles existants, au bit près) ; la fermeture quadratique en forme close (Geelen-Willcox) ; Galerkin et LSPG sur une variété par la base de caractéristiques, hyper-réduction ECSW / DEIM du résidu et jacobienne exacte ; l'enveloppe NO elliptique ; acceptation mesurée</span></td><td><code>manifold/</code>, <code>nonlinear.py</code>, <code>physic_no.py</code></td></tr>
+<tr><td><span lang="en"><a href="09_feature_manifolds.html">9 · Feature manifolds, networks</a></span><span lang="fr"><a href="09_feature_manifolds.html">9 · Variétés à caractéristiques, réseaux</a></span></td><td><span lang="en">one FeatureManifold(phi, modes=None) for every manifold; POD + network (hyper-reduced on B); full MLP autoencoder with a masked last layer, hyper-reduction through the sampled closure (proxy fit, retarget); no hyper-reduction stated as O(N); the writing rule (linear fixed part in B); measured acceptance</span><span lang="fr">une seule FeatureManifold(phi, modes=None) pour toute variété ; POD + réseau (hyper-réduit sur B) ; auto-encodeur MLP complet à dernière couche masquée, hyper-réduction par la fermeture échantillonnée (ajustement proxy, retarget) ; sans hyper-réduction annoncé en O(N) ; la règle d'écriture (partie linéaire fixe dans B) ; acceptation mesurée</span></td><td><code>manifold/</code>, <code>nonlinear.py</code></td></tr>
+<tr><td><span lang="en"><a href="10_collocation_sampled_decoders.html">10 · Collocation, sampled decoders</a></span><span lang="fr"><a href="10_collocation_sampled_decoders.html">10 · Collocation, décodeurs échantillonnés</a></span></td><td><span lang="en">reduced over-collocation (CollocatedResidual, LSPG on m rows, time through lspg_time); point selectors DEIM, Q-DEIM, S-OPT, given, on residual or solution modes; a decoder known on its sample only (SampledManifold, gappy POD output stated as approximate); BDF2 in ReducedTimeScheme; field-scaled POD product, transition maps, Gaussian encoder, CNN on POD coefficients; measured acceptance</span><span lang="fr">sur-collocation réduite (CollocatedResidual, LSPG sur m lignes, temps par lspg_time) ; sélecteurs de points DEIM, Q-DEIM, S-OPT, donnés, sur modes du résidu ou des solutions ; un décodeur connu sur son échantillon seulement (SampledManifold, sortie gappy POD annoncée approchée) ; BDF2 dans ReducedTimeScheme ; produit de POD mis à l'échelle par champ, applications de transition, encodeur gaussien, CNN sur coefficients POD ; acceptation mesurée</span></td><td><code>hyperreduction/</code>, <code>manifold/</code>, <code>time_scheme.py</code></td></tr>
+<tr><td><span lang="en"><a href="11_manifold_time.html">11 · Time on nonlinear manifolds</a></span><span lang="fr"><a href="11_manifold_time.html">11 · Le temps sur variété non linéaire</a></span></td><td><span lang="en">the time algebra of a basis in feature coordinates pulled back by the tangent (field, Galerkin / LSPG / collocation, BDF2), route A on B with the Galerkin Newton matrix assembled on the entities' tangent columns (ECSW), route B by collocation or full decode, initial states, gradient flows on a manifold; measured acceptance</span><span lang="fr">l'algèbre en temps d'une base en coordonnées de caractéristiques ramenée par la tangente (champ, Galerkin / LSPG / collocation, BDF2), route A sur B avec la matrice de Newton de Galerkin assemblée sur les colonnes tangentes des entités (ECSW), route B par collocation ou décodage complet, états initiaux, flots de gradient sur une variété ; acceptation mesurée</span></td><td><code>manifold/time.py</code>, <code>manifold/elliptic.py</code>, <code>hyperreduction/quadrature.py</code>, <code>time_scheme.py</code></td></tr>
+<tr><td><span lang="en"><a href="12_training.html">12 · Training</a></span><span lang="fr"><a href="12_training.html">12 · Entraînement</a></span></td><td><span lang="en">the coders of a manifold as an approximation space trained by the Projector (reconstruction, decoder, KL), the data residual (data_projector, project_learned) shared with the learned hyper-reductions of page 5; stages with the learned propagators; a trained autoencoder against POD at equal r; online cost of route A; measured gradients and compilations</span><span lang="fr">les codeurs d'une variété comme espace d'approximation entraîné par le Projector (reconstruction, décodeur, KL), le résidu aux données (data_projector, project_learned) partagé avec les hyper-réductions apprises de la page 5 ; étapes avec les propagateurs appris ; un autoencodeur entraîné contre la POD à r égal ; coût en ligne de la route A ; gradients et compilations mesurés</span></td><td><code>training.py</code>, <code>learned_dynamics.py</code></td></tr>
+</tbody></table></div>
+<p lang="en">The structured time models (T2) are page 7, the nonlinear manifolds (M1 to M4) pages 8 to 11; the plan and its open items: <code>notes/rom_time_and_manifold_plan.md</code>.</p>
+<p lang="fr">Les modèles en temps structurés (T2) sont la page 7, les variétés non linéaires (M1 à M4) les pages 8 à 11 ; le plan et ses points ouverts : <code>notes/rom_time_and_manifold_plan.md</code>.</p>
+</section>
+</div>
+</html>

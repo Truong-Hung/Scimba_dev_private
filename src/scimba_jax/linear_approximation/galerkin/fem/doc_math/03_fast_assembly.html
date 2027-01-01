@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Le plan d'assemblage rapide">
+<title>The fast assembly plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · fem · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · fem · documentation mathématique</span></div>
+<h1 lang="en" class="site">The fast assembly plan</h1>
+<h1 lang="fr" class="site">Le plan d'assemblage rapide</h1>
+<p lang="en">With <code>assembly="auto"</code> (the default) the volume rows and blocks of a CG-FEM scheme are computed from the pointwise flux and tangent of the weak form, contracted against tables of basis jets prepared once. This page describes the tables, their reference maps, the two contraction strategies and the static plan that records the choices. The DG volume terms use the same engine.</p>
+<p lang="fr">Avec <code>assembly="auto"</code> (la valeur par défaut), les lignes et blocs de volume d'un schéma EF continus sont calculés à partir du flux ponctuel et de la tangente de la forme faible, contractés avec des tables de jets de base préparées une fois. Cette page décrit les tables, leurs applications de référence, les deux stratégies de contraction et le plan statique qui consigne les choix. Les termes de volume du DG utilisent le même moteur.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_residual_and_lifting.html"><span lang="en">1 · Residual and lifting</span><span lang="fr">1 · Résidu et relèvement</span></a>
+<a class="tab" href="02_element_matrices.html"><span lang="en">2 · Element matrices</span><span lang="fr">2 · Matrices élémentaires</span></a>
+<a class="tab on" aria-current="page" href="03_fast_assembly.html"><span lang="en">3 · Fast assembly</span><span lang="fr">3 · Assemblage rapide</span></a>
+<a class="tab" href="04_sum_factorisation.html"><span lang="en">4 · Sum factorisation</span><span lang="fr">4 · Factorisation par sommes</span></a>
+<a class="tab" href="05_multipatch.html"><span lang="en">5 · Multi-patch spaces</span><span lang="fr">5 · Espaces multi-patchs</span></a>
+<a class="tab" href="06_periodic_homogenisation.html"><span lang="en">6 · Periodic homogenisation</span><span lang="fr">6 · Homogénéisation périodique</span></a>
+</nav>
+<section id="principle">
+<div class="path">galerkin/fem/fast_assembly.py</div>
+<h1 lang="en">1. Principle</h1>
+<h1 lang="fr">1. Principe</h1>
+<p lang="en">At every quadrature point of the test space \(s\), one trial probe per space and one test jet on \(s\) give the flux \(\bN_s\) and, per trial space \(t\), its tangent \(\bD_{s,t}\) (<a href="../../doc_math/02_pointwise_jets.html">Galerkin page 2</a>). The basis enters only through tables: \(\bT^{(t)}_c(q)\), the jets (value, gradient, and at order 2 the upper triangle of the Hessian) of the local test functions of space \(t\) on cell \(c\) at the points of \(s\)'s mesh, obtained by differentiating the element's own contract <code>local_test_expansion_pure</code>. With \(\theta^{(t)}_c\) the lifted cell coefficients,</p>
+<p lang="fr">En chaque point de quadrature de l'espace test \(s\), une sonde d'essai par espace et un jet test sur \(s\) donnent le flux \(\bN_s\) et, pour chaque espace d'essai \(t\), sa tangente \(\bD_{s,t}\) (<a href="../../doc_math/02_pointwise_jets.html">page 2 de Galerkin</a>). La base n'intervient qu'au travers de tables : \(\bT^{(t)}_c(q)\), les jets (valeur, gradient et, à l'ordre 2, le triangle supérieur de la hessienne) des fonctions test locales de l'espace \(t\) sur la maille \(c\) aux points du maillage de \(s\), obtenus en dérivant le contrat propre de l'élément <code>local_test_expansion_pure</code>. Avec \(\theta^{(t)}_c\) les coefficients relevés de la maille,</p>
+<div class="math">\[ \mathbf j^{(t)}_{c,q} = \bT^{(t)}_c(q)\,\theta^{(t)}_c,\qquad \mathbf r_c=\sum_q w_{c,q}\,\bT^{(s)}_c(q)^{T}\bN_{c,q},\qquad \bA^{(s,t)}_c=\Big(\sum_q w_{c,q}\,\bT^{(s)}_c(q)^{T}\bD_{c,q}\bT^{(t)}_c(q)\Big)\operatorname{diag}(\bS^{(t)}_c), \]</div>
+<p lang="en">\(\bN_s\) is the Jacobian of the point integrand, linear in the test jet, with respect to that jet: \((n_{eq},n_b)\). It is taken in forward mode (one tangent per jet entry) when \(n_b\le n_{eq}\), as for a DG system on a <code>"vec"</code> basis (\(n_b=1+d\) for one scalar test function on every component, \(n_{eq}\) components), and in reverse mode otherwise (a scalar equation). Measured on 2D Euler, Q1, 128\(^2\) cells: 54.6 to 35.4 ms per SSPRK3 step (the reverse program carried the transposes and pads of the replicated test jet). The torch backend keeps reverse mode, where a jvp costs two vjps.</p>
+<p lang="fr">\(\bN_s\) est le jacobien de l'intégrande ponctuelle, linéaire en le jet test, par rapport à ce jet : \((n_{eq},n_b)\). Il se calcule en mode direct (une tangente par entrée du jet) quand \(n_b\le n_{eq}\), comme pour un système DG sur une base <code>"vec"</code> (\(n_b=1+d\) pour une même fonction test scalaire sur chaque composante, \(n_{eq}\) composantes), et en mode inverse sinon (une équation scalaire). Mesuré sur Euler 2D, Q1, 128\(^2\) mailles : de 54,6 à 35,4 ms par pas SSPRK3 (le programme inverse portait les transpositions et les remplissages du jet test répliqué). Le backend torch garde le mode inverse, où un jvp coûte deux vjp.</p>
+<p lang="en">the last factor the lifting's slope (page 2). Where the engine does not apply (an element without the nodal or vector contract, a post-processed vector element, a form asking for a third derivative, a space traced through a closure), the scheme falls back on the general cell-by-cell path transparently; <code>assembly="general"</code> forces the general path, the oracle of the tests.</p>
+<p lang="fr">le dernier facteur étant la pente du relèvement (page 2). Là où le moteur ne s'applique pas (un élément sans le contrat nodal ou vectoriel, un élément vectoriel post-traité, une forme demandant une dérivée troisième, un espace tracé à travers une fermeture), le schéma se rabat de façon transparente sur le chemin général maille par maille ; <code>assembly="general"</code> force le chemin général, l'oracle des tests.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the mixin: preparation, plan, fallback</span><span lang="fr">le mixin : préparation, plan, repli</span></td><td><code>FastAssembly</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1483</code></a></td></tr><tr><td><span lang="en">the fast path where it applies, else the general one</span><span lang="fr">le chemin rapide là où il s'applique, sinon le général</span></td><td><code>FastAssembly._fast_or_general</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:2227</code></a></td></tr><tr><td><span lang="en">rows of a test space</span><span lang="fr">lignes d'un espace test</span></td><td><code>FastAssembly._fast_rows</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:2282</code></a></td></tr><tr><td><span lang="en">blocks and rows of a test space</span><span lang="fr">blocs et lignes d'un espace test</span></td><td><code>FastAssembly._fast_blocks_and_rows</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:2296</code></a></td></tr><tr><td><span lang="en">the point program at every point</span><span lang="fr">le programme ponctuel en chaque point</span></td><td><code>_over_points</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1093</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="tables">
+<div class="path">galerkin/fem/fast_assembly.py</div>
+<h1 lang="en">2. Tables and their reference maps</h1>
+<h1 lang="fr">2. Tables et leurs applications de référence</h1>
+<h2 lang="en">2.1 Two jet layouts</h2>
+<h2 lang="fr">2.1 Deux dispositions de jets</h2>
+<ul>
+<li lang="en"><strong>nodal</strong> (<code>VariablesFE</code>, and <code>VariablesDG</code> read the same way): every component reads its own DOFs through the same scalar basis function, so the table is that of one scalar block of \(1+d\) entries (more at order 2), shared by the \(o\) components (<code>n_rep</code> \(=o\)). The test field is that scalar on every component, so one scalar test jet suffices.</li>
+<li lang="fr"><strong>nodale</strong> (<code>VariablesFE</code>, et <code>VariablesDG</code> lu de la même façon) : chaque composante lit ses propres DOFs au travers de la même fonction de base scalaire, de sorte que la table est celle d'un bloc scalaire de \(1+d\) entrées (davantage à l'ordre 2), partagé par les \(o\) composantes (<code>n_rep</code> \(=o\)). Le champ test est ce scalaire sur chaque composante, donc un seul jet test scalaire suffit.</li>
+<li lang="en"><strong>field</strong> (<code>VariablesVectorElement</code>): one block for the whole vector field, \(\text{size}\cdot(1+d)\) entries, one signed coefficient per face or edge; the orientation signs multiply the coefficients and the rows.</li>
+<li lang="fr"><strong>de champ</strong> (<code>VariablesVectorElement</code>) : un bloc pour tout le champ vectoriel, \(\text{size}\cdot(1+d)\) entrées, un coefficient signé par face ou par arête ; les signes d'orientation multiplient les coefficients et les lignes.</li>
+</ul>
+<h2 lang="en">2.2 One table per cell, or one table and a map</h2>
+<h2 lang="fr">2.2 Une table par maille, ou une table et une application</h2>
+<p lang="en">The jets on cell \(c\) are a linear image of those on cell 0, point by point:</p>
+<p lang="fr">Les jets sur la maille \(c\) sont une image linéaire de ceux sur la maille 0, point par point :</p>
+<div class="math">\[ \bT_c(q) = \bM_c(q)\,\bT_0(q), \qquad \bM_c(q) = \bT_c(q)\,\bT_0(q)^{+}, \]</div>
+<p lang="en">computed by least squares and accepted only if it rebuilds every table to a relative \(10^{-11}\) (the maps are then snapped: an entry whose contribution is below \(10^{-9}\) of its row is set to zero, because the support of the maps decides which entries of \(\bD\) are kept). For Lagrange on an affine cell \(\bM_c=\operatorname{diag}(1,\bJ_c^{-T})\); for Raviart-Thomas and Nédélec it carries the Piola transform; on a curved cell its curvature. The resulting mode per space is <code>"ref"</code> (one table, a map per cell and point), <code>"cell"</code> (one stored table per cell: a spline with its per-cell extraction fails the check), or <code>"live"</code> (recomputed at every evaluation, differentiably: a learned basis, a traced space).</p>
+<p lang="fr">calculée par moindres carrés et acceptée seulement si elle reconstruit chaque table à \(10^{-11}\) relatif près (les applications sont alors arrondies : une entrée dont la contribution est inférieure à \(10^{-9}\) de sa ligne est mise à zéro, car le support des applications décide quelles entrées de \(\bD\) sont conservées). Pour Lagrange sur une maille affine, \(\bM_c=\operatorname{diag}(1,\bJ_c^{-T})\) ; pour Raviart-Thomas et Nédélec elle porte la transformation de Piola ; sur une maille courbe, sa courbure. Le mode obtenu par espace est <code>"ref"</code> (une table, une application par maille et par point), <code>"cell"</code> (une table stockée par maille : une spline avec son extraction par maille échoue au test), ou <code>"live"</code> (recalculé à chaque évaluation, de façon différentiable : une base apprise, un espace tracé).</p>
+<p lang="en">The tables are computed in chunks of 64 cells (one batched kernel over every cell aborted on ROCm for some mesh sizes, NOTES) and cached by the value of the spaces and the test mesh, so the schemes of a multigrid hierarchy or of the stages of a time loop share them.</p>
+<p lang="fr">Les tables sont calculées par paquets de 64 mailles (un noyau unique par lot sur toutes les mailles a échoué sur ROCm pour certaines tailles de maillage, NOTES) et mises en cache selon la valeur des espaces et du maillage test, de sorte que les schémas d'une hiérarchie multigrille ou des étages d'une boucle en temps les partagent.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the layout of a space</span><span lang="fr">la disposition d'un espace</span></td><td><code>layout_of / Layout</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:173, 66</code></a></td></tr><tr><td><span lang="en">contracts recognised</span><span lang="fr">contrats reconnus</span></td><td><code>_nodal_contract / _dg_contract / _vector_contract</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:111, 125, 137</code></a></td></tr><tr><td><span lang="en">one cell's weights, points and jets</span><span lang="fr">poids, points et jets d'une maille</span></td><td><code>_cell_tables</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:270</code></a></td></tr><tr><td><span lang="en">every cell, in chunks</span><span lang="fr">toutes les mailles, par paquets</span></td><td><code>_space_tables</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:314</code></a></td></tr><tr><td><span lang="en">cached tables</span><span lang="fr">tables en cache</span></td><td><code>_cached_tables</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:497</code></a></td></tr><tr><td><span lang="en">\(\bM_c=\bT_c\bT_0^+\), checked and snapped</span><span lang="fr">\(\bM_c=\bT_c\bT_0^+\), vérifiée et arrondie</span></td><td><code>_reference_maps</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:590</code></a></td></tr><tr><td><span lang="en">the check \(\bM_c\bT_0=\bT_c\)</span><span lang="fr">la vérification \(\bM_c\bT_0=\bT_c\)</span></td><td><code>_rebuilds</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:576</code></a></td></tr><tr><td><span lang="en">block jets at the points from the coefficients</span><span lang="fr">jets de blocs aux points à partir des coefficients</span></td><td><code>_jets</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1141</code></a></td></tr><tr><td><span lang="en">\(\bM_c(q)\) applied to a block</span><span lang="fr">\(\bM_c(q)\) appliquée à un bloc</span></td><td><code>_apply_maps</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1156</code></a></td></tr><tr><td><span lang="en">rows \(\sum_q w\,\bT^T\bM^T\bN\)</span><span lang="fr">lignes \(\sum_q w\,\bT^T\bM^T\bN\)</span></td><td><code>_rows</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1182</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="blocks">
+<div class="path">galerkin/fem/fast_assembly.py</div>
+<h1 lang="en">3. Blocks: GEMM or point by point</h1>
+<h1 lang="fr">3. Blocs : GEMM ou point par point</h1>
+<p lang="en">With reference maps, the tangent is folded into the reference frame, \(\bD'_{c,q}=\bM^{(s)}_c(q)^T\,\bD_{c,q}\,\bM^{(t)}_c(q)\), so that</p>
+<p lang="fr">Avec des applications de référence, la tangente est repliée dans le repère de référence, \(\bD'_{c,q}=\bM^{(s)}_c(q)^T\,\bD_{c,q}\,\bM^{(t)}_c(q)\), de sorte que</p>
+<div class="math">\[ \bA^{(s,t)}_c = \sum_q \frac{w_{c,q}}{w_{0,q}}\ \bD'_{c,q} : \Big(w_{0,q}\,\bT^{(s)}_0(q)\otimes\bT^{(t)}_0(q)\Big). \]</div>
+<p lang="en">Two strategies:</p>
+<p lang="fr">Deux stratégies :</p>
+<ul>
+<li lang="en"><strong>GEMM</strong>: the reference products \(w_{0,q}\bT_0^{(s)}\otimes\bT_0^{(t)}\) are precomputed for the entries of \(\bD'\) that can be nonzero, and every cell's block is one matrix product against them (one GEMM for all \((e,o)\) when they keep the same entries). Without a geometry to fold (all maps the identity) XLA reduces it to one product when \(\bD\) is the same everywhere.</li>
+<li lang="fr"><strong>GEMM</strong> : les produits de référence \(w_{0,q}\bT_0^{(s)}\otimes\bT_0^{(t)}\) sont précalculés pour les entrées de \(\bD'\) qui peuvent être non nulles, et le bloc de chaque maille est un produit matriciel avec eux (un seul GEMM pour tous les \((e,o)\) quand ils conservent les mêmes entrées). Sans géométrie à replier (toutes les applications égales à l'identité), XLA le réduit à un seul produit quand \(\bD\) est le même partout.</li>
+<li lang="en"><strong>point</strong>: the physical tables \(\bX_c(q)=\bM_c(q)\bT_0(q)\) are formed and \(\bA_c=\sum_q\bX^{(s)T}_c(w\bD)\bX^{(t)}_c\) is contracted in a fixed order (\(\bD\bX\) point by point, then one contraction over points and jet per cell).</li>
+<li lang="fr"><strong>point</strong> : les tables physiques \(\bX_c(q)=\bM_c(q)\bT_0(q)\) sont formées et \(\bA_c=\sum_q\bX^{(s)T}_c(w\bD)\bX^{(t)}_c\) est contractée dans un ordre fixe (\(\bD\bX\) point par point, puis une contraction sur les points et le jet par maille).</li>
+</ul>
+<p lang="en">The choice (<code>_strategy</code>): GEMM when nothing is folded; point by point when a vector field is folded (its fold is the dearer side); for nodal spaces the cheaper by flops, the GEMM counted \(\mathtt{GEMM\_EFFICIENCY}=3\) times cheaper per flop (measured on CPU, NOTES).</p>
+<p lang="fr">Le choix (<code>_strategy</code>) : GEMM quand rien n'est replié ; point par point quand un champ vectoriel est replié (son repli est le côté le plus coûteux) ; pour les espaces nodaux, la moins chère en flops, le GEMM étant compté \(\mathtt{GEMM\_EFFICIENCY}=3\) fois moins cher par flop (mesuré sur CPU, NOTES).</p>
+<h2 lang="en">3.1 Zeros known exactly</h2>
+<h2 lang="fr">3.1 Zéros connus exactement</h2>
+<ul>
+<li lang="en"><strong>Zero pairs.</strong> Each trial space is a separate input of the point program, so a space the flux does not depend on is a structurally zero block (the pressure-pressure block of Stokes), read off the jaxpr of the program without any probe.</li>
+<li lang="fr"><strong>Paires nulles.</strong> Chaque espace d'essai est une entrée séparée du programme ponctuel, de sorte qu'un espace dont le flux ne dépend pas est un bloc structurellement nul (le bloc pression-pression de Stokes), lu sur le jaxpr du programme sans aucune sonde.</li>
+<li lang="en"><strong>Zero entries of \(\bD\).</strong> When the full contraction would cost more than \(\mathtt{PROBE\_FLOPS}=2\cdot10^8\) flops, \(\bD\) is drawn at random points with random jets and perturbed model coefficients (<code>PROBE_DRAWS</code> \(=3\)), and its entries that are never nonzero are dropped; the pattern is a property of the form, cached by the form's structure. The folded pattern is a superset: the pattern of \(\bM_s^T\bD\bM_t\) taken over the support of the maps.</li>
+<li lang="fr"><strong>Entrées nulles de \(\bD\).</strong> Quand la contraction complète coûterait plus de \(\mathtt{PROBE\_FLOPS}=2\cdot10^8\) flops, \(\bD\) est tirée en des points aléatoires avec des jets aléatoires et des coefficients de modèle perturbés (<code>PROBE_DRAWS</code> \(=3\)), et ses entrées qui ne sont jamais non nulles sont écartées ; le motif est une propriété de la forme, mis en cache selon la structure de la forme. Le motif replié est un sur-ensemble : le motif de \(\bM_s^T\bD\bM_t\) pris sur le support des applications.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">blocks of one pair \((s,t)\)</span><span lang="fr">blocs d'une paire \((s,t)\)</span></td><td><code>_pair_blocks</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1195</code></a></td></tr><tr><td><span lang="en">GEMM or point</span><span lang="fr">GEMM ou point</span></td><td><code>_strategy</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:851</code></a></td></tr><tr><td><span lang="en">physical tables \(\bM_c\bT\)</span><span lang="fr">tables physiques \(\bM_c\bT\)</span></td><td><code>_physical</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1171</code></a></td></tr><tr><td><span lang="en">the pairs of a test space and their reference products</span><span lang="fr">les paires d'un espace test et leurs produits de référence</span></td><td><code>FastAssembly._pairs</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:2016</code></a></td></tr><tr><td><span lang="en">trial spaces the flux reads, from its jaxpr</span><span lang="fr">espaces d'essai que lit le flux, d'après son jaxpr</span></td><td><code>_nonzero_pairs</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:693</code></a></td></tr><tr><td><span lang="en">zero pattern of \(\bD\) by random draws</span><span lang="fr">motif de zéros de \(\bD\) par tirages aléatoires</span></td><td><code>_unfolded_patterns / _probe_draw</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:804, 786</code></a></td></tr><tr><td><span lang="en">the pattern of \(\bM_s^T\bD\bM_t\)</span><span lang="fr">le motif de \(\bM_s^T\bD\bM_t\)</span></td><td><code>_fold_pattern</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:890</code></a></td></tr><tr><td><span lang="en">the static plan of one test space</span><span lang="fr">le plan statique d'un espace test</span></td><td><code>TestPlan / PairPlan</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:633, 617</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="preparation">
+<div class="path">galerkin/fem/fast_assembly.py</div>
+<h1 lang="en">4. The plan and its preparation</h1>
+<h1 lang="fr">4. Le plan et sa préparation</h1>
+<p lang="en">The plan (one <code>TestPlan</code> per test space: the modes, the layouts, the pairs and their strategies) is a set of frozen dataclasses: it travels in the pytree's static data, which needs value equality and a hash. Its numeric half (points, weights, tables, maps, reference products) is kept beside it. The preparation is lazy: it runs at the first flatten (the one step every <code>jit</code>, <code>vmap</code> or <code>grad</code> takes on the concrete object) or at the first static call, on a concrete copy of the scheme (traced leaves replaced by numpy stand-ins), and outside any trace (a worker thread on JAX) so that its jitted parts compile whole. A Galerkin-coarsened level never prepares (its blocks come from above).</p>
+<p lang="fr">Le plan (un <code>TestPlan</code> par espace test : les modes, les dispositions, les paires et leurs stratégies) est un ensemble de dataclasses figées : il voyage dans les données statiques du pytree, ce qui exige l'égalité par valeur et un hachage. Sa moitié numérique (points, poids, tables, applications, produits de référence) est conservée à côté. La préparation est paresseuse : elle s'exécute au premier aplatissement (l'étape que franchit tout <code>jit</code>, <code>vmap</code> ou <code>grad</code> sur l'objet concret) ou au premier appel statique, sur une copie concrète du schéma (feuilles tracées remplacées par des substituts numpy), et hors de toute trace (un fil de travail sur JAX) afin que ses parties compilées par jit se compilent en entier. Un niveau grossi par Galerkin ne se prépare jamais (ses blocs viennent d'en haut).</p>
+<p lang="en">The jet order is chosen at preparation: order 1, then order 2 if the form asks a second derivative of an order-1 probe. A form that still raises <code>JetOrderError</code> at assembly is remembered and assembled by the general path from then on. Known fields (a previous time stage read by <code>known_field</code>) are read through the same tables for nodal spaces in <code>"ref"</code> mode at order 1, the general way otherwise.</p>
+<p lang="fr">L'ordre des jets est choisi à la préparation : l'ordre 1, puis l'ordre 2 si la forme demande une dérivée seconde d'une sonde d'ordre 1. Une forme qui lève encore <code>JetOrderError</code> à l'assemblage est mémorisée et assemblée dès lors par le chemin général. Les champs connus (un étage précédent d'une boucle en temps lu par <code>known_field</code>) sont lus au travers des mêmes tables pour les espaces nodaux en mode <code>"ref"</code> à l'ordre 1, par la voie générale sinon.</p>
+<p lang="en">In a multi-patch container the plan joins the grouping key, so it must not follow each patch's geometry: <code>use_stable_plan</code> keeps the maps (identity included) and folds \(\bD\) on a full support, at the price of entries a patch could have skipped.</p>
+<p lang="fr">Dans un conteneur multi-patch, le plan entre dans la clé de regroupement, il ne doit donc pas suivre la géométrie de chaque patch : <code>use_stable_plan</code> conserve les applications (identité comprise) et replie \(\bD\) sur un support plein, au prix d'entrées qu'un patch aurait pu éviter.</p>
+<p lang="en">The zero pattern of \(\bD\) behind those plans is probed on every patch of a group (random points, perturbed model, random jets). When the patches share one model and the form reads neither its cell (a region, the cell index) nor a known field, \(\bD\) is the same function of the point on every patch: one probe at a random quadrature point of every cell of every patch, with the first patch's form, gives every group the union of the groups' patterns (<code>_shared_kept</code>, 2026-11-07). One compiled program for the container instead of one per patch structure (18 on the JET wall mesh).</p>
+<p lang="fr">Le motif de zéros de \(\bD\) derrière ces plans est sondé sur chaque patch d'un groupe (points aléatoires, modèle perturbé, jets aléatoires). Quand les patchs partagent un même modèle et que la forme ne lit ni sa maille (une région, l'indice de maille) ni un champ connu, \(\bD\) est la même fonction du point sur chaque patch : une seule sonde, en un point de quadrature aléatoire de chaque maille de chaque patch et avec la forme du premier patch, donne à chaque groupe l'union des motifs des groupes (<code>_shared_kept</code>, 2026-11-07). Un seul programme compilé pour le conteneur au lieu d'un par structure de patch (18 sur le maillage de paroi de JET).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">build the plan once</span><span lang="fr">construire le plan une fois</span></td><td><code>FastAssembly.prepare</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1767</code></a></td></tr><tr><td><span lang="en">the preparation, strict probes</span><span lang="fr">la préparation, sondes strictes</span></td><td><code>FastAssembly._prepare</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1778</code></a></td></tr><tr><td><span lang="en">on a concrete copy</span><span lang="fr">sur une copie concrète</span></td><td><code>FastAssembly._prepare_concrete / _concrete_copy</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1856, 1372</code></a></td></tr><tr><td><span lang="en">order 1, then 2</span><span lang="fr">ordre 1, puis 2</span></td><td><code>FastAssembly._build_fast_plan</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1916</code></a></td></tr><tr><td><span lang="en">plan of one test space</span><span lang="fr">plan d'un espace test</span></td><td><code>FastAssembly._plan_concrete</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1963</code></a></td></tr><tr><td><span lang="en">plan rebuilt for traced spaces verified before</span><span lang="fr">plan reconstruit pour des espaces tracés vérifiés auparavant</span></td><td><code>FastAssembly._prepare_in_trace</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:2104</code></a></td></tr><tr><td><span lang="en">a plan independent of the patch geometry</span><span lang="fr">un plan indépendant de la géométrie du patch</span></td><td><code>FastAssembly.use_stable_plan</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1751</code></a></td></tr><tr><td><span lang="en">prepare on the way into a trace</span><span lang="fr">préparer au passage dans une trace</span></td><td><code>FastAssembly.tree_flatten</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:1717</code></a></td></tr><tr><td><span lang="en">known fields read through the tables</span><span lang="fr">champs connus lus au travers des tables</span></td><td><code>FastAssembly._known_field_points</code></td><td><a href="../fast_assembly.py"><code>linear_approximation/galerkin/fem/fast_assembly.py:2260</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">fem/NOTES.md</a> (<code>fast_assembly.py</code>: principle, contracts, table cache, snapping, zero pattern, GEMM vs point, tangents and maps, preparation, jet order, stable plan); measurements in <code>notes/static_space_plan.md</code>, section 14.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">fem/NOTES.md</a> (<code>fast_assembly.py</code> : principe, contrats, cache de tables, alignement (snapping), motif de zéros, GEMM contre point, tangentes et applications, préparation, ordre du jet, plan stable) ; mesures dans <code>notes/static_space_plan.md</code>, section 14.</span>
+</footer>
+</div>
+</html>

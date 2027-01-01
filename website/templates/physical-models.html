@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}Physical models · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+    <div class="container">
+        <a class="detail-back" href="code.html#jax">← Back to the code overview</a>
+        <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+        <h1>Physical models</h1>
+        <p>
+            The approximate solution of a PDE is a <code>ParamFunction</code>, a class that overloads algebra
+            and differentiation so that a residual or a weak form is written like its
+            mathematical expression.
+        </p>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+    <div class="container">
+        <div class="diagram-intro stacked-figure">
+            <div class="section-header">
+                <span class="section-eyebrow">Overview</span>
+                <h2>The physics is written with ParamFunctions</h2>
+                <p>
+                    Residuals and weak forms are written with a single object, the
+                    <code>ParamFunction</code>: a function of the model and of the
+                    physical variables, combined and differentiated like the
+                    expression it stands for. A physical model is a set of such
+                    expressions, one per label (the interior, each boundary, the
+                    initial condition).
+                </p>
+                <p class="detail-diagram-caption">
+                    A <code>ParamFunction</code> wraps <code>fn(model, *physical_args)</code>:
+                    <code>model</code> is the nonlinear part (containing the trainable
+                    parameters <code>θ</code>) and <code>*physical_args</code> are the
+                    physical variables (space, time, parameters). In the linear setting
+                    (FEM, DG, etc.), there is also a linear part: the local basis DOFs,
+                    called <code>"dofsl"</code> in the code. Algebra and differentiation
+                    never evaluate eagerly: every operator returns a new
+                    <code>ParamFunction</code>, vmapped over collocation points at
+                    evaluation time.
+                </p>
+            </div>
+            <img class="detail-diagram" src="static/img/paramfunc-diagram.svg"
+                alt="Three panels. 1: a ParamFunction f wraps fn(model, x, t, mu, ...), built from a nonlinear model (theta) and the physical variables. 2: algebra, where boxes f and g combine via plus, minus, times, divide, matmul, composition into a new ParamFunction, nothing evaluated yet. 3: differentiation, where f goes through jax.grad/jacrev on a chosen argument to produce gradient, laplacian, time derivative or Jacobian, still a ParamFunction." />
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>1. ParamFunction</h3>
+                <p>
+                    A PDE unknown is represented as \(u(x;\theta)\) for a PINN, or
+                    \(u(x;\theta,\alpha)\) in the DG/FEM setting, where <code>α</code> are the
+                    local linear degrees of freedom of a basis expansion. Both live behind
+                    the same interface: a <code>ParamFunction(dims, fn, f_type)</code>
+                    wrapping <code>fn(model, *args)</code>. The first argument is always the <code>model</code>, and the
+                    physical variables (named by <code>f_type</code>, e.g.
+                    <code>"x_mu"</code>) follow.
+                </p>
+                <p>
+                    The <code>.freeze</code> method stops the gradient: <code>.freeze("model")</code>
+                    stops it through <code>θ</code> (the nonlinear part), and <code>.freeze("dofsl")</code>
+                    stops it through <code>α</code> (linear variables only). The nonlinear/linear split of
+                    the approximation is thus expressed as two gradient targets on a single object.
+                </p>
+            </div>
+            <div class="code-block">
+                <button class="copy-btn" type="button" data-copy-target="code-anatomy">Copy</button>
+                <pre id="code-anatomy"><code class="hl">{{ code.anatomy }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>2. Function algebra</h3>
+                <p>
+                    Binary operators promote <code>f_type</code> to the union of both
+                    operands' variables (e.g. <code>f(x,μ) * g(t,x,μ) → h(t,x,μ)</code>)
+                    and return a new <code>ParamFunction</code>. Overloaded operators include
+                    <code>+ - * /</code> (elementwise), <code>&lt;&lt;</code> (composition,
+                    <code>f &lt;&lt; g</code> meaning <em>f∘g</em>), and <code>@</code>
+                    (matrix/vector product, on <code>ParamFieldFunction</code> /
+                    <code>ParamMatrixFunction</code>).
+                </p>
+            </div>
+            <div class="code-block">
+                <button class="copy-btn" type="button" data-copy-target="code-algebra">Copy</button>
+                <pre id="code-algebra"><code class="hl">{{ code.algebra }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>3. Automatic differentiation</h3>
+                <p>
+                    <code>ParamFunction</code> implements the usual differential operators as methods,
+                    such as <code>gradient_x()</code>.
+                    Each of them applies <code>jax.grad</code> /
+                    <code>jacrev</code> / <code>jacfwd</code> / <code>hessian</code> to the
+                    <code>ParamFunction</code>'s <code>__call__</code>, with
+                    <code>argnums</code> resolved from <code>f_type</code>. Hence,
+                    <code>.gradient_x()</code> differentiates w.r.t. whichever argument is
+                    named <code>"x"</code>. The result is wrapped back into a
+                    <code>ParamFunction</code>,
+                    which can be differentiated or otherwise manipulated further.
+                </p>
+            </div>
+            <div class="code-block">
+                <button class="copy-btn" type="button" data-copy-target="code-diff">Copy</button>
+                <pre id="code-diff"><code class="hl">{{ code.diff }}</code></pre>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 3rem;">4. Kinds of ParamFunctions</h3>
+        <p style="color: var(--color-text-muted); max-width: 70ch;">
+            <code>ParamFunction</code> is the base class, containing most overloaded and differential operators.
+            <code>ParamVecFunction</code> extends this base class for fixed-size vector output;
+            <code>ParamFieldFunction</code> and <code>ParamScalarFunction</code> further extend
+            those (a field's size is the spatial dimension, a scalar's is
+            always 1). <code>ParamMatrixFunction</code> is a separate sibling, directly
+            under <code>ParamFunction</code>, for matrix-valued output (e.g. a
+            Jacobian).
+        </p>
+        <div class="code-block" style="margin: 1.2rem 0 1.8rem;">
+            <button class="copy-btn" type="button" data-copy-target="code-family">Copy</button>
+            <pre id="code-family"><code class="hl">{{ code.family }}</code></pre>
+        </div>
+        <div class="grid grid-2">
+            <div class="approx-group">
+                <h4 class="approx-group-title">ParamScalarFunction</h4>
+                <div class="approx-items">
+                    <div class="approx-item">
+                        <h4><code>gradient_x()</code> / <code>laplacian_x()</code></h4>
+                        <p>\(\nabla u\) and \(\Delta u\), which are a field and a scalar, respectively.</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4><code>anisotropic_laplacian_x(A)</code></h4>
+                        <p>\(-\nabla\cdot(A\nabla u)\) for a matrix-valued <code>A</code>.</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4><code>advection_x(v)</code> / <code>bracket_x(g)</code></h4>
+                        <p>\(v\cdot\nabla u\), and the Poisson bracket \((\nabla u\times\nabla g)\cdot e\).</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4><code>hessian_x()</code> / <code>det_hessian_x()</code></h4>
+                        <p>Full Hessian, and its (log-)determinant (Monge-Ampère).</p>
+                    </div>
+                </div>
+            </div>
+            <div class="approx-group approx-group--linear">
+                <h4 class="approx-group-title">ParamFieldFunction</h4>
+                <div class="approx-items">
+                    <div class="approx-item">
+                        <h4><code>dot(other)</code></h4>
+                        <p>Dot product with another field → a <code>ParamScalarFunction</code>.</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4><code>divergence_x()</code> / <code>curl_x()</code></h4>
+                        <p>\(\nabla\cdot F\), and \(\nabla\times F\) (scalar in 2D, vector in 3D).</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4><code>jacobian_x()</code></h4>
+                        <p>\(\partial F/\partial x\) → a <code>ParamMatrixFunction</code>.</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4><code>laplacian_x()</code></h4>
+                        <p>Vector Laplacian, component-wise trace of the Hessian.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="approx-group approx-group--hybrid">
+                <h4 class="approx-group-title">ParamVecFunction</h4>
+                <div class="approx-items">
+                    <div class="approx-item">
+                        <h4><code>component(i)</code> / <code>components()</code></h4>
+                        <p>Extract one (or all) scalar component(s).</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4><code>cat(funcs)</code></h4>
+                        <p>Classmethod: concatenate several Param*Functions into one.</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4><code>@</code> (<code>__matmul__</code>)</h4>
+                        <p>Matrix/vector product with a field or matrix.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="approx-group">
+                <h4 class="approx-group-title">ParamMatrixFunction</h4>
+                <div class="approx-items">
+                    <div class="approx-item">
+                        <h4><code>det()</code> / <code>abs_det()</code></h4>
+                        <p>(Absolute) determinant → a <code>ParamScalarFunction</code>.</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4>not vector-like</h4>
+                        <p>No <code>.component()</code>/<code>.cat()</code>, since it is a
+                            sibling of <code>ParamVecFunction</code>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-row stacked" style="margin-top: 3rem;">
+            <div>
+                <h3>5. Strong-form residual</h3>
+                <p>
+                    Like the operators above, a <code>Residual</code> returns an unevaluated function. Its
+                    <code>construct_residual(*rho)</code> takes the model's
+                    <code>ParamFunction</code> output(s) and returns <em>another</em>
+                    <code>ParamFunction</code>. This is the pointwise residual, evaluated later at
+                    every sampled point.
+                </p>
+            </div>
+            <div class="code-block">
+                <button class="copy-btn" type="button" data-copy-target="code-residual">Copy</button>
+                <pre id="code-residual"><code class="hl">{{ code.residual }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row stacked">
+            <div>
+                <h3>6. Linking residuals and labels</h3>
+                <p>
+                    A model's <code>physical_residuals</code> dict maps exactly the labels
+                    the sampler produces (<code>"interior"</code>, <code>"bc N"</code>,
+                    <code>"bc D"</code>..., see <a href="samplers.html">Samplers, §4</a>)
+                    to a <code>Residual</code>. <code>Projector</code> iterates over this dict,
+                    looks up each label in the sample dict, and squares/weights every
+                    residual into its own loss term.
+                </p>
+            </div>
+            <div class="code-block">
+                <button class="copy-btn" type="button" data-copy-target="code-model">Copy</button>
+                <pre id="code-model"><code class="hl">{{ code.model }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>7. AbstractLinearWeakForm: bilinear_form + linear_form</h3>
+                <p>
+                    For the classical DG/FEM solver, the model is written in its weak form. It comprises a
+                    bilinear form \(a(u,v)\) and a linear form \(l(v)\), functions
+                    of <strong>both</strong> a trial and a test <code>ParamFunction</code>,
+                    and assembled into a linear system. This differs from a pointwise residual, which is squared
+                    into a PINN loss.
+                </p>
+            </div>
+            <div class="code-block">
+                <button class="copy-btn" type="button" data-copy-target="code-weakform-abstract">Copy</button>
+                <pre id="code-weakform-abstract"><code class="hl">{{ code.weakform_abstract }}</code></pre>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 3rem;">8. Examples of strong-form models</h3>
+        <p style="color: var(--color-text-muted); max-width: 70ch;">
+            Below are several <code>InteriorResidual</code> subclasses from
+            <code>physical_models/</code>.
+            The same pattern is used every time: first get the
+            <code>ParamFunction</code>(s) from <code>*vars</code>, then combine them with
+            algebra and differentiation, and finally return the residual.
+        </p>
+        <div class="grid grid-2" style="margin-top: 1.2rem;">
+            <div class="card">
+                <h4>LaplacianResidual</h4>
+                <p class="equation">\(-\Delta u = f\)</p>
+                <div class="code-block">
+                    <button class="copy-btn" type="button" data-copy-target="code-res-laplacian">Copy</button>
+                    <pre id="code-res-laplacian"><code class="hl">{{ code.res_laplacian }}</code></pre>
+                </div>
+            </div>
+            <div class="card">
+                <h4>GeneralEllipticResidual</h4>
+                <p class="equation">\(-\nabla\cdot(A\nabla u) + \mathbf{b}\cdot\nabla u + cu = f\)</p>
+                <div class="code-block">
+                    <button class="copy-btn" type="button" data-copy-target="code-res-elliptic">Copy</button>
+                    <pre id="code-res-elliptic"><code class="hl">{{ code.res_elliptic }}</code></pre>
+                </div>
+                <p style="color: var(--color-text-muted); font-size: 0.85rem; margin-top: 0.8rem;">
+                    This is also the time-independent <strong>anisotropic diffusion</strong>
+                    residual, where <code>A</code> is any matrix field. For pure
+                    diffusion, leave <code>b</code> and <code>c</code> unset.
+                </p>
+            </div>
+            <div class="card">
+                <h4>NavierStokesResidual</h4>
+                <p class="equation">\((\mathbf{u}\cdot\nabla)\mathbf{u} - \nu\Delta\mathbf{u} + \nabla p =
+                    \mathbf{f},\quad \nabla\cdot\mathbf{u} = 0\)</p>
+                <div class="code-block">
+                    <button class="copy-btn" type="button" data-copy-target="code-res-ns">Copy</button>
+                    <pre id="code-res-ns"><code class="hl">{{ code.res_navier_stokes }}</code></pre>
+                </div>
+            </div>
+            <div class="card">
+                <h4>WaveResidual</h4>
+                <p class="equation">\(\partial_{tt} u - \Delta u = f\)</p>
+                <div class="code-block">
+                    <button class="copy-btn" type="button" data-copy-target="code-res-wave">Copy</button>
+                    <pre id="code-res-wave"><code class="hl">{{ code.res_wave }}</code></pre>
+                </div>
+            </div>
+            <div class="card">
+                <h4>SteadyEulerResidual1D</h4>
+                <p class="equation">\(\partial_t W + \partial_x F(W) = 0,\quad W = (\rho, q, E)\)</p>
+                <div class="code-block">
+                    <button class="copy-btn" type="button" data-copy-target="code-res-euler">Copy</button>
+                    <pre id="code-res-euler"><code class="hl">{{ code.res_euler }}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 3rem;">9. Examples of weak-form models</h3>
+        <p style="color: var(--color-text-muted); max-width: 70ch;">
+            The same pattern as in the previous section, in weak form. These models are used by the classical
+            DG/FEM solvers.
+        </p>
+        <div class="grid grid-2" style="margin-top: 1.2rem;">
+            <div class="card">
+                <h4>LaplacianWeakForm</h4>
+                <p class="equation">\(a(u,v) = \int \nabla u\cdot\nabla v\,dx,\quad l(v) = \int f v\,dx\)</p>
+                <div class="code-block">
+                    <button class="copy-btn" type="button" data-copy-target="code-weak-laplacian">Copy</button>
+                    <pre id="code-weak-laplacian"><code class="hl">{{ code.weak_laplacian }}</code></pre>
+                </div>
+            </div>
+            <div class="card">
+                <h4>EllipticWeakForm</h4>
+                <p class="equation">\(a(u,v) = \int (A\nabla u)\cdot\nabla v + (\mathbf{b}\cdot\nabla u)v +
+                    cuv\,dx,\quad l(v) = \int f v\,dx\)</p>
+                <div class="code-block">
+                    <button class="copy-btn" type="button" data-copy-target="code-weak-diffadvreact">Copy</button>
+                    <pre id="code-weak-diffadvreact"><code class="hl">{{ code.weak_diffadvreact }}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <p style="color: var(--color-text-muted); margin-top: 2.4rem;">
+            More PDE models (Grad-Shafranov, Monge-Ampère, parametric
+            Dirichlet/Neumann...) are in <code>physical_models/</code>, on
+            <a href="https://gitlab.com/scimba/scimba/-/tree/main/src/scimba_jax/physical_models" target="_blank"
+                rel="noopener">GitLab ↗</a>.
+        </p>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        renderMathInElement(document.body, {
+            delimiters: [{ left: "\\(", right: "\\)", display: false }],
+            throwOnError: false,
+        });
+    });
+</script>
+{% endblock %}

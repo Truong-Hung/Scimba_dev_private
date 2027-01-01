@@ -1,0 +1,346 @@
+== before jax load averages: 9.41 12.63 17.56
+before jax        fem_cg               setup    0.77 s  first    0.39 s  warm       5.5 ms   118 it |u| 0.0376275040
+before jax        fem_newton_q2        setup    0.17 s  first    0.46 s  warm       5.8 ms   164 it |u| 0.0376182600
+before jax        fem_mg_cg            setup    0.82 s  first    0.33 s  warm       3.9 ms     5 it |u| 0.0376275035
+before jax        schwarz_2lvl         setup    0.89 s  first    0.27 s  warm       2.0 ms    16 it |u| 0.0376201810
+before jax        schwarz_gdsw         setup    0.18 s  first    0.24 s  warm       1.8 ms    16 it |u| 0.0376201810
+before jax        schwarz_oras         setup    3.05 s  first    0.76 s  warm      12.0 ms    19 it |u| 0.2104740632
+before jax        dg_sipg              setup    0.28 s  first    0.72 s  warm       5.8 ms   155 it |u| 0.0737280505
+before jax        dg_newton_q2         setup    0.17 s  first    1.21 s  warm       4.0 ms    94 it |u| 0.0736713202
+before jax        td_fe_heat           setup    0.61 s  first    0.24 s  warm       1.0 ms  |u| 0.060477414900
+before jax        td_fe_sdirk_schwarz  setup    0.71 s  first    0.57 s  warm       3.5 ms  |u| 0.060841722201
+before jax        td_dg_heat           setup    0.15 s  first    2.34 s  warm      59.4 ms  |u| 0.060777092120
+== after jax load averages: 11.22 12.66 17.34
+after jax        fem_cg               setup    0.91 s  first    0.48 s  warm       4.9 ms   118 it |u| 0.0376275040
+after jax        fem_newton_q2        setup    0.21 s  first    0.61 s  warm       6.0 ms   164 it |u| 0.0376182600
+after jax        fem_mg_cg            setup    0.98 s  first    0.43 s  warm       4.7 ms     5 it |u| 0.0376275035
+after jax        schwarz_2lvl         setup    0.96 s  first    0.38 s  warm       1.7 ms    16 it |u| 0.0376201810
+after jax        schwarz_gdsw         setup    0.26 s  first    0.48 s  warm       1.8 ms    16 it |u| 0.0376201810
+after jax        schwarz_oras         setup    3.97 s  first    0.84 s  warm      12.0 ms    19 it |u| 0.2104740632
+after jax        dg_sipg              setup    0.33 s  first    1.00 s  warm       6.8 ms   155 it |u| 0.0737280505
+after jax        dg_newton_q2         setup    0.26 s  first    1.52 s  warm       6.2 ms    94 it |u| 0.0736713202
+after jax        td_fe_heat           setup    1.01 s  first    0.46 s  warm       1.5 ms  |u| 0.060477414900
+after jax        td_fe_sdirk_schwarz  setup    1.58 s  first    1.50 s  warm       4.9 ms  |u| 0.060841722201
+after jax        td_dg_heat           setup    0.34 s  first    6.46 s  warm     104.4 ms  |u| 0.060777092120
+== before off load averages: 14.25 13.25 17.26
+before torch-off  fem_cg               setup    0.66 s  first    0.61 s  warm      51.4 ms   118 it |u| 0.0376275040
+before torch-off  fem_newton_q2        setup    0.01 s  first    0.25 s  warm      60.0 ms   164 it |u| 0.0376182600
+before torch-off  fem_mg_cg            setup    0.07 s  first    0.04 s  warm      30.9 ms     5 it |u| 0.0376275035
+before torch-off  schwarz_2lvl         setup    0.34 s  first    0.04 s  warm      29.2 ms    16 it |u| 0.0376201810
+before torch-off  schwarz_gdsw         setup    0.04 s  first    0.04 s  warm      32.9 ms    16 it |u| 0.0376201810
+before torch-off  schwarz_oras         setup    0.72 s  first    0.18 s  warm     144.2 ms    19 it |u| 0.2104740632
+before torch-off  dg_sipg              setup    0.14 s  first    0.16 s  warm      66.8 ms   155 it |u| 0.0737280505
+before torch-off  dg_newton_q2         setup    0.00 s  first    0.17 s  warm      56.8 ms    94 it |u| 0.0736713202
+before torch-off  td_fe_heat           setup    0.04 s  first    0.09 s  warm      63.9 ms  |u| 0.060477414900
+before torch-off  td_fe_sdirk_schwarz  setup    0.09 s  first    0.53 s  warm     443.3 ms  |u| 0.060841722201
+before torch-off  td_dg_heat           setup    0.02 s  first   13.99 s  warm   15428.1 ms  |u| 0.060777092120
+== after off load averages: 18.88 15.58 17.59
+after torch-off  fem_cg               setup    0.62 s  first    0.33 s  warm      41.4 ms   118 it |u| 0.0376275040
+after torch-off  fem_newton_q2        setup    0.01 s  first    0.30 s  warm      49.9 ms   164 it |u| 0.0376182600
+after torch-off  fem_mg_cg            setup    0.05 s  first    0.04 s  warm      36.6 ms     5 it |u| 0.0376275035
+after torch-off  schwarz_2lvl         setup    0.16 s  first    0.05 s  warm     189.6 ms    16 it |u| 0.0376201810
+after torch-off  schwarz_gdsw         setup    0.16 s  first    0.55 s  warm     189.5 ms    16 it |u| 0.0376201810
+after torch-off  schwarz_oras         setup   13.47 s  first    1.98 s  warm    1051.1 ms    19 it |u| 0.2104740632
+after torch-off  dg_sipg              setup    2.66 s  first    2.01 s  warm    1060.8 ms   155 it |u| 0.0737280505
+after torch-off  dg_newton_q2         setup    0.01 s  first    1.70 s  warm      57.8 ms    94 it |u| 0.0736713202
+after torch-off  td_fe_heat           setup    0.04 s  first    0.06 s  warm      40.4 ms  |u| 0.060477414900
+after torch-off  td_fe_sdirk_schwarz  setup    0.06 s  first    0.29 s  warm     237.9 ms  |u| 0.060841722201
+after torch-off  td_dg_heat           setup    0.01 s  first    0.30 s  warm     300.7 ms  |u| 0.060777092120
+== before on load averages: 40.31 24.61 20.95
+before torch-on   fem_cg               setup    0.77 s  first    5.23 s  warm      26.9 ms   118 it |u| 0.0376275040
+before torch-on   fem_newton_q2        setup    0.00 s  first    4.14 s  warm      53.0 ms   164 it |u| 0.0376182600
+before torch-on   fem_mg_cg            setup    2.21 s  first    2.16 s  warm      17.3 ms     5 it |u| 0.0376275035
+before torch-on   schwarz_2lvl         setup    2.63 s  first   10.61 s  warm     777.7 ms    16 it |u| 0.0376201810
+before torch-on   schwarz_gdsw         setup    0.13 s  first    0.61 s  warm     599.8 ms    16 it |u| 0.0376201810
+before torch-on   schwarz_oras         FAILED Unsupported
+before torch-on   dg_sipg              setup    0.04 s  first    0.12 s  warm      49.4 ms   155 it |u| 0.0737280505
+before torch-on   dg_newton_q2         setup    0.00 s  first    0.14 s  warm      44.1 ms    94 it |u| 0.0736713202
+before torch-on   td_fe_heat           FAILED Unsupported
+before torch-on   td_fe_sdirk_schwarz  FAILED Unsupported
+before torch-on   td_dg_heat           setup    0.38 s  first    9.55 s  warm   10291.4 ms  |u| 0.060777092120
+== after on load averages: 159.47 94.66 55.59
+after torch-on   fem_cg               setup    0.91 s  first   11.54 s  warm      43.8 ms   118 it |u| 0.0376275040
+after torch-on   fem_newton_q2        setup    0.00 s  first    5.97 s  warm      59.7 ms   164 it |u| 0.0376182600
+after torch-on   fem_mg_cg            setup    2.53 s  first    2.07 s  warm      17.9 ms     5 it |u| 0.0376275035
+after torch-on   schwarz_2lvl         setup    4.48 s  first    2.06 s  warm      13.6 ms    16 it |u| 0.0376201810
+after torch-on   schwarz_gdsw         setup    0.02 s  first    0.02 s  warm      11.3 ms    16 it |u| 0.0376201810
+after torch-on   schwarz_oras         setup   11.59 s  first   16.69 s  warm      51.1 ms    19 it |u| 0.2104740632
+after torch-on   dg_sipg              setup    0.04 s  first    0.36 s  warm      63.1 ms   155 it |u| 0.0737280505
+after torch-on   dg_newton_q2         setup    0.00 s  first    0.11 s  warm      59.3 ms    94 it |u| 0.0736713202
+after torch-on   td_fe_heat           setup    5.46 s  first    6.73 s  warm      19.1 ms  |u| 0.060477414900
+after torch-on   td_fe_sdirk_schwarz  setup   10.30 s  first   18.02 s  warm     192.0 ms  |u| 0.060841722201
+after torch-on   td_dg_heat           setup    0.01 s  first    0.35 s  warm     279.7 ms  |u| 0.060777092120
+DONE
+== before off fem_cg load averages: 24.53 68.27 53.48
+before torch-off  fem_cg               setup    0.75 s  first    0.40 s  warm      41.1 ms   118 it |u| 0.0376275040
+== after off fem_cg load averages: 23.85 67.40 53.26
+after torch-off  fem_cg               setup    0.48 s  first    0.37 s  warm      33.8 ms   118 it |u| 0.0376275040
+== before off fem_cg load averages: 23.85 67.40 53.26
+before torch-off  fem_cg               setup    0.56 s  first    0.36 s  warm      28.3 ms   118 it |u| 0.0376275040
+== after off fem_cg load averages: 22.58 66.42 53.00
+after torch-off  fem_cg               setup    0.38 s  first    0.55 s  warm      54.1 ms   118 it |u| 0.0376275040
+== before off fem_newton_q2 load averages: 21.09 65.38 52.71
+before torch-off  fem_newton_q2        setup    1.22 s  first    0.49 s  warm     249.3 ms   164 it |u| 0.0376182600
+== after off fem_newton_q2 load averages: 21.50 63.29 52.19
+after torch-off  fem_newton_q2        setup    0.65 s  first    1.21 s  warm     583.0 ms   164 it |u| 0.0376182600
+== before off fem_newton_q2 load averages: 22.25 61.39 51.70
+before torch-off  fem_newton_q2        setup    0.64 s  first    0.19 s  warm      42.1 ms   164 it |u| 0.0376182600
+== after off fem_newton_q2 load averages: 22.31 60.75 51.53
+after torch-off  fem_newton_q2        setup    0.46 s  first    0.18 s  warm      69.6 ms   164 it |u| 0.0376182600
+== before off fem_mg_cg load averages: 21.24 59.89 51.28
+before torch-off  fem_mg_cg            setup    1.31 s  first    0.06 s  warm      32.2 ms     5 it |u| 0.0376275035
+== after off fem_mg_cg load averages: 19.86 58.96 51.00
+after torch-off  fem_mg_cg            setup    1.09 s  first    0.03 s  warm      26.1 ms     5 it |u| 0.0376275035
+== before off fem_mg_cg load averages: 19.79 58.30 50.82
+before torch-off  fem_mg_cg            setup    0.99 s  first    0.04 s  warm      25.0 ms     5 it |u| 0.0376275035
+== after off fem_mg_cg load averages: 19.89 57.68 50.64
+after torch-off  fem_mg_cg            setup    0.77 s  first    0.05 s  warm      26.1 ms     5 it |u| 0.0376275035
+== before off schwarz_2lvl load averages: 19.58 56.99 50.44
+before torch-off  schwarz_2lvl         setup    0.81 s  first    0.05 s  warm      56.6 ms    16 it |u| 0.0376201810
+== after off schwarz_2lvl load averages: 18.33 56.11 50.17
+after torch-off  schwarz_2lvl         setup    0.66 s  first    0.03 s  warm      19.5 ms    16 it |u| 0.0376201810
+== before off schwarz_2lvl load averages: 18.86 55.59 50.02
+before torch-off  schwarz_2lvl         setup    1.16 s  first    0.05 s  warm      22.9 ms    16 it |u| 0.0376201810
+== after off schwarz_2lvl load averages: 17.67 54.73 49.75
+after torch-off  schwarz_2lvl         setup    0.50 s  first    0.03 s  warm      19.1 ms    16 it |u| 0.0376201810
+== before off schwarz_gdsw load averages: 17.06 53.99 49.51
+before torch-off  schwarz_gdsw         setup    1.51 s  first    0.02 s  warm      19.9 ms    16 it |u| 0.0376201810
+== after off schwarz_gdsw load averages: 16.81 53.33 49.31
+after torch-off  schwarz_gdsw         setup    0.95 s  first    0.04 s  warm      75.9 ms    16 it |u| 0.0376201810
+== before off schwarz_gdsw load averages: 16.99 52.76 49.13
+before torch-off  schwarz_gdsw         setup    2.41 s  first    0.02 s  warm      15.5 ms    16 it |u| 0.0376201810
+== after off schwarz_gdsw load averages: 17.25 51.63 48.77
+after torch-off  schwarz_gdsw         setup    0.58 s  first    0.02 s  warm      16.3 ms    16 it |u| 0.0376201810
+== before off schwarz_oras load averages: 16.91 50.99 48.56
+before torch-off  schwarz_oras         setup    0.98 s  first    0.13 s  warm      96.7 ms    19 it |u| 0.2104740632
+== after off schwarz_oras load averages: 16.68 50.37 48.36
+after torch-off  schwarz_oras         setup    1.35 s  first    0.08 s  warm     122.9 ms    19 it |u| 0.2104740632
+== before off schwarz_oras load averages: 16.30 49.74 48.14
+before torch-off  schwarz_oras         setup    3.78 s  first    0.55 s  warm     372.8 ms    19 it |u| 0.2104740632
+== after off schwarz_oras load averages: 16.99 47.73 47.46
+after torch-off  schwarz_oras         setup    2.68 s  first    0.66 s  warm     174.8 ms    19 it |u| 0.2104740632
+== before off dg_sipg load averages: 18.55 46.58 47.06
+before torch-off  dg_sipg              setup    1.72 s  first    0.31 s  warm     263.6 ms   155 it |u| 0.0737280505
+== after off dg_sipg load averages: 18.79 45.70 46.74
+after torch-off  dg_sipg              setup    1.55 s  first    0.20 s  warm     140.6 ms   155 it |u| 0.0737280505
+== before off dg_sipg load averages: 18.97 44.86 46.43
+before torch-off  dg_sipg              setup    2.55 s  first    0.80 s  warm     250.1 ms   155 it |u| 0.0737280505
+== after off dg_sipg load averages: 21.78 43.81 46.01
+after torch-off  dg_sipg              setup    1.65 s  first    0.32 s  warm     178.1 ms   155 it |u| 0.0737280505
+== before off dg_newton_q2 load averages: 22.09 43.15 45.75
+before torch-off  dg_newton_q2         setup    2.06 s  first    0.14 s  warm     167.7 ms    94 it |u| 0.0736713202
+== after off dg_newton_q2 load averages: 22.01 42.43 45.47
+after torch-off  dg_newton_q2         setup    2.10 s  first    0.13 s  warm     195.3 ms    94 it |u| 0.0736713202
+== before off dg_newton_q2 load averages: 22.41 41.50 45.08
+before torch-off  dg_newton_q2         setup    2.17 s  first    0.16 s  warm     166.2 ms    94 it |u| 0.0736713202
+== after off dg_newton_q2 load averages: 22.32 40.56 44.68
+after torch-off  dg_newton_q2         setup    4.34 s  first    1.02 s  warm     364.1 ms    94 it |u| 0.0736713202
+== before off td_fe_heat load averages: 21.04 39.39 44.19
+before torch-off  td_fe_heat           setup    4.34 s  first    0.51 s  warm     259.8 ms  |u| 0.060477414900
+== after off td_fe_heat load averages: 20.85 38.15 43.63
+after torch-off  td_fe_heat           setup    2.49 s  first    0.43 s  warm     359.2 ms  |u| 0.060477414900
+== before off td_fe_heat load averages: 17.56 36.57 42.98
+before torch-off  td_fe_heat           setup    2.19 s  first    0.21 s  warm     229.7 ms  |u| 0.060477414900
+== after off td_fe_heat load averages: 17.51 35.62 42.52
+after torch-off  td_fe_heat           setup    1.72 s  first    0.12 s  warm     169.9 ms  |u| 0.060477414900
+== before off td_fe_sdirk_schwarz load averages: 20.60 35.42 42.33
+before torch-off  td_fe_sdirk_schwarz  setup    3.08 s  first    1.14 s  warm     828.8 ms  |u| 0.060841722201
+== after off td_fe_sdirk_schwarz load averages: 21.40 34.65 41.89
+after torch-off  td_fe_sdirk_schwarz  setup    2.29 s  first    0.54 s  warm     535.3 ms  |u| 0.060841722201
+== before off td_fe_sdirk_schwarz load averages: 20.96 33.88 41.49
+before torch-off  td_fe_sdirk_schwarz  setup    0.77 s  first    0.54 s  warm     412.5 ms  |u| 0.060841722201
+== after off td_fe_sdirk_schwarz load averages: 20.49 33.36 41.22
+after torch-off  td_fe_sdirk_schwarz  setup    0.43 s  first    0.23 s  warm     214.7 ms  |u| 0.060841722201
+== before off td_dg_heat load averages: 19.33 32.90 41.01
+before torch-off  td_dg_heat           setup    0.45 s  first    9.78 s  warm    9787.1 ms  |u| 0.060777092120
+== after off td_dg_heat load averages: 21.07 29.59 38.81
+after torch-off  td_dg_heat           setup    0.42 s  first    0.49 s  warm     324.4 ms  |u| 0.060777092120
+== before off td_dg_heat load averages: 21.07 29.44 38.70
+before torch-off  td_dg_heat           setup    0.46 s  first   10.04 s  warm   10013.8 ms  |u| 0.060777092120
+== after off td_dg_heat load averages: 16.26 26.36 36.85
+after torch-off  td_dg_heat           setup    0.45 s  first    0.32 s  warm     271.5 ms  |u| 0.060777092120
+DONE
+== before jax fem_cg load averages: 11.01 21.40 33.63
+before jax        fem_cg               setup    0.54 s  first    0.38 s  warm       4.7 ms   118 it |u| 0.0376275040
+== after jax fem_cg load averages: 11.01 21.40 33.63
+after jax        fem_cg               setup    0.50 s  first    0.36 s  warm       4.7 ms   118 it |u| 0.0376275040
+== before jax fem_newton_q2 load averages: 11.01 21.40 33.63
+before jax        fem_newton_q2        setup    0.58 s  first    0.43 s  warm       5.2 ms   164 it |u| 0.0376182600
+== after jax fem_newton_q2 load averages: 10.52 21.13 33.47
+after jax        fem_newton_q2        setup    0.51 s  first    0.43 s  warm       5.5 ms   164 it |u| 0.0376182600
+== before jax fem_mg_cg load averages: 10.52 21.13 33.47
+before jax        fem_mg_cg            setup    1.58 s  first    0.36 s  warm       3.4 ms     5 it |u| 0.0376275035
+== after jax fem_mg_cg load averages: 11.04 21.06 33.37
+after jax        fem_mg_cg            setup    1.44 s  first    0.33 s  warm       3.5 ms     5 it |u| 0.0376275035
+== before jax schwarz_2lvl load averages: 11.04 21.06 33.37
+before jax        schwarz_2lvl         setup    1.59 s  first    0.25 s  warm       1.6 ms    16 it |u| 0.0376201810
+== after jax schwarz_2lvl load averages: 10.56 20.79 33.20
+after jax        schwarz_2lvl         setup    1.33 s  first    0.27 s  warm       3.2 ms    16 it |u| 0.0376201810
+== before jax schwarz_gdsw load averages: 10.56 20.79 33.20
+before jax        schwarz_gdsw         setup    1.22 s  first    0.28 s  warm       1.5 ms    16 it |u| 0.0376201810
+== after jax schwarz_gdsw load averages: 10.11 20.53 33.04
+after jax        schwarz_gdsw         setup    1.17 s  first    0.27 s  warm       1.6 ms    16 it |u| 0.0376201810
+== before jax schwarz_oras load averages: 10.11 20.53 33.04
+before jax        schwarz_oras         setup    3.24 s  first    0.59 s  warm       6.4 ms    19 it |u| 0.2104740632
+== after jax schwarz_oras load averages: 9.70 20.27 32.87
+after jax        schwarz_oras         setup    3.96 s  first    0.55 s  warm       6.7 ms    19 it |u| 0.2104740632
+== before jax dg_sipg load averages: 9.65 20.08 32.73
+before jax        dg_sipg              setup    0.78 s  first    0.89 s  warm       5.4 ms   155 it |u| 0.0737280505
+== after jax dg_sipg load averages: 9.92 19.97 32.62
+after jax        dg_sipg              setup    0.71 s  first    0.84 s  warm      12.8 ms   155 it |u| 0.0737280505
+== before jax dg_newton_q2 load averages: 9.92 19.97 32.62
+before jax        dg_newton_q2         setup    0.96 s  first    1.20 s  warm       3.6 ms    94 it |u| 0.0736713202
+== after jax dg_newton_q2 load averages: 9.68 19.75 32.47
+after jax        dg_newton_q2         setup    0.65 s  first    1.10 s  warm       3.5 ms    94 it |u| 0.0736713202
+== before jax td_fe_heat load averages: 9.68 19.75 32.47
+before jax        td_fe_heat           setup    1.74 s  first    0.31 s  warm       1.0 ms  |u| 0.060477414900
+== after jax td_fe_heat load averages: 9.63 19.57 32.33
+after jax        td_fe_heat           setup    1.77 s  first    0.33 s  warm       1.0 ms  |u| 0.060477414900
+== before jax td_fe_sdirk_schwarz load averages: 9.63 19.57 32.33
+before jax        td_fe_sdirk_schwarz  setup    2.02 s  first    0.57 s  warm       3.5 ms  |u| 0.060841722201
+== after jax td_fe_sdirk_schwarz load averages: 9.74 19.43 32.20
+after jax        td_fe_sdirk_schwarz  setup    3.04 s  first    0.55 s  warm       3.7 ms  |u| 0.060841722201
+== before jax td_dg_heat load averages: 9.44 19.21 32.05
+before jax        td_dg_heat           setup    0.58 s  first    3.23 s  warm      53.9 ms  |u| 0.060777092120
+== after jax td_dg_heat load averages: 9.40 19.04 31.91
+after jax        td_dg_heat           setup    0.57 s  first    3.19 s  warm      59.8 ms  |u| 0.060777092120
+DONE
+== before on fem_cg load averages: 8.50 17.39 30.57
+before torch-on   fem_cg               setup    0.43 s  first    4.09 s  warm      23.5 ms   118 it |u| 0.0376275040
+== after on fem_cg load averages: 7.96 16.98 30.27
+after torch-on   fem_cg               setup    0.35 s  first    3.21 s  warm      25.0 ms   118 it |u| 0.0376275040
+== before on fem_newton_q2 load averages: 8.44 16.93 30.18
+before torch-on   fem_newton_q2        setup    0.39 s  first    4.37 s  warm      37.4 ms   164 it |u| 0.0376182600
+== after on fem_newton_q2 load averages: 8.17 16.73 30.03
+after torch-on   fem_newton_q2        setup    0.37 s  first    4.20 s  warm      41.6 ms   164 it |u| 0.0376182600
+== before on fem_mg_cg load averages: 9.44 16.71 29.87
+before torch-on   fem_mg_cg            setup    3.93 s  first    1.42 s  warm      17.0 ms     5 it |u| 0.0376275035
+== after on fem_mg_cg load averages: 10.53 16.70 29.71
+after torch-on   fem_mg_cg            setup    3.60 s  first    1.40 s  warm      17.2 ms     5 it |u| 0.0376275035
+== before on schwarz_2lvl load averages: 10.00 16.49 29.56
+before torch-on   schwarz_2lvl         setup    3.93 s  first    1.44 s  warm      14.8 ms    16 it |u| 0.0376201810
+== after on schwarz_2lvl load averages: 10.28 16.33 29.35
+after torch-on   schwarz_2lvl         setup    4.05 s  first    1.36 s  warm      14.0 ms    16 it |u| 0.0376201810
+== before on schwarz_gdsw load averages: 9.78 16.12 29.20
+before torch-on   schwarz_gdsw         setup    3.67 s  first    1.79 s  warm      11.5 ms    16 it |u| 0.0376201810
+== after on schwarz_gdsw load averages: 8.96 15.74 28.91
+after torch-on   schwarz_gdsw         setup    3.49 s  first    1.36 s  warm      11.5 ms    16 it |u| 0.0376201810
+== before on schwarz_oras load averages: 9.13 15.55 28.69
+before torch-on   schwarz_oras         FAILED Unsupported
+== after on schwarz_oras load averages: 9.92 15.61 28.63
+after torch-on   schwarz_oras         setup   13.02 s  first   10.23 s  warm      39.8 ms    19 it |u| 0.2104740632
+== before on dg_sipg load averages: 8.67 14.86 27.98
+before torch-on   dg_sipg              setup    0.58 s  first    0.18 s  warm      53.8 ms   155 it |u| 0.0737280505
+== after on dg_sipg load averages: 8.67 14.86 27.98
+after torch-on   dg_sipg              setup    0.67 s  first    0.15 s  warm      43.8 ms   155 it |u| 0.0737280505
+== before on dg_newton_q2 load averages: 8.37 14.70 27.85
+before torch-on   dg_newton_q2         setup    0.49 s  first    0.09 s  warm      52.0 ms    94 it |u| 0.0736713202
+== after on dg_newton_q2 load averages: 8.02 14.52 27.71
+after torch-on   dg_newton_q2         setup    0.59 s  first    0.08 s  warm      60.2 ms    94 it |u| 0.0736713202
+== before on td_fe_heat load averages: 8.18 14.45 27.61
+before torch-on   td_fe_heat           FAILED Unsupported
+== after on td_fe_heat load averages: 7.84 14.27 27.47
+after torch-on   td_fe_heat           setup    3.90 s  first    6.35 s  warm      17.3 ms  |u| 0.060477414900
+== before on td_fe_sdirk_schwarz load averages: 9.33 14.38 27.35
+before torch-on   td_fe_sdirk_schwarz  FAILED Unsupported
+== after on td_fe_sdirk_schwarz load averages: 8.90 14.21 27.21
+after torch-on   td_fe_sdirk_schwarz  setup    5.08 s  first    7.46 s  warm     169.6 ms  |u| 0.060841722201
+== before on td_dg_heat load averages: 8.35 13.82 26.85
+before torch-on   td_dg_heat           setup    0.48 s  first    8.36 s  warm    8168.7 ms  |u| 0.060777092120
+== after on td_dg_heat load averages: 9.07 13.08 25.75
+after torch-on   td_dg_heat           setup    0.45 s  first    0.31 s  warm     261.1 ms  |u| 0.060777092120
+DONE
+== before off fem_cg load averages: 9.10 12.52 24.89
+before torch-off  fem_cg               setup    0.38 s  first    0.32 s  warm      30.6 ms   118 it |u| 0.0376275040
+== after off fem_cg load averages: 8.69 12.38 24.77
+after torch-off  fem_cg               setup    0.31 s  first    0.25 s  warm      30.0 ms   118 it |u| 0.0376275040
+== before off fem_newton_q2 load averages: 8.69 12.38 24.77
+before torch-off  fem_newton_q2        setup    0.41 s  first    0.14 s  warm      56.8 ms   164 it |u| 0.0376182600
+== after off fem_newton_q2 load averages: 8.39 12.26 24.65
+after torch-off  fem_newton_q2        setup    0.26 s  first    0.13 s  warm      42.4 ms   164 it |u| 0.0376182600
+== before off fem_mg_cg load averages: 8.20 12.15 24.54
+before torch-off  fem_mg_cg            setup    0.62 s  first    0.05 s  warm      26.9 ms     5 it |u| 0.0376275035
+== after off fem_mg_cg load averages: 8.20 12.15 24.54
+after torch-off  fem_mg_cg            setup    0.55 s  first    0.03 s  warm      19.2 ms     5 it |u| 0.0376275035
+== before off schwarz_2lvl load averages: 7.86 12.02 24.42
+before torch-off  schwarz_2lvl         setup    0.57 s  first    0.03 s  warm      18.3 ms    16 it |u| 0.0376201810
+== after off schwarz_2lvl load averages: 7.86 12.02 24.42
+after torch-off  schwarz_2lvl         setup    0.42 s  first    0.02 s  warm      18.8 ms    16 it |u| 0.0376201810
+== before off schwarz_gdsw load averages: 7.56 11.88 24.30
+before torch-off  schwarz_gdsw         setup    0.52 s  first    0.02 s  warm      16.1 ms    16 it |u| 0.0376201810
+== after off schwarz_gdsw load averages: 7.56 11.88 24.30
+after torch-off  schwarz_gdsw         setup    0.41 s  first    0.02 s  warm      14.8 ms    16 it |u| 0.0376201810
+== before off schwarz_oras load averages: 7.27 11.75 24.18
+before torch-off  schwarz_oras         setup    0.73 s  first    0.08 s  warm      77.7 ms    19 it |u| 0.2104740632
+== after off schwarz_oras load averages: 7.09 11.64 24.07
+after torch-off  schwarz_oras         setup    0.68 s  first    0.08 s  warm      71.1 ms    19 it |u| 0.2104740632
+== before off dg_sipg load averages: 7.09 11.64 24.07
+before torch-off  dg_sipg              setup    0.44 s  first    0.14 s  warm      52.3 ms   155 it |u| 0.0737280505
+== after off dg_sipg load averages: 6.92 11.53 23.96
+after torch-off  dg_sipg              setup    0.36 s  first    0.12 s  warm      56.9 ms   155 it |u| 0.0737280505
+== before off dg_newton_q2 load averages: 6.92 11.53 23.96
+before torch-off  dg_newton_q2         setup    0.47 s  first    0.10 s  warm      48.6 ms    94 it |u| 0.0736713202
+== after off dg_newton_q2 load averages: 7.65 11.60 23.91
+after torch-off  dg_newton_q2         setup    0.39 s  first    0.10 s  warm      50.8 ms    94 it |u| 0.0736713202
+== before off td_fe_heat load averages: 7.76 11.56 23.83
+before torch-off  td_fe_heat           setup    0.45 s  first    0.06 s  warm      49.2 ms  |u| 0.060477414900
+== after off td_fe_heat load averages: 7.76 11.56 23.83
+after torch-off  td_fe_heat           setup    0.33 s  first    0.04 s  warm      41.3 ms  |u| 0.060477414900
+== before off td_fe_sdirk_schwarz load averages: 7.61 11.47 23.72
+before torch-off  td_fe_sdirk_schwarz  setup    0.80 s  first    0.35 s  warm     334.8 ms  |u| 0.060841722201
+== after off td_fe_sdirk_schwarz load averages: 7.81 11.44 23.64
+after torch-off  td_fe_sdirk_schwarz  setup    0.50 s  first    0.24 s  warm     223.2 ms  |u| 0.060841722201
+== before off td_dg_heat load averages: 7.90 11.40 23.55
+before torch-off  td_dg_heat           setup    0.54 s  first   10.14 s  warm    8775.8 ms  |u| 0.060777092120
+== after off td_dg_heat load averages: 9.29 11.14 22.62
+after torch-off  td_dg_heat           setup    0.43 s  first    0.32 s  warm     255.2 ms  |u| 0.060777092120
+DONE
+== before jax fem_cg load averages: 7.32 10.26 21.45
+before jax        fem_cg               setup    0.53 s  first    0.32 s  warm       4.5 ms   118 it |u| 0.0376275040
+== after jax fem_cg load averages: 7.32 10.26 21.45
+after jax        fem_cg               setup    0.39 s  first    0.32 s  warm       4.5 ms   118 it |u| 0.0376275040
+== before jax fem_newton_q2 load averages: 6.97 10.14 21.34
+before jax        fem_newton_q2        setup    0.50 s  first    0.40 s  warm       5.0 ms   164 it |u| 0.0376182600
+== after jax fem_newton_q2 load averages: 6.97 10.14 21.34
+after jax        fem_newton_q2        setup    0.45 s  first    0.40 s  warm       5.0 ms   164 it |u| 0.0376182600
+== before jax fem_mg_cg load averages: 6.97 10.14 21.34
+before jax        fem_mg_cg            setup    1.36 s  first    0.28 s  warm       3.0 ms     5 it |u| 0.0376275035
+== after jax fem_mg_cg load averages: 6.73 10.04 21.24
+after jax        fem_mg_cg            setup    1.25 s  first    0.30 s  warm       3.0 ms     5 it |u| 0.0376275035
+== before jax schwarz_2lvl load averages: 6.73 10.04 21.24
+before jax        schwarz_2lvl         setup    1.22 s  first    0.23 s  warm       1.6 ms    16 it |u| 0.0376201810
+== after jax schwarz_2lvl load averages: 6.43 9.92 21.13
+after jax        schwarz_2lvl         setup    1.10 s  first    0.23 s  warm       1.6 ms    16 it |u| 0.0376201810
+== before jax schwarz_gdsw load averages: 6.43 9.92 21.13
+before jax        schwarz_gdsw         setup    1.14 s  first    0.25 s  warm       1.5 ms    16 it |u| 0.0376201810
+== after jax schwarz_gdsw load averages: 6.43 9.92 21.13
+after jax        schwarz_gdsw         setup    1.03 s  first    0.23 s  warm       1.5 ms    16 it |u| 0.0376201810
+== before jax schwarz_oras load averages: 7.12 10.01 21.10
+before jax        schwarz_oras         setup    2.75 s  first    0.50 s  warm       5.7 ms    19 it |u| 0.2104740632
+== after jax schwarz_oras load averages: 7.12 10.01 21.10
+after jax        schwarz_oras         setup    2.60 s  first    0.49 s  warm       5.7 ms    19 it |u| 0.2104740632
+== before jax dg_sipg load averages: 6.87 9.91 21.00
+before jax        dg_sipg              setup    0.71 s  first    0.68 s  warm       5.2 ms   155 it |u| 0.0737280505
+== after jax dg_sipg load averages: 6.88 9.86 20.92
+after jax        dg_sipg              setup    0.59 s  first    0.67 s  warm       5.3 ms   155 it |u| 0.0737280505
+== before jax dg_newton_q2 load averages: 6.88 9.86 20.92
+before jax        dg_newton_q2         setup    0.68 s  first    0.94 s  warm       3.4 ms    94 it |u| 0.0736713202
+== after jax dg_newton_q2 load averages: 6.88 9.86 20.92
+after jax        dg_newton_q2         setup    0.58 s  first    0.95 s  warm       3.4 ms    94 it |u| 0.0736713202
+== before jax td_fe_heat load averages: 6.65 9.76 20.82
+before jax        td_fe_heat           setup    1.54 s  first    0.26 s  warm       1.0 ms  |u| 0.060477414900
+== after jax td_fe_heat load averages: 6.65 9.76 20.82
+after jax        td_fe_heat           setup    1.46 s  first    0.26 s  warm       1.0 ms  |u| 0.060477414900
+== before jax td_fe_sdirk_schwarz load averages: 6.36 9.65 20.71
+before jax        td_fe_sdirk_schwarz  setup    1.78 s  first    0.52 s  warm       3.4 ms  |u| 0.060841722201
+== after jax td_fe_sdirk_schwarz load averages: 6.36 9.65 20.71
+after jax        td_fe_sdirk_schwarz  setup    1.86 s  first    0.60 s  warm       3.4 ms  |u| 0.060841722201
+== before jax td_dg_heat load averages: 6.09 9.54 20.61
+before jax        td_dg_heat           setup    0.70 s  first    2.90 s  warm      54.4 ms  |u| 0.060777092120
+== after jax td_dg_heat load averages: 5.84 9.43 20.50
+after jax        td_dg_heat           setup    0.58 s  first    2.82 s  warm      52.4 ms  |u| 0.060777092120
+DONE
+after torch-all  fem_cg               setup    5.49 s  first   84.29 s  warm      26.1 ms   118 it |u| 0.0376275040
+after torch-all  td_fe_heat           FAILED UserError
+after torch-all  dg_sipg              setup    2.78 s  first   24.95 s  warm      90.4 ms   155 it |u| 0.0737280505
+ALLDONE

@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Neural operator · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="code.html#jax">← Back to the code overview</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Neural operator</h1>
+    <p>
+      A neural operator learns a <strong>map between functions</strong>, for
+      instance from a source term to the solution, or from a geometry to a
+      field. All the architectures on this page have three steps, which they
+      implement differently: how an input function is given to the network
+      (encode), how it is transformed (propagate), and how the output
+      function is read (decode).
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row stacked">
+      <div>
+        <h3>1. Training on data</h3>
+        <p>
+          Given pairs <code>(f_i, F_i)</code> of a source term and its known
+          solution, a <code>PhysicNOProjector</code> is optimized in the same
+          way as a <a href="pinns.html">PINN</a>, with a data residual
+          instead of a PDE residual. Each training example is a physical
+          model with its own <code>f</code>, so a <em>batch</em> is a batch
+          of models.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-no-data">Copy</button>
+        <pre id="code-no-data"><code class="hl">{{ code.data }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>2. Training on physics (PhysicNO)</h3>
+        <p>
+          When the data residual is replaced by a PDE residual, the
+          architecture stays the same. Only the physical model changes, and
+          its <code>pre_encoder</code> reads <code>f</code> as a callable
+          instead of a precomputed array. No labelled solution is needed: the
+          network learns to satisfy the equation at sampled points, as a PINN
+          does, but for a whole family of right-hand sides at once.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-no-physics">Copy</button>
+        <pre id="code-no-physics"><code class="hl">{{ code.physics }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row">
+      <div>
+        <h3>Batching over simulations</h3>
+        <p>
+          A PINN batches the <em>points</em> of one problem, while a PhysicNO
+          batches <em>problems</em>. Every training instance is a physical
+          model of the same class, with its own <code>f</code> and its own
+          data. The <code>N</code> instances are stacked <strong>once</strong>
+          with <code>create_batch</code>: every array leaf of the model gains
+          a leading axis of length <code>N</code>, and the domain, the
+          residual definitions and the other shared data are stored a single
+          time. A mini-batch is then a <em>slice</em> of this stack by index.
+          Building a new stack at each step would trigger a recompilation.
+        </p>
+        <p>
+          At each step, the sampler draws <strong>one</strong> set of
+          collocation points, shared by the whole mini-batch
+          (<code>in_axes=None</code>), while each model has its own
+          <code>f</code> and its own observations (<code>in_axes=0</code>).
+          The residual is <code>vmap</code>-ed over the models, and the loss
+          is its mean over the simulations. The shapes
+          <code>(batch_size, n_colloc)</code> are fixed, so the step is
+          compiled once. The data common to all instances (for instance, an
+          observation grid) is stored in the model as a <code>numpy</code>
+          array, and is not duplicated <code>batch_size</code> times. Only
+          the values that differ between simulations have the batch axis.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-no-batching">Copy</button>
+        <pre id="code-no-batching"><code class="hl">{{ code.batching }}</code></pre>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top: 1rem;">
+      <span class="section-eyebrow">Available architectures</span>
+      <h2>3. Architectures</h2>
+      <p>
+        The architectures differ by the geometries they can handle and by the
+        way they transfer information across the domain. They all use the
+        training loop described above.
+      </p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>FNO</h3>
+        <p>
+          Fourier Neural Operator, on a Cartesian grid. It mixes channels in
+          Fourier space, where a global convolution is a pointwise product.
+          This is cheap, and exact for periodic problems.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Geo-FNO</h3>
+        <p>
+          An FNO that first maps an irregular domain onto a regular grid
+          through a learned change of coordinates, so that the spectral
+          layers can be used on domains other than a square or a box.
+        </p>
+      </div>
+      <div class="card">
+        <h3>&phi;-FEM-FNO</h3>
+        <p>
+          The domain itself is an <strong>input</strong> of the network. A
+          level set marks the grid cells that are inside the domain, so that
+          a single trained network can be used on a whole family of
+          geometries.
+        </p>
+      </div>
+      <div class="card">
+        <h3>U-Net</h3>
+        <p>
+          The input is downsampled while the number of channels is doubled,
+          and then upsampled. At every level, a skip connection joins the
+          encoder and the decoder before each convolution, which preserves
+          fine details.
+        </p>
+      </div>
+      <div class="card">
+        <h3>GINO</h3>
+        <p>
+          Geometry-Informed Neural Operator. It maps an irregular point cloud
+          onto a latent regular grid, applies an FNO on this grid, and maps
+          the result back to the point cloud. Its cost is close to that of an
+          FNO, while it handles the geometry of a mesh.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Pointwise operators</h3>
+        <p>
+          The same map is applied independently at every point, without any
+          mixing across the domain. This is the simplest architecture, and
+          the shared API is validated on it first.
+        </p>
+      </div>
+      <div class="card">
+        <h3>GNN / GNO on a mesh</h3>
+        <p>
+          Message passing on a mesh graph. The choice of neighbourhood
+          determines whether the result is a network on <em>this</em> graph
+          (neighbours are given by the edges of the mesh) or an operator on
+          the domain (neighbours are in a physical ball, summed with the
+          quadrature weights of the mesh). See <a href="#graphs">below</a>.
+        </p>
+      </div>
+      <div class="card">
+        <h3>DeepONet</h3>
+        <p>
+          A branch network reads the source function at a fixed set of
+          sensor points, a trunk network reads the query point, and their
+          combination gives the output of the operator. The encoder and the
+          decoder do not depend on a grid or a point cloud, as they do for
+          the architectures above.
+        </p>
+      </div>
+    </div>
+
+    <p style="color: var(--color-text-muted);">
+      A classical FEM or DG solve can also be seen as an
+      encode/propagate/decode operator. It is presented with the
+      <a href="mesh-based-solvers.html">mesh-based solvers</a>, since
+      nothing is learned in it unless a coefficient is (see
+      <a href="inverse-problems.html">inverse problems</a> for that
+      case).
+    </p>
+  </div>
+</section>
+
+<section class="section section-alt" id="graphs">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Meshes as graphs</span>
+      <h2>4. Graph layers: neural network or neural operator</h2>
+      <p>
+        A single layer is implemented, and the graph layers from the
+        literature correspond to choices of two functions in it. Whether the
+        result depends on the mesh or on the domain is decided by a third
+        choice: the neighbourhood.
+      </p>
+    </div>
+
+    <div class="detail-row">
+      <div>
+        <h3>Message, aggregation and update</h3>
+        <p class="equation">
+          \(m_i = \sum_{j \in N(i)} w_{ij}\, \varphi_\theta(h_i, h_j, x_j - x_i),
+          \qquad h_i' = \gamma_\theta(h_i, m_i)\)
+        </p>
+        <p>
+          <code>message_kind</code> picks \(\varphi\): GraphSAGE's
+          \(W h_j\), MoNet's Gaussian bumps on the local coordinates
+          \((\rho, \text{direction})\), an MLP of the pair (MPNN), or a
+          kernel \(\kappa_\theta(x_j - x_i)\, h_j\) whose matrix an MLP
+          returns (GNO). <code>update_kind</code> picks \(\gamma\): an
+          activation, GIN's \((1+\varepsilon) h + m\), a GRU gate, an MLP of
+          \([h, m]\), each with a residual connection. MeshGraphNet is the
+          same layer, with an edge state that is also updated.
+        </p>
+        <p>
+          Whether the layer is a GNN or a GNO is set by the neighbourhood
+          \(N(i)\). With <code>mode="gnn"</code>, \(N(i)\)
+          contains the neighbours along the edges of the mesh, and
+          \(w_{ij} = 1/d_i\). When the mesh is refined, the edges are half
+          as long, so the same weights act on half the distance: what was
+          learned depends on the discretization. With
+          <code>mode="gno"</code>, \(N(i)\) is the ball \(B(x_i, r)\) and
+          \(w_{ij} = |K_j|\) is the measure of cell \(j\). The sum is then
+          a Riemann sum of \(\int_{B(x_i, r)} \varphi(\cdot, y)\, dy\),
+          computed with the quadrature of the mesh (the cell measures, or the
+          lumped nodal masses, which are the weights of a finite element
+          assembly). When the mesh is refined, the sum converges to the
+          integral, so the weights define a map between functions.
+        </p>
+        <p>
+          The ball only depends on the geometry, so it is computed
+          <strong>beforehand</strong>, once, in
+          <code>MeshData(ball_radii=…)</code>, and then stored. The distance
+          is either Euclidean or geodesic (the sum of edge lengths, which
+          does not cross holes). The layer only reads the stored ball. This
+          keeps the layers jittable, allows the mesh to be passed at call
+          time, and gives the ball layers a continuous version that can be
+          evaluated at any \(x\).
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-no-graph">Copy</button>
+        <pre id="code-no-graph"><code class="hl">{{ code.graph }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>Numerical test</h3>
+        <p>
+          The test case is a Gaussian advected and diffused on the JET
+          cross-section. The exact operator is a shifted Gaussian
+          convolution, so the errors only come from the networks. Each
+          message type is trained in both modes on a mesh of 483 cells, with a
+          radius chosen so that the ball contains <em>about as many
+          neighbours as the edges</em> (4.3 against 3.8). The two modes then
+          have the same cost, and only differ by the definition of the
+          neighbourhood. The same weights are then evaluated on the nested
+          mesh, which is four times finer.
+        </p>
+        <p>
+          The GNN is accurate on the coarse mesh (MoNet 5.3e-2), but not on
+          the fine one (7.3e-1). The GNO is <em>less accurate</em> on the
+          training mesh (kernel 2.0e-1) and <em>more accurate</em> on the
+          finer mesh (1.5e-1). Indeed, four cells per ball give a crude
+          quadrature, and the finer mesh gives a better approximation of the
+          integral. With nine cells per ball (r = 0.2), the error goes from
+          8.3e-2 to 4.7e-2, which is under 10 % on a mesh that was not used
+          during training. This behaviour comes from the operator
+          formulation: with a quadrature and a physical radius, the
+          resolution is an input of the network and does not have to be
+          learned.
+        </p>
+        <p>
+          The same choice is available in the <strong>graph U-Net</strong>.
+          Pooling is done either by parenthood on a nested hierarchy (gnn),
+          or with a ball of coarse cells around each fine centre (gno). In
+          the second case, the radius doubles at each level, so that the
+          coarse levels handle long-range interactions, as the FNO does in
+          the middle of a GINO.
+        </p>
+      </div>
+      <div class="detail-diagram">
+        <div class="code-block">
+          <pre><code class="hl">mode  message   L2 level 0  L2 level 1   (advected-diffused Gaussian, JET)
+gnn   kernel     1.47e-01    4.78e-01
+gnn   monet      5.26e-02    7.28e-01
+gnn   mp         1.26e-01    4.57e-01
+gno   kernel     2.00e-01    1.49e-01    r = 0.13, 4 cells per ball
+gno   mp         2.07e-01    1.36e-01
+gno   kernel     8.27e-02    4.65e-02    r = 0.20, 9 cells per ball
+identity         8.81e-01</code></pre>
+        </div>
+        <p class="detail-diagram-caption">
+          Trained on level 0 (483 cells), read on level 1 (1932 cells) with
+          the same weights. Relative L2 on 32 test samples.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Espace auxiliaire spline">
+<title>Spline auxiliary space</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Auxiliary space preconditioning of spline H(curl) and H(div)</h1>
+<h1 lang="fr" class="site">Préconditionnement par espaces auxiliaires de H(rot) et H(div) en splines</h1>
+<p lang="en">The multipatch spline de Rham sequence (C<sup>0</sup> across patches, C<sup>p-1</sup> inside) gives the Hodge-Laplacians \(\bA = \alpha\bK + \tau\bM\) of H(curl) (curl-curl plus mass) and H(div) (grad-div plus mass). Their kernel part (gradients, rotations) is as large as the space, so a point or patch smoother alone does not give counts independent of the cell size. This page describes the Hiptmair-Xu auxiliary space preconditioner built on the spline spaces, the interpolation from vector H1 splines it needs, the patchwise Kronecker inverse of the spline mass, and what was measured.</p>
+<p lang="fr">La suite de de Rham multipatch en splines (C<sup>0</sup> entre patchs, C<sup>p-1</sup> à l'intérieur) donne les Laplaciens de Hodge \(\bA = \alpha\bK + \tau\bM\) de H(rot) (rot-rot plus masse) et de H(div) (grad-div plus masse). Leur partie noyau (gradients, rotationnels) est aussi grande que l'espace : un lisseur ponctuel ou par patchs seul ne donne pas de nombres d'itérations indépendants de la taille des mailles. Cette page décrit le préconditionneur par espaces auxiliaires de Hiptmair et Xu construit sur les espaces splines, l'interpolation depuis les splines H1 vectorielles dont il a besoin, l'inverse de Kronecker par patch de la masse spline, et ce qui a été mesuré.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners and smoothers</span><span lang="fr">3 · Préconditionneurs et lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab on" href="09_spline_auxiliary_space.html" aria-current="page"><span lang="en">9 · Spline auxiliary space</span><span lang="fr">9 · Espace auxiliaire spline</span></a>
+<a class="tab" href="10_spline_hodge.html"><span lang="en">10 · Spline masses and Hodge</span><span lang="fr">10 · Masses et Hodge splines</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+
+<section id="asp">
+<div class="path">solvers/spline_auxiliary_space.py</div>
+<h1 lang="en">1. The preconditioner</h1>
+<h1 lang="fr">1. Le préconditionneur</h1>
+<p lang="en">Let \(V_0\) be the H1 spline space, \(V_1\) the H(curl) (or H(div)) space and \(\bD: V_0 \to V_1\) the discrete gradient (or rot) of the sequence, all with their homogeneous essential conditions. Hiptmair and Xu (2007) split a field of \(V_1\) as \(v = v_h + \Pi z + \bD\varphi\) with \(z \in V_0^2\), \(\varphi \in V_0\), a high-frequency remainder \(v_h\) and</p>
+<p lang="fr">Soit \(V_0\) l'espace spline H1, \(V_1\) l'espace H(rot) (ou H(div)) et \(\bD : V_0 \to V_1\) le gradient (ou rotationnel) discret de la suite, tous avec leurs conditions essentielles homogènes. Hiptmair et Xu (2007) décomposent un champ de \(V_1\) en \(v = v_h + \Pi z + \bD\varphi\) avec \(z \in V_0^2\), \(\varphi \in V_0\), un reste haute fréquence \(v_h\) et</p>
+<div class="math">\[ \|h^{-1} v_h\|_0^2 + \|z\|_1^2 + \|\varphi\|_1^2 \le C\,\|v\|_{H(\mathrm{curl})}^2, \]</div>
+<p lang="en">with \(C\) independent of \(h\). The preconditioner follows the splitting:</p>
+<p lang="fr">avec \(C\) indépendant de \(h\). Le préconditionneur suit la décomposition :</p>
+<div class="math">\[ \bB = \bS^{-1} + \Pi\,\bB_{\mathrm{vec}}\,\Pi^T + \bD\,\bB_0\,\bD^T, \qquad \bB_{\mathrm{vec}} \approx (\alpha\bK_0 + \tau\bM_0)^{-1} \otimes \bI_2,\quad \bB_0 \approx (\tau\bK_0)^{-1}. \]</div>
+<p lang="en">\(\bD^T\bA\bD = \tau\bD^T\bM_1\bD = \tau\bK_0\) holds exactly, since \(\bD\varphi\) is the gradient of \(\varphi\) in \(V_1\) and both masses use the same quadrature. \(\bB_{\mathrm{vec}}\) and \(\bB_0\) are one V-cycle of the H1 spline multigrid (Chebyshev over cell closures, flat in \(h\)), applied to each Cartesian component for \(\bB_{\mathrm{vec}}\), on the slip space of section 6 (the frames couple the components on the boundary nodes only). The operator itself never enters the auxiliary cycles: their containers are rediscretised H1 problems, \(\tau\,\nabla u\cdot\nabla v\) and \(\alpha\,\nabla u\cdot\nabla v + \tau\,uv\). With <code>combine="multiplicative"</code> the same corrections are applied in sequence on the updated residual, in the symmetric order \(\bS, \bD, \Pi, \bD, \bS\).</p>
+<p lang="fr">\(\bD^T\bA\bD = \tau\bD^T\bM_1\bD = \tau\bK_0\) est exact, car \(\bD\varphi\) est le gradient de \(\varphi\) dans \(V_1\) et les deux masses utilisent la même quadrature. \(\bB_{\mathrm{vec}}\) et \(\bB_0\) sont un V-cycle de la multigrille spline H1 (Chebyshev sur les fermetures de cellules, plate en \(h\)), appliqué à chaque composante cartésienne pour \(\bB_{\mathrm{vec}}\), sur l'espace de glissement de la section 6 (les repères ne couplent les composantes qu'aux nœuds du bord). L'opérateur lui-même n'entre pas dans les cycles auxiliaires : leurs conteneurs sont des problèmes H1 rediscrétisés, \(\tau\,\nabla u\cdot\nabla v\) et \(\alpha\,\nabla u\cdot\nabla v + \tau\,uv\). Avec <code>combine="multiplicative"</code>, les mêmes corrections sont appliquées à la suite sur le résidu mis à jour, dans l'ordre symétrique \(\bS, \bD, \Pi, \bD, \bS\).</p>
+<p lang="en">In 2D, H(div) is H(curl) turned by a quarter: the same coefficients, \(\bD\) is the rot \(V_0 \to V_1^{\mathrm{div}}\), and \(\Pi\) uses the contravariant pull-back (section 2). Nothing else changes.</p>
+<p lang="fr">En 2D, H(div) est H(rot) tourné d'un quart de tour : mêmes coefficients, \(\bD\) est le rotationnel \(V_0 \to V_1^{\mathrm{div}}\), et \(\Pi\) utilise le tiré en arrière contravariant (section 2). Rien d'autre ne change.</p>
+</section>
+
+<section id="interpolation">
+<div class="path">solvers/spline_auxiliary_space.py</div>
+<h1 lang="en">2. The interpolation \(\Pi\) from vector H1 splines</h1>
+<h1 lang="fr">2. L'interpolation \(\Pi\) depuis les splines H1 vectorielles</h1>
+<p lang="en">On a patch with map \(F\) and Jacobian \(J = \partial F/\partial u\), the Cartesian field \(z = (z_x, z_y)\), \(z_d \in V_0\), is pulled back to the logical components \(\hat z_c = \sum_d W_{cd} z_d\), with</p>
+<p lang="fr">Sur un patch d'application \(F\) et de jacobienne \(J = \partial F/\partial u\), le champ cartésien \(z = (z_x, z_y)\), \(z_d \in V_0\), est tiré en arrière en composantes logiques \(\hat z_c = \sum_d W_{cd} z_d\), avec</p>
+<div class="math">\[ W^{\mathrm{curl}} = J^T, \qquad W^{\mathrm{div}} = |\det J|\,J^{-1}, \]</div>
+<p lang="en">and projected by the commuting projection of the patch: for component \(c\), histopolation over the Greville intervals along its reduced axis (Gauss points per piece) and Greville interpolation along the other. With \(\bB_a\) the B-spline rows of \(V_0\) at the points of axis \(a\), \(\bI_0\) the Gauss weights of each interval and \(\bH_a^{-1}\) the dense 1D inverses (histopolation, collocation),</p>
+<p lang="fr">puis projeté par la projection commutante du patch : pour la composante \(c\), histopolation sur les intervalles de Greville le long de son axe réduit (points de Gauss par morceau) et interpolation de Greville le long de l'autre. Avec \(\bB_a\) les lignes B-spline de \(V_0\) aux points de l'axe \(a\), \(\bI_0\) les poids de Gauss de chaque intervalle et \(\bH_a^{-1}\) les inverses 1D denses (histopolation, collocation),</p>
+<div class="math">\[ \Pi^{\mathrm{pw}}_c\, z = \bH_0^{-1}\,\bI_0\Big[\sum_d W_{cd} \odot \big(\bB_0\, Z_d\, \bB_1^T\big)\Big]\,\bH_1^{-T}, \qquad \Pi = \bR_{\mathrm{avg}}\,\Pi^{\mathrm{pw}}\,\bE_0. \]</div>
+<p lang="en">\(\bE_0\) reads the patch coefficients of the global \(z_d\); \(\bR_{\mathrm{avg}} = \mathrm{diag}(1/m)\bE_1^T\) averages the copies of an interface DOF. For a continuous \(z\) the broken projection is already conforming (matching knots: the same Greville points and intervals from both sides), so the average only removes rounding. The B-spline rows are applied as \(p+1\) shifted gathers (no dense \(\bB_a\)); the histopolated axis is turned to be axis 0 in every block, so that every (patch, component) block pads to one shape and the whole product is one mapped program. \(\Pi^T\) is written out (scatter-adds), not obtained by autodiff, so that it runs on both backends.</p>
+<p lang="fr">\(\bE_0\) lit les coefficients par patch des \(z_d\) globaux ; \(\bR_{\mathrm{avg}} = \mathrm{diag}(1/m)\bE_1^T\) moyenne les copies d'un degré de liberté d'interface. Pour un \(z\) continu, la projection brisée est déjà conforme (nœuds identiques : mêmes points et intervalles de Greville des deux côtés), la moyenne n'enlève que des arrondis. Les lignes B-spline sont appliquées par \(p+1\) lectures décalées (pas de \(\bB_a\) dense) ; l'axe histopolé est tourné pour être l'axe 0 dans chaque bloc, de sorte que chaque bloc (patch, composante) se complète à une même forme et que tout le produit est un seul programme vectorisé. \(\Pi^T\) est écrit explicitement (additions par dispersion), sans différentiation automatique, pour tourner sur les deux backends.</p>
+<p lang="en">Checks: on bilinear patches the pull-back of a constant field lies in \(V_1\), and \(\Pi\) reproduces the commuting projection to 4e-15; \(\Pi\) and \(\Pi^T\) equal a dense numpy oracle to 5e-16 (curved patch, T-junction).</p>
+<p lang="fr">Vérifications : sur des patchs bilinéaires, le tiré en arrière d'un champ constant est dans \(V_1\), et \(\Pi\) reproduit la projection commutante à 4e-15 ; \(\Pi\) et \(\Pi^T\) égalent un oracle numpy dense à 5e-16 (patch courbe, jonction en T).</p>
+</section>
+
+<section id="mass">
+<div class="path">solvers/spline_auxiliary_space.py</div>
+<h1 lang="en">3. The mass, direction by direction</h1>
+<h1 lang="fr">3. La masse, direction par direction</h1>
+<p lang="en">On the parametric square the mass of one component is a Kronecker product of 1D Gram matrices, \(\hat\bM = \hat\bM_0 \otimes \hat\bM_1\) (B-splines on a full axis, D-splines on a reduced one), inverted direction by direction. On a mapped patch the mass carries the weight \(\omega = |\det J|\,J^{-1}J^{-T}\) (H(curl)) or \(J^TJ/|\det J|\) (H(div)), which is not separable. Following the weight-adjusted idea (Chan and Evans 2018), the component \(c\) uses the diagonal of its own weight \(\omega_{cc}\) and the scaling</p>
+<p lang="fr">Sur le carré paramétrique, la masse d'une composante est un produit de Kronecker de matrices de Gram 1D, \(\hat\bM = \hat\bM_0 \otimes \hat\bM_1\) (B-splines sur un axe plein, D-splines sur un axe réduit), inversée direction par direction. Sur un patch courbe, la masse porte le poids \(\omega = |\det J|\,J^{-1}J^{-T}\) (H(rot)) ou \(J^TJ/|\det J|\) (H(div)), qui n'est pas séparable. Suivant l'idée de l'inverse ajusté au poids (Chan et Evans 2018), la composante \(c\) prend la diagonale de son propre poids \(\omega_{cc}\) et la mise à l'échelle</p>
+<div class="math">\[ \bM_c \approx \bD_c\,\hat\bM_c\,\bD_c, \qquad (\bD_c)_{ii} = \Big(\frac{\int \omega_{cc}\,\phi_i^2}{\int \phi_i^2}\Big)^{1/2}, \qquad \bB_M = \bR_{\mathrm{avg}}\,\mathrm{blockdiag}\big(\bD_c^{-1}\hat\bM_c^{-1}\bD_c^{-1}\big)\,\bR_{\mathrm{avg}}^T. \]</div>
+<p lang="en">The weighted averaging on both sides makes an interface function count once: its two half masses are each about half of its global mass. On an affine patch with a diagonal Jacobian \(\bB_M\) is the exact inverse (checked to 2e-15).</p>
+<p lang="fr">La moyenne pondérée des deux côtés fait compter une fonction d'interface une seule fois : ses deux demi-masses valent chacune environ la moitié de sa masse globale. Sur un patch affine de jacobienne diagonale, \(\bB_M\) est l'inverse exact (vérifié à 2e-15).</p>
+</section>
+
+<section id="smoother">
+<div class="path">solvers/spline_auxiliary_space.py</div>
+<h1 lang="en">4. The smoother</h1>
+<h1 lang="fr">4. Le lisseur</h1>
+<p lang="en">The splitting asks \(\bS\) to behave like \(h^{-2}\bM + \tau\bM\) on \(V_1\). The smoother is a Chebyshev polynomial of degree 3 in \(\bS_0\bA\), damping \([\lambda/30,\ 1.1\lambda]\) with \(\lambda\) the largest eigenvalue of \(\bS_0\bA\), measured once by 30 power steps (98 to 99 % of the true value from 16 to 64 cells). The rule fixes the scaling: no constant is tuned per case. Three bases \(\bS_0\) are available:</p>
+<p lang="fr">La décomposition demande que \(\bS\) se comporte comme \(h^{-2}\bM + \tau\bM\) sur \(V_1\). Le lisseur est un polynôme de Chebyshev de degré 3 en \(\bS_0\bA\), qui amortit \([\lambda/30,\ 1.1\lambda]\), \(\lambda\) étant la plus grande valeur propre de \(\bS_0\bA\), mesurée une fois par 30 pas de puissance (98 à 99 % de la vraie valeur de 16 à 64 mailles). La règle fixe la mise à l'échelle : aucune constante n'est réglée cas par cas. Trois bases \(\bS_0\) sont disponibles :</p>
+<ul>
+<li lang="en">The unscaled \(\bB_M\) of section 3 (the former <code>"mass"</code> option, removed on 2026-11-18: <code>"scaled-mass"</code> supersedes it). Its spectrum against the mass does not move with \(p\) (table below), so the smoother sees the mass conditioning removed direction by direction.</li>
+<li lang="fr">Le \(\bB_M\) non mis à l'échelle de la section 3 (l'ancienne option <code>"mass"</code>, supprimée le 2026-11-18 : <code>"scaled-mass"</code> la remplace). Son spectre relatif à la masse ne bouge pas avec \(p\) (tableau ci-dessous) : le lisseur voit la masse déjà préconditionnée direction par direction.</li>
+<li lang="en"><code>"scaled-mass"</code> (the default): \(\bs\,\bB_M\,\bs\) with \(\bs = \sqrt{\mathrm{diag}\,\bM / \mathrm{diag}\,\bA}\) (the diagonal of \(\bA\) by coloured probing). One global \(\lambda\) scales the plain mass base for the smallest cells, so on a graded mesh it damps the large cells too weakly; the local scaling fixes this (graded 8, \(p = 2\): 7, 9, 11, 13 iterations with <code>"mass"</code>, 8, 9, 9, 9 with <code>"scaled-mass"</code>, n = 8 to 64).</li>
+<li lang="fr"><code>"scaled-mass"</code> (par défaut) : \(\bs\,\bB_M\,\bs\) avec \(\bs = \sqrt{\mathrm{diag}\,\bM / \mathrm{diag}\,\bA}\) (la diagonale de \(\bA\) par sondage coloré). Un seul \(\lambda\) global met la base masse simple à l'échelle des plus petites mailles : sur un maillage raffiné, elle amortit trop peu les grandes mailles ; la mise à l'échelle locale corrige cela (raffiné 8, \(p = 2\) : 7, 9, 11, 13 itérations avec <code>"mass"</code>, 8, 9, 9, 9 avec <code>"scaled-mass"</code>, n = 8 à 64).</li>
+<li lang="en"><code>"jacobi"</code>: the inverse diagonal of \(\bA\). Cheaper and slightly better at \(p = 2\), but the diagonal of a \(C^{p-1}\) spline matrix is a poor model of its mass: \(\kappa(\bD^{-1}\bM)\) is 35, 245 and 14 600 for the 2D H(curl) mass at \(p = 2, 3, 5\).</li>
+<li lang="fr"><code>"jacobi"</code> : l'inverse de la diagonale de \(\bA\). Moins cher et un peu meilleur à \(p = 2\), mais la diagonale d'une matrice spline \(C^{p-1}\) modélise mal sa masse : \(\kappa(\bD^{-1}\bM)\) vaut 35, 245 et 14 600 pour la masse H(rot) 2D à \(p = 2, 3, 5\).</li>
+</ul>
+<div class="tablewrap"><table>
+<thead><tr><th>\(p\)</th><th><span lang="en">1D B-spline mass</span><span lang="fr">masse B-spline 1D</span></th><th><span lang="en">1D D-spline</span><span lang="fr">D-spline 1D</span></th><th><span lang="en">1D, diagonally normalised</span><span lang="fr">1D, normalisée par la diagonale</span></th><th><span lang="en">2D H(curl) mass</span><span lang="fr">masse H(rot) 2D</span></th><th>\(\bB_M\bM\), <span lang="en">one patch</span><span lang="fr">un patch</span></th><th>\(\bB_M\bM\), O-grid</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>10.4 (26.7)</td><td>4.3 (16.1)</td><td>7.8</td><td>68 (635)</td><td>3.65</td><td>3.87 <span lang="en">(no \(\bD\): 20.3)</span><span lang="fr">(sans \(\bD\) : 20,3)</span></td></tr>
+<tr><td>3</td><td>27.2 (43.7)</td><td>14.7 (51.8)</td><td>21.1</td><td>573 (3 356)</td><td>3.72</td><td>5.02 (24.1)</td></tr>
+<tr><td>5</td><td>206 (223)</td><td>160 (581)</td><td>171</td><td>45 150 (176 400)</td><td>3.77</td><td>6.85 (30.0)</td></tr>
+</tbody></table></div>
+<p lang="en">Condition numbers at 8 cells per direction, uniform (graded 8 in brackets). The dense 1D inverse is accurate to \(4\cdot 10^{-15}\) at \(p = 5\). No outlier mode of the mass needed the boundary correction of Hofreither and Takacs.</p>
+<p lang="fr">Conditionnements à 8 mailles par direction, uniformes (raffinées de rapport 8 entre parenthèses). L'inverse 1D dense est précis à \(4\cdot 10^{-15}\) à \(p = 5\). Aucun mode aberrant de la masse n'a demandé la correction au bord de Hofreither et Takacs.</p>
+</section>
+
+<section id="results">
+<div class="path">benchmarks/benchmarks_jax/spline_derham_preconditioners</div>
+<h1 lang="en">5. Measured iterations</h1>
+<h1 lang="fr">5. Itérations mesurées</h1>
+<p lang="en">PCG to a relative \(10^{-8}\), \(\alpha = \tau = 1\), homogeneous essential conditions, a random right-hand side, H1 V(2,2) inside, coarsest 4 cells per patch direction. Fine cells per patch direction 8 / 16 / 32 (and 64). "Before": the vector space \((H^1_0)^2\) with the mass base (first version). "After": the slip space of section 6 with the scaled mass base, the defaults of <code>spline_auxiliary_space</code>. Stars: the multigrid of \(\bA\) with the multiplicative spline AFW stars, V(2,2). H(curl) unless said.</p>
+<p lang="fr">PCG à \(10^{-8}\) relatif, \(\alpha = \tau = 1\), conditions essentielles homogènes, second membre aléatoire, V(2,2) H1 à l'intérieur, niveau le plus grossier à 4 mailles par direction de patch. Mailles fines par direction de patch 8 / 16 / 32 (et 64). « Avant » : l'espace vectoriel \((H^1_0)^2\) avec la base masse (première version). « Après » : l'espace de glissement de la section 6 avec la base masse mise à l'échelle, les choix par défaut de <code>spline_auxiliary_space</code>. Étoiles : la multigrille de \(\bA\) avec les étoiles AFW splines multiplicatives, V(2,2). H(rot) sauf mention contraire.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">layout</span><span lang="fr">disposition</span></th><th>\(p\)</th><th><span lang="en">before</span><span lang="fr">avant</span></th><th><span lang="en">after</span><span lang="fr">après</span></th><th><span lang="en">stars</span><span lang="fr">étoiles</span></th></tr></thead>
+<tbody>
+<tr><td rowspan="3"><span lang="en">unit square</span><span lang="fr">carré unité</span></td><td>2</td><td>9 / 11 / 13 / 15</td><td>7 / 7 / 8 / 8</td><td></td></tr>
+<tr><td>3</td><td>10 / 12 / 14 / 16</td><td>6 / 8 / 8 / 8</td><td></td></tr>
+<tr><td>5</td><td></td><td>8 / 8 / 9</td><td></td></tr>
+<tr><td rowspan="3"><span lang="en">one curved patch</span><span lang="fr">un patch courbe</span></td><td>2</td><td>11 / 13 / 16 / 17</td><td>7 / 8 / 8 / 8</td><td>5 / 5 / 5</td></tr>
+<tr><td>3</td><td>12 / 15 / 16</td><td>7 / 8 / 8</td><td>8 / 10 / 11</td></tr>
+<tr><td>5</td><td>15 / 17 / 19 / 20</td><td>8 / 9 / 9</td><td>16 / 36 / 50</td></tr>
+<tr><td rowspan="3"><span lang="en">same, graded 8</span><span lang="fr">idem, raffiné 8</span></td><td>2</td><td>13 / 17 / 19</td><td>8 / 9 / 9 / 9</td><td>5 / 7 / 9</td></tr>
+<tr><td>3</td><td>14 / 18 / 19</td><td>8 / 9 / 9</td><td>10 / 12 / 12</td></tr>
+<tr><td>5</td><td>16 / 20 / 21</td><td>9 / 10 / 10</td><td>22 / 39 / 53</td></tr>
+<tr><td rowspan="2"><span lang="en">H(div), curved, graded 8</span><span lang="fr">H(div), courbe, raffiné 8</span></td><td>2</td><td>13 / 16 / 19</td><td>8 / 9 / 9 / 9</td><td></td></tr>
+<tr><td>5</td><td>17 / 20 / 22</td><td>9 / 10 / 10</td><td></td></tr>
+<tr><td rowspan="3"><span lang="en">T-junction</span><span lang="fr">jonction en T</span></td><td>2</td><td>12 / 14 / 15</td><td>7 / 8 / 8</td><td></td></tr>
+<tr><td>3</td><td></td><td>8 / 8 / 8</td><td></td></tr>
+<tr><td><span lang="en">2, graded 8</span><span lang="fr">2, raffiné 8</span></td><td></td><td>8 / 9 / 9 <span lang="en">(H(div) the same)</span><span lang="fr">(H(div) idem)</span></td><td></td></tr>
+<tr><td rowspan="4">O-grid</td><td>2</td><td>10 / 11 / 11</td><td>10 / 11 / 11</td><td>6 / 6 / 7</td></tr>
+<tr><td>3</td><td>11 / 11 / 11</td><td>10 / 11 / 11</td><td>10 / 12 / 13</td></tr>
+<tr><td>5</td><td>11 / 13 / –</td><td>11 / 12 / –</td><td>24 / 47 / –</td></tr>
+<tr><td><span lang="en">2, graded 8</span><span lang="fr">2, raffiné 8</span></td><td></td><td>11 / 12 / 12 <span lang="en">(H(div) the same)</span><span lang="fr">(H(div) idem)</span></td><td></td></tr>
+</tbody></table></div>
+<p lang="en">After, the counts are flat in \(h\) on every layout, uniform and graded, at \(p = 2, 3, 5\), for both members, and grow by at most one from \(p = 2\) to \(p = 5\). The missing O-grid \(p = 5\), 32-cell case is the fine H(curl) operator itself: its assembly passes 4 GB (both methods), see the solvers notes.</p>
+<p lang="fr">Après, les nombres sont plats en \(h\) sur toutes les dispositions, uniformes et raffinées, à \(p = 2, 3, 5\), pour les deux membres, et croissent d'au plus un de \(p = 2\) à \(p = 5\). Le cas O-grid \(p = 5\) à 32 mailles qui manque est l'opérateur H(rot) fin lui-même : son assemblage dépasse 4 Go (pour les deux méthodes), voir les notes des solveurs.</p>
+</section>
+
+<section id="slip">
+<div class="path">solvers/spline_auxiliary_space.py</div>
+<h1 lang="en">6. The boundary of the vector auxiliary space</h1>
+<h1 lang="fr">6. Le bord de l'espace auxiliaire vectoriel</h1>
+<p lang="en">A field of \(V_1\) with the essential H(curl) condition has a zero tangential trace and a free normal one. With \(z \in (V_0 \cap H^1_0)^2\) both traces of \(\Pi z\) vanish, so the normal component of a boundary field has to come from the gradient part, as \(\partial_n\varphi\) with \(\varphi \in H^1_0\). On a smooth boundary that works (the O-grid was flat). At a corner of the domain the two normal traces meet, and the decomposition constant grows with \(1/h\): with exact auxiliary solves (dense oracle, \(p = 2\), multiplicative, condition number of \(\bB\bA\) at 4 / 8 / 16 cells) the unit square gives 1.82 / 2.08 / 2.27 and the curved patch 2.39 / 2.85 / 3.22, while the O-grid stays about the same with either space.</p>
+<p lang="fr">Un champ de \(V_1\) avec la condition essentielle de H(rot) a une trace tangentielle nulle et une trace normale libre. Avec \(z \in (V_0 \cap H^1_0)^2\), les deux traces de \(\Pi z\) s'annulent : la composante normale d'un champ de bord doit venir de la partie gradient, comme \(\partial_n\varphi\) avec \(\varphi \in H^1_0\). Sur un bord lisse cela fonctionne (l'O-grid était plate). À un coin du domaine les deux traces normales se rencontrent, et la constante de décomposition croît avec \(1/h\) : avec des résolutions auxiliaires exactes (oracle dense, \(p = 2\), multiplicatif, conditionnement de \(\bB\bA\) à 4 / 8 / 16 mailles), le carré unité donne 1,82 / 2,08 / 2,27 et le patch courbe 2,39 / 2,85 / 3,22, alors que l'O-grid reste à peu près la même avec l'un ou l'autre espace.</p>
+<p lang="en">The vector space is therefore the slip space: per H1 DOF \(i\) a projector \(\bQ_i\), the identity inside, \(\bd\bd^T\) on the boundary with \(\bd\) the unit normal (H(curl)) or tangent (H(div)) of the boundary at the DOF's Greville point, and 0 at a corner, where two boundary sides meet with different tangents (\(|t_1 \times t_2| > 10^{-8}\); the junction of two patches on a smooth side is not a corner):</p>
+<p lang="fr">L'espace vectoriel est donc l'espace de glissement : pour chaque degré de liberté H1 \(i\), un projecteur \(\bQ_i\), l'identité à l'intérieur, \(\bd\bd^T\) au bord avec \(\bd\) la normale unitaire (H(rot)) ou la tangente (H(div)) du bord au point de Greville du degré de liberté, et 0 à un coin, là où deux côtés du bord se rencontrent avec des tangentes différentes (\(|t_1 \times t_2| > 10^{-8}\) ; la jonction de deux patchs sur un côté lisse n'est pas un coin) :</p>
+<div class="math">\[ Z = \bQ\,V_0^2, \qquad \bA_k^Z = \bQ_k (\bV_k \otimes \bI_2) \bQ_k, \qquad \bP_k^Z = \bQ_{k+1} (\bP_k \otimes \bI_2) \bQ_k, \qquad \bS_k^Z = \bQ_k (\bS_k \otimes \bI_2) \bQ_k. \]</div>
+<p lang="en">\(\bV_k\), \(\bP_k\) and \(\bS_k\) are the operator, transfer and inner Schwarz smoother of the scalar H1 multigrid with natural conditions (Galerkin coarse levels). The V-cycle on \(Z\) applies a degree-2 Chebyshev polynomial of \(\bS_k^Z\bA_k^Z\) before and after the coarse correction (its bound measured once per level, all levels in one program), and a dense inverse of the framed coarsest operator. The frames couple the two components on the boundary nodes only, so no vector container is needed. With exact solves the slip space gives 1.01 / 1.02 / 1.03 on the square and 1.02 / 1.06 / 1.11 on the curved patch (same oracle as above).</p>
+<p lang="fr">\(\bV_k\), \(\bP_k\) et \(\bS_k\) sont l'opérateur, le transfert et le lisseur de Schwarz intérieur de la multigrille H1 scalaire avec conditions naturelles (niveaux grossiers de Galerkin). Le V-cycle sur \(Z\) applique un polynôme de Chebyshev de degré 2 en \(\bS_k^Z\bA_k^Z\) avant et après la correction grossière (sa borne mesurée une fois par niveau, tous les niveaux en un seul programme), et un inverse dense de l'opérateur repéré le plus grossier. Les repères ne couplent les deux composantes qu'aux nœuds du bord : aucun conteneur vectoriel n'est nécessaire. Avec des résolutions exactes, l'espace de glissement donne 1,01 / 1,02 / 1,03 sur le carré et 1,02 / 1,06 / 1,11 sur le patch courbe (même oracle).</p>
+<p lang="en">Also tried and dropped: adding the boundary-layer functions \(\bn_b\phi_b\) as a separate space next to \((H^1_0)^2\) (1.52 / 1.90 / 2.15 on the square: the truncation costs \(h^{-1}\|z_n\|^2\) on the boundary), and the natural space \((H^1)^2\) with \(\Pi z\) truncated to the free DOFs (diverges: the dropped tangential trace makes \(\Pi\) unbounded).</p>
+<p lang="fr">Aussi essayés puis écartés : ajouter les fonctions de couche limite \(\bn_b\phi_b\) comme espace séparé à côté de \((H^1_0)^2\) (1,52 / 1,90 / 2,15 sur le carré : la troncature coûte \(h^{-1}\|z_n\|^2\) sur le bord), et l'espace naturel \((H^1)^2\) avec \(\Pi z\) tronqué aux degrés de liberté libres (diverge : la trace tangentielle supprimée rend \(\Pi\) non borné).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the interpolation \(\Pi\)</span><span lang="fr">l'interpolation \(\Pi\)</span></td><td><code>SplineVectorInterpolation</code></td><td><a href="../spline_auxiliary_space.py"><code>solvers/spline_auxiliary_space.py:532</code></a></td></tr>
+<tr><td><span lang="en">the Kronecker mass inverse</span><span lang="fr">l'inverse de masse de Kronecker</span></td><td><code>SplineMassInverse</code></td><td><a href="../spline_auxiliary_space.py"><code>solvers/spline_auxiliary_space.py:335</code></a></td></tr>
+<tr><td><span lang="en">the smoother polynomial</span><span lang="fr">le polynôme du lisseur</span></td><td><code>chebyshev_smoother_apply</code></td><td><a href="../spline_auxiliary_space.py"><code>solvers/spline_auxiliary_space.py:1044</code></a></td></tr>
+<tr><td><span lang="en">the slip frames</span><span lang="fr">les repères de glissement</span></td><td><code>slip_frames</code></td><td><a href="../spline_auxiliary_space.py"><code>solvers/spline_auxiliary_space.py:245</code></a></td></tr>
+<tr><td><span lang="en">the vector cycle on the slip space</span><span lang="fr">le cycle vectoriel sur l'espace de glissement</span></td><td><code>SlipVectorCycle</code></td><td><a href="../spline_auxiliary_space.py"><code>solvers/spline_auxiliary_space.py:834</code></a></td></tr>
+<tr><td><span lang="en">the two H1 cycles</span><span lang="fr">les deux cycles H1</span></td><td><code>auxiliary_cycles</code></td><td><a href="../spline_auxiliary_space.py"><code>solvers/spline_auxiliary_space.py:1350</code></a></td></tr>
+<tr><td><span lang="en">the preconditioner</span><span lang="fr">le préconditionneur</span></td><td><code>SplineAuxiliarySpace</code></td><td><a href="../spline_auxiliary_space.py"><code>solvers/spline_auxiliary_space.py:1088</code></a></td></tr>
+<tr><td><span lang="en">built from a layout</span><span lang="fr">construit depuis une disposition</span></td><td><code>spline_auxiliary_space</code></td><td><a href="../spline_auxiliary_space.py"><code>solvers/spline_auxiliary_space.py:1416</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="tau">
+<div class="path">solvers/spline_auxiliary_space.py · benchmarks/benchmarks_jax/spline_derham_preconditioners (run_tau)</div>
+<h1 lang="en">7. Robustness in the mass coefficient</h1>
+<h1 lang="fr">7. Robustesse en coefficient de masse</h1>
+<p lang="en">An implicit time step gives \(\bA = \alpha\bK + \tau\bM\) with \(\tau/\alpha = 1/\Delta t\) anywhere between \(10^{-4}\) and \(10^{4}\). The preconditioner of section 1 already scales each part by its own coefficient, which is the condition of Hiptmair and Xu for counts independent of \(\tau/\alpha\): \(\bB_0\) on \(\tau\bK_0\) (\(\bD^T\bA\bD = \tau\bK_0\) exactly), \(\bB_{\mathrm{vec}}\) on \(\alpha\bK_0 + \tau\bM_0\), and the smoother base \(\bs\bB_M\bs\) with \(s_i^2 = M_{ii}/A_{ii}\), which reads the diagonal of the operator itself. No change was needed. PCG iterations (H(curl), relative \(10^{-8}\), \(\alpha = 1\), fine \(n\) = 8 / 16 / 32):</p>
+<p lang="fr">Un pas de temps implicite donne \(\bA = \alpha\bK + \tau\bM\) avec \(\tau/\alpha = 1/\Delta t\) n'importe où entre \(10^{-4}\) et \(10^{4}\). Le préconditionneur de la section 1 met déjà chaque partie à l'échelle de son propre coefficient, ce qui est la condition de Hiptmair et Xu pour des nombres d'itérations indépendants de \(\tau/\alpha\) : \(\bB_0\) sur \(\tau\bK_0\) (\(\bD^T\bA\bD = \tau\bK_0\) exactement), \(\bB_{\mathrm{vec}}\) sur \(\alpha\bK_0 + \tau\bM_0\), et la base du lisseur \(\bs\bB_M\bs\) avec \(s_i^2 = M_{ii}/A_{ii}\), qui lit la diagonale de l'opérateur lui-même. Aucun changement n'a été nécessaire. Itérations de PCG (H(rot), \(10^{-8}\) relatif, \(\alpha = 1\), \(n\) fin = 8 / 16 / 32) :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">layout</span><span lang="fr">disposition</span></th><th>\(p\)</th><th>\(\tau = 10^{-4}\)</th><th>\(10^{-2}\)</th><th>\(1\)</th><th>\(10^{2}\)</th><th>\(10^{4}\)</th></tr></thead>
+<tbody>
+<tr><td rowspan="3"><span lang="en">unit square</span><span lang="fr">carré unité</span></td><td>2</td><td>7/7/8</td><td>7/7/8</td><td>7/7/8</td><td>7/7/7</td><td>7/8/8</td></tr>
+<tr><td>3</td><td>7/8/8</td><td>7/8/8</td><td>6/8/8</td><td>7/8/8</td><td>5/7/8</td></tr>
+<tr><td>5</td><td>8/9/10</td><td></td><td>8/8/9</td><td></td><td>6/7/7</td></tr>
+<tr><td rowspan="3"><span lang="en">curved patch</span><span lang="fr">patch courbe</span></td><td>2</td><td>7/8/8</td><td>7/8/8</td><td>7/8/8</td><td>7/7/8</td><td>6/8/9</td></tr>
+<tr><td>3</td><td>8/8/9</td><td></td><td>7/8/8</td><td></td><td>6/7/8</td></tr>
+<tr><td>5</td><td>9/9/10</td><td></td><td>8/9/9</td><td></td><td>7/8/8</td></tr>
+<tr><td rowspan="2"><span lang="en">curved, graded 8</span><span lang="fr">courbe, gradué 8</span></td><td>2</td><td>8/9/9</td><td></td><td>8/9/9</td><td></td><td>7/7/9 (H(div) 7/7/9)</td></tr>
+<tr><td>5</td><td>9/10/11</td><td></td><td>9/10/10</td><td></td><td>8/8/9</td></tr>
+<tr><td rowspan="3"><span lang="en">T-junction</span><span lang="fr">jonction en T</span></td><td>2</td><td>8/8/8</td><td>8/8/8</td><td>7/8/8</td><td>8/8/8</td><td>8/8/9</td></tr>
+<tr><td>3</td><td>8/9/9</td><td></td><td>8/8/8</td><td></td><td>7/8/8</td></tr>
+<tr><td>5</td><td>9/10/11</td><td></td><td>8/9/10</td><td></td><td>7/9/8</td></tr>
+<tr><td rowspan="3"><span lang="en">O-grid</span><span lang="fr">grille en O</span></td><td>2</td><td>11/11/11</td><td>11/11/11</td><td>10/11/11</td><td>8/9/9</td><td>8/8/8</td></tr>
+<tr><td>3</td><td>11/12/12</td><td></td><td>10/11/11</td><td></td><td>8/8/8</td></tr>
+<tr><td>5 (n = 8/16)</td><td>12/13</td><td></td><td>11/12</td><td></td><td>8/8</td></tr>
+<tr><td><span lang="en">O-grid, graded 8</span><span lang="fr">grille en O, graduée 8</span></td><td>2</td><td>11/13/13</td><td></td><td>11/12/12</td><td></td><td>7/8/9</td></tr>
+<tr><td><span lang="en">O-grid, H(div)</span><span lang="fr">grille en O, H(div)</span></td><td>2</td><td>11/11/11</td><td></td><td>10/11/11</td><td></td><td>8/8/8</td></tr>
+</tbody></table></div>
+<p lang="en">Bounded in \(\tau\) over eight decades at p = 2 and 3, flat in \(h\). At large \(\tau\) the counts first drop (the coarse levels are mass dominated, \(\tau h^2 \gg 1\)) and rise back to the \(\tau = 1\) level as \(h\) decreases; on the curved patch \(\tau = 10^4\) gives 6 / 8 / 9 / 9 up to \(n = 64\) and \(10^6\) 6 / 6 / 6 / 7. At p = 5 a small \(\tau\) adds one iteration per doubling on the domains with corners (9 / 10 / 11). The cause is the smoother of \(V_1\): on the unit square at p = 5 and \(\tau = 10^{-4}\), doubling the H1 sweeps gives 7 / 8 / 9, while a Chebyshev polynomial of degree 6 instead of 3 gives 5 / 6 / 6 (and 5 / 5 / 5 with both). With \(\tau \to 0\) the smoother has to damp the high frequencies of the curl-curl part alone, whose spectrum under the mass-based base widens with p. Degree 6 is available as <code>chebyshev_degree=6</code>; the default stays 3 until a degree rule in p is measured on every layout.</p>
+<p lang="fr">Borné en \(\tau\) sur huit décades à p = 2 et 3, plat en \(h\). À grand \(\tau\), les nombres baissent d'abord (les niveaux grossiers sont dominés par la masse, \(\tau h^2 \gg 1\)) puis remontent au niveau de \(\tau = 1\) quand \(h\) diminue ; sur le patch courbe, \(\tau = 10^4\) donne 6 / 8 / 9 / 9 jusqu'à \(n = 64\) et \(10^6\) 6 / 6 / 6 / 7. À p = 5, un petit \(\tau\) ajoute une itération par doublement sur les domaines à coins (9 / 10 / 11). La cause est le lisseur de \(V_1\) : sur le carré unité à p = 5 et \(\tau = 10^{-4}\), doubler les balayages H1 donne 7 / 8 / 9, tandis qu'un polynôme de Chebyshev de degré 6 au lieu de 3 donne 5 / 6 / 6 (et 5 / 5 / 5 avec les deux). Quand \(\tau \to 0\), le lisseur doit amortir seul les hautes fréquences de la partie rot-rot, dont le spectre sous la base de masse s'élargit avec p. Le degré 6 est disponible par <code>chebyshev_degree=6</code> ; le défaut reste 3 tant qu'une règle de degré en p n'a pas été mesurée sur toutes les dispositions.</p>
+</section>
+
+<section id="flux">
+<h1 lang="en">8. On the flux-aligned meshes, and the Chebyshev degree at p = 5</h1>
+<h1 lang="fr">8. Sur les maillages alignés, et le degré de Chebyshev à p = 5</h1>
+<p lang="en">On the flux-aligned meshes of JET and ITER (scimba-plasma, <code>flux_aligned_mesh</code> doc_math page 12) the cells of the scrape-off layer and the X-point layer have aspect ratios of 30 to 110, and the \(H^1\) cycles over cell closures grow (JET p = 2: 26 / 41 iterations at n = 2 / 4 for H(curl)). With <code>h1_smoother</code> a Chebyshev polynomial of the additive <code>CellStrips</code> Schwarz (strips of cells across the thin direction, continued through the patch interfaces) in both \(H^1\) cycles, the ASP is flat: 16 / 16 for H(curl) and H(div). The vector cycle needs an additive inner smoother because its slip frames couple the two components on the boundary.</p>
+<p lang="fr">Sur les maillages alignés de JET et ITER (scimba-plasma, page 12 de la doc_math de <code>flux_aligned_mesh</code>), les cellules de la SOL et de la couche du point X ont des rapports d'aspect de 30 à 110, et les cycles \(H^1\) sur fermetures de cellules croissent (JET p = 2 : 26 / 41 itérations à n = 2 / 4 pour H(curl)). Avec pour <code>h1_smoother</code> un polynôme de Chebyshev du Schwarz additif <code>CellStrips</code> (bandes de cellules en travers de la direction mince, prolongées à travers les interfaces de patchs) dans les deux cycles \(H^1\), l'ASP est plat : 16 / 16 pour H(curl) et H(div). Le cycle vectoriel demande un lisseur intérieur additif parce que ses repères de glissement couplent les deux composantes au bord.</p>
+<p lang="en">Set-up: the patch maps are now read through their own padded jets (the ASP's Jacobians \(J=[\partial_1F,\partial_2F]\) from the first jets, a reparametrised map by the diagonal chain rule), and set-up batches go in chunks of one length: JET p = 2 n = 2 / 4, 45 / 64 s and 246 / 291 programs before, 12.5 / 17.3 s and 82 / 85 after.</p>
+<p lang="fr">Mise en place : les applications de patch sont lues par leurs propres jets complétés (les jacobiens de l'ASP \(J=[\partial_1F,\partial_2F]\) à partir des jets premiers, une application reparamétrée par la règle de dérivation en chaîne diagonale), et les paquets de mise en place vont en morceaux d'une seule longueur : JET p = 2 n = 2 / 4, 45 / 64 s et 246 / 291 programmes avant, 12,5 / 17,3 s et 82 / 85 après.</p>
+<p lang="en">Chebyshev degree of the \(V_1\) smoother at p = 5 and \(\tau = 10^{-4}\), n = 8 / 16 / 32, degree 3 against 6: square 8/9/10 against 5/6/6, curved 9/9/10 against 6/7/9, graded 9/10/11 against 6/8/9, T-junction 9/10/11 against 6/7/8, O-grid (n = 8/16) 12/13 against 11/12. Degree 6 lowers the counts by 2 to 3 without making them flat on curved maps, for twice the smoother products; the default stays 3 and <code>chebyshev_degree=6</code> is an option.</p>
+<p lang="fr">Degré de Chebyshev du lisseur de \(V_1\) à p = 5 et \(\tau = 10^{-4}\), n = 8 / 16 / 32, degré 3 contre 6 : carré 8/9/10 contre 5/6/6, courbe 9/9/10 contre 6/7/9, gradué 9/10/11 contre 6/8/9, jonction en T 9/10/11 contre 6/7/8, grille en O (n = 8/16) 12/13 contre 11/12. Le degré 6 baisse les nombres de 2 à 3 sans les rendre plats sur les applications courbes, pour deux fois plus de produits du lisseur ; le défaut reste 3 et <code>chebyshev_degree=6</code> est une option.</p>
+</section>
+
+<section id="memory">
+<h1 lang="en">9. Memory and cost at n = 8: the H1 cycles on sparse matrices</h1>
+<h1 lang="fr">9. Mémoire et coût à n = 8 : les cycles H1 sur matrices creuses</h1>
+<p lang="en">Once set up, an \(H^1\) cycle of the ASP only applies its levels' operators, smoothers and transfers. Its finest level was the container itself, whose blocks are per-quadrature-point tables (about ten times the nonzeros of the matrix). <code>MG.with_matrix_levels</code> reads that operator once into a sparse matrix (<code>MatrixLevel</code>, rows of one length stored as ELLPACK: a gather and a row sum) that keeps the level's Dirichlet DOFs, so the cycle is the same to \(10^{-15}\), and the tables are released. \(\Pi\) groups its blocks by their exact shape (no padding; the shapes are those of the layout's patches, the same at every refinement). An assembled sparse \(\Pi\) would be dense per patch block, because of the dense 1D inverses \(\bH_a^{-1}\).</p>
+<p lang="fr">Une fois mis en place, un cycle \(H^1\) de l'ASP n'applique que les opérateurs, lisseurs et transferts de ses niveaux. Son niveau fin était le conteneur lui-même, dont les blocs sont des tables par point de quadrature (environ dix fois les non-nuls de la matrice). <code>MG.with_matrix_levels</code> lit une fois cet opérateur dans une matrice creuse (<code>MatrixLevel</code>, lignes de même longueur stockées en ELLPACK : une lecture indexée et une somme par ligne) qui garde les degrés de liberté de Dirichlet du niveau ; le cycle est le même à \(10^{-15}\) près et les tables sont libérées. \(\Pi\) regroupe ses blocs par forme exacte (sans remplissage ; les formes sont celles des patchs de la disposition, les mêmes à chaque raffinement). Un \(\Pi\) creux assemblé serait dense par bloc de patch, à cause des inverses 1D denses \(\bH_a^{-1}\).</p>
+<div class="tablewrap"><table><thead><tr><th>n</th><th>DOFs</th><th><span lang="en">its</span><span lang="fr">its</span></th><th><span lang="en">set-up s</span><span lang="fr">mise en place s</span></th><th><span lang="en">warm solve s</span><span lang="fr">solve à chaud s</span></th><th><span lang="en">peak MB, before / after</span><span lang="fr">pic Mo, avant / après</span></th></tr></thead><tbody>
+<tr><td>2</td><td>9 938</td><td>26</td><td>16.8 / 18.0</td><td>0.86 / 0.95</td><td>1 321 / 1 091</td></tr>
+<tr><td>4</td><td>36 606</td><td>31</td><td>21.4 / 21.3</td><td>4.1 / 4.5</td><td>1 897 / 1 417</td></tr>
+<tr><td>8</td><td>140 294</td><td>43</td><td>- / 37.6</td><td>- / 26.5</td><td><span lang="en">killed at 6 420</span><span lang="fr">tué à 6 420</span> / 5 890</td></tr>
+</tbody></table></div>
+<p lang="en">JET H(curl), p = 2, below the first eigenvalue, phys_footprint of the process. At n = 4 one application of \(\Pi\) / \(\Pi^T\) went from 14.4 / 16.2 ms to 2.0 / 2.0 ms and the whole preconditioner from 130 to 119 ms; the \(H^1\) cycles (strip smoother) dominate it. The largest set-up storage left is the dense factors of the strips (about 10 KB per DOF and per hierarchy).</p>
+<p lang="fr">JET H(rot), p = 2, sous la première valeur propre, phys_footprint du processus. À n = 4, une application de \(\Pi\) / \(\Pi^T\) est passée de 14,4 / 16,2 ms à 2,0 / 2,0 ms et le préconditionneur entier de 130 à 119 ms ; les cycles \(H^1\) (lisseur par bandes) le dominent. Le plus gros stockage de mise en place restant est celui des facteurs denses des bandes (environ 10 Ko par degré de liberté et par hiérarchie).</p>
+<div class="code-ref"><span lang="en"><code>solvers/multigrid.py</code> <code>MG.with_matrix_levels</code>; <code>transfer/sparse.py</code> <code>MatrixLevel</code>, <code>EllMatvec</code>, <code>matrix_hierarchy</code>; <code>solvers/spline_auxiliary_space.py</code> <code>SplineVectorInterpolation</code>.</span><span lang="fr"><code>solvers/multigrid.py</code> <code>MG.with_matrix_levels</code> ; <code>transfer/sparse.py</code> <code>MatrixLevel</code>, <code>EllMatvec</code>, <code>matrix_hierarchy</code> ; <code>solvers/spline_auxiliary_space.py</code> <code>SplineVectorInterpolation</code>.</span></div>
+</section>
+
+<footer>
+<span lang="en">References: R. Hiptmair, J. Xu, Nodal auxiliary space preconditioning in H(curl) and H(div) spaces, SIAM J. Numer. Anal. 45 (2007); T. Kolev, P. Vassilevski, Parallel auxiliary space AMG for H(curl) problems, J. Comput. Math. 27 (2009); J. Chan, J. A. Evans, Multi-patch discontinuous Galerkin isogeometric analysis for wave propagation: explicit time-stepping and efficient mass matrix inversion, CMAME 333 (2018). Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Design notes: solvers/notes/spline_auxiliary_space.md.</span>
+<span lang="fr">Références : R. Hiptmair, J. Xu, Nodal auxiliary space preconditioning in H(curl) and H(div) spaces, SIAM J. Numer. Anal. 45 (2007) ; T. Kolev, P. Vassilevski, Parallel auxiliary space AMG for H(curl) problems, J. Comput. Math. 27 (2009) ; J. Chan, J. A. Evans, Multi-patch discontinuous Galerkin isogeometric analysis for wave propagation: explicit time-stepping and efficient mass matrix inversion, CMAME 333 (2018). Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Notes de conception : solvers/notes/spline_auxiliary_space.md.</span>
+</footer>
+</div>
+</html>

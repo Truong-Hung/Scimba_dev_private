@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Limiteurs et bords de sortie">
+<title>Limiters and outflow boundaries</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · dg · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · dg · documentation mathématique</span></div>
+<h1 lang="en" class="site">Limiters and outflow boundaries</h1>
+<h1 lang="fr" class="site">Limiteurs et bords de sortie</h1>
+<p lang="en">Maps of the DG state applied by the time schemes after every stage (<code>limiter=</code>), the Zhang-Shu positivity limiter for any system with a convex admissible set, and the transmissive (zero-gradient) boundary of the hyperbolic DG flux.</p>
+<p lang="fr">Applications de l'état DG que les schémas en temps appliquent après chaque étape (<code>limiter=</code>), le limiteur de positivité de Zhang-Shu pour tout système d'ensemble admissible convexe, et le bord transmissif (gradient nul) du flux DG hyperbolique.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_dg_residual.html"><span lang="en">1 · DG residual and blocks</span><span lang="fr">1 · Résidu DG et blocs</span></a>
+<a class="tab" href="02_fluxes.html"><span lang="en">2 · Numerical fluxes</span><span lang="fr">2 · Flux numériques</span></a>
+<a class="tab" href="03_extensions.html"><span lang="en">3 · Time, viscosity, enrichment</span><span lang="fr">3 · Temps, viscosité, enrichissement</span></a>
+<a class="tab on" aria-current="page" href="04_limiters.html"><span lang="en">4 · Limiters</span><span lang="fr">4 · Limiteurs</span></a>
+</nav>
+
+<section id="api">
+<div class="path">galerkin/dg/limiters.py · time_discrete_dg_scheme.py</div>
+<h1 lang="en">1. The limiter interface</h1>
+<h1 lang="fr">1. L'interface des limiteurs</h1>
+<p lang="en">A limiter \(\mathcal L\) maps the DOFs to DOFs of the same layout, cell by cell. It is written in two steps. <code>prepare(variables)</code> runs once on the host, before the time loop, and returns a copy holding as arrays what the map reads from the space (basis values at check points, weights of the cell mean); <code>__call__(dofsl, ctx)</code> is then traceable, reads arrays only, is vectorised over all cells and can be vmapped. The static settings (constraints, \(\varepsilon\)) compare by value, so a rebuilt limiter reuses the compiled loop; the prepared arrays are pytree children, never compile-time constants.</p>
+<p lang="fr">Un limiteur \(\mathcal L\) envoie les DOFs sur des DOFs de même disposition, cellule par cellule. Il s'écrit en deux temps. <code>prepare(variables)</code> s'exécute une fois sur l'hôte, avant la boucle en temps, et renvoie une copie qui porte sous forme de tableaux ce que l'application lit de l'espace (valeurs de la base aux points de contrôle, poids de la moyenne de cellule) ; <code>__call__(dofsl, ctx)</code> est ensuite traçable, ne lit que des tableaux, est vectorisé sur toutes les cellules et se vmappe. Les réglages statiques (contraintes, \(\varepsilon\)) se comparent par valeur, de sorte qu'un limiteur reconstruit réutilise la boucle compilée ; les tableaux préparés sont des enfants du pytree, jamais des constantes de compilation.</p>
+<p lang="en"><code>TimeDiscreteDGscheme(limiter=L)</code> and <code>ExplicitTimeDiscreteDGscheme(limiter=L)</code> prepare \(\mathcal L\) in <code>_before_solve</code>, apply it once to the initial state (a projection may leave the admissible set) and after every stage, positions \(1,\dots,s\) of the stage loop:</p>
+<p lang="fr"><code>TimeDiscreteDGscheme(limiter=L)</code> et <code>ExplicitTimeDiscreteDGscheme(limiter=L)</code> préparent \(\mathcal L\) dans <code>_before_solve</code>, l'appliquent une fois à l'état initial (une projection peut sortir de l'ensemble admissible) et après chaque étape, positions \(1,\dots,s\) de la boucle d'étapes :</p>
+<div class="math">\[ \bu_0\leftarrow\mathcal L(\bu_0),\qquad \bU_i\leftarrow\mathcal L\big(T_i(\bU_i)\big),\quad i=1,\dots,s, \]</div>
+<p lang="en">with \(T_i\) the user's <code>stage_transforms[i]</code> (identity if absent): the user hook runs first, then the limiter. With SSPRK3 in Butcher form every stage value is a convex combination of forward Euler steps from limited states, which is the setting of Zhang and Shu. The option is independent of <code>artificial_viscosity=</code>; both may be given.</p>
+<p lang="fr">avec \(T_i\) le <code>stage_transforms[i]</code> de l'utilisateur (l'identité s'il est absent) : le crochet de l'utilisateur passe d'abord, puis le limiteur. Avec SSPRK3 sous forme de Butcher, chaque valeur d'étape est une combinaison convexe de pas d'Euler explicite partant d'états limités, ce qui est le cadre de Zhang et Shu. L'option est indépendante de <code>artificial_viscosity=</code> ; les deux peuvent être donnés.</p>
+<div class="warn"><p lang="en">The limiter is held as its own field of the scheme rather than inserted into the <code>stage_transforms</code> dict: a prepared limiter carries arrays, and a dict holding one pytree with arrays becomes pytree children as a whole, where a plain function hook beside it is an invalid leaf. Applied by hand through <code>stage_transforms</code>, every hook of the dict must then be a pytree (the tests compose them in a <code>ScimbaPytree</code>).</p><p lang="fr">Le limiteur est un champ du schéma à part entière plutôt qu'une entrée du dict <code>stage_transforms</code> : un limiteur préparé porte des tableaux, et un dict qui contient un pytree à tableaux devient en entier enfant du pytree, où un crochet fonction ordinaire à côté est une feuille invalide. Appliqué à la main par <code>stage_transforms</code>, chaque crochet du dict doit alors être un pytree (les tests les composent dans un <code>ScimbaPytree</code>).</p></div>
+<p lang="en">Slope limiters (minmod, TVB) and WENO limiters are further <code>AbstractLimiter</code> subclasses with the same two methods; they are not written yet.</p>
+<p lang="fr">Les limiteurs de pente (minmod, TVB) et WENO sont d'autres sous-classes d'<code>AbstractLimiter</code> avec les mêmes deux méthodes ; ils ne sont pas encore écrits.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the interface</span><span lang="fr">l'interface</span></td><td><code>AbstractLimiter</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:194</code></a></td></tr><tr><td><span lang="en">preparation, once before the loop</span><span lang="fr">préparation, une fois avant la boucle</span></td><td><code>TimeDiscreteDGscheme._before_solve</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:208</code></a></td></tr><tr><td><span lang="en">the limited initial state</span><span lang="fr">l'état initial limité</span></td><td><code>TimeDiscreteDGscheme._initial_state</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:222</code></a></td></tr><tr><td><span lang="en">user hook, then the limiter</span><span lang="fr">crochet de l'utilisateur, puis le limiteur</span></td><td><code>TimeDiscreteDGscheme._transform</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:230</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="zhang-shu">
+<div class="path">galerkin/dg/limiters.py</div>
+<h1 lang="en">2. Zhang-Shu positivity limiter</h1>
+<h1 lang="fr">2. Limiteur de positivité de Zhang-Shu</h1>
+<p lang="en">Let the admissible set be \(G=\{\bu:\ g_k(\bu)\ge\varepsilon,\ k=1..m\}\) with each \(g_k\) concave (linear for a density, the pressure \(p(\bu)=(\gamma-1)(E-\lvert\rho\bv\rvert^2/(2\rho))\) for Euler), so that \(G\) is convex. In a cell \(K\) with mean \(\bar\bu_K\) and check points \(S_K\), the limited state is</p>
+<p lang="fr">Soit l'ensemble admissible \(G=\{\bu:\ g_k(\bu)\ge\varepsilon,\ k=1..m\}\) avec chaque \(g_k\) concave (linéaire pour une densité, la pression \(p(\bu)=(\gamma-1)(E-\lvert\rho\bv\rvert^2/(2\rho))\) pour Euler), de sorte que \(G\) est convexe. Dans une cellule \(K\) de moyenne \(\bar\bu_K\) et de points de contrôle \(S_K\), l'état limité est</p>
+<div class="math">\[ \tilde\bu_K(x)=\bar\bu_K+\theta_K\big(\bu_K(x)-\bar\bu_K\big),\qquad \theta_K=\prod_{k=1}^m\theta_K^{(k)}\in[0,1], \]</div>
+<p lang="en">the constraints taken in order, each on the output of the previous one. For a linear \(g\),</p>
+<p lang="fr">les contraintes étant prises dans l'ordre, chacune sur la sortie de la précédente. Pour un \(g\) linéaire,</p>
+<div class="math">\[ \theta^{(k)}_K=\min\Big(1,\ \min_{x\in S_K,\ g(\bu(x))\lt\varepsilon_K}\frac{g(\bar\bu_K)-\varepsilon_K}{g(\bar\bu_K)-g(\bu(x))}\Big),\qquad \varepsilon_K=\min\big(\varepsilon,\ g(\bar\bu_K)\big), \]</div>
+<p lang="en">in closed form. For a concave \(g\), \(t\mapsto g(\bar\bu_K+t(\bu(x)-\bar\bu_K))\) is concave on \([0,1]\), at least \(\varepsilon_K\) at 0, so \(\{t:\ g\ge\varepsilon_K\}=[0,t_x]\); \(t_x\) is found by a fixed number of bisection steps (30 by default, \(2^{-30}\)), keeping the feasible end, with no branch on values (the search is skipped by one <code>lax.cond</code> when no point is below the bound), and \(\theta^{(k)}_K=\min_x t_x\). Scaling towards \(\bar\bu_K\) keeps the earlier constraints: their superlevel sets are convex and hold both \(\bar\bu_K\) and the point.</p>
+<p lang="fr">sous forme close. Pour un \(g\) concave, \(t\mapsto g(\bar\bu_K+t(\bu(x)-\bar\bu_K))\) est concave sur \([0,1]\) et vaut au moins \(\varepsilon_K\) en 0, donc \(\{t:\ g\ge\varepsilon_K\}=[0,t_x]\) ; \(t_x\) s'obtient par un nombre fixe de pas de dichotomie (30 par défaut, \(2^{-30}\)), en gardant l'extrémité admissible, sans branchement sur les valeurs (la recherche est sautée par un seul <code>lax.cond</code> quand aucun point n'est sous la borne), et \(\theta^{(k)}_K=\min_x t_x\). Contracter vers \(\bar\bu_K\) préserve les contraintes précédentes : leurs ensembles de sur-niveau sont convexes et contiennent \(\bar\bu_K\) et le point.</p>
+<p lang="en"><strong>Closed form for a quadratic constraint.</strong> When \(w(\bu)\,g(\bu)\) is a quadratic polynomial of the state for a component \(w\) that is positive once the earlier constraints hold (<code>QuadraticConstraint</code>; the Euler pressure: \(\rho\,p/(\gamma-1)=\rho E-\lvert\rho\bv\rvert^2/2\)), \(w\) is affine along the segment and \(q(t)=w(t)\,(g(t)-\varepsilon_K)\) is a quadratic in \(t\). It is read off \(g\) at \(t=0,\tfrac12,1\) (\(g(\bar\bu_K)\) and \(g(\bu(x))\) are already computed), and at a point below the bound \(q(0)>0>q(1)\), so \(q\) has exactly one root \(t^*\) in \((0,1)\), taken from the two roots \(Q/a\) and \(q(0)/Q\), \(Q=-\tfrac12(b+\mathrm{sign}(b)\sqrt{b^2-4a\,q(0)})\), which avoid cancellation. The limiter uses \(t_x=t^*(1-10^{-10})\), so that round-off does not put the scaled point just below \(\varepsilon_K\), and checks \(g\ge\varepsilon_K\) there; the bisection runs only if that check fails at some point (an inadmissible mean, round-off), and only those points take its value. Two evaluations of \(g\) instead of 30: on the 2D Riemann problem (Q1, 128\(^2\) cells) the time step went from 111 to 55 ms. \(\theta\) differs from a 60-step bisection by at most \(10^{-10}\) (the margin).</p>
+<p lang="fr"><strong>Forme close pour une contrainte quadratique.</strong> Quand \(w(\bu)\,g(\bu)\) est un polynôme quadratique de l'état pour une composante \(w\) positive dès que les contraintes précédentes sont satisfaites (<code>QuadraticConstraint</code> ; la pression d'Euler : \(\rho\,p/(\gamma-1)=\rho E-\lvert\rho\bv\rvert^2/2\)), \(w\) est affine le long du segment et \(q(t)=w(t)\,(g(t)-\varepsilon_K)\) est un trinôme en \(t\). On le lit sur \(g\) en \(t=0,\tfrac12,1\) (\(g(\bar\bu_K)\) et \(g(\bu(x))\) sont déjà calculés) ; en un point sous la borne \(q(0)>0>q(1)\), donc \(q\) a une seule racine \(t^*\) dans \((0,1)\), prise parmi les deux racines \(Q/a\) et \(q(0)/Q\), \(Q=-\tfrac12(b+\mathrm{sign}(b)\sqrt{b^2-4a\,q(0)})\), qui évitent les compensations. Le limiteur prend \(t_x=t^*(1-10^{-10})\), pour que l'arrondi ne place pas le point contracté juste sous \(\varepsilon_K\), et y vérifie \(g\ge\varepsilon_K\) ; la dichotomie ne tourne que si cette vérification échoue en un point (moyenne inadmissible, arrondi), et seuls ces points prennent sa valeur. Deux évaluations de \(g\) au lieu de 30 : sur le problème de Riemann 2D (Q1, 128\(^2\) cellules), le pas de temps est passé de 111 à 55 ms. \(\theta\) diffère d'une dichotomie à 60 pas d'au plus \(10^{-10}\) (la marge).</p>
+<p lang="en"><strong>On the DOFs.</strong> With \(\mathbf 1_K\) the coefficients of the constant function 1 in the cell (solved once from \(\bM_K\mathbf 1_K=(1,\varphi_i)_K\)), \(\tilde\bq_K=\bar\bu_K\mathbf 1_K+\theta_K(\bq_K-\bar\bu_K\mathbf 1_K)\). The mean is computed with the basis actually used, \(\bar\bu_K=\sum_q w_q\bu(x_q)/\sum_q w_q\) on the cell quadrature: for a Taylor basis \((x-x_c)/h\) the mean is not mode 0 (\(x^2\) has a nonzero mean). It is unchanged by the map, so mass is conserved to round-off (\(\le 9\cdot10^{-16}\) measured). A cell with \(\theta_K=1\) is returned bit for bit.</p>
+<p lang="fr"><strong>Sur les DOFs.</strong> Avec \(\mathbf 1_K\) les coefficients de la fonction constante 1 dans la cellule (résolus une fois à partir de \(\bM_K\mathbf 1_K=(1,\varphi_i)_K\)), \(\tilde\bq_K=\bar\bu_K\mathbf 1_K+\theta_K(\bq_K-\bar\bu_K\mathbf 1_K)\). La moyenne est calculée avec la base réellement utilisée, \(\bar\bu_K=\sum_q w_q\bu(x_q)/\sum_q w_q\) sur la quadrature de la cellule : pour une base de Taylor \((x-x_c)/h\), la moyenne n'est pas le mode 0 (\(x^2\) est de moyenne non nulle). Elle est inchangée par l'application, donc la masse est conservée à l'arrondi près (\(\le 9\cdot10^{-16}\) mesuré). Une cellule où \(\theta_K=1\) est rendue bit à bit.</p>
+<h2 lang="en">2.1 Check points and the CFL condition</h2>
+<h2 lang="fr">2.1 Points de contrôle et condition CFL</h2>
+<p lang="en">\(S_K\) is the union of the cell quadrature points (the volume flux \(\bF(\bu)\)), the face quadrature points of the \(2d\) faces (the traces the Riemann solver reads) and, by default, the Zhang-Shu points: in direction \(a\), the \(N=\lceil(p+3)/2\rceil\) Gauss-Lobatto nodes times the 1D Gauss points in the other directions (the end nodes are face points already). On these tensor sets the cell mean is a convex combination of point values, with the first Lobatto weight \(\hat w_1=1/(N(N-1))\) on the faces. Zhang and Shu show that a forward Euler step of the DG scheme with a positivity-preserving first-order flux (HLLC, Lax-Friedrichs) keeps the new means in \(G\) when</p>
+<p lang="fr">\(S_K\) est la réunion des points de quadrature de la cellule (le flux volumique \(\bF(\bu)\)), des points de quadrature des \(2d\) faces (les traces que lit le solveur de Riemann) et, par défaut, des points de Zhang-Shu : dans la direction \(a\), les \(N=\lceil(p+3)/2\rceil\) nœuds de Gauss-Lobatto fois les points de Gauss 1D dans les autres directions (les nœuds extrêmes sont déjà des points de face). Sur ces ensembles tensoriels, la moyenne de cellule est une combinaison convexe de valeurs ponctuelles, de premier poids de Lobatto \(\hat w_1=1/(N(N-1))\) sur les faces. Zhang et Shu montrent qu'un pas d'Euler explicite du schéma DG avec un flux d'ordre un préservant la positivité (HLLC, Lax-Friedrichs) garde les nouvelles moyennes dans \(G\) quand</p>
+<div class="math">\[ \Delta t\sum_{a=1}^d\frac{S_a}{h_a}\le\hat w_1,\qquad \hat w_1=\tfrac12\ (p=1),\quad \tfrac16\ (p=2,3), \]</div>
+<p lang="en">with \(S_a\) a bound on \(\lvert v_a\rvert+c\) and the state limited at \(S_K\). SSPRK3 keeps it (convex combinations). The examples state this step next to the usual DG one, \(\Delta t\le\mathrm{CFL}\,h/(d(2p+1)S)\); at CFL 0.8 the two are close at Q2.</p>
+<p lang="fr">avec \(S_a\) une borne de \(\lvert v_a\rvert+c\) et l'état limité sur \(S_K\). SSPRK3 la conserve (combinaisons convexes). Les exemples affichent ce pas à côté du pas DG usuel \(\Delta t\le\mathrm{CFL}\,h/(d(2p+1)S)\) ; à CFL 0,8 les deux sont proches en Q2.</p>
+<h2 lang="en">2.2 An inadmissible mean</h2>
+<h2 lang="fr">2.2 Une moyenne non admissible</h2>
+<p lang="en">Zhang and Shu exclude it through the CFL condition. If it happens anyway, the threshold is \(\varepsilon_K=\min(\varepsilon,g(\bar\bu_K))\), as in the paper; when \(g(\bar\bu_K)\le0\) nothing between the mean and the points is admissible and the cell is set to its mean (\(\theta_K=0\)). The limiter produces no non-finite value from finite DOFs, the cell stays inadmissible, and what reads it next (a sound speed) may not.</p>
+<p lang="fr">Zhang et Shu l'excluent par la condition CFL. Si elle se produit malgré tout, le seuil est \(\varepsilon_K=\min(\varepsilon,g(\bar\bu_K))\), comme dans l'article ; quand \(g(\bar\bu_K)\le0\), rien entre la moyenne et les points n'est admissible et la cellule prend sa moyenne (\(\theta_K=0\)). Le limiteur ne produit aucune valeur non finie à partir de DOFs finis ; la cellule reste non admissible, et ce qui la lit ensuite (une vitesse du son) peut en produire.</p>
+<div class="warn"><p lang="en">Measured on the cylindrical explosion at Q2: with the modal artificial viscosity on, the cell means do leave \(G\) (negative mean pressure after 6 steps, 48² cells, CFL 0.8), then a NaN in the sound speed of the viscosity. The added SIPG diffusion is not covered by the Zhang-Shu argument. Without the viscosity the means stay admissible and the run completes. See the dg NOTES.</p><p lang="fr">Mesuré sur l'explosion cylindrique en Q2 : avec la viscosité artificielle modale, les moyennes de cellule sortent de \(G\) (pression moyenne négative après 6 pas, 48² cellules, CFL 0,8), puis un NaN dans la vitesse du son de la viscosité. La diffusion SIPG ajoutée n'est pas couverte par l'argument de Zhang-Shu. Sans la viscosité, les moyennes restent admissibles et le calcul va au bout. Voir les NOTES de dg.</p></div>
+<h2 lang="en">2.3 What is stored</h2>
+<h2 lang="fr">2.3 Ce qui est stocké</h2>
+<p lang="en">Per cell: the basis values at the check points \((n_p,\ n_b,\ n_v)\), the mean weights and \(\mathbf 1_K\) \((n_b,\ n_v)\). A table that is the same in every cell (a Cartesian mesh with a Taylor or Lagrange basis) or for every variable (a vector basis whose components share their shape functions) is stored once, to \(10^{-12}\) of its size; the 2D Q2 Euler tables then hold \(40\times9\) values instead of \(n_K\times40\times9\times4\). Points: 21 at 2D Q1 (9 volume, 12 face), 40 at 2D Q2 (16, 16, 8 Lobatto).</p>
+<p lang="fr">Par cellule : les valeurs de la base aux points de contrôle \((n_p,\ n_b,\ n_v)\), les poids de la moyenne et \(\mathbf 1_K\) \((n_b,\ n_v)\). Une table identique dans chaque cellule (maillage cartésien avec une base de Taylor ou de Lagrange) ou pour chaque variable (base vectorielle dont les composantes partagent leurs fonctions de forme) est stockée une fois, à \(10^{-12}\) de sa taille près ; les tables d'Euler 2D Q2 tiennent alors en \(40\times9\) valeurs au lieu de \(n_K\times40\times9\times4\). Points : 21 en 2D Q1 (9 de volume, 12 de face), 40 en 2D Q2 (16, 16, 8 de Lobatto).</p>
+<p lang="en"><code>euler_positivity_limiter(gamma)</code>, next to the Euler weak form, builds the limiter with \(\rho\ge\varepsilon\) (<code>ComponentConstraint(0)</code>, linear) and \(p\ge\varepsilon\) (<code>EulerPressure</code>, concave); the limiter itself knows nothing of Euler.</p>
+<p lang="fr"><code>euler_positivity_limiter(gamma)</code>, à côté de la forme faible d'Euler, construit le limiteur avec \(\rho\ge\varepsilon\) (<code>ComponentConstraint(0)</code>, linéaire) et \(p\ge\varepsilon\) (<code>EulerPressure</code>, concave) ; le limiteur ne sait rien d'Euler.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the limiter</span><span lang="fr">le limiteur</span></td><td><code>PositivityLimiter</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:370</code></a></td></tr><tr><td>\(\theta_K\)</td><td><code>PositivityLimiter.thetas</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:495</code></a></td></tr><tr><td><span lang="en">the bisection</span><span lang="fr">la dichotomie</span></td><td><code>PositivityLimiter._bisect</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:560</code></a></td></tr><tr><td><span lang="en">closed-form crossing, bisection as fallback</span><span lang="fr">intersection en forme close, dichotomie en secours</span></td><td><code>_quadratic_crossing / PositivityLimiter._crossing</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:143, 536</code></a></td></tr><tr><td><span lang="en">the check points</span><span lang="fr">les points de contrôle</span></td><td><code>check_points</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:254</code></a></td></tr><tr><td><span lang="en">basis values, mean weights, \(\mathbf 1_K\)</span><span lang="fr">valeurs de la base, poids de la moyenne, \(\mathbf 1_K\)</span></td><td><code>_cell_tables</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:292</code></a></td></tr><tr><td><span lang="en">tables shared by cells or variables</span><span lang="fr">tables partagées par les cellules ou les variables</span></td><td><code>_compress</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:336</code></a></td></tr><tr><td><span lang="en">constraints</span><span lang="fr">contraintes</span></td><td><code>ComponentConstraint / LinearConstraint / ConcaveConstraint / QuadraticConstraint</code></td><td><a href="../limiters.py"><code>linear_approximation/galerkin/dg/limiters.py:54, 73, 95, 114</code></a></td></tr><tr><td><span lang="en">the Euler limiter</span><span lang="fr">le limiteur d'Euler</span></td><td><code>euler_positivity_limiter / EulerPressure</code></td><td><a href="../../../../physical_models/classical_weakform/euler_weak_form.py"><code>physical_models/classical_weakform/euler_weak_form.py:148, 125</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="transmissive">
+<div class="path">physical_models/weak_boundary_conditions.py · galerkin/dg/elliptic_dg_scheme.py</div>
+<h1 lang="en">3. Transmissive boundary</h1>
+<h1 lang="fr">3. Bord transmissif</h1>
+<p lang="en"><code>Transmissive()</code> is a boundary condition registered under a boundary label like the others (<code>boundary_conditions={"boundary": Transmissive()}</code>, or one side such as <code>"east"</code>). The ghost state of the face flux is the interior trace, \(\bu^{\text{ext}}=\bu^{\text{int}}\), so the numerical flux is the physical one, \(\hat\bF(\bu,\bu;\bn)=\bF(\bu)\cdot\bn\): zero gradient across the boundary, outgoing waves leave with no reflection from the flux. Incoming characteristics are not prescribed; the condition is meant for outflow and for boxes the waves only leave. DG uses it through the ghost state of <code>HyperbolicFluxDG</code> (and of any flux reading a ghost state), the finite volumes through their exterior state. Measured: a uniform 2D flow crossing the box is kept to round-off; a density pulse advected out of \([0,1]\) leaves a residual of \(\sim10^{-3}\) of a 0.5 bump (tests).</p>
+<p lang="fr"><code>Transmissive()</code> est une condition aux limites enregistrée sous un label de bord comme les autres (<code>boundary_conditions={"boundary": Transmissive()}</code>, ou un côté comme <code>"east"</code>). L'état fantôme du flux de face est la trace intérieure, \(\bu^{\text{ext}}=\bu^{\text{int}}\), donc le flux numérique est le flux physique, \(\hat\bF(\bu,\bu;\bn)=\bF(\bu)\cdot\bn\) : gradient nul à travers le bord, les ondes sortantes partent sans réflexion due au flux. Les caractéristiques entrantes ne sont pas imposées ; la condition sert aux sorties et aux boîtes que les ondes ne font que quitter. Le DG l'utilise par l'état fantôme de <code>HyperbolicFluxDG</code> (et de tout flux qui lit un état fantôme), les volumes finis par leur état extérieur. Mesuré : un écoulement 2D uniforme qui traverse la boîte est conservé à l'arrondi près ; une bosse de densité advectée hors de \([0,1]\) laisse un résidu de \(\sim10^{-3}\) pour une bosse de 0,5 (tests).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the condition</span><span lang="fr">la condition</span></td><td><code>Transmissive</code></td><td><a href="../../../../physical_models/weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:67</code></a></td></tr><tr><td><span lang="en">ghost-state conditions</span><span lang="fr">conditions à état fantôme</span></td><td><code>is_ghost_state_condition</code></td><td><a href="../../../../physical_models/weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:94</code></a></td></tr><tr><td><span lang="en">the DG ghost state</span><span lang="fr">l'état fantôme DG</span></td><td><code>EllipticDGscheme._ghost_state</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:966</code></a></td></tr><tr><td><span lang="en">labels on the time scheme</span><span lang="fr">labels sur le schéma en temps</span></td><td><code>TimeDiscreteDGscheme._build_spatial_scheme</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:182</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="examples">
+<h1 lang="en">4. Measurements</h1>
+<h1 lang="fr">4. Mesures</h1>
+<p lang="en">Cylindrical explosion (Toro 17.1), \(160^2\) cells, SSPRK3, CPU, time loop with compile; \(L^1\) gap of the density to the 1D radial reference along the axis and the diagonal:</p>
+<p lang="fr">Explosion cylindrique (Toro 17.1), \(160^2\) cellules, SSPRK3, CPU, boucle en temps compilation comprise ; écart \(L^1\) de la densité à la référence radiale 1D le long de l'axe et de la diagonale :</p>
+<div class="tablewrap"><table><thead><tr><th>run</th><th><span lang="en">time</span><span lang="fr">temps</span></th><th>\(L^1\)</th><th><span lang="en">cells at the bound / step</span><span lang="fr">cellules à la borne / pas</span></th></tr></thead><tbody>
+<tr><td><span lang="en">Q1 + viscosity</span><span lang="fr">Q1 + viscosité</span></td><td>67 s</td><td>0.0034 / 0.0038</td><td>-</td></tr>
+<tr><td><span lang="en">Q1 + viscosity + limiter</span><span lang="fr">Q1 + viscosité + limiteur</span></td><td>72 s</td><td>0.0032 / 0.0036</td><td>0.0 / 8 max</td></tr>
+<tr><td><span lang="en">Q2 + limiter (no viscosity)</span><span lang="fr">Q2 + limiteur (sans viscosité)</span></td><td>172 s</td><td>0.0021 / 0.0024</td><td>3.8 / 32 max</td></tr>
+</tbody></table></div>
+<p lang="en">Without the limiter Q2 gives a negative pressure at face points after a few steps. With 50 bisection steps and no skip, the Q1 + limiter loop took 178 s (one call: 72 ms at 537 600 check points against 2.2 ms without the search); with 30 steps and the global skip, 72 s. Mass and energy are conserved to \(10^{-14}\). 2D Riemann problem (Lax-Liu configuration 3), Q1, \(128^2\), transmissive sides: 102 s, 50 cells per step at the bound on average. At Q2 the boundary cells where a shock meets a transmissive side gain mass until the run fails (NOTES): the positivity limiter does not control oscillations, a slope limiter is the next step.</p>
+<p lang="fr">Sans le limiteur, Q2 donne une pression négative aux points de face après quelques pas. Avec 50 pas de dichotomie et sans saut, la boucle Q1 + limiteur prenait 178 s (un appel : 72 ms sur 537 600 points de contrôle contre 2,2 ms sans la recherche) ; avec 30 pas et le saut global, 72 s. Masse et énergie sont conservées à \(10^{-14}\) près. Problème de Riemann 2D (configuration 3 de Lax-Liu), Q1, \(128^2\), bords transmissifs : 102 s, 50 cellules par pas à la borne en moyenne. En Q2, les cellules de bord où un choc rencontre un côté transmissif gagnent de la masse jusqu'à l'échec du calcul (NOTES) : le limiteur de positivité ne contrôle pas les oscillations, un limiteur de pente est l'étape suivante.</p>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../notes/other_dg_schemes.md">dg/notes/other_dg_schemes.md</a> (<code>limiters.py</code>). References: X. Zhang and C.-W. Shu, J. Comput. Phys. 229 (2010) 3091-3120 (scalar laws, maximum principle) and 8918-8934 (Euler, rectangular meshes).</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../notes/other_dg_schemes.md">dg/notes/other_dg_schemes.md</a> (<code>limiters.py</code>). Références : X. Zhang et C.-W. Shu, J. Comput. Phys. 229 (2010) 3091-3120 (lois scalaires, principe du maximum) et 8918-8934 (Euler, maillages rectangulaires).</span>
+</footer>
+</div>
+</html>

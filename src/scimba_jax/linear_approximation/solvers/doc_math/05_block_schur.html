@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Préconditionneurs de Schur par blocs">
+<title>Block Schur preconditioners</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Coupled systems and saddle points: block Schur preconditioners</h1>
+<h1 lang="fr" class="site">Systèmes couplés et points selle : préconditionneurs de Schur par blocs</h1>
+<p lang="en">How <code>schur.py</code> preconditions a block system (Stokes and Navier-Stokes, reduced MHD, a DG system of several components): one block Gauss-Seidel or block Jacobi sweep over the components or spaces, each diagonal block inverted the way its physics says (a mass, a Laplacian cycle, a Schur complement approximation: scaled pressure mass, PCD, LSC), with the couplings read off the solver's own linearisation.</p>
+<p lang="fr">Comment <code>schur.py</code> préconditionne un système par blocs (Stokes et Navier-Stokes, MHD réduite, un système DG à plusieurs composantes) : un balayage de Gauss-Seidel par blocs ou de Jacobi par blocs sur les composantes ou les espaces, chaque bloc diagonal étant inversé comme sa physique le demande (une masse, un cycle de laplacien, une approximation du complément de Schur : masse de pression mise à l'échelle, PCD, LSC), les couplages étant lus dans la linéarisation propre du solveur.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_nonlinear_solves.html"><span lang="en">1 · Nonlinear solves</span><span lang="fr">1 · Résolutions non linéaires</span></a>
+<a class="tab" href="02_krylov_and_adjoints.html"><span lang="en">2 · Krylov methods, adjoints</span><span lang="fr">2 · Méthodes de Krylov, adjoints</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners, smoothers</span><span lang="fr">3 · Préconditionneurs, lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab on" href="05_block_schur.html" aria-current="page"><span lang="en">5 · Coupled systems, Schur</span><span lang="fr">5 · Systèmes couplés, Schur</span></a>
+<a class="tab" href="06_batches.html"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab" href="../schwarz/doc_math/index.html"><span lang="en">Schwarz →</span><span lang="fr">Schwarz →</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+<section id="block-lu">
+<div class="path">solvers/schur.py</div>
+<h1 lang="en">1. Block factorisations and Schur complements</h1>
+<h1 lang="fr">1. Factorisations par blocs et compléments de Schur</h1>
+<p lang="en">For a two-by-two block system, velocity \(\bu\) and pressure \(p\) of a saddle point for instance,</p>
+<p lang="fr">Pour un système de deux blocs par deux, la vitesse \(\bu\) et la pression \(p\) d'un point selle par exemple,</p>
+<div class="math">\[ \begin{bmatrix}\bA&\bB^T\\ \bB&\bC\end{bmatrix} = \begin{bmatrix}\bI&0\\ \bB\bA^{-1}&\bI\end{bmatrix}\begin{bmatrix}\bA&0\\ 0&\bS\end{bmatrix}\begin{bmatrix}\bI&\bA^{-1}\bB^T\\ 0&\bI\end{bmatrix},\qquad \bS=\bC-\bB\bA^{-1}\bB^T . \]</div>
+<p lang="en">With approximate inverses \(\tilde\bA^{-1}\approx\bA^{-1}\) and \(\tilde\bS^{-1}\approx\bS^{-1}\), three classical preconditioners follow:</p>
+<p lang="fr">Avec des inverses approchés \(\tilde\bA^{-1}\approx\bA^{-1}\) et \(\tilde\bS^{-1}\approx\bS^{-1}\), trois préconditionneurs classiques en découlent :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Preconditioner</span><span lang="fr">Préconditionneur</span></th><th><span lang="en">Matrix</span><span lang="fr">Matrice</span></th><th><span lang="en">Sweep</span><span lang="fr">Balayage</span></th><th><span lang="en">Krylov</span><span lang="fr">Krylov</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">block diagonal</span><span lang="fr">bloc diagonal</span></td><td>\(\operatorname{diag}(\bA,-\bS)\)</td><td><code>sweep=[u, p]</code>, <code>mode="jacobi"</code></td><td><span lang="en">MINRES (SPD preconditioner)</span><span lang="fr">MINRES (préconditionneur SPD)</span></td></tr>
+<tr><td><span lang="en">upper block triangular</span><span lang="fr">bloc triangulaire supérieur</span></td><td>\(\begin{bmatrix}\bA&\bB^T\\0&\bS\end{bmatrix}\)</td><td><code>sweep=[p, u]</code></td><td><span lang="en">FGMRES, BiCGStab</span><span lang="fr">FGMRES, BiCGStab</span></td></tr>
+<tr><td><span lang="en">block LU</span><span lang="fr">LU par blocs</span></td><td><span lang="en">the factorisation above</span><span lang="fr">la factorisation ci-dessus</span></td><td><code>sweep=[u, p, u]</code></td><td><span lang="en">FGMRES, BiCGStab</span><span lang="fr">FGMRES, BiCGStab</span></td></tr>
+</tbody></table></div>
+<p lang="en">The same algebra covers physics-based preconditioning of a stiff coupled implicit step (Chacón and Knoll 2002; Philip, Chacón and Pernice 2008): eliminate the algebraic constraints (\(\omega=\Delta\phi\), \(J=\Delta\psi\) in reduced MHD) with the inverses of the elliptic operators that define them, then reduce the hyperbolic block to one variable through a Schur complement \(\bP_{SI}=\bL-\theta^2\Delta t^2\,\bB\bD^{-1}\bB^T\), whose diagonal approximation of the eliminated block turns the wave coupling into a parabolic operator a multigrid handles (the parabolisation).</p>
+<p lang="fr">La même algèbre couvre le préconditionnement physique d'un pas implicite couplé raide (Chacón et Knoll 2002 ; Philip, Chacón et Pernice 2008) : éliminer les contraintes algébriques (\(\omega=\Delta\phi\), \(J=\Delta\psi\) en MHD réduite) avec les inverses des opérateurs elliptiques qui les définissent, puis réduire le bloc hyperbolique à une variable par un complément de Schur \(\bP_{SI}=\bL-\theta^2\Delta t^2\,\bB\bD^{-1}\bB^T\), dont l'approximation diagonale du bloc éliminé transforme le couplage d'ondes en un opérateur parabolique qu'un multigrille sait traiter (la parabolisation).</p>
+</section>
+
+<section id="sweep">
+<div class="path">solvers/schur.py</div>
+<h1 lang="en">2. The sweep</h1>
+<h1 lang="fr">2. Le balayage</h1>
+<p lang="en"><code>BlockSchurPreconditioner(sweep, inverses, mode)</code> visits the blocks in the user-given order. Let \(\bJ_{kj}\) be the blocks of the linearised operator, \(\tilde\bD_k^{-1}\) the inverse given for block \(k\), \(\mathcal K\) the set of blocks visited so far. Starting from \(\boldsymbol\delta=0\), a visit of block \(k\) computes</p>
+<p lang="fr"><code>BlockSchurPreconditioner(sweep, inverses, mode)</code> visite les blocs dans l'ordre donné par l'utilisateur. Soit \(\bJ_{kj}\) les blocs de l'opérateur linéarisé, \(\tilde\bD_k^{-1}\) l'inverse donné pour le bloc \(k\), \(\mathcal K\) l'ensemble des blocs déjà visités. En partant de \(\boldsymbol\delta=0\), la visite du bloc \(k\) calcule</p>
+<div class="math">\[ \boldsymbol\delta_k \leftarrow 0,\qquad \boldsymbol\delta_k \leftarrow \tilde\bD_k^{-1}\Big(\br_k-\sum_{j\in\mathcal K\setminus\{k\}}\bJ_{kj}\,\boldsymbol\delta_j\Big),\qquad \mathcal K\leftarrow\mathcal K\cup\{k\} . \]</div>
+<p lang="en">With <code>mode="jacobi"</code> the coupling sum is dropped: the block diagonal \(\operatorname{diag}(\tilde\bD_k^{-1})\), SPD when every \(\tilde\bD_k^{-1}\) is. A block may be visited twice (the corrector of a block LU): its own increment is zeroed first and recomputed against the increments known at that time. On the 2x2 system, <code>[p, u]</code> gives \(\boldsymbol\delta_p=\tilde\bS^{-1}\br_p\), \(\boldsymbol\delta_u=\tilde\bA^{-1}(\br_u-\bB^T\boldsymbol\delta_p)\), the upper triangular preconditioner; <code>[u, p, u]</code> gives \(\boldsymbol\delta_u=\tilde\bA^{-1}\br_u\), \(\boldsymbol\delta_p=\tilde\bS^{-1}(\br_p-\bB\boldsymbol\delta_u)\), \(\boldsymbol\delta_u=\tilde\bA^{-1}(\br_u-\bB^T\boldsymbol\delta_p)\), the block LU.</p>
+<p lang="fr">Avec <code>mode="jacobi"</code> la somme de couplage est omise : le bloc diagonal \(\operatorname{diag}(\tilde\bD_k^{-1})\), SPD quand chaque \(\tilde\bD_k^{-1}\) l'est. Un bloc peut être visité deux fois (le correcteur d'une LU par blocs) : son propre incrément est d'abord mis à zéro puis recalculé contre les incréments connus à ce moment. Sur le système 2x2, <code>[p, u]</code> donne \(\boldsymbol\delta_p=\tilde\bS^{-1}\br_p\), \(\boldsymbol\delta_u=\tilde\bA^{-1}(\br_u-\bB^T\boldsymbol\delta_p)\), le préconditionneur triangulaire supérieur ; <code>[u, p, u]</code> donne \(\boldsymbol\delta_u=\tilde\bA^{-1}\br_u\), \(\boldsymbol\delta_p=\tilde\bS^{-1}(\br_p-\bB\boldsymbol\delta_u)\), \(\boldsymbol\delta_u=\tilde\bA^{-1}(\br_u-\bB^T\boldsymbol\delta_p)\), la LU par blocs.</p>
+<p lang="en"><strong>Where the couplings come from</strong>, in order: the blocks a scheme keeps pinned (<code>stored_blocks</code>, an affine operator or a time stepper's kept matrix); the blocks the solver's operator carries (<code>BlockMatvec</code>, under <code>stop_gradient</code> on the values only); the scheme's element matrices assembled at the point (<code>linearization="blocks"</code>); otherwise the solver's operator or JVP, applied to the whole increment and restricted to row \(k\). With blocks in hand each visit reads one block row (<code>row_apply</code>) instead of a whole product.</p>
+<p lang="fr"><strong>D'où viennent les couplages</strong>, dans l'ordre : les blocs qu'un schéma garde figés (<code>stored_blocks</code>, un opérateur affine ou la matrice conservée d'un intégrateur en temps) ; les blocs que porte l'opérateur du solveur (<code>BlockMatvec</code>, sous <code>stop_gradient</code> sur les seules valeurs) ; les matrices élémentaires du schéma assemblées au point (<code>linearization="blocks"</code>) ; sinon l'opérateur ou le JVP du solveur, appliqué à l'incrément entier et restreint à la ligne \(k\). Avec les blocs en main, chaque visite lit une ligne de blocs (<code>row_apply</code>) au lieu d'un produit complet.</p>
+<p lang="en"><strong>Layouts</strong> (<code>block_layout</code>): <code>SpaceLayout</code> for a multi-space scheme (a block is a space: Stokes' Q2 velocity and Q1 pressure), <code>DGComponentLayout</code> for the components of one DG space (DOFs \((n_{\mathrm{cells}},n_b,n_c)\), the face couplings included in a row), <code>ComponentLayout</code> for the components of one nodal FEM space (\((n_{\mathrm{nodes}},n_c)\): the \(\psi,\phi,J,\omega\) of reduced MHD).</p>
+<p lang="fr"><strong>Dispositions</strong> (<code>block_layout</code>) : <code>SpaceLayout</code> pour un schéma à plusieurs espaces (un bloc est un espace : la vitesse Q2 et la pression Q1 de Stokes), <code>DGComponentLayout</code> pour les composantes d'un espace DG (DOFs \((n_{\mathrm{cells}},n_b,n_c)\), les couplages de faces inclus dans une ligne), <code>ComponentLayout</code> pour les composantes d'un espace EF nodal (\((n_{\mathrm{nodes}},n_c)\) : les \(\psi,\phi,J,\omega\) de la MHD réduite).</p>
+<p lang="en"><strong>Cost.</strong> \(|\text{sweep}|-1\) block-row applications plus the inverses. State-dependent inverses are relinearised inside the solver's trace at every <code>build</code> (what "recomputed at every Newton step" means for a step in a <code>lax.scan</code>); constant ones are the objects built at construction. Measured (NOTES, reduced MHD current hole, Q2, 24 000 unknowns, Crank-Nicolson at \(\Delta t=1\)): 14 842 BiCGStab iterations over 8 Newton steps without preconditioner, 3 iterations in one Newton step with the sweep <code>[J, omega, phi, psi, J, omega, phi]</code>, one V-cycle per inverse.</p>
+<p lang="fr"><strong>Coût.</strong> \(|\text{sweep}|-1\) applications de lignes de blocs plus les inverses. Les inverses dépendant de l'état sont relinéarisés dans la trace du solveur à chaque <code>build</code> (ce que veut dire « recalculé à chaque pas de Newton » pour un pas dans un <code>lax.scan</code>) ; les constants sont les objets construits à la construction. Mesuré (NOTES, trou de courant en MHD réduite, Q2, 24 000 inconnues, Crank-Nicolson à \(\Delta t=1\)) : 14 842 itérations de BiCGStab sur 8 pas de Newton sans préconditionneur, 3 itérations en un pas de Newton avec le balayage <code>[J, omega, phi, psi, J, omega, phi]</code>, un cycle V par inverse.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the sweep</span><span lang="fr">le balayage</span></td><td><code>BlockSchurPreconditioner.build</code></td><td><a href="../schur.py"><code>solvers/schur.py:1980</code></a></td></tr><tr><td><span lang="en">configuration</span><span lang="fr">configuration</span></td><td><code>BlockSchurPreconditioner</code></td><td><a href="../schur.py"><code>solvers/schur.py:1907</code></a></td></tr><tr><td><span lang="en">layout choice</span><span lang="fr">choix de la disposition</span></td><td><code>block_layout</code></td><td><a href="../schur.py"><code>solvers/schur.py:452</code></a></td></tr><tr><td><span lang="en">components of a nodal space</span><span lang="fr">composantes d'un espace nodal</span></td><td><code>ComponentLayout.row_apply</code></td><td><a href="../schur.py"><code>solvers/schur.py:133</code></a></td></tr><tr><td><span lang="en">spaces of a multi-space scheme</span><span lang="fr">espaces d'un schéma à plusieurs espaces</span></td><td><code>SpaceLayout.row_apply</code></td><td><a href="../schur.py"><code>solvers/schur.py:254</code></a></td></tr><tr><td><span lang="en">components of a DG space</span><span lang="fr">composantes d'un espace DG</span></td><td><code>DGComponentLayout.row_apply</code></td><td><a href="../schur.py"><code>solvers/schur.py:397</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="inverses">
+<div class="path">solvers/schur.py</div>
+<h1 lang="en">3. The block inverses</h1>
+<h1 lang="fr">3. Les inverses de blocs</h1>
+<p lang="en">Every inverse is an <code>AbstractBlockInverse</code>: <code>apply(r)</code> is \(\br\mapsto\tilde\bD^{-1}\br\) on the block's flat vector, <code>relinearised(dofsl, blocks, scheme)</code> the inverse at a new point of the full system (<code>self</code> for a constant block). A fixed number of steps keeps an inverse linear, so the outer Krylov may stay MINRES, CG or BiCGStab; an inner solve stopped on a tolerance (LSC) makes the preconditioner vary and needs FGMRES.</p>
+<p lang="fr">Chaque inverse est un <code>AbstractBlockInverse</code> : <code>apply(r)</code> est \(\br\mapsto\tilde\bD^{-1}\br\) sur le vecteur plat du bloc, <code>relinearised(dofsl, blocks, scheme)</code> l'inverse en un nouveau point du système complet (<code>self</code> pour un bloc constant). Un nombre fixe de pas garde un inverse linéaire, donc le Krylov externe peut rester MINRES, CG ou BiCGStab ; une résolution interne arrêtée sur une tolérance (LSC) rend le préconditionneur variable et demande FGMRES.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Inverse</span><span lang="fr">Inverse</span></th><th>\(\tilde\bD^{-1}\br\)</th><th><span lang="en">Use</span><span lang="fr">Usage</span></th></tr></thead>
+<tbody>
+<tr><td><code>DiagonalInverse</code></td><td>\(\br/\bd\)</td><td><span lang="en">a lumped mass</span><span lang="fr">une masse condensée</span></td></tr>
+<tr><td><code>DenseInverse</code></td><td><span lang="en">dense LU of the block's scheme (at zero, or at the point through <code>scheme_factory</code>)</span><span lang="fr">LU dense du schéma du bloc (en zéro, ou au point via <code>scheme_factory</code>)</span></td><td><span lang="en">small blocks</span><span lang="fr">petits blocs</span></td></tr>
+<tr><td><code>ScaledInverse</code></td><td><span lang="en">\(c\,\tilde\bD_{\mathrm{inner}}^{-1}\br\), \(c\) a constant or read off the solved scheme</span><span lang="fr">\(c\,\tilde\bD_{\mathrm{inner}}^{-1}\br\), \(c\) une constante ou lue sur le schéma résolu</span></td><td><span lang="en">Stokes \(\bS\approx-\bM_p/\nu\)</span><span lang="fr">Stokes \(\bS\approx-\bM_p/\nu\)</span></td></tr>
+<tr><td><code>CellBlockInverse</code></td><td><span lang="en">exact inverse of a cell-block-diagonal operator</span><span lang="fr">inverse exact d'un opérateur bloc diagonal par cellule</span></td><td><span lang="en">a DG mass</span><span lang="fr">une masse DG</span></td></tr>
+<tr><td><code>CellBlockJacobiInverse</code></td><td><span lang="en">the cells of the \((k,k)\) block, face couplings dropped</span><span lang="fr">les cellules du bloc \((k,k)\), couplages de faces omis</span></td><td><span lang="en">a DG stage block \(\bM+a\Delta t\bA\)</span><span lang="fr">un bloc d'étage DG \(\bM+a\Delta t\bA\)</span></td></tr>
+<tr><td><code>ChebyshevInverse</code></td><td><span lang="en"><code>degree</code> Jacobi-Chebyshev steps from zero (8 by default)</span><span lang="fr"><code>degree</code> pas de Jacobi-Chebyshev depuis zéro (8 par défaut)</span></td><td><span lang="en">a continuous mass</span><span lang="fr">une masse continue</span></td></tr>
+<tr><td><code>MultigridInverse</code></td><td><span lang="en"><code>n_cycles</code> cycles from zero (1 by default)</span><span lang="fr"><code>n_cycles</code> cycles depuis zéro (1 par défaut)</span></td><td><span lang="en">Laplacians, parabolised Schur operators, velocity blocks</span><span lang="fr">laplaciens, opérateurs de Schur parabolisés, blocs de vitesse</span></td></tr>
+<tr><td><code>PCDInverse</code></td><td>\(-\tilde\bM_p^{-1}\bF_p\tilde\bA_p^{-1}\br\)</td><td><span lang="en">Navier-Stokes Schur, enclosed flows</span><span lang="fr">Schur de Navier-Stokes, écoulements confinés</span></td></tr>
+<tr><td><code>CahouetChabatInverse</code></td><td>\(-(s^{-2}\tilde\bA_p^{-1}+\nu s^{-1}\tilde\bM_p^{-1})\br\)</td><td><span lang="en">Schur of an implicit Stokes or Navier-Stokes stage</span><span lang="fr">Schur d'une étape implicite de Stokes ou Navier-Stokes</span></td></tr>
+<tr><td><code>LSCInverse</code></td><td><span lang="en">least-squares commutator, inner CGs</span><span lang="fr">commutateur aux moindres carrés, GC internes</span></td><td><span lang="en">Navier-Stokes Schur, any boundary</span><span lang="fr">Schur de Navier-Stokes, bord quelconque</span></td></tr>
+<tr><td><code>ComposedInverse</code></td><td>\(s\,\bG_1\cdots\bG_n\br\)</td><td><span lang="en">a Schur complement written as a product (toroidal reduced MHD flow)</span><span lang="fr">un complément de Schur écrit comme un produit (écoulement de la MHD réduite torique)</span></td></tr>
+</tbody></table></div>
+<h3 lang="en">The scaled pressure mass for Stokes</h3>
+<h3 lang="fr">La masse de pression mise à l'échelle pour Stokes</h3>
+<p lang="en">For Stokes, \(\bS=-\bB\bA^{-1}\bB^T\) is spectrally equivalent to \(-\bM_p/\nu\), \(\bM_p\) the pressure mass. Its inverse is \(-\nu\tilde\bM_p^{-1}\) in a triangular or block LU sweep and \(+\nu\tilde\bM_p^{-1}\) in the block-diagonal one given to MINRES (which needs an SPD preconditioner): the same mass inverse, the sign and the viscosity as the factor of a <code>ScaledInverse</code>. A factor given as a function <code>scheme -> factor</code> is evaluated in <code>relinearised</code> on the scheme being solved, so a batch of Stokes solves gets each viscosity's \(\nu\tilde\bM_p^{-1}\). NOTES (ROM Stokes channel, Taylor-Hood 20x10, \(\nu\in[0.5,2]\)): MINRES 2204 iterations without preconditioner, 93 with the factors of \(\nu=1\), 92 with each \(\nu\)'s.</p>
+<p lang="fr">Pour Stokes, \(\bS=-\bB\bA^{-1}\bB^T\) est spectralement équivalent à \(-\bM_p/\nu\), \(\bM_p\) la masse de pression. Son inverse est \(-\nu\tilde\bM_p^{-1}\) dans un balayage triangulaire ou de LU par blocs et \(+\nu\tilde\bM_p^{-1}\) dans le bloc diagonal donné à MINRES (qui demande un préconditionneur SPD) : le même inverse de masse, le signe et la viscosité comme facteur d'un <code>ScaledInverse</code>. Un facteur donné comme fonction <code>scheme -> factor</code> est évalué dans <code>relinearised</code> sur le schéma résolu, de sorte qu'un lot de résolutions de Stokes obtient le \(\nu\tilde\bM_p^{-1}\) de chaque viscosité. NOTES (canal de Stokes en ROM, Taylor-Hood 20x10, \(\nu\in[0.5,2]\)) : MINRES 2204 itérations sans préconditionneur, 93 avec les facteurs de \(\nu=1\), 92 avec ceux de chaque \(\nu\).</p>
+<h3 lang="en">Chebyshev on a mass, with Wathen's bounds</h3>
+<h3 lang="fr">Chebyshev sur une masse, avec les bornes de Wathen</h3>
+<p lang="en">For a block spectrally close to its diagonal (a mass), a multigrid is wasted and a lumped diagonal is not enough (NOTES: 4 times the iterations on the current hole, \(\bM_{\mathrm{lumped}}^{-1}\bM\) spanning \([0.3,2]\) at Q2). <code>ChebyshevInverse</code> runs the three-term recurrence on \(\bD^{-1}\bM\bx=\bD^{-1}\br\) from zero (the recurrence of page 3, section 7). The interval is Wathen's element-by-element bound: the spectrum of \(\bD^{-1}\bM\) lies between the extreme eigenvalues of the scaled element matrices,</p>
+<p lang="fr">Pour un bloc spectralement proche de sa diagonale (une masse), un multigrille est du gâchis et une diagonale condensée ne suffit pas (NOTES : 4 fois plus d'itérations sur le trou de courant, \(\bM_{\mathrm{lumped}}^{-1}\bM\) couvrant \([0.3,2]\) en Q2). <code>ChebyshevInverse</code> exécute la récurrence à trois termes sur \(\bD^{-1}\bM\bx=\bD^{-1}\br\) depuis zéro (la récurrence de la page 3, section 7). L'intervalle est la borne élément par élément de Wathen : le spectre de \(\bD^{-1}\bM\) se trouve entre les valeurs propres extrêmes des matrices élémentaires mises à l'échelle,</p>
+<div class="math">\[ \lambda\big(\bD^{-1}\bM\big)\subset\Big[\min_e\lambda_{\min}\big(\bD_e^{-1/2}\bM_e\bD_e^{-1/2}\big),\ \max_e\lambda_{\max}\big(\bD_e^{-1/2}\bM_e\bD_e^{-1/2}\big)\Big],\qquad \bD_e=\operatorname{diag}(\bM_e), \]</div>
+<p lang="en">computed once on the element matrices; valid for SPD element matrices without constrained rows (pass <code>bounds</code> otherwise). The rate depends on \(\kappa(\bD^{-1}\bM)\) only (9 for Q1 in 2D, whatever the mesh).</p>
+<p lang="fr">calculées une fois sur les matrices élémentaires ; valable pour des matrices élémentaires SPD sans lignes contraintes (passer <code>bounds</code> sinon). Le taux dépend seulement de \(\kappa(\bD^{-1}\bM)\) (9 pour Q1 en 2D, quel que soit le maillage).</p>
+<p lang="en">On B-splines of degree 2 and more the element bound is loose (the element matrices of B-splines are worse conditioned than the global mass): with 8 Chebyshev steps, Stokes on the spline Taylor-Hood pair \((S^{3,1})^2\times S^{2,1}\) takes 88 / 138 / 151 MINRES iterations at 8 / 16 / 32 cells. On a scalar tensor space of a structured mesh, <code>FastDiagonalisationInverse(scheme)</code> inverts the mass exactly (global fast diagonalisation, \(2d\) contractions with the 1D generalised eigenvectors per application): 46 / 52 / 55 iterations.</p>
+<p lang="fr">Sur des B-splines de degré 2 et plus, la borne par éléments est lâche (les matrices élémentaires des B-splines sont plus mal conditionnées que la masse globale) : avec 8 pas de Chebyshev, Stokes sur la paire de Taylor-Hood spline \((S^{3,1})^2\times S^{2,1}\) prend 88 / 138 / 151 itérations de MINRES à 8 / 16 / 32 cellules. Sur un espace tensoriel scalaire d'un maillage structuré, <code>FastDiagonalisationInverse(scheme)</code> inverse la masse exactement (diagonalisation rapide globale, \(2d\) contractions avec les vecteurs propres généralisés 1D par application) : 46 / 52 / 55 itérations.</p>
+<h3 lang="en">PCD (Kay, Loghin and Wathen 2002)</h3>
+<h3 lang="fr">PCD (Kay, Loghin et Wathen 2002)</h3>
+<p lang="en">If \(\bB\bA^{-1}\bB^T\) commuted with a convection-diffusion operator \(\bF_p\) on the pressure space, \(\bS=-\bB\bF^{-1}\bB^T\approx-\bA_p\bF_p^{-1}\bM_p\), hence</p>
+<p lang="fr">Si \(\bB\bA^{-1}\bB^T\) commutait avec un opérateur de convection-diffusion \(\bF_p\) sur l'espace de pression, \(\bS=-\bB\bF^{-1}\bB^T\approx-\bA_p\bF_p^{-1}\bM_p\), d'où</p>
+<div class="math">\[ \tilde\bS^{-1}\br = -\,\tilde\bM_p^{-1}\,\bF_p\,\tilde\bA_p^{-1}\,\br . \]</div>
+<p lang="en">\(\tilde\bM_p^{-1}\) (a Chebyshev) and \(\tilde\bA_p^{-1}\) (a multigrid) are built once; \(\bF_p\) reads the current velocity and is reassembled at every <code>relinearised</code> (<code>with_weak_form_field</code> moves the velocity into its weak form). With <code>project_mean</code> the mean is removed from the argument and the result (the pure-Neumann \(\bA_p\) of an enclosed flow kills the constants). For enclosed flows only: with an outflow the preconditioner is singular (NOTES: an eigenvalue at \(-4\cdot10^{-10}\) of \(\tilde\bS^{-1}\bS\) on the Schäfer-Turek channel).</p>
+<p lang="fr">\(\tilde\bM_p^{-1}\) (un Chebyshev) et \(\tilde\bA_p^{-1}\) (un multigrille) sont construits une fois ; \(\bF_p\) lit la vitesse courante et est réassemblé à chaque <code>relinearised</code> (<code>with_weak_form_field</code> déplace la vitesse dans sa forme faible). Avec <code>project_mean</code> la moyenne est retirée de l'argument et du résultat (le \(\bA_p\) de Neumann pur d'un écoulement confiné annule les constantes). Pour les écoulements confinés seulement : avec une sortie libre le préconditionneur est singulier (NOTES : une valeur propre à \(-4\cdot10^{-10}\) de \(\tilde\bS^{-1}\bS\) sur le canal de Schäfer-Turek).</p>
+<h3 lang="en">An implicit time stage: Cahouet-Chabat and the shifted PCD</h3>
+<h3 lang="fr">Une étape en temps implicite : Cahouet-Chabat et le PCD décalé</h3>
+<p lang="en">The stage matrix is \(\begin{pmatrix}\bF&s\bB^T\\ s\bB&0\end{pmatrix}\), \(\bF=\bM+s(\nu\bK+\bN)\), \(s=a_{ii}\Delta t\), so \(\bS=-s^2\bB\bF^{-1}\bB^T\). Where the mass dominates, \(\bB\bM^{-1}\bB^T\approx\bA_p\); where the viscosity does, \(\bB(\nu\bK)^{-1}\bB^T\approx\bM_p/\nu\). Adding the two inverses (Cahouet and Chabat 1988), and keeping the convection in PCD:</p>
+<p lang="fr">La matrice d'étape est \(\begin{pmatrix}\bF&s\bB^T\\ s\bB&0\end{pmatrix}\), \(\bF=\bM+s(\nu\bK+\bN)\), \(s=a_{ii}\Delta t\), donc \(\bS=-s^2\bB\bF^{-1}\bB^T\). Là où la masse domine, \(\bB\bM^{-1}\bB^T\approx\bA_p\) ; là où la viscosité domine, \(\bB(\nu\bK)^{-1}\bB^T\approx\bM_p/\nu\). En sommant les deux inverses (Cahouet et Chabat 1988), et en gardant la convection dans PCD :</p>
+<div class="math">\[ \tilde\bS^{-1}_{\mathrm{CC}}=-\Big(\tfrac1{s^2}\tilde\bA_p^{-1}+\tfrac{\nu}{s}\tilde\bM_p^{-1}\Big),\qquad \tilde\bS^{-1}_{\mathrm{PCD}}=-\tfrac1s\,\tilde\bM_p^{-1}\Big(\tfrac1s\bM_p+\nu\bA_p+\bN_p\Big)\tilde\bA_p^{-1}. \]</div>
+<p lang="en">With an outflow \(\bA_p\) takes \(p=0\) there (the do-nothing condition leaves no free constant); the mass shift \(1/s\) keeps \(\bF_p\) regular, which is what the stationary PCD misses. \(s\) and \(\nu\) are read off the stage being solved (<code>coefficients_of</code>, <code>fields_of</code>: <code>stage_coefficients</code> of the time scheme), so another time step, or each member of a batch of viscosities, gets its own factors without recompiling. Measured on the unsteady cylinder (Re = 100, 24 092 DOFs, FGMRES iterations per stage, \(\Delta t\) = period/40 and period/160): Cahouet-Chabat 14.4 and 8.9, PCD 14.8 and 9.5, LSC 8.3 and 5.0 (with its inner CGs: 127, 137, 173 ms per time step at the larger step). The velocity block is mass dominated: one Jacobi V-cycle, the coarsest level smoothed (<code>coarse="smoother"</code>). A fixed Jacobi weight amplifies once the convection moves the spectrum of \(\bD^{-1}\bF\) off the real axis; the l1 weights \(1/\sum_j|F_{ij}|\) (<code>DampedJacobiSmoother(l1=True)</code>) never do, by Gershgorin: at Re = 400, 44 to 47 FGMRES iterations per time step instead of 170 to 260.</p>
+<p lang="fr">Avec une sortie, \(\bA_p\) y prend \(p=0\) (la condition « do-nothing » ne laisse pas de constante libre) ; le décalage de masse \(1/s\) garde \(\bF_p\) régulier, ce qui manque au PCD stationnaire. \(s\) et \(\nu\) sont lus sur l'étape résolue (<code>coefficients_of</code>, <code>fields_of</code> : <code>stage_coefficients</code> du schéma en temps), donc un autre pas de temps, ou chaque membre d'un lot de viscosités, a ses propres facteurs sans recompilation. Mesuré sur le cylindre instationnaire (Re = 100, 24 092 degrés de liberté, itérations FGMRES par étape, \(\Delta t\) = période/40 et période/160) : Cahouet-Chabat 14.4 et 8.9, PCD 14.8 et 9.5, LSC 8.3 et 5.0 (avec ses GC internes : 127, 137, 173 ms par pas de temps au plus grand pas). Le bloc de vitesse est dominé par la masse : un V-cycle de Jacobi, le niveau le plus grossier lissé (<code>coarse="smoother"</code>). Un poids de Jacobi fixe amplifie dès que la convection écarte le spectre de \(\bD^{-1}\bF\) de l'axe réel ; les poids l1 \(1/\sum_j|F_{ij}|\) (<code>DampedJacobiSmoother(l1=True)</code>) jamais, par Gershgorin : à Re = 400, 44 à 47 itérations FGMRES par pas de temps au lieu de 170 à 260.</p>
+<h3 lang="en">A product of inverses and operators (<code>ComposedInverse</code>)</h3>
+<h3 lang="fr">Un produit d'inverses et d'opérateurs (<code>ComposedInverse</code>)</h3>
+<p lang="en">PCD is one case of a general pattern: a Schur complement that factors, after commuting a few operators, into pieces a multigrid can handle one by one. <code>ComposedInverse</code> applies \(s\,\bG_1\bG_2\cdots\bG_n\) right to left, each \(\bG_i\) a block inverse (relinearised with the system) or a fixed linear map (a scalar scheme's <code>BlockMatvec</code>). First use (scimba-plasma-dev, toroidal reduced MHD): the flow pair \((\phi,\omega)\) has the Schur complement \(\bS_\phi=\rho\bK_{R^3}+a\mu\bK_R\bM_R^{-1}\bK_R\), inverted as \(\bW^{-1}\bM_{R^3}\bK_{R^3}^{-1}\) with \(\bW=\rho\bM_{R^3}+a\mu\bK_R\): the two scalar blocks swept by Gauss-Seidel diverged there (a Richardson iteration grew by 5 to 9 per sweep), the product converges by 10 per sweep.</p>
+<p lang="fr">PCD est un cas d'un schéma général : un complément de Schur qui se factorise, après commutation de quelques opérateurs, en morceaux qu'un multigrille sait traiter un par un. <code>ComposedInverse</code> applique \(s\,\bG_1\bG_2\cdots\bG_n\) de droite à gauche, chaque \(\bG_i\) étant un inverse de bloc (relinéarisé avec le système) ou une application linéaire fixe (le <code>BlockMatvec</code> d'un schéma scalaire). Premier usage (scimba-plasma-dev, MHD réduite torique) : la paire de l'écoulement \((\phi,\omega)\) a pour complément de Schur \(\bS_\phi=\rho\bK_{R^3}+a\mu\bK_R\bM_R^{-1}\bK_R\), inversé comme \(\bW^{-1}\bM_{R^3}\bK_{R^3}^{-1}\) avec \(\bW=\rho\bM_{R^3}+a\mu\bK_R\) : les deux blocs scalaires balayés par Gauss-Seidel y divergeaient (une itération de Richardson croissait d'un facteur 5 à 9 par balayage), le produit converge d'un facteur 10 par balayage.</p>
+<h3 lang="en">LSC (Elman, Howle, Shadid, Shuttleworth and Tuminaro 2006)</h3>
+<h3 lang="fr">LSC (Elman, Howle, Shadid, Shuttleworth et Tuminaro 2006)</h3>
+<p lang="en">With \(\bD\) the diagonal of the velocity mass and \(\bF\), \(\bB\), \(\bB^T\) read off the Jacobian's block rows,</p>
+<p lang="fr">Avec \(\bD\) la diagonale de la masse de vitesse et \(\bF\), \(\bB\), \(\bB^T\) lus sur les lignes de blocs de la jacobienne,</p>
+<div class="math">\[ \tilde\bS^{-1} = -\big(\bB\bD^{-1}\bB^T\big)^{-1}\big(\bB\bD^{-1}\bF\bD^{-1}\bB^T\big)\big(\bB\bD^{-1}\bB^T\big)^{-1} . \]</div>
+<p lang="en">The two solves with \(\bB\bD^{-1}\bB^T\) (a pressure Laplacian in disguise, symmetric positive semi-definite) are inner CGs to a relative tolerance <code>rtol</code> (\(10^{-3}\)), preconditioned by <code>laplace_inverse</code>: the inverse is not a fixed linear map and the outer method must be FGMRES. LSC needs nothing but the blocks, so it applies to any discretisation that assembles them, DG included, and reads its boundary behaviour off \(\bB\).</p>
+<p lang="fr">Les deux résolutions avec \(\bB\bD^{-1}\bB^T\) (un laplacien de pression déguisé, symétrique semi-défini positif) sont des GC internes jusqu'à une tolérance relative <code>rtol</code> (\(10^{-3}\)), préconditionnés par <code>laplace_inverse</code> : l'inverse n'est pas une application linéaire fixe et la méthode externe doit être FGMRES. LSC n'a besoin que des blocs, donc s'applique à toute discrétisation qui les assemble, DG compris, et lit son comportement au bord dans \(\bB\).</p>
+<h3 lang="en">Multigrid on a block</h3>
+<h3 lang="fr">Multigrille sur un bloc</h3>
+<p lang="en"><code>MultigridInverse</code> applies <code>n_cycles</code> cycles from zero. Its finest operator is, cheapest first: the \((k,k)\) slice of the full system's element matrices (<code>component=k</code>; the true block, scaled as the stage scales it, so the constraint rows of a Runge-Kutta stage carry \(a_{ii}\Delta t\)); plus a weak form assembled by <code>scheme_factory</code> (the part of a Schur complement the diagonal block does not contain: the parabolisation term); or a constant block. <code>frozen_component</code> builds once the cycle of a row whose block does not depend on the state (an algebraic constraint), so a Newton step pays no Galerkin coarsening, coarse factorisation nor diagonal probe for it.</p>
+<p lang="fr"><code>MultigridInverse</code> applique <code>n_cycles</code> cycles depuis zéro. Son opérateur le plus fin est, du moins cher au plus cher : la tranche \((k,k)\) des matrices élémentaires du système complet (<code>component=k</code> ; le vrai bloc, mis à l'échelle comme l'étage le met à l'échelle, de sorte que les lignes de contrainte d'un étage de Runge-Kutta portent \(a_{ii}\Delta t\)) ; plus une forme faible assemblée par <code>scheme_factory</code> (la part d'un complément de Schur que le bloc diagonal ne contient pas : le terme de parabolisation) ; ou un bloc constant. <code>frozen_component</code> construit une fois le cycle d'une ligne dont le bloc ne dépend pas de l'état (une contrainte algébrique), de sorte qu'un pas de Newton n'y paie ni grossissement de Galerkin, ni factorisation grossière, ni sonde de diagonale.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">inverse interface</span><span lang="fr">interface d'inverse</span></td><td><code>AbstractBlockInverse</code></td><td><a href="../schur.py"><code>solvers/schur.py:493</code></a></td></tr><tr><td><span lang="en">diagonal</span><span lang="fr">diagonale</span></td><td><code>DiagonalInverse.apply</code></td><td><a href="../schur.py"><code>solvers/schur.py:591</code></a></td></tr><tr><td><span lang="en">dense LU</span><span lang="fr">LU dense</span></td><td><code>DenseInverse.apply / DenseInverse.relinearised</code></td><td><a href="../schur.py"><code>solvers/schur.py:676, 639</code></a></td></tr><tr><td><span lang="en">scaled inverse, factor from the scheme</span><span lang="fr">inverse mis à l'échelle, facteur lu sur le schéma</span></td><td><code>ScaledInverse.apply / ScaledInverse.relinearised</code></td><td><a href="../schur.py"><code>solvers/schur.py:774, 716</code></a></td></tr><tr><td><span lang="en">DG mass</span><span lang="fr">masse DG</span></td><td><code>CellBlockInverse.mass_of</code></td><td><a href="../schur.py"><code>solvers/schur.py:863</code></a></td></tr><tr><td><span lang="en">cells of a DG block</span><span lang="fr">cellules d'un bloc DG</span></td><td><code>CellBlockJacobiInverse.relinearised</code></td><td><a href="../schur.py"><code>solvers/schur.py:917</code></a></td></tr><tr><td><span lang="en">Wathen bounds (in the constructor)</span><span lang="fr">bornes de Wathen (dans le constructeur)</span></td><td><code>ChebyshevInverse.__init__</code></td><td><a href="../schur.py"><code>solvers/schur.py:996</code></a></td></tr><tr><td><span lang="en">Chebyshev recurrence</span><span lang="fr">récurrence de Chebyshev</span></td><td><code>ChebyshevInverse.apply</code></td><td><a href="../schur.py"><code>solvers/schur.py:1074</code></a></td></tr><tr><td><span lang="en">PCD</span><span lang="fr">PCD</span></td><td><code>PCDInverse.apply / PCDInverse.relinearised</code></td><td><a href="../schur.py"><code>solvers/schur.py:1240, 1193</code></a></td></tr><tr><td><span lang="en">product of inverses and maps</span><span lang="fr">produit d'inverses et d'applications</span></td><td><code>ComposedInverse.apply / ComposedInverse.relinearised</code></td><td><a href="../schur.py"><code>solvers/schur.py:1412, 1388</code></a></td></tr><tr><td><span lang="en">moving a field of a weak form</span><span lang="fr">déplacement d'un champ d'une forme faible</span></td><td><code>with_weak_form_field</code></td><td><a href="../schur.py"><code>solvers/schur.py:1114</code></a></td></tr><tr><td><span lang="en">LSC</span><span lang="fr">LSC</span></td><td><code>LSCInverse.apply / LSCInverse.relinearised</code></td><td><a href="../schur.py"><code>solvers/schur.py:1647, 1597</code></a></td></tr><tr><td><span lang="en">multigrid on a block</span><span lang="fr">multigrille sur un bloc</span></td><td><code>MultigridInverse.relinearised / MultigridInverse.apply</code></td><td><a href="../schur.py"><code>solvers/schur.py:1830, 1889</code></a></td></tr><tr><td><span lang="en">constant row, built once</span><span lang="fr">ligne constante, construite une fois</span></td><td><code>MultigridInverse.frozen_component</code></td><td><a href="../schur.py"><code>solvers/schur.py:1760</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="pairing">
+<div class="path">solvers/krylov.py · solvers/schur.py</div>
+<h1 lang="en">4. Which Krylov method around which sweep</h1>
+<h1 lang="fr">4. Quelle méthode de Krylov autour de quel balayage</h1>
+<ul>
+<li lang="en"><strong>MINRES</strong> needs a symmetric operator and an SPD preconditioner: the block diagonal (<code>mode="jacobi"</code>) with SPD inverses, \(+\nu\tilde\bM_p^{-1}\) for the pressure, a symmetric cycle on the velocity. The operator must be symmetric too: a Stokes form written with \(+(\nabla\cdot u,q)\) is not (NOTES, <code>StokesWeakForm</code>).</li>
+<li lang="fr"><strong>MINRES</strong> demande un opérateur symétrique et un préconditionneur SPD : le bloc diagonal (<code>mode="jacobi"</code>) avec des inverses SPD, \(+\nu\tilde\bM_p^{-1}\) pour la pression, un cycle symétrique sur la vitesse. L'opérateur doit aussi être symétrique : une forme de Stokes écrite avec \(+(\nabla\cdot u,q)\) ne l'est pas (NOTES, <code>StokesWeakForm</code>).</li>
+<li lang="en"><strong>FGMRES</strong> for a triangular or block LU sweep, and whenever an inverse is an inner iteration (LSC).</li>
+<li lang="fr"><strong>FGMRES</strong> pour un balayage triangulaire ou de LU par blocs, et chaque fois qu'un inverse est une itération interne (LSC).</li>
+<li lang="en"><strong>BiCGStab</strong> for a nonsymmetric system with fixed inverses (reduced MHD, shallow water).</li>
+<li lang="fr"><strong>BiCGStab</strong> pour un système non symétrique avec des inverses fixes (MHD réduite, eaux peu profondes).</li>
+<li lang="en">Inside Newton, <code>NewtonKrylov(rebuild_preconditioner=True)</code> rebuilds the sweep at every iterate: a Navier-Stokes convection block and PCD read the current velocity, and frozen at \(\bu_0=0\) the sweep is the Stokes one (page 1).</li>
+<li lang="fr">Dans Newton, <code>NewtonKrylov(rebuild_preconditioner=True)</code> reconstruit le balayage à chaque itéré : un bloc de convection de Navier-Stokes et PCD lisent la vitesse courante, et gelé en \(\bu_0=0\) le balayage est celui de Stokes (page 1).</li>
+</ul>
+</section>
+
+<section id="batch">
+<div class="path">solvers/schur.py</div>
+<h1 lang="en">5. In a batch of solves</h1>
+<h1 lang="fr">5. Dans un lot de résolutions</h1>
+<p lang="en">The sweep sets itself up on the solved scheme (<code>sets_up_on_solved_scheme</code>): <code>build</code> relinearises every inverse on the solved blocks. A frozen inverse (built once on a scheme of its own) would invert one member's block for every member, so each inverse declares how it behaves: <code>follows_solved_scheme</code> (its <code>relinearised</code> rebuilds it: <code>scheme_of=</code> on <code>DenseInverse</code>, <code>ChebyshevInverse</code>, <code>CellBlockInverse</code>), <code>parameter_free=True</code> (declared independent of the batch's parameters, such as a mass on a fixed mesh), a <code>ScaledInverse</code> whose factor is read off the scheme; otherwise <code>batch_refusal</code> explains, and <code>build</code> raises inside a batch whose blocks vary. <code>per_solve_version</code> turns a frozen component into a cycle on the solved block before <code>per_solve</code> checks the refusals (page 6).</p>
+<p lang="fr">Le balayage s'initialise sur le schéma résolu (<code>sets_up_on_solved_scheme</code>) : <code>build</code> relinéarise chaque inverse sur les blocs résolus. Un inverse gelé (construit une fois sur un schéma propre) inverserait le bloc d'un membre pour tous les membres, donc chaque inverse déclare son comportement : <code>follows_solved_scheme</code> (son <code>relinearised</code> le reconstruit : <code>scheme_of=</code> sur <code>DenseInverse</code>, <code>ChebyshevInverse</code>, <code>CellBlockInverse</code>), <code>parameter_free=True</code> (déclaré indépendant des paramètres du lot, comme une masse sur un maillage fixe), un <code>ScaledInverse</code> dont le facteur est lu sur le schéma ; sinon <code>batch_refusal</code> l'explique, et <code>build</code> lève une erreur dans un lot dont les blocs varient. <code>per_solve_version</code> transforme une composante gelée en un cycle sur le bloc résolu avant que <code>per_solve</code> ne vérifie les refus (page 6).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">why an inverse would be wrong in a batch</span><span lang="fr">pourquoi un inverse serait faux dans un lot</span></td><td><code>AbstractBlockInverse.batch_refusal</code></td><td><a href="../schur.py"><code>solvers/schur.py:517</code></a></td></tr><tr><td><span lang="en">the sweep's refusal</span><span lang="fr">le refus du balayage</span></td><td><code>BlockSchurPreconditioner.per_solve_refusal</code></td><td><a href="../schur.py"><code>solvers/schur.py:1932</code></a></td></tr><tr><td><span lang="en">frozen components rebuilt</span><span lang="fr">composantes gelées reconstruites</span></td><td><code>BlockSchurPreconditioner.per_solve_version</code></td><td><a href="../schur.py"><code>solvers/schur.py:1950</code></a></td></tr><tr><td><span lang="en">a frozen cycle in its per-solve form</span><span lang="fr">un cycle gelé sous sa forme par résolution</span></td><td><code>MultigridInverse.per_solve</code></td><td><a href="../schur.py"><code>solvers/schur.py:1742</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Sources: <a href="../schur.py">schur.py</a>; design notes in <a href="../NOTES.md">solvers/NOTES.md</a> (section "Block Schur preconditioners"); tests <code>test_block_schur_spaces.py</code>, <code>test_block_schur_dg_components.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Sources : <a href="../schur.py">schur.py</a> ; notes de conception dans <a href="../NOTES.md">solvers/NOTES.md</a> (section "Block Schur preconditioners") ; tests <code>test_block_schur_spaces.py</code>, <code>test_block_schur_dg_components.py</code>.</span>
+</footer>
+</div>
+</html>

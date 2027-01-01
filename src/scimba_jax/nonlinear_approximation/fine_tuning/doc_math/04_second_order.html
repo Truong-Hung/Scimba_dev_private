@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Fine-tuning du second ordre">
+<title>Second-order fine-tuning</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · fine-tuning · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · fine-tuning · documentation mathématique</span></div>
+<h1 lang="en" class="site">Second-order fine-tuning</h1>
+<h1 lang="fr" class="site">Fine-tuning du second ordre</h1>
+<p lang="en">Fine-tuning the flat vector of the adapters with ENG, ANaGRAM, SS-BFGS and other second-order optimizers: audit of what the optimizers do with it, the gauge of the Gram, the damping measured for adapted spaces, initialisation, diagnostics and a measured comparison.</p>
+<p lang="fr">Fine-tuning du vecteur plat des adaptateurs avec ENG, ANaGRAM, SS-BFGS et d'autres optimiseurs du second ordre : audit de ce que les optimiseurs en font, jauge de la Gram, amortissement mesuré pour les espaces adaptés, initialisation, diagnostics et comparaison mesurée.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_adapters.html"><span lang="en">1 · Adapters: mechanism, LoRA, PiSSA</span><span lang="fr">1 · Adaptateurs : mécanisme, LoRA, PiSSA</span></a>
+<a class="tab" href="02_adapter_families.html"><span lang="en">2 · Families: DoRA, LoKr, SVF, VeRA, OFT, diag, bias</span><span lang="fr">2 · Familles : DoRA, LoKr, SVF, VeRA, OFT, diag, bias</span></a>
+<a class="tab" href="03_spectral_adapters.html"><span lang="en">3 · Adapters of the spectral weights (FNO)</span><span lang="fr">3 · Adaptateurs des poids spectraux (FNO)</span></a>
+<a class="tab on" aria-current="page" href="04_second_order.html"><span lang="en">4 · Second-order fine-tuning</span><span lang="fr">4 · Fine-tuning du second ordre</span></a>
+<a class="tab" href="05_test_cases.html"><span lang="en">5 · Test cases: unrolled ODE flow, FNO, 3D PINN transfer</span><span lang="fr">5 · Cas tests : flot d'EDO déroulé, FNO, transfert d'un PINN 3D</span></a>
+<a class="tab" href="06_parametric_pinn.html"><span lang="en">6 · Parametric PINN specialised at one parameter</span><span lang="fr">6 · PINN paramétrique spécialisé en un paramètre</span></a>
+<a class="tab" href="07_boundary_layer.html"><span lang="en">7 · Boundary layer: pre-train, then specialise</span><span lang="fr">7 · Couche limite : pré-entraîner puis spécialiser</span></a>
+</nav>
+<section id="flat">
+<div class="path">optimizers/optimizers.py · numerical_solvers/partition_parameters.py</div>
+<h1 lang="en">1. The flat vector of the adapters</h1>
+<h1 lang="fr">1. Le vecteur plat des adaptateurs</h1>
+<p lang="en">The examples of this page are in <code>examples/examples_jax/fine_tuning/</code> (see its <code>README.md</code>); the harder case where a PINN from scratch is slow is page 7.</p>
+<p lang="fr">Les exemples de cette page sont dans <code>examples/examples_jax/fine_tuning/</code> (voir son <code>README.md</code>) ; le cas plus difficile où un PINN depuis zéro est lent est la page 7.</p>
+<p lang="en">Nothing is rewritten for second order: the optimizers already work on the flat vector \(\theta\in\RR^{n_\theta}\) of the ACTIVE parameters. <code>AbstractOptimizer.__init__</code> calls the partition (<code>auto_partition</code>, the <code>Projector</code> default, which keeps the leaves declared <code>trainable</code>) and <code>ravel</code> on the active part, and stores <code>n_theta</code>. After <code>fine_tune</code> the base weights are frozen and the adapter fields are the only active leaves, so <code>n_theta</code> is the adapter count: 357 for the 2D Laplace PINN (MLP 2-32-32-1, 1185 weights) with PiSSA of rank 4, out of 1545 reals in the model (the rank is clipped to 2 and 1 in the first and last layers).</p>
+<p lang="fr">Rien n'est réécrit pour le second ordre : les optimiseurs travaillent déjà sur le vecteur plat \(\theta\in\RR^{n_\theta}\) des paramètres ACTIFS. <code>AbstractOptimizer.__init__</code> appelle la partition (<code>auto_partition</code>, le défaut du <code>Projector</code>, qui garde les feuilles déclarées <code>trainable</code>) et <code>ravel</code> sur la partie active, et stocke <code>n_theta</code>. Après <code>fine_tune</code> les poids de base sont gelés et les champs d'adaptateur sont les seules feuilles actives, donc <code>n_theta</code> est le nombre de paramètres d'adaptateur : 357 pour le PINN de Laplace 2D (MLP 2-32-32-1, 1185 poids) avec PiSSA de rang 4, sur 1545 réels dans le modèle (le rang est borné à 2 et 1 dans la première et la dernière couche).</p>
+<p lang="en">The Jacobians of the residuals are built with respect to this vector only (<code>_residual_jacobians</code> goes through <code>partition</code>/<code>combine</code>), so a Gram of ENG is \(n_\theta\times n_\theta\), not the size of the network.</p>
+<p lang="fr">Les jacobiennes des résidus sont construites par rapport à ce seul vecteur (<code>_residual_jacobians</code> passe par <code>partition</code>/<code>combine</code>), donc la Gram d'ENG est \(n_\theta\times n_\theta\) et non de la taille du réseau.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the flat vector and <code>n_theta</code></span><span lang="fr">le vecteur plat et <code>n_theta</code></span></td><td><code>AbstractOptimizer.__init__</code></td><td><a href="../../optimizers/optimizers.py"><code>scimba_jax/nonlinear_approximation/optimizers/optimizers.py:143</code></a></td></tr><tr><td><span lang="en">Jacobians w.r.t. the active vector</span><span lang="fr">jacobiennes par rapport au vecteur actif</span></td><td><code>_residual_jacobians</code></td><td><a href="../../optimizers/optimizers.py"><code>scimba_jax/nonlinear_approximation/optimizers/optimizers.py:1275</code></a></td></tr><tr><td><span lang="en">the system whose \(A^TA\) is the Gram</span><span lang="fr">le système dont \(A^TA\) est la Gram</span></td><td><code>scaled_system</code></td><td><a href="../../optimizers/optimizers.py"><code>scimba_jax/nonlinear_approximation/optimizers/optimizers.py:1442</code></a></td></tr><tr><td><span lang="en">counts, per layer</span><span lang="fr">comptes, par couche</span></td><td><code>adapter_summary</code></td><td><a href="../diagnostics.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/diagnostics.py:110</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="audit">
+<div class="path">optimizers/</div>
+<h1 lang="en">2. Audit of the second-order optimizers</h1>
+<h1 lang="fr">2. Audit des optimiseurs du second ordre</h1>
+<p lang="en">Each optimizer was run unchanged on an adapted space through the standard <code>Projector</code> (PiSSA and LoRA, \(r=4\), \(n_\theta=357\)). No change was needed in the optimizers: the table lists what they do with the adapter vector.</p>
+<p lang="fr">Chaque optimiseur a été lancé sans modification sur un espace adapté par le <code>Projector</code> standard (PiSSA et LoRA, \(r=4\), \(n_\theta=357\)). Aucune modification des optimiseurs n'a été nécessaire : le tableau dit ce qu'ils font du vecteur d'adaptateurs.</p>
+<div class="tablewrap"><table><thead><tr><th>Optimizer</th><th>File</th><th>Method</th><th>Runs unchanged</th><th>Behaviour on the adapter vector</th></tr></thead><tbody><tr><td><code>Adam, AdamW, Muon, Momentum</code></td><td><code>native_optimizers.py</code></td><td>first order</td><td>yes</td><td>yes (flat vector)</td></tr><tr><td><code>SS-BFGS, SS-Broyden</code></td><td><code>native_optimizers.py</code></td><td>quasi-Newton, dense \(H\in\RR^{n_\theta\times n_\theta}\)</td><td>yes</td><td>yes: dense, \(H_0=I\), the gradient stays in the range of \(J^T\)</td></tr><tr><td><code>L-BFGS</code></td><td><code>native_optimizers.py</code></td><td>quasi-Newton, \(2m\) vectors</td><td>yes</td><td>yes</td></tr><tr><td><code>ENG</code></td><td><code>optimizers.py</code></td><td>natural gradient, dense Gram \(A^TA+\varepsilon I\) (Cholesky, LU or QR)</td><td>yes</td><td>yes: damping \(\varepsilon\) (default \(10^{-6}\)); \(10^{-4}\) recommended</td></tr><tr><td><code>MFENG</code></td><td><code>matrix_free_ng.py</code></td><td>same, Gram applied by products (CG)</td><td>yes</td><td>yes, same damping; 30 s of compilation</td></tr><tr><td><code>ANaGRAM</code></td><td><code>anagram.py</code></td><td>Gauss-Newton, pseudo-inverse with a singular value cut</td><td>yes</td><td>yes: the cut removes the kernel; <code>svd_threshold</code> \(10^{-2}\) recommended</td></tr><tr><td><code>DSGNAR</code></td><td><code>dsgnar.py</code></td><td>sketched Gauss-Newton with a trust region</td><td>yes</td><td>yes: needs <code>batch_size</code> dividing the point counts</td></tr><tr><td><code>RATATAM, RATATAM-LM</code></td><td><code>ratatam.py</code></td><td>chunked / Levenberg-Marquardt Gauss-Newton on the modes kept by a test curve</td><td>runs</td><td>no progress on this problem in 40 epochs, also on the full network (not adapter specific, not investigated)</td></tr></tbody></table></div>
+<p lang="en"><strong>Dense paths.</strong> With \(n_\theta\) small, the dense Gram of ENG is the cheap case: <code>gram_side="auto"</code> works on the \((n_\theta,n_\theta)\) side whenever \(n_\theta\) is not larger than the number of residual rows (here 357 against 3000), and the switch to the \((n_{\text{rows}},n_{\text{rows}})\) kernel only happens for fewer rows than parameters. Assembling \(A^TA\) costs \(O(n_{\text{rows}}n_\theta^2)\) and the Cholesky solve \(O(n_\theta^3)\), both small next to the Jacobian itself. SS-BFGS stores the dense \(n_\theta^2\) inverse Hessian (357 values squared, 1 MB), which is why it needs a small vector. Measured time per epoch (second call, so without compilation; the machine was shared, so the absolute values are noisy):</p>
+<p lang="fr"><strong>Chemins denses.</strong> Avec \(n_\theta\) petit, la Gram dense d'ENG est le cas bon marché : <code>gram_side="auto"</code> travaille du côté \((n_\theta,n_\theta)\) tant que \(n_\theta\) ne dépasse pas le nombre de lignes de résidus (ici 357 contre 3000), et la bascule vers le noyau \((n_{\text{lignes}},n_{\text{lignes}})\) n'a lieu que pour moins de lignes que de paramètres. L'assemblage de \(A^TA\) coûte \(O(n_{\text{lignes}}n_\theta^2)\) et la résolution de Cholesky \(O(n_\theta^3)\), petits devant la jacobienne elle-même. SS-BFGS stocke l'inverse du hessien dense \(n_\theta^2\) (357 au carré, 1 Mo), d'où le besoin d'un petit vecteur. Temps mesuré par époque (deuxième appel, sans compilation ; la machine était partagée, les valeurs absolues sont donc bruitées) :</p>
+<div class="tablewrap"><table><thead><tr><th>LoRA rank</th><th>n_theta</th><th>ENG ms/epoch</th><th>SS-BFGS ms/epoch</th></tr></thead><tbody><tr><td>1</td><td>131</td><td>52</td><td>35</td></tr><tr><td>2</td><td>229</td><td>53</td><td>30</td></tr><tr><td>4</td><td>357</td><td>54</td><td>29</td></tr><tr><td>8</td><td>613</td><td>59</td><td>30</td></tr><tr><td>full network</td><td>1185</td><td>75</td><td>25</td></tr></tbody></table></div>
+<p lang="en">ENG is dominated by the Jacobian, not by the Gram, over this range: the adapter saves little time per ENG epoch here (the Jacobian of a frozen layer is still propagated); the gain of the adapters is the number of parameters to store, the conditioning and the cost of the dense algebra when the network is large.</p>
+<p lang="fr">ENG est dominé par la jacobienne et non par la Gram sur cette plage : l'adaptateur fait gagner peu de temps par époque d'ENG ici (la jacobienne d'une couche gelée est quand même propagée) ; le gain des adaptateurs est le nombre de paramètres à stocker, le conditionnement et le coût de l'algèbre dense quand le réseau est grand.</p>
+</section>
+<section id="gauge">
+<div class="path">fine_tuning/diagnostics.py · fine_tuning/second_order.py</div>
+<h1 lang="en">3. The gauge and the natural gradient</h1>
+<h1 lang="fr">3. La jauge et le gradient naturel</h1>
+<p lang="en">The low-rank adapters have a continuous redundancy: \((A,B)\mapsto(GA,BG^{-1})\) leaves \(BA\) unchanged, so the Jacobian \(A_J\) of the residuals (the matrix whose \(A_J^TA_J\) is the Gram) has an exact kernel. Measured on the PINN (3000 residual rows, tolerance \(10^{-10}\sigma_{\max}\)):</p>
+<p lang="fr">Les adaptateurs de faible rang ont une redondance continue : \((A,B)\mapsto(GA,BG^{-1})\) laisse \(BA\) inchangé, donc la jacobienne \(A_J\) des résidus (la matrice dont \(A_J^TA_J\) est la Gram) a un noyau exact. Mesuré sur le PINN (3000 lignes de résidus, tolérance \(10^{-10}\sigma_{\max}\)) :</p>
+<div class="tablewrap"><table><thead><tr><th>Family</th><th>n_theta</th><th>rank</th><th>kernel</th><th>nominal gauge</th></tr></thead><tbody><tr><td><code>pissa, lora (r=4)</code></td><td>357</td><td>336</td><td>21</td><td>\(r^2\) per layer: 4+16+1</td></tr><tr><td><code>dora (r=4)</code></td><td>422</td><td>366</td><td>56</td><td>21 + radial direction of the normalised rows</td></tr><tr><td><code>lokr</code></td><td>85</td><td>73</td><td>12</td><td>\(r^2+1\) per layer</td></tr><tr><td><code>vera</code></td><td>89</td><td>86</td><td>3</td><td>1 per layer</td></tr><tr><td><code>svf, diag, bias</code></td><td>35, 65, 65</td><td>all</td><td>0</td><td>none</td></tr><tr><td><code>oft</code></td><td>97</td><td>73</td><td>24</td><td>measured (blocks of the small layers)</td></tr></tbody></table></div>
+<p lang="en">The kernel matches the nominal gauge, with a clean gap in the singular values (\(10^{-7}\) against \(10^{-14}\) for PiSSA). The smallest non-zero singular values are small too (\(10^{-7}\) to \(10^{-9}\), Gram condition number \(10^{16}\) to \(10^{19}\)): the bilinear parametrisation is ill-conditioned beyond the exact gauge, which is what the damping below addresses.</p>
+<p lang="fr">Le noyau coïncide avec la jauge nominale, avec un net saut dans les valeurs singulières (\(10^{-7}\) contre \(10^{-14}\) pour PiSSA). Les plus petites valeurs singulières non nulles sont petites aussi (\(10^{-7}\) à \(10^{-9}\), conditionnement de la Gram de \(10^{16}\) à \(10^{19}\)) : le paramétrage bilinéaire est mal conditionné au-delà de la jauge exacte, ce que traite l'amortissement ci-dessous.</p>
+<p lang="en"><strong>What the existing solvers do.</strong> The gradient \(g=2A_J^Tb\) is orthogonal to the kernel (measured \(|K^Tg|/|g|=10^{-15}\)). Hence <code>(A^TA+εI)^{-1}g</code> has no kernel component in exact arithmetic, and the damping keeps the rounding component small: kernel fraction of the ENG direction (PiSSA, float64) \(5\cdot10^{-8}\) at \(\varepsilon=10^{-6}\), \(6\cdot10^{-10}\) at \(10^{-4}\); the step in function space \(|A_Jd|\) equals the pseudo-inverse one to 0.1% at \(10^{-6}\). The ANaGRAM cut drops the kernel by construction, and SS-BFGS starts from \(H_0=I\) and only adds directions of the gradient differences. In float32 the Cholesky of the Gram fails for \(\varepsilon\le10^{-6}\) whatever the gauge (the remaining near-kernel is as bad), and works from \(10^{-4}\) (kernel fraction \(5\cdot10^{-3}\), harmless).</p>
+<p lang="fr"><strong>Ce que font les solveurs existants.</strong> Le gradient \(g=2A_J^Tb\) est orthogonal au noyau (mesuré \(|K^Tg|/|g|=10^{-15}\)). Donc <code>(A^TA+εI)^{-1}g</code> n'a pas de composante dans le noyau en arithmétique exacte, et l'amortissement garde petite la composante d'arrondi : fraction de noyau de la direction d'ENG (PiSSA, float64) \(5\cdot10^{-8}\) à \(\varepsilon=10^{-6}\), \(6\cdot10^{-10}\) à \(10^{-4}\) ; le pas en espace des fonctions \(|A_Jd|\) égale celui du pseudo-inverse à 0,1% près à \(10^{-6}\). La coupure d'ANaGRAM supprime le noyau par construction, et SS-BFGS part de \(H_0=I\) et n'ajoute que des directions des différences de gradients. En float32 le Cholesky de la Gram échoue pour \(\varepsilon\le10^{-6}\) quelle que soit la jauge (le quasi-noyau restant est aussi mauvais), et passe dès \(10^{-4}\) (fraction de noyau \(5\cdot10^{-3}\), sans effet).</p>
+<p lang="en"><strong>Nonlinear drift and rebalancing.</strong> Finite steps move along the gauge orbit at second order: after 40 ENG epochs the imbalance \(|AA^T-B^TB|\) grows to 0.2 (PiSSA) and 1.5 (LoRA) for factors of norm 2 to 5. <code>balance_adapters(model)</code> maps every low-rank pair to the balanced gauge \(AA^T=B^TB\) (QR of both factors and an \(r\times r\) SVD; the output is unchanged to \(10^{-15}\)). Test: 4 stages of 10 ENG epochs (25 for SS-BFGS) with or without rebalancing between stages, the optimizer being rebuilt at each stage in both arms. Final L2 errors: PiSSA/ENG 0.0506 against 0.0503, PiSSA/SS-BFGS 0.0818 against 0.0819, LoRA/ENG 0.0015 against 0.0014, LoRA/SS-BFGS 0.0740 against 0.0687. The differences are within the seed noise, so rebalancing is neutral on convergence.</p>
+<p lang="fr"><strong>Dérive non linéaire et rééquilibrage.</strong> Les pas finis se déplacent le long de l'orbite de jauge au second ordre : après 40 époques d'ENG le déséquilibre \(|AA^T-B^TB|\) atteint 0,2 (PiSSA) et 1,5 (LoRA) pour des facteurs de norme 2 à 5. <code>balance_adapters(model)</code> envoie chaque paire de faible rang dans la jauge équilibrée \(AA^T=B^TB\) (QR des deux facteurs et SVD \(r\times r\) ; la sortie est inchangée à \(10^{-15}\)). Test : 4 étapes de 10 époques d'ENG (25 pour SS-BFGS) avec ou sans rééquilibrage entre étapes, l'optimiseur étant reconstruit à chaque étape dans les deux bras. Erreurs L2 finales : PiSSA/ENG 0,0506 contre 0,0503, PiSSA/SS-BFGS 0,0818 contre 0,0819, LoRA/ENG 0,0015 contre 0,0014, LoRA/SS-BFGS 0,0740 contre 0,0687. Les différences sont dans le bruit des graines : le rééquilibrage est neutre pour la convergence.</p>
+<div class="warn"><span lang="en"><strong>Choice.</strong> No gauge fixing is added to the solvers, and no optimizer default is changed. The kernel is harmless with the damping or the cut that the solvers already have; what matters is the size of the damping (next section). <code>balance_adapters</code> is an optional utility, not applied by default.</span><span lang="fr"><strong>Choix.</strong> Aucune fixation de jauge n'est ajoutée aux solveurs et aucun défaut d'optimiseur n'est changé. Le noyau est sans effet avec l'amortissement ou la coupure que les solveurs ont déjà ; ce qui compte est la taille de l'amortissement (section suivante). <code>balance_adapters</code> est un utilitaire optionnel, non appliqué par défaut.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">nominal gauge per family</span><span lang="fr">jauge nominale par famille</span></td><td><code>expected_gauge</code></td><td><a href="../diagnostics.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/diagnostics.py:40</code></a></td></tr><tr><td><span lang="en">balanced gauge</span><span lang="fr">jauge équilibrée</span></td><td><code>balance_adapters</code></td><td><a href="../second_order.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/second_order.py:51</code></a></td></tr><tr><td><span lang="en">ENG Gram and damping</span><span lang="fr">Gram d'ENG et amortissement</span></td><td><code>ENGOptimizer</code></td><td><a href="../../optimizers/optimizers.py"><code>scimba_jax/nonlinear_approximation/optimizers/optimizers.py:1520</code></a></td></tr><tr><td><span lang="en">truncated pseudo-inverse</span><span lang="fr">pseudo-inverse tronquée</span></td><td><code>_truncated_pseudo_inverse</code></td><td><a href="../../optimizers/anagram.py"><code>scimba_jax/nonlinear_approximation/optimizers/anagram.py:96</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="damping">
+<div class="path">fine_tuning/second_order.py</div>
+<h1 lang="en">4. Damping: the measured default for adapted spaces</h1>
+<h1 lang="fr">4. Amortissement : le défaut mesuré pour les espaces adaptés</h1>
+<p lang="en">ENG with \(\eta\) chosen by its line search, 40 epochs from the pre-trained PINN (L2 error 0.117), median over 3 LoRA seeds and PiSSA. Same budget everywhere.</p>
+<p lang="fr">ENG avec \(\eta\) choisi par sa recherche linéaire, 40 époques depuis le PINN pré-entraîné (erreur L2 0,117), médiane sur 3 graines LoRA et PiSSA. Même budget partout.</p>
+<div class="tablewrap"><table><thead><tr><th>Variant</th><th>PiSSA L2 error</th><th>LoRA L2 error (median, range)</th></tr></thead><tbody><tr><td>\(\varepsilon=10^{-10}\)</td><td>1.3e-1</td><td>1.0e-1 (8e-2 to 1.2e-1)</td></tr><tr><td>\(10^{-8}\)</td><td>1.1e-1</td><td>4.4e-2</td></tr><tr><td>\(10^{-6}\) (default)</td><td>4.4e-2</td><td>7.8e-3 (5e-4 to 9e-3)</td></tr><tr><td><strong>\(10^{-4}\)</strong></td><td><strong>2.0e-3</strong></td><td><strong>2.7e-4 (1e-4 to 4e-4)</strong></td></tr><tr><td>\(10^{-3}\)</td><td>5e-4</td><td>4e-4 (4e-4 to 5e-4)</td></tr><tr><td>\(10^{-2}\)</td><td>6e-4</td><td>6e-4</td></tr><tr><td>adaptive</td><td>3.0e-2</td><td>1.0e-3</td></tr><tr><td>Armijo</td><td>3.0e-2</td><td>3e-4</td></tr></tbody></table></div>
+<p lang="en">The default \(10^{-6}\), good for the full network (L2 error 3e-5 in the same 40 epochs), is too small for the adapters: the bilinear parametrisation has curvature that makes the Gauss-Newton model valid on a short ball only, and a Levenberg-Marquardt type damping of \(10^{-4}\) to \(10^{-3}\) gains one to two orders of magnitude and removes the dependence on the seed. On a second network (2-64-64-1, 300 Adam epochs, error 0.096) \(10^{-6}\), \(10^{-4}\), \(10^{-3}\) give 6e-5, 6e-5, 1e-4 for LoRA and 9e-4, 2e-4, 6e-4 for PiSSA: \(10^{-4}\) is never worse than 3 times the best. This is a damping effect, not a gauge effect (the gauge kernel is dealt with at any \(\varepsilon\)).</p>
+<p lang="fr">Le défaut \(10^{-6}\), bon pour le réseau complet (erreur L2 3e-5 dans les mêmes 40 époques), est trop petit pour les adaptateurs : le paramétrage bilinéaire a une courbure qui ne rend le modèle de Gauss-Newton valide que sur une petite boule, et un amortissement de type Levenberg-Marquardt de \(10^{-4}\) à \(10^{-3}\) gagne un à deux ordres de grandeur et supprime la dépendance à la graine. Sur un second réseau (2-64-64-1, 300 époques d'Adam, erreur 0,096) \(10^{-6}\), \(10^{-4}\), \(10^{-3}\) donnent 6e-5, 6e-5, 1e-4 pour LoRA et 9e-4, 2e-4, 6e-4 pour PiSSA : \(10^{-4}\) n'est jamais pire que 3 fois le meilleur. C'est un effet d'amortissement et non de jauge (le noyau de jauge est traité à tout \(\varepsilon\)).</p>
+<p lang="en">ANaGRAM (pseudo-inverse with an absolute cut on the singular values of the scaled Jacobian): cut \(10^{-5}\), \(10^{-4}\) (default), \(10^{-3}\), \(10^{-2}\), \(10^{-1}\) give LoRA errors 9e-2, 5e-2, 9e-3, 9e-4, 2e-2 and PiSSA 1.2e-1, 1.2e-1, 8e-2, 2.7e-3, 4e-3. The recommended cut is \(10^{-2}\) (on the second network: 3e-4 and 1.9e-3, against 5e-4 and 2.4e-2 at the default).</p>
+<p lang="fr">ANaGRAM (pseudo-inverse avec une coupure absolue sur les valeurs singulières de la jacobienne mise à l'échelle) : coupures \(10^{-5}\), \(10^{-4}\) (défaut), \(10^{-3}\), \(10^{-2}\), \(10^{-1}\) donnent des erreurs 9e-2, 5e-2, 9e-3, 9e-4, 2e-2 pour LoRA et 1,2e-1, 1,2e-1, 8e-2, 2,7e-3, 4e-3 pour PiSSA. La coupure recommandée est \(10^{-2}\) (sur le second réseau : 3e-4 et 1,9e-3, contre 5e-4 et 2,4e-2 au défaut).</p>
+<p lang="en"><code>second_order_options(name)</code> returns these values (<code>matrix_regularization=1e-4</code> for ENG and MFENG, <code>svd_threshold=1e-2</code> for ANaGRAM, nothing for the others) to be passed as <code>Projector(model, adapted, sampler, optimizer=name, **second_order_options(name))</code>. The defaults of the optimizers for a non-adapted model are untouched.</p>
+<p lang="fr"><code>second_order_options(nom)</code> renvoie ces valeurs (<code>matrix_regularization=1e-4</code> pour ENG et MFENG, <code>svd_threshold=1e-2</code> pour ANaGRAM, rien pour les autres) à passer par <code>Projector(model, adapted, sampler, optimizer=nom, **second_order_options(nom))</code>. Les défauts des optimiseurs pour un modèle non adapté ne sont pas modifiés.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">recommended options</span><span lang="fr">options recommandées</span></td><td><code>second_order_options</code></td><td><a href="../second_order.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/second_order.py:29</code></a></td></tr><tr><td><span lang="en">the damping</span><span lang="fr">l'amortissement</span></td><td><code>AbstractPIGDWithRegularization.__init__</code></td><td><a href="../../optimizers/optimizers.py"><code>scimba_jax/nonlinear_approximation/optimizers/optimizers.py:891</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="init">
+<div class="path">fine_tuning/lora.py · fine_tuning/pissa.py</div>
+<h1 lang="en">5. Initialisation options</h1>
+<h1 lang="fr">5. Options d'initialisation</h1>
+<p lang="en">Same protocol (ENG at \(\varepsilon=10^{-6}\), 40 epochs; SS-BFGS, 100 epochs; L2 error, median and range over 4 adapter seeds for LoRA). The rank \(r=4\) except where stated.</p>
+<p lang="fr">Même protocole (ENG à \(\varepsilon=10^{-6}\), 40 époques ; SS-BFGS, 100 époques ; erreur L2, médiane et étendue sur 4 graines d'adaptateur pour LoRA). Rang \(r=4\) sauf mention.</p>
+<div class="tablewrap"><table><thead><tr><th>Init</th><th>Gram \(\kappa\) (non-zero part)</th><th>ENG error</th><th>SS-BFGS error</th></tr></thead><tbody><tr><td>PiSSA</td><td>4e8 (kernel 21)</td><td>4.4e-2</td><td>5.0e-2</td></tr><tr><td>LoRA init_scale 1e-4</td><td>1e10 (numerical kernel 66)</td><td>5e-2 (1 seed)</td><td>3.5e-2 (1 seed)</td></tr><tr><td>LoRA 1e-3</td><td>1e10 (35)</td><td>9e-4 (8e-4 to 2e-3)</td><td>3.5e-2</td></tr><tr><td><strong>LoRA 1e-2 (default)</strong></td><td>5e9 (21)</td><td>5e-3 (5e-4 to 9e-3)</td><td>3.5e-2</td></tr><tr><td>LoRA 1e-1</td><td>5e8 (21)</td><td>1.8e-2 (3e-3 to 3e-2)</td><td>3.0e-2</td></tr><tr><td>LoRA 1.0</td><td>2e8 (21)</td><td>1.9e-2 (2e-3 to 8e-2)</td><td>1.9e-2</td></tr><tr><td>LoRA alpha 1 / 16</td><td>1e10 / 1e10</td><td>1.2e-2 / 6.7e-2 (1 seed)</td><td>2.7e-1 / 2.8e-1 (loss)</td></tr><tr><td>rank 2 / 8 (PiSSA)</td><td>2e7 / 1e10</td><td>9.4e-1 (loss) / 2e-4</td><td>5.9e-2 / 5.2e-2</td></tr><tr><td>rank 2 / 8 (LoRA)</td><td>2e8 / 1e10</td><td>6e-2 / 5e-4</td><td>4.5e-2 / 3.9e-2</td></tr></tbody></table></div>
+<p lang="en">Findings. (1) A very small \(B_0\) (\(10^{-4}\)) makes the Jacobian with respect to \(A\) numerically null (kernel 66 instead of 21): this is the structural zero block of the classic zero-initialised LoRA, and the reason why the non-zero initialisation was chosen in phase 1. From \(10^{-2}\) the kernel is the exact gauge. (2) Between \(10^{-3}\) and 1 the error depends more on the seed than on the scale, and the Gram condition number does not predict the result (PiSSA has the smallest \(\kappa\) at \(r=4\) and the worst ENG error): the default \(10^{-2}\) is kept. (3) With the recommended damping the choice matters less: PiSSA 2e-3 and LoRA 3e-4 (previous section). (4) The rank is the lever: \(r=8\) reaches 2e-4 to 5e-4 with ENG, \(r=2\) cannot; the scaling \(\alpha\) of LoRA should stay at its default \(\alpha=r\) (\(s=1\)).</p>
+<p lang="fr">Constats. (1) Un \(B_0\) très petit (\(10^{-4}\)) rend la jacobienne par rapport à \(A\) numériquement nulle (noyau 66 au lieu de 21) : c'est le bloc structurellement nul du LoRA classique initialisé à zéro, et la raison du choix d'une initialisation non nulle en phase 1. Dès \(10^{-2}\) le noyau est la jauge exacte. (2) Entre \(10^{-3}\) et 1 l'erreur dépend plus de la graine que de l'échelle, et le conditionnement de la Gram ne prédit pas le résultat (PiSSA a le plus petit \(\kappa\) à \(r=4\) et la pire erreur d'ENG) : le défaut \(10^{-2}\) est conservé. (3) Avec l'amortissement recommandé le choix compte moins : PiSSA 2e-3 et LoRA 3e-4 (section précédente). (4) Le rang est le levier : \(r=8\) atteint 2e-4 à 5e-4 avec ENG, \(r=2\) n'y arrive pas ; l'échelle \(\alpha\) de LoRA doit rester à son défaut \(\alpha=r\) (\(s=1\)).</p>
+</section>
+<section id="diag">
+<div class="path">fine_tuning/diagnostics.py</div>
+<h1 lang="en">6. Diagnostics</h1>
+<h1 lang="fr">6. Diagnostics</h1>
+<p lang="en"><code>adapter_summary(model)</code> returns \(n_\theta\), the number of reals of the model and, per adapted layer, the family, the parameter count and the nominal gauge (printable). <code>gram_report(model, fn)</code> measures the singular values of \(\partial\,\mathrm{fn}(\text{model})/\partial\theta\) on a sample hidden in <code>fn</code> (for example <code>lambda m: m.evaluate(points)</code>, or the residual of the PDE): rank, kernel dimension, extreme singular values, condition number of \(J\) (the Gram's is its square) and the gap at the cut. <code>projector_gram_report(projector, key, n, n_bc)</code> does it on the matrix that ENG and ANaGRAM use. A dense SVD is taken, so \(n_\theta\) is limited (<code>max_params=3000</code>). Use more sample rows than parameters: with fewer rows the kernel includes the missing rows.</p>
+<p lang="fr"><code>adapter_summary(model)</code> renvoie \(n_\theta\), le nombre de réels du modèle et, par couche adaptée, la famille, le nombre de paramètres et la jauge nominale (affichable). <code>gram_report(model, fn)</code> mesure les valeurs singulières de \(\partial\,\mathrm{fn}(\text{model})/\partial\theta\) sur un échantillon caché dans <code>fn</code> (par exemple <code>lambda m: m.evaluate(points)</code>, ou le résidu de l'EDP) : rang, dimension du noyau, valeurs singulières extrêmes, conditionnement de \(J\) (celui de la Gram en est le carré) et saut à la coupure. <code>projector_gram_report(projector, key, n, n_bc)</code> le fait sur la matrice qu'utilisent ENG et ANaGRAM. Une SVD dense est calculée, donc \(n_\theta\) est limité (<code>max_params=3000</code>). Prendre plus de lignes d'échantillon que de paramètres : avec moins de lignes, le noyau inclut les lignes manquantes.</p>
+<pre><code>adapted = fine_tune(space, "pissa", r=4)
+print(adapter_summary(adapted))
+proj = Projector(model, adapted, sampler, optimizer="ENG", **second_order_options("ENG"))
+print(projector_gram_report(proj, key, 1000, 2000))
+# n_theta 357, rows 3000: rank 336, kernel 21, sigma in [1.04e-07, 4.29e+01] ...</code></pre>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">counts per layer</span><span lang="fr">comptes par couche</span></td><td><code>adapter_summary</code></td><td><a href="../diagnostics.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/diagnostics.py:110</code></a></td></tr><tr><td><span lang="en">measured spectrum of a function</span><span lang="fr">spectre mesuré d'une fonction</span></td><td><code>gram_report</code></td><td><a href="../diagnostics.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/diagnostics.py:199</code></a></td></tr><tr><td><span lang="en">spectrum of the ENG matrix</span><span lang="fr">spectre de la matrice d'ENG</span></td><td><code>projector_gram_report</code></td><td><a href="../diagnostics.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/diagnostics.py:241</code></a></td></tr><tr><td><span lang="en">rank, kernel, condition number</span><span lang="fr">rang, noyau, conditionnement</span></td><td><code>spectrum_report</code></td><td><a href="../diagnostics.py"><code>scimba_jax/nonlinear_approximation/fine_tuning/diagnostics.py:168</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="compare">
+<div class="path">examples/examples_jax/fine_tuning/api_tour_pinn.py</div>
+<h1 lang="en">7. Comparison on the PINN example</h1>
+<h1 lang="fr">7. Comparaison sur l'exemple PINN</h1>
+<p lang="en">Problem of the example: \(-\Delta u=f\) on \((-1,1)^2\), MLP 2-32-32-1 pre-trained with 500 Adam epochs (relative L2 error 0.117, loss 1.07), adapters of rank 4 on the three layers (\(n_\theta=357\)), 1000 interior and 2000 boundary points, boundary weight 40, float64. Adapters only; same pre-trained network; PiSSA is deterministic, LoRA gives the median (and range) over 3 seeds. The time is per epoch, second call (no compilation), on a shared machine.</p>
+<p lang="fr">Problème de l'exemple : \(-\Delta u=f\) sur \((-1,1)^2\), MLP 2-32-32-1 pré-entraîné avec 500 époques d'Adam (erreur L2 relative 0,117, loss 1,07), adaptateurs de rang 4 sur les trois couches (\(n_\theta=357\)), 1000 points intérieurs et 2000 de bord, poids de bord 40, float64. Adaptateurs seuls ; même réseau pré-entraîné ; PiSSA est déterministe, LoRA donne la médiane (et l'étendue) sur 3 graines. Le temps est par époque, deuxième appel (sans compilation), sur une machine partagée.</p>
+<div class="tablewrap"><table><thead><tr><th>Optimizer</th><th>Epochs</th><th>PiSSA L2 error</th><th>LoRA L2 error</th><th>LoRA loss</th><th>ms / epoch</th></tr></thead><tbody><tr><td>Adam</td><td>500</td><td>6.8e-2</td><td>7.2e-2 (6.8e-2 to 7.3e-2)</td><td>4.3e-1</td><td>3.6</td></tr><tr><td>L-BFGS</td><td>100</td><td>7.5e-2</td><td>8.2e-2</td><td>5.9e-1</td><td>13</td></tr><tr><td>SS-BFGS</td><td>100</td><td>5.0e-2</td><td>3.6e-2 (3.3e-2 to 4.1e-2)</td><td>1.2e-1</td><td>14</td></tr><tr><td>ENG, \(\varepsilon=10^{-6}\) (default)</td><td>40</td><td>4.4e-2</td><td>7.8e-3 (4.6e-4 to 8.9e-3)</td><td>1.5e-3</td><td>27</td></tr><tr><td><strong>ENG, \(\varepsilon=10^{-4}\)</strong></td><td>40</td><td>2.0e-3</td><td><strong>2.7e-4 (1.4e-4 to 4.0e-4)</strong></td><td>8.5e-6</td><td>26</td></tr><tr><td>ANaGRAM, cut \(10^{-2}\)</td><td>40</td><td>2.7e-3</td><td>8.9e-4 (5e-4 to 2.8e-3)</td><td>1.0e-4</td><td>33</td></tr><tr><td>DSGNAR (trust-region GN)</td><td>40</td><td>1.2e-2</td><td>7.2e-3 (3.2e-3 to 2.6e-2)</td><td>8.6e-5</td><td>47</td></tr></tbody></table></div>
+<p lang="en">Reading. At equal wall-clock, the natural-gradient family wins by one to three orders of magnitude on the error: ENG with the recommended damping reaches 2.7e-4 in 40 epochs (about 1 s) where Adam stays at 7e-2 after 500 epochs and SS-BFGS at 3.6e-2 after 100. ANaGRAM and the trust-region DSGNAR are in between. MFENG (matrix-free ENG, 20 epochs at the default damping) reaches loss 0.63 but costs about 30 s of compilation, which has no point at this size. RATATAM and RATATAM-LM did not move the loss in 40 epochs (also on the full network). Merging afterwards gives a classic network with the same output.</p>
+<p lang="fr">Lecture. À temps égal, la famille du gradient naturel gagne un à trois ordres de grandeur sur l'erreur : ENG avec l'amortissement recommandé atteint 2,7e-4 en 40 époques (environ 1 s) là où Adam reste à 7e-2 après 500 époques et SS-BFGS à 3,6e-2 après 100. ANaGRAM et DSGNAR (région de confiance) sont entre les deux. MFENG (ENG sans matrice, 20 époques à l'amortissement par défaut) atteint une loss de 0,63 mais coûte environ 30 s de compilation, sans intérêt à cette taille. RATATAM et RATATAM-LM n'ont pas fait bouger la loss en 40 époques (aussi sur le réseau complet). La fusion donne ensuite un réseau classique de même sortie.</p>
+</section>
+<section id="tests">
+<div class="path">tests/test_jax/nonlinear_approximation/fine_tuning/test_second_order.py</div>
+<h1 lang="en">8. What the tests check</h1>
+<h1 lang="fr">8. Ce que vérifient les tests</h1>
+<p lang="en">On a 2-8-8-1 MLP with 200 points: the measured kernel of the output Jacobian equals the nominal gauge for PiSSA, LoRA, LoKr and VeRA, and is 0 for SVF, diag and bias; DoRA has at least the nominal gauge; the dense limit raises; <code>spectrum_report</code> on an exact rank 5 matrix; <code>balance_adapters</code> keeps the output to \(10^{-12}\), gives \(AA^T=B^TB\) for LoRA, PiSSA and DoRA and for the stacked layers of a <code>ScannedMLP</code>, and does not modify its input; <code>second_order_options</code> returns copies and accepts overrides; through a real <code>Projector</code> (small PINN) the kernel of the ENG matrix equals the nominal gauge and ENG with the options runs.</p>
+<p lang="fr">Sur un MLP 2-8-8-1 avec 200 points : le noyau mesuré de la jacobienne de la sortie égale la jauge nominale pour PiSSA, LoRA, LoKr et VeRA, et vaut 0 pour SVF, diag et bias ; DoRA a au moins la jauge nominale ; la limite dense lève une erreur ; <code>spectrum_report</code> sur une matrice de rang 5 exact ; <code>balance_adapters</code> garde la sortie à \(10^{-12}\), donne \(AA^T=B^TB\) pour LoRA, PiSSA et DoRA et pour les couches empilées d'un <code>ScannedMLP</code>, et ne modifie pas son entrée ; <code>second_order_options</code> renvoie des copies et accepte des surcharges ; à travers un vrai <code>Projector</code> (petit PINN) le noyau de la matrice d'ENG égale la jauge nominale et ENG avec les options s'exécute.</p>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources at the time of writing; the function names are the stable reference (refresh with <code>python docs/scripts/update_doc_math_refs.py</code>). All numbers: float64, one pre-trained network, so the figures indicate orders of magnitude rather than statistics.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au moment de l'écriture ; les noms de fonctions sont la référence stable (à rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>). Tous les chiffres : float64, un réseau pré-entraîné, donc des ordres de grandeur plus que des statistiques.</span>
+</footer>
+</div>
+</html>

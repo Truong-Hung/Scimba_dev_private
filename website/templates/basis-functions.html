@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Basis functions · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="mesh-based-solvers.html">← Back to Mesh-based solvers</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Basis functions</h1>
+    <p>
+      FEM and DG both represent the solution, cell by cell, as a combination
+      of local polynomials:
+    </p>
+    <p class="equation">\(u_h(x) = \sum_i \alpha_i\, \varphi_i(x)\)</p>
+    <p>
+      The bases below differ by the meaning of the coefficients
+      <code>alpha_i</code>. This choice is independent of whether the degrees
+      of freedom are shared between cells (FEM) or not (DG).
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row stacked">
+      <div>
+        <h3>1. Lagrange basis: coefficients are point values</h3>
+        <p>
+          Lagrange basis functions are nodal: <code>phi_i</code> equals 1 at
+          node <code>i</code> and 0 at every other node of the cell, so
+          <code>alpha_i = u_h(</code>node <code>i)</code>. It is the usual
+          choice for FEM, where the value at a node is shared between the
+          cells that contain it.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-basis-lagrange">Copy</button>
+        <pre id="code-basis-lagrange"><code class="hl">{{ code.lagrange }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>2. Taylor basis: coefficients are derivatives</h3>
+        <p>
+          Taylor basis functions are modal: they are powers of the centred,
+          rescaled coordinate. Since there are no nodes to share, this basis
+          is only used for DG. Each coefficient has a direct interpretation:
+          the coefficients successively give the cell average, its gradient
+          and its curvature.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-basis-taylor">Copy</button>
+        <pre id="code-basis-taylor"><code class="hl">{{ code.taylor }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row">
+      <div>
+        <h3>3. B-spline basis: coefficients are neither point values nor derivatives</h3>
+        <p>
+          This basis comes from isogeometric analysis. It is a smooth spline
+          of degree <code>p</code> with continuity <code>r</code> across cell
+          boundaries, evaluated on a sliding window of neighbouring cells
+          instead of a single cell. For <code>r = 0</code>, the space is
+          exactly the Lagrange space <code>Q_p</code>, written in a different
+          basis. The two bases then give solutions identical to machine precision, and this
+          property is used to test the B-spline basis.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-basis-spline">Copy</button>
+        <pre id="code-basis-spline"><code class="hl">{{ code.spline }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>4. Spline de Rham spaces, on one patch or several</h3>
+        <p>
+          <code>spline_derham_space(mesh, kind, degree)</code> gives the members of the spline de Rham sequence, <code>"h1"</code>, <code>"hcurl"</code>, <code>"hdiv"</code> and <code>"l2"</code>, which are related by the gradient, the curl and the divergence. On block-structured meshes made of several patches the spaces are <span style="white-space:nowrap">C<sup>0</sup></span> across patch interfaces and C<sup>p-1</sup> inside a patch, through an extraction operator built from the interface segments. A vector-valued H1 space (<code>out_dim=2</code>) and a scalar H1 space of one degree lower, both with the same regularity, form a Taylor-Hood pair for <a href="gallery.html#stokes">Stokes</a>.
+        </p>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>5. Hermite-Bezier elements</h3>
+        <p>
+          Hermite-Bezier elements are bicubic quadrilateral elements whose degrees of freedom are values and derivatives at the vertices, so that the space is C<sup>1</sup> on a smooth mesh. They are defined on any list of quadrilaterals sharing vertices, with no patches and no extraction matrix, and every CG-FEM scheme assembles them like a Lagrange space.
+        </p>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>6. Vector elements</h3>
+        <p>
+          Nedelec (H(curl)) and Raviart-Thomas (H(div)) elements are available on unstructured meshes, for instance for time-harmonic Maxwell scattering (see the <a href="gallery.html#scattering">gallery</a>), with a multigrid that uses a Hiptmair smoother for these spaces.
+        </p>
+      </div>
+    </div>
+
+    <p style="color: var(--color-text-muted);">
+      These three families do not depend on the type of mesh: they can be used
+      in a <a href="fem-solver.html">FEM</a> or
+      <a href="dg-solver.html">DG</a> scheme on structured, unstructured or
+      block-structured meshes. Meshless bases (kernels and random features)
+      are presented on the
+      <a href="collocation-methods.html">Collocation-based methods</a> page.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

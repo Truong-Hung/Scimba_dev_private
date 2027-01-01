@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Modèles réduits en temps">
+<title>Time reduced models</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Reduced models of time-dependent problems</h1>
+<h1 lang="fr" class="site">Modèles réduits de problèmes dépendant du temps</h1>
+<p lang="en">How <code>scimba_jax.rom</code> reduces a time-dependent FEM problem (phase T1): time as one more entry of the parameter, the FOM as an <code>ode_approx</code> flow, time snapshots and their bases (pooled, nested and greedy POD, DMD), the hyper-reduced Galerkin field advanced by any flow through the single rollout engine, the reduced residual as a function of \(z\), and the reduced model wrapped as a neural operator.</p>
+<p lang="fr">Comment <code>scimba_jax.rom</code> réduit un problème EF dépendant du temps (phase T1) : le temps comme entrée de plus du paramètre, le FOM comme flot de <code>ode_approx</code>, les snapshots en temps et leurs bases (POD regroupée, emboîtée et gloutonne, DMD), le champ de Galerkin hyper-réduit avancé par n'importe quel flot via l'unique moteur de rollout, le résidu réduit comme fonction de \(z\), et le modèle réduit enveloppé en opérateur neuronal.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab on" href="06_time_reduced_models.html" aria-current="page"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+
+<section id="param">
+<div class="path">rom/time_snapshots.py · TimeProblem, FOMField</div>
+<h1 lang="en">1. Time is one more entry of the parameter</h1>
+<h1 lang="fr">1. Le temps est une entrée de plus du paramètre</h1>
+<p lang="en">A time problem is a stationary Galerkin residual \(\bR(\bu;t,\mu)=a(\bu,\cdot)-\ell(\cdot)\) at a time \(t\). <code>TimeProblem</code> wraps a <code>ParametricProblem</code> whose parameter is the pytree <code>{"mu": mu, "t": t}</code> (<code>extend</code>): the pointwise flux and tangent, <code>TrainingData</code>, the operator interpolation, the empirical quadrature and the DEIM of pages 3 to 5 then work unchanged, the training "parameters" being the pairs \((\mu_j,t_k)\). The wrapper <code>_AtTime</code> compares equal when its <code>build</code> is the same function, so two problems built alike share their compiled programs.</p>
+<p lang="fr">Un problème en temps est un résidu de Galerkin stationnaire \(\bR(\bu;t,\mu)=a(\bu,\cdot)-\ell(\cdot)\) à un instant \(t\). <code>TimeProblem</code> enveloppe un <code>ParametricProblem</code> dont le paramètre est le pytree <code>{"mu": mu, "t": t}</code> (<code>extend</code>) : le flux et la tangente ponctuels, <code>TrainingData</code>, l'interpolation d'opérateur, la quadrature empirique et le DEIM des pages 3 à 5 fonctionnent alors sans changement, les « paramètres » d'entraînement étant les paires \((\mu_j,t_k)\). L'enveloppe <code>_AtTime</code> est égale à une autre si sa <code>build</code> est la même fonction, de sorte que deux problèmes construits pareil partagent leurs programmes compilés.</p>
+<p lang="en">The FOM is the semi-discrete ODE on the homogeneous free DOFs \(\bv=\bu-\bu_g\) (the lifting \(\bu_g(\mu)\) does not depend on \(t\) in T1: build refuses otherwise):</p>
+<p lang="fr">Le FOM est l'EDO semi-discrète sur les DOFs libres homogènes \(\bv=\bu-\bu_g\) (le relèvement \(\bu_g(\mu)\) ne dépend pas de \(t\) en T1 : <code>build</code> refuse sinon) :</p>
+<div class="math">\[ \bX_{\mathrm{free}}\,\bv'=-\,\mathrm{free}\cdot\bR(\bu_g+\bv;t,\mu),\qquad \bX_{\mathrm{free}}=\text{L2 mass restricted to the free DOFs (identity elsewhere)} . \]</div>
+<p lang="en"><code>FOMField</code> is this right-hand side, a pytree callable <code>(t, v, mu)</code> holding the dense inverse of \(\bX_{\mathrm{free}}\) (offline, small FOMs). It is the <code>vector_field</code> of an <code>ode_approx</code> flow (<code>ImplicitEulerFlow</code>, <code>Rk4Flow</code>...), advanced by the single engine <code>utils.rollout</code> through <code>FlowStep</code> (the contract <code>step(t, state, mu)</code>); the batch over \(\mu\) is a <code>vmap</code> of <code>rollout_steps</code> in one compiled program (<code>trajectories_batch</code>), the step an argument (a new value of <code>dt</code>, <code>mu</code> or a weight does not recompile). No integrator is written here.</p>
+<p lang="fr"><code>FOMField</code> est ce second membre, un callable pytree <code>(t, v, mu)</code> qui contient l'inverse dense de \(\bX_{\mathrm{free}}\) (hors ligne, petits FOM). C'est le <code>vector_field</code> d'un flot de <code>ode_approx</code> (<code>ImplicitEulerFlow</code>, <code>Rk4Flow</code>...), avancé par l'unique moteur <code>utils.rollout</code> via <code>FlowStep</code> (le contrat <code>step(t, state, mu)</code>) ; le lot sur \(\mu\) est un <code>vmap</code> de <code>rollout_steps</code> dans un seul programme compilé (<code>trajectories_batch</code>), le pas étant un argument (une nouvelle valeur de <code>dt</code>, <code>mu</code> ou d'un poids ne recompile pas). Aucun intégrateur n'est écrit ici.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the problem</span><span lang="fr">le problème</span></td><td><code>TimeProblem</code></td><td><a href="../time_snapshots.py"><code>rom/time_snapshots.py:68</code></a></td></tr><tr><td><span lang="en">the FOM field</span><span lang="fr">le champ FOM</span></td><td><code>FOMField</code></td><td><a href="../time_snapshots.py"><code>rom/time_snapshots.py:262</code></a></td></tr><tr><td><span lang="en">the flow as a rollout step</span><span lang="fr">le flot comme pas de rollout</span></td><td><code>FlowStep</code></td><td><a href="../time_snapshots.py"><code>rom/time_snapshots.py:298</code></a></td></tr><tr><td><span lang="en">the batched rollout</span><span lang="fr">le rollout par lot</span></td><td><code>trajectories_batch</code></td><td><a href="../time_snapshots.py"><code>rom/time_snapshots.py:334</code></a></td></tr></tbody></table></div></div></section>
+
+<section id="snapshots">
+<div class="path">rom/time_snapshots.py · TimeSnapshots; rom/time_bases.py</div>
+<h1 lang="en">2. Time snapshots and bases</h1>
+<h1 lang="fr">2. Snapshots en temps et bases</h1>
+<p lang="en"><code>TimeSnapshots.compute(problem, mus, t0, dt, n, flow=..., keep=..., store_rhs=...)</code> stores the homogeneous states \((B,T,N)\), the liftings, the times, the parameters and optionally the FOM right-hand sides \(F(t,\bv,\mu)\) (for the learned fields of T3). <code>to_snapshots()</code> is the existing <code>Snapshots</code> with one column per pair \((\mu,t)\): every builder of page 2 applies. The time builders return the usual <code>ReducedBasis</code>, orthonormal in the product of the space.</p>
+<p lang="fr"><code>TimeSnapshots.compute(problem, mus, t0, dt, n, flow=..., keep=..., store_rhs=...)</code> stocke les états homogènes \((B,T,N)\), les relèvements, les temps, les paramètres et éventuellement les seconds membres du FOM \(F(t,\bv,\mu)\) (pour les champs appris de T3). <code>to_snapshots()</code> est le <code>Snapshots</code> existant à une colonne par paire \((\mu,t)\) : tous les constructeurs de la page 2 s'appliquent. Les constructeurs en temps rendent la <code>ReducedBasis</code> usuelle, orthonormée dans le produit de l'espace.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Builder</span><span lang="fr">Constructeur</span></th><th><span lang="en">What it does</span><span lang="fr">Ce qu'il fait</span></th></tr></thead>
+<tbody>
+<tr><td><code>TimePOD</code> (<code>POD(pool="time_parameter")</code>)</td><td><span lang="en">POD of all the pooled states: the same builder as <code>POD</code> (<code>r</code>, <code>tol</code>, <code>r_max</code>)</span><span lang="fr">POD de tous les états regroupés : le même constructeur que <code>POD</code> (<code>r</code>, <code>tol</code>, <code>r_max</code>)</span></td></tr>
+<tr><td><code>NestedPOD</code></td><td><span lang="en">POD in time of each trajectory (<code>r_time</code> or <code>tol_time</code> modes), then POD of the weighted modes \(\sigma_i\mathbf u_i\) of all the trajectories</span><span lang="fr">POD en temps de chaque trajectoire (<code>r_time</code> ou <code>tol_time</code> modes), puis POD des modes pondérés \(\sigma_i\mathbf u_i\) de toutes les trajectoires</span></td></tr>
+<tr><td><code>PODGreedy</code></td><td><span lang="en">POD-greedy: pick the parameter whose trajectory has the largest projection error (summed over its times), add the dominant POD mode of its projection residual, orthonormalised against the basis; nested</span><span lang="fr">POD-glouton : prendre le paramètre dont la trajectoire a la plus grande erreur de projection (sommée sur ses temps), ajouter le mode POD dominant de son résidu de projection, orthonormalisé contre la base ; emboîté</span></td></tr>
+<tr><td><code>DMD</code></td><td><span lang="en">POD basis plus the least-squares map \(A=Z_1Z_0^+\) of the reduced states at \(t_{k+1}\) on those at \(t_k\) (exact DMD projected on the POD modes); generator \(L=\log(A)/\Delta t\); a linear reduced field and the exact discrete step</span><span lang="fr">base POD plus l'application aux moindres carrés \(A=Z_1Z_0^+\) des états réduits à \(t_{k+1}\) sur ceux à \(t_k\) (DMD exacte projetée sur les modes POD) ; générateur \(L=\log(A)/\Delta t\) ; un champ réduit linéaire et le pas discret exact</span></td></tr>
+<tr><td><code>ParametricDMD</code></td><td><span lang="en">one generator per training parameter in a common basis, interpolated by a polynomial of \(\mu\): \(L(\mu)=\sum_m\phi_m(\mu)C_m\)</span><span lang="fr">un générateur par paramètre d'entraînement dans une base commune, interpolé par un polynôme en \(\mu\) : \(L(\mu)=\sum_m\phi_m(\mu)C_m\)</span></td></tr>
+</tbody></table></div>
+<div lang="en" class="warn">Optimized DMD (Askham-Kutz) is not done in T1 (<code>method="optimized"</code> raises). The <code>log</code> of a nearly singular <code>A</code> (a fast mode) amplifies the noise of the fit by \(1/\Delta t\): the polynomial of \(\mu\) absorbs part of it (heat, degree 1: \(4\cdot10^{-4}\), degree 2: \(6\cdot10^{-7}\)).</div>
+<div lang="fr" class="warn">La DMD optimisée (Askham-Kutz) n'est pas faite en T1 (<code>method="optimized"</code> lève une exception). Le <code>log</code> d'une <code>A</code> presque singulière (un mode rapide) amplifie le bruit de l'ajustement par \(1/\Delta t\) : le polynôme en \(\mu\) en absorbe une partie (chaleur, degré 1 : \(4\cdot10^{-4}\), degré 2 : \(6\cdot10^{-7}\)).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the snapshots</span><span lang="fr">les snapshots</span></td><td><code>TimeSnapshots</code></td><td><a href="../time_snapshots.py"><code>rom/time_snapshots.py:384</code></a></td></tr><tr><td><span lang="en">pooled POD</span><span lang="fr">POD regroupée</span></td><td><code>TimePOD</code></td><td><a href="../time_bases.py"><code>rom/time_bases.py:48</code></a></td></tr><tr><td><span lang="en">nested POD</span><span lang="fr">POD emboîtée</span></td><td><code>NestedPOD</code></td><td><a href="../time_bases.py"><code>rom/time_bases.py:94</code></a></td></tr><tr><td><span lang="en">POD-greedy</span><span lang="fr">POD-glouton</span></td><td><code>PODGreedy</code></td><td><a href="../time_bases.py"><code>rom/time_bases.py:155</code></a></td></tr><tr><td><span lang="en">DMD</span><span lang="fr">DMD</span></td><td><code>DMD</code></td><td><a href="../time_bases.py"><code>rom/time_bases.py:420</code></a></td></tr><tr><td><span lang="en">parametric DMD</span><span lang="fr">DMD paramétrique</span></td><td><code>ParametricDMD</code></td><td><a href="../time_bases.py"><code>rom/time_bases.py:481</code></a></td></tr></tbody></table></div></div></section>
+
+<section id="model">
+<div class="path">rom/dynamics.py · ReducedModel</div>
+<h1 lang="en">3. The reduced model, generic structure</h1>
+<h1 lang="fr">3. Le modèle réduit, structure générique</h1>
+<p lang="en">With \(\bu=\bu_g(\mu)+\Phi\bz\), the Galerkin projection of the semi-discrete problem is the reduced ODE (plan 3.2):</p>
+<p lang="fr">Avec \(\bu=\bu_g(\mu)+\Phi\bz\), la projection de Galerkin du problème semi-discret est l'EDO réduite (plan 3.2) :</p>
+<div class="math">\[ \bz'=-\,\bM_r^{-1}\,\Phi^T\,\bR(\bu_g+\Phi\bz;\,t,\mu),\qquad \bM_r=\Phi^T\bX\Phi\ (=\bI\ \text{for an L2-orthonormal basis}) . \]</div>
+<p lang="en">\(\Phi^T\bR\) and its Jacobian are <code>hyper_reduction.galerkin(problem, {"mu", "t"}, z)</code>, fitted on the pairs \((\mu_j,t_k)\) of the training snapshots (<code>time_stride</code> thins them): a linear problem (detected by <code>detect</code> on the pairs) uses the pointwise data at the zero DOFs and the exact operator interpolation or the quadrature of page 4; a nonlinear one uses the snapshot states (\(\bu_g+\bv\)) and the ECSW or DEIM of page 5. Online, one evaluation reads a few cells and faces: no array of size \(N\). The result is a pytree callable <code>ReducedVectorField</code> <code>(t, z, mu)</code>, the <code>vector_field</code> of <code>rom.flow(flow_cls, dt)</code> (<code>state_var="z"</code>; <code>dt</code> a leaf). <code>rom.trajectories(flow, mus, t0, dt, n, keep)</code> is the <code>vmap</code> of the rollout; <code>rom.initial(mu)</code> is the projection \(\Phi^T\bX(\bu_0-\bu_g)\) (O(N), once per problem); <code>rom.decode(z, mu)</code> a <code>ReducedField</code> anywhere in the FE/DG space.</p>
+<p lang="fr">\(\Phi^T\bR\) et sa jacobienne sont <code>hyper_reduction.galerkin(problem, {"mu", "t"}, z)</code>, ajustée sur les paires \((\mu_j,t_k)\) des snapshots d'entraînement (<code>time_stride</code> les éclaircit) : un problème linéaire (détecté par <code>detect</code> sur les paires) utilise les données ponctuelles aux DOFs nuls et l'interpolation d'opérateur exacte ou la quadrature de la page 4 ; un non linéaire utilise les états des snapshots (\(\bu_g+\bv\)) et l'ECSW ou le DEIM de la page 5. En ligne, une évaluation lit quelques cellules et faces : aucun tableau de taille \(N\). Le résultat est un callable pytree <code>ReducedVectorField</code> <code>(t, z, mu)</code>, le <code>vector_field</code> de <code>rom.flow(flow_cls, dt)</code> (<code>state_var="z"</code> ; <code>dt</code> une feuille). <code>rom.trajectories(flow, mus, t0, dt, n, keep)</code> est le <code>vmap</code> du rollout ; <code>rom.initial(mu)</code> est la projection \(\Phi^T\bX(\bu_0-\bu_g)\) (O(N), une fois par problème) ; <code>rom.decode(z, mu)</code> un <code>ReducedField</code> n'importe où dans l'espace EF/DG.</p>
+<div lang="en" class="warn">The plan's table names <code>GenericVectorFieldSpace</code> for this structure; that class is the metriplectic field. The Galerkin field is a plain pytree callable, which <code>_make_paramfunc</code> reads live. The other structures (semilinear, gradient flow, Hamiltonian, non-canonical) are T2; <code>structure=</code> accepts <code>"generic"</code> only.</div>
+<div lang="fr" class="warn">Le tableau du plan nomme <code>GenericVectorFieldSpace</code> pour cette structure ; cette classe est le champ métriplectique. Le champ de Galerkin est un simple callable pytree, que <code>_make_paramfunc</code> lit en direct. Les autres structures (semi-linéaire, flot de gradient, hamiltonienne, non canonique) sont en T2 ; <code>structure=</code> n'accepte que <code>"generic"</code>.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the model</span><span lang="fr">le modèle</span></td><td><code>ReducedModel</code></td><td><a href="../dynamics.py"><code>rom/dynamics.py:405</code></a></td></tr><tr><td><span lang="en">the offline stage</span><span lang="fr">l'étape hors ligne</span></td><td><code>ReducedModel.build</code></td><td><a href="../dynamics.py"><code>rom/dynamics.py:465</code></a></td></tr><tr><td><span lang="en">the reduced field</span><span lang="fr">le champ réduit</span></td><td><code>ReducedVectorField</code></td><td><a href="../dynamics.py"><code>rom/dynamics.py:104</code></a></td></tr><tr><td><span lang="en">the batched trajectories</span><span lang="fr">les trajectoires par lot</span></td><td><code>ReducedModel.trajectories</code></td><td><a href="../dynamics.py"><code>rom/dynamics.py:1093</code></a></td></tr></tbody></table></div></div></section>
+
+<section id="residual">
+<div class="path">rom/residual.py · reduced_residual</div>
+<h1 lang="en">4. The reduced residual as a function of \(z\)</h1>
+<h1 lang="fr">4. Le résidu réduit comme fonction de \(z\)</h1>
+<p lang="en"><code>z</code> is a named variable of a <code>ParamFunction</code>. <code>rom.reduced_residual(test="galerkin", form="weak"|"rhs")</code> (level 1 of the plan: nothing to write, the physical model is reduced by the hyper-reduction fitted on it) is a <code>ParamVecFunction</code> of signature <code>"t_z_mu"</code>: the hyper-reduced \(\Phi^T\bR\) (zero at the stationary states) or the reduced field \(\bF_r\) to compare with \(\bz'\). For a stationary <code>LinearROM</code> / <code>NonlinearROM</code> the signature is <code>"z_mu"</code>. The model argument is the ROM; <code>jacobian("z")</code> gives the Jacobian in \(z\) by the ParamFunction algebra (checked against forward differentiation of the hyper-reduction: equal). LSPG is T2; levels 2 and 3 (functions written by the user) are T2.</p>
+<p lang="fr"><code>z</code> est une variable nommée d'une <code>ParamFunction</code>. <code>rom.reduced_residual(test="galerkin", form="weak"|"rhs")</code> (niveau 1 du plan : rien à écrire, le modèle physique est réduit par l'hyper-réduction ajustée dessus) est une <code>ParamVecFunction</code> de signature <code>"t_z_mu"</code> : le \(\Phi^T\bR\) hyper-réduit (nul aux états stationnaires) ou le champ réduit \(\bF_r\) à comparer à \(\bz'\). Pour un <code>LinearROM</code> / <code>NonlinearROM</code> stationnaire la signature est <code>"z_mu"</code>. L'argument modèle est le ROM ; <code>jacobian("z")</code> donne la jacobienne en \(z\) par l'algèbre des ParamFunction (vérifiée contre la différentiation directe de l'hyper-réduction : égale). LSPG est en T2 ; les niveaux 2 et 3 (fonctions écrites par l'utilisateur) aussi.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the residual function</span><span lang="fr">la fonction résidu</span></td><td><code>reduced_residual</code></td><td><a href="../residual.py"><code>rom/residual.py:77</code></a></td></tr></tbody></table></div></div></section>
+
+<section id="no">
+<div class="path">rom/physic_no.py · ReducedPhysicNO</div>
+<h1 lang="en">5. The reduced model as a neural operator (skeleton)</h1>
+<h1 lang="fr">5. Le modèle réduit comme opérateur neuronal (squelette)</h1>
+<p lang="en"><code>ReducedPhysicNO(rom, flow_cls, dt, n_steps, mu_of, rom_coders, use_propagator, trainable, hyper_reduction_training)</code> is an <code>AbstractPhysicNO</code>: it plugs in <code>PhysicNOApproximationSpace</code> and, through <code>discrete_operator()</code>, in <code>DiscreteBatchedProjector</code>. The code of a problem is \(\alpha=[\text{state},\mu]\). <code>"outside"</code>: encoder = initial DOFs then ROM encode (\(\alpha=[\bz_0,\mu]\)), propagator = the reduced flow (<code>n_steps</code> steps of <code>rollout_steps</code>), decoder = ROM decode (\(\Phi\bz+\bu_g\)) then the high-fidelity decoder (DOFs to the field at \(x\)). <code>"inside"</code>: the encoder and decoder are the high-fidelity method's only; the ROM encode, flow and decode sit inside the propagator. Same weights, same field (gap 0, measured). <code>use_propagator=False</code> (static) skips the flow: the program has no <code>scan</code>, the field is \(\mathrm{decode}(\mathrm{encode}(\bu_0))\) in both cuts.</p>
+<p lang="fr"><code>ReducedPhysicNO(rom, flow_cls, dt, n_steps, mu_of, rom_coders, use_propagator, trainable, hyper_reduction_training)</code> est un <code>AbstractPhysicNO</code> : il se branche dans <code>PhysicNOApproximationSpace</code> et, par <code>discrete_operator()</code>, dans <code>DiscreteBatchedProjector</code>. Le code d'un problème est \(\alpha=[\text{état},\mu]\). <code>"outside"</code> : encodeur = DOFs initiaux puis encodage ROM (\(\alpha=[\bz_0,\mu]\)), propagateur = le flot réduit (<code>n_steps</code> pas de <code>rollout_steps</code>), décodeur = décodage ROM (\(\Phi\bz+\bu_g\)) puis décodeur haute fidélité (DOFs vers le champ en \(x\)). <code>"inside"</code> : l'encodeur et le décodeur sont ceux de la méthode haute fidélité seuls ; l'encodage ROM, le flot et le décodage ROM sont dans le propagateur. Mêmes poids, même champ (écart 0, mesuré). <code>use_propagator=False</code> (statique) saute le flot : le programme n'a pas de <code>scan</code>, le champ est \(\mathrm{decode}(\mathrm{encode}(\bu_0))\) dans les deux découpes.</p>
+<div lang="en" class="warn">T1 trains nothing: <code>ndof()</code> is 0, <code>trainable</code> is recorded and a true slot raises <code>NotImplementedError</code> (the learned slots and the gate are T3, last section of this page). The flow is rebuilt from <code>rom.field</code> inside the propagator, so the field is held once (a flow stored beside the ROM would duplicate its leaves).</div>
+<div lang="fr" class="warn">T1 n'entraîne rien : <code>ndof()</code> vaut 0, <code>trainable</code> est enregistré et un emplacement vrai lève <code>NotImplementedError</code> (les emplacements appris et la porte sont en T3, dernière section de cette page). Le flot est reconstruit depuis <code>rom.field</code> dans le propagateur, de sorte que le champ n'est détenu qu'une fois (un flot stocké à côté du ROM dupliquerait ses feuilles).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the operator</span><span lang="fr">l'opérateur</span></td><td><code>ReducedPhysicNO</code></td><td><a href="../physic_no.py"><code>rom/physic_no.py:86</code></a></td></tr><tr><td><span lang="en">the discrete form</span><span lang="fr">la forme discrète</span></td><td><code>ReducedOperator</code></td><td><a href="../physic_no.py"><code>rom/physic_no.py:322</code></a></td></tr></tbody></table></div></div></section>
+
+<section id="results">
+<div class="path">tests/test_jax/rom/test_time_rom.py · test_reduced_physic_no.py</div>
+<h1 lang="en">6. Measured results (T1)</h1>
+<h1 lang="fr">6. Résultats mesurés (T1)</h1>
+<p lang="en">Relative L2 error of the trajectories on three unseen parameters (heat 2D, \(\mathbb Q_1\) 8x8, \(\mu=(\kappa,s)\), 30 steps of implicit Euler; 8 training parameters):</p>
+<p lang="fr">Erreur L2 relative des trajectoires sur trois paramètres non vus (chaleur 2D, \(\mathbb Q_1\) 8x8, \(\mu=(\kappa,s)\), 30 pas d'Euler implicite ; 8 paramètres d'entraînement) :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">basis</span><span lang="fr">base</span></th><th><span lang="en">r=2</span><span lang="fr">r=2</span></th><th><span lang="en">r=4</span><span lang="fr">r=4</span></th><th><span lang="en">r=6</span><span lang="fr">r=6</span></th><th><span lang="en">r=8</span><span lang="fr">r=8</span></th></tr></thead>
+<tbody>
+<tr><td>TimePOD</td><td>1.46e-2</td><td>1.29e-3</td><td>1.53e-4</td><td>3.58e-5</td></tr>
+<tr><td>PODGreedy</td><td>9.57e-3</td><td>1.46e-3</td><td>1.87e-4</td><td>4.09e-5</td></tr>
+<tr><td>NestedPOD (r_time=4)</td><td>1.46e-2</td><td>1.29e-3</td><td>1.68e-4</td><td>3.83e-5</td></tr>
+</tbody></table></div>
+<p lang="en">Heat at \(r=6\): ROM 1.53e-4 against 1.15e-4 for the projection of the FOM. Nonlinear diffusion \((1+\mu_0u^2)\), \(\mathbb Q_1\) 8x8, implicit Euler: ECSW (36 entities) and DEIM (75) give 5.5e-3, 1.1e-3, 1.4e-4 at \(r=3,6,9\) (projection 4.0e-3, 8.8e-4, 1.1e-4). Viscous Burgers 1D (\(\mathbb P_1\), 32 cells), ECSW: RK4 3.2e-3, 2.6e-5, 2.7e-7 and implicit Euler 3.3e-3, 2.8e-5, 3.3e-7 at \(r=3,6,9\), each against a FOM advanced by the same flow (projection 2.6e-3, 2.2e-5, 2.0e-7). DMD on heat without source: 1.7e-14 on the fitted window and its extension; parametric DMD on an unseen \(\mu\): 6e-7 (degree 2, \(r=4\)).</p>
+<p lang="fr">Chaleur à \(r=6\) : ROM 1.53e-4 contre 1.15e-4 pour la projection du FOM. Diffusion non linéaire \((1+\mu_0u^2)\), \(\mathbb Q_1\) 8x8, Euler implicite : ECSW (36 entités) et DEIM (75) donnent 5.5e-3, 1.1e-3, 1.4e-4 à \(r=3,6,9\) (projection 4.0e-3, 8.8e-4, 1.1e-4). Burgers visqueux 1D (\(\mathbb P_1\), 32 cellules), ECSW : RK4 3.2e-3, 2.6e-5, 2.7e-7 et Euler implicite 3.3e-3, 2.8e-5, 3.3e-7 à \(r=3,6,9\), chacun contre un FOM avancé par le même flot (projection 2.6e-3, 2.2e-5, 2.0e-7). DMD sur la chaleur sans source : 1.7e-14 sur la fenêtre ajustée et son prolongement ; DMD paramétrique sur un \(\mu\) non vu : 6e-7 (degré 2, \(r=4\)).</p>
+<p lang="en">Acceptance: <code>vmap</code> equals the loop over \(\mu\) to 1.4e-17; zero compilations for a new \(\mu\), \(\Delta t\), \(t_0\), new weights, or snapshot values of the same sizes (a compile counter on the whole run); the online evaluation of the ECSW field has no intermediate of size \(N\) (\(N=121\)); 200 RK4 steps of 6 parameters cost 0.71 ms at \(N=81\) and 0.70 ms at \(N=289\) (2 sampled entities in both). The NO wrapping test passes with both batched projectors on two problems.</p>
+<p lang="fr">Acceptation : <code>vmap</code> égale la boucle sur \(\mu\) à 1.4e-17 ; zéro compilation pour un nouveau \(\mu\), \(\Delta t\), \(t_0\), de nouveaux poids, ou des valeurs de snapshots de mêmes tailles (un compteur de compilations sur tout le run) ; l'évaluation en ligne du champ ECSW n'a aucun intermédiaire de taille \(N\) (\(N=121\)) ; 200 pas RK4 de 6 paramètres coûtent 0.71 ms à \(N=81\) et 0.70 ms à \(N=289\) (2 entités échantillonnées dans les deux). Le test d'enveloppement NO passe avec les deux projecteurs par lot sur deux problèmes.</p>
+</section>
+
+<section id="learned">
+<div class="path">rom/learned_dynamics.py · rom/dynamics.py</div>
+<h1 lang="en">Learned reduced models (T3)</h1>
+<h1 lang="fr">Modèles réduits appris (T3)</h1>
+<p lang="en">With an autoencoder, the reduced dynamics is often learned on the encoded trajectories instead of projected. A <code>LearnedReducedModel(coders, propagator, dt, flow_cls=None)</code> is coders plus one learned slot: \(u(t)=D(z(t))\), \(z\) advanced by the slot. The coders are a time <code>ReducedModel</code> (a POD basis, which declares no trainable leaf) or <code>ManifoldCoders(problem, manifold, p)</code> (any trial manifold, an autoencoder included). Nothing is integrated in this module: the flows are those of <code>ode_approx</code> and the composition is <code>utils.rollout</code>.</p>
+<p lang="fr">Avec un autoencodeur, la dynamique réduite est souvent apprise sur les trajectoires encodées plutôt que projetée. Un <code>LearnedReducedModel(coders, propagator, dt, flow_cls=None)</code> est des codeurs plus un emplacement appris : \(u(t)=D(z(t))\), \(z\) avancé par l'emplacement. Les codeurs sont un <code>ReducedModel</code> en temps (une base POD, qui ne déclare aucune feuille entraînable) ou <code>ManifoldCoders(problem, manifold, p)</code> (toute variété d'essai, autoencodeur compris). Rien n'est intégré dans ce module : les flots sont ceux de <code>ode_approx</code> et la composition est <code>utils.rollout</code>.</p>
+<p lang="en"><strong>The slots.</strong> With \(\mathrm{net}\) a scimba network on \([z,t,\mu]\) (\(t\) only when <code>time_dependent</code>):</p>
+<p lang="fr"><strong>Les emplacements.</strong> Avec \(\mathrm{net}\) un réseau scimba sur \([z,t,\mu]\) (\(t\) seulement si <code>time_dependent</code>) :</p>
+<ul>
+<li lang="en"><code>LearnedReducedField</code>: \(\dot z=F_\theta(t,z,\mu)=\mathrm{net}([z,t,\mu])\), the <code>vector_field</code> of an <code>ode_approx</code> flow (<code>Rk4Flow</code> by default) with <code>state_var="z"</code>.</li>
+<li lang="fr"><code>LearnedReducedField</code> : \(\dot z=F_\theta(t,z,\mu)=\mathrm{net}([z,t,\mu])\), le <code>vector_field</code> d'un flot de <code>ode_approx</code> (<code>Rk4Flow</code> par défaut) avec <code>state_var="z"</code>.</li>
+<li lang="en"><code>LearnedClosure</code>: \(\dot z=F_r(t,z,\mu)+c_\theta(t,z,\mu)\), the projected field of the <code>ReducedModel</code> (frozen: its leaves are not declared) plus a learned correction; the correction is also the <code>closure=</code> of <code>ReducedTimeScheme</code>.</li>
+<li lang="fr"><code>LearnedClosure</code> : \(\dot z=F_r(t,z,\mu)+c_\theta(t,z,\mu)\), le champ projeté du <code>ReducedModel</code> (gelé : ses feuilles ne sont pas déclarées) plus une correction apprise ; la correction est aussi le <code>closure=</code> de <code>ReducedTimeScheme</code>.</li>
+<li lang="en"><code>LearnedReducedFlow</code>: a learned step \(z_{n+1}=z_n+\mathrm{net}([z_n,t,\mu])\) (increment form by default, so that a network near zero starts near the identity; <code>increment=False</code> gives \(z_{n+1}=\mathrm{net}(\cdot)\)). It has no right-hand side, and <code>flow_cls</code> must then be <code>None</code>.</li>
+<li lang="fr"><code>LearnedReducedFlow</code> : un pas appris \(z_{n+1}=z_n+\mathrm{net}([z_n,t,\mu])\) (forme incrément par défaut, de sorte qu'un réseau proche de zéro démarre près de l'identité ; <code>increment=False</code> donne \(z_{n+1}=\mathrm{net}(\cdot)\)). Il n'a pas de second membre, et <code>flow_cls</code> doit alors être <code>None</code>.</li>
+</ul>
+<p lang="en"><strong>Losses.</strong> They are data residuals of an <code>AbstractPhysicalModel</code> on <code>LearnedROMSpace</code>, an approximation space of inputs \((t,z,\mu)\) (the start of a window) with one variable per loss, trained by the <code>Projector</code> (<code>learned_rom_projector</code>, then <code>project_learned</code>, one compiled <code>project_scan</code> on all the data without resampling). A window starts at a stored \((t_j,u_j)\) and runs \(k\) steps of the model (<code>rollout</code>); the inputs are \((t_j,E(u_j),\mu)\) for every loss, and the four labels are:</p>
+<p lang="fr"><strong>Pertes.</strong> Ce sont des résidus aux données d'un <code>AbstractPhysicalModel</code> sur <code>LearnedROMSpace</code>, un espace d'approximation d'entrées \((t,z,\mu)\) (le début d'une fenêtre) avec une variable par perte, entraîné par le <code>Projector</code> (<code>learned_rom_projector</code>, puis <code>project_learned</code>, un <code>project_scan</code> compilé sur toutes les données sans rééchantillonnage). Une fenêtre commence à un \((t_j,u_j)\) stocké et fait \(k\) pas du modèle (<code>rollout</code>) ; les entrées sont \((t_j,E(u_j),\mu)\) pour toute perte, et les quatre étiquettes sont :</p>
+<div class="math">\[ \begin{aligned} \text{latent:}\ & \mathrm{roll}_k(z_j)-\big(E(u_{j+1}),\dots,E(u_{j+k})\big), \\ \text{decoded:}\ & D(\mathrm{roll}_k(z_j))-(u_{j+1},\dots,u_{j+k})\quad\text{at given DOF rows}, \\ \text{physics:}\ & \sqrt W\,S_P^T\Big(X\Phi\,\frac{z_i-z_{i-1}}{\Delta t}+R(\mathrm{decode}(z_i),t_i)\Big)=0,\quad i=1,\dots,k, \\ \text{derivative:}\ & F_\theta(t_j,z_j,\mu)-\frac{\partial E}{\partial u}F(u_j). \end{aligned} \]</div>
+<p lang="en">The physics loss is the collocated implicit-Euler residual of the coders' <code>CollocatedResidual</code> (rows \(S_P\) and weights \(W\)), so its cost does not depend on the number of DOFs \(N\); it needs coders built as <code>ReducedModel.build(..., projection="lspg", hyper_reduction=CollocatedResidual(...))</code> and is refused for <code>ManifoldCoders</code>, which have no sampled rows. The decoded loss decodes the full field and then takes the rows, \(O(N)\) per sample. The derivative loss reads the stored FOM right-hand sides (<code>store_rhs=True</code> in <code>TimeSnapshots</code>) and exists for the continuous slots only; the data are built by <code>learned_rom_data(model, tsnap, rollout, losses, rows)</code>, which requires the model's \(\Delta t\) to equal the spacing of the stored times.</p>
+<p lang="fr">La perte physique est le résidu d'Euler implicite collocaté du <code>CollocatedResidual</code> des codeurs (lignes \(S_P\) et poids \(W\)), son coût ne dépend donc pas du nombre de DOFs \(N\) ; elle exige des codeurs construits par <code>ReducedModel.build(..., projection="lspg", hyper_reduction=CollocatedResidual(...))</code> et est refusée pour <code>ManifoldCoders</code>, qui n'ont pas de lignes échantillonnées. La perte décodée décode le champ entier puis prend les lignes, \(O(N)\) par échantillon. La perte de dérivée lit les seconds membres du FOM stockés (<code>store_rhs=True</code> dans <code>TimeSnapshots</code>) et n'existe que pour les emplacements continus ; les données sont construites par <code>learned_rom_data(model, tsnap, rollout, losses, rows)</code>, qui exige que le \(\Delta t\) du modèle soit égal à l'espacement des temps stockés.</p>
+<p lang="en"><strong>Gating.</strong> <code>LearnedReducedModel.gated(propagator, encoder, decoder)</code> returns a copy in which the slots not trained are frozen (<code>trainable(copy, False)</code>), the user's objects never being marked; asking to train the encoder or decoder of coders that hold no such network (a POD basis) raises an error. <code>ReducedPhysicNO</code> takes a learned model in place of a projected one: its gate opens the propagator (and the manifold networks), while a projected model still refuses a true slot with <code>NotImplementedError</code>. The training schedules (stages, ENG settings, refits) are phase L, page 12.</p>
+<p lang="fr"><strong>Porte.</strong> <code>LearnedReducedModel.gated(propagator, encoder, decoder)</code> renvoie une copie dans laquelle les emplacements non entraînés sont gelés (<code>trainable(copy, False)</code>), les objets de l'utilisateur n'étant jamais marqués ; demander d'entraîner l'encodeur ou le décodeur de codeurs qui n'ont pas un tel réseau (une base POD) lève une erreur. <code>ReducedPhysicNO</code> accepte un modèle appris à la place d'un modèle projeté : sa porte ouvre le propagateur (et les réseaux de la variété), alors qu'un modèle projeté refuse toujours un emplacement vrai par <code>NotImplementedError</code>. Les calendriers d'entraînement (étapes, réglages ENG, ré-ajustements) sont la phase L, page 12.</p>
+<p lang="en"><strong>Measured</strong> (notes, 2026-11-19, CPU). Oracles: a linear <code>LearnedReducedField</code> set to the Galerkin operator equals <code>rom.rhs</code> to 8.9e-16 and gives trajectories equal to 2.2e-16 (Rk4) and 1.1e-16 (implicit Euler); a linear <code>LearnedReducedFlow</code> set to the DMD map equals DMD's step exactly. Learning: a linear step with the latent loss and ENG (<code>matrix_regularization=1e-14</code>), 5 epochs, goes from loss 7.16e-1 to 6.05e-11 with weights equal to the least squares of \([z_j,\mu]\mapsto z_{j+1}\) to 5.0e-13; at the default regularisation 1e-6 the same 5 epochs stop at 7e-9 and 0.6 away from the least squares. The physics rows equal the full FOM \(S_P^T(X\Phi d/\Delta t+R)\) to 2.2e-15. An MLP field on Burgers with latent, decoded and physics losses, 2 ENG steps: total 2.59e-2 to 8.77e-3. New weights or parameters compile nothing.</p>
+<p lang="fr"><strong>Mesuré</strong> (notes, 2026-11-19, CPU). Oracles : un <code>LearnedReducedField</code> linéaire réglé sur l'opérateur de Galerkin égale <code>rom.rhs</code> à 8,9e-16 et donne des trajectoires égales à 2,2e-16 (Rk4) et 1,1e-16 (Euler implicite) ; un <code>LearnedReducedFlow</code> linéaire réglé sur l'application DMD égale exactement le pas de DMD. Apprentissage : un pas linéaire avec la perte latente et ENG (<code>matrix_regularization=1e-14</code>), 5 époques, passe d'une perte de 7,16e-1 à 6,05e-11 avec des poids égaux aux moindres carrés de \([z_j,\mu]\mapsto z_{j+1}\) à 5,0e-13 ; à la régularisation par défaut 1e-6 les mêmes 5 époques s'arrêtent à 7e-9 et à 0,6 des moindres carrés. Les lignes de physique égalent le \(S_P^T(X\Phi d/\Delta t+R)\) du FOM complet à 2,2e-15. Un champ MLP sur Burgers avec les pertes latente, décodée et physique, 2 pas d'ENG : total 2,59e-2 vers 8,77e-3. De nouveaux poids ou paramètres ne compilent rien.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(F_\theta(t,z,\mu)\) as a flow field</span><span lang="fr">\(F_\theta(t,z,\mu)\) comme champ de flot</span></td><td><code>LearnedReducedField</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:100</code></a></td></tr><tr><td><span lang="en">projected field plus a correction</span><span lang="fr">champ projeté plus une correction</span></td><td><code>LearnedClosure</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:136</code></a></td></tr><tr><td><span lang="en">a learned step</span><span lang="fr">un pas appris</span></td><td><code>LearnedReducedFlow</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:163</code></a></td></tr><tr><td><span lang="en">a manifold as the coders</span><span lang="fr">une variété comme codeurs</span></td><td><code>ManifoldCoders</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:216</code></a></td></tr><tr><td><span lang="en">coders and one propagator; rollout, physics rows, gate</span><span lang="fr">codeurs et un propagateur ; rollout, lignes de physique, porte</span></td><td><code>LearnedReducedModel / LearnedReducedModel.rollout / LearnedReducedModel.physics_rows / LearnedReducedModel.gated</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:331, 521, 570, 603</code></a></td></tr><tr><td><span lang="en">windows of the FOM trajectories, per loss</span><span lang="fr">fenêtres des trajectoires du FOM, par perte</span></td><td><code>learned_rom_data</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:721</code></a></td></tr><tr><td><span lang="en">the losses as variables of a space</span><span lang="fr">les pertes comme variables d'un espace</span></td><td><code>LearnedROMSpace</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:804</code></a></td></tr><tr><td><span lang="en">the Projector of the losses, training by scan</span><span lang="fr">le Projector des pertes, entraînement par scan</span></td><td><code>learned_rom_projector / data_projector / project_learned</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:954, 983, 1068</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-11-21; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code>).<br>
+Sources: <a href="../time_snapshots.py">time_snapshots.py</a>, <a href="../time_bases.py">time_bases.py</a>, <a href="../dynamics.py">dynamics.py</a>, <a href="../residual.py">residual.py</a>, <a href="../physic_no.py">physic_no.py</a>; design notes in <a href="../NOTES.md">rom/NOTES.md</a>; plan in <code>notes/rom_time_and_manifold_plan.md</code>; tests in <code>tests/test_jax/rom/</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-11-21 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>).<br>
+Sources : <a href="../time_snapshots.py">time_snapshots.py</a>, <a href="../time_bases.py">time_bases.py</a>, <a href="../dynamics.py">dynamics.py</a>, <a href="../residual.py">residual.py</a>, <a href="../physic_no.py">physic_no.py</a> ; notes de conception dans <a href="../NOTES.md">rom/NOTES.md</a> ; plan dans <code>notes/rom_time_and_manifold_plan.md</code> ; tests dans <code>tests/test_jax/rom/</code>.</span>
+</footer>
+</div>
+</html>

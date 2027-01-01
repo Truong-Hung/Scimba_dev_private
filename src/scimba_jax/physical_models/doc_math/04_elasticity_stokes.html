@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Élasticité et Stokes">
+<title>Elasticity and Stokes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · physical_models · mathematical documentation</span><span lang="fr">scimba · jax · physical_models · documentation mathématique</span></div>
+<h1 lang="en" class="site">Linear elasticity, Stokes and Navier-Stokes</h1>
+<h1 lang="fr" class="site">Élasticité linéaire, Stokes et Navier-Stokes</h1>
+<p lang="en">The vector weak forms of <code>classical_weakform/</code>: linear elasticity on one field space, the Stokes saddle point on two spaces (and on one packed space), Navier-Stokes, the velocity block and the pressure convection-diffusion operator of the block preconditioners; then the strong Stokes, Navier-Stokes and Boussinesq residuals of <code>elliptic_pde/navier_stokes_stationary.py</code>.</p>
+<p lang="fr">Les formes faibles vectorielles de <code>classical_weakform/</code> : l'élasticité linéaire sur un espace de champ, le point-selle de Stokes sur deux espaces (et sur un espace empaqueté), Navier-Stokes, le bloc vitesse et l'opérateur de convection-diffusion de la pression des préconditionneurs par blocs ; puis les résidus forts de Stokes, Navier-Stokes et Boussinesq de <code>elliptic_pde/navier_stokes_stationary.py</code>.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_framework.html"><span lang="en">1 · Models, residuals, weak forms</span><span lang="fr">1 · Modèles, résidus, formes faibles</span></a>
+<a class="tab" href="02_boundary_conditions.html"><span lang="en">2 · Boundary conditions</span><span lang="fr">2 · Conditions aux limites</span></a>
+<a class="tab" href="03_elliptic.html"><span lang="en">3 · Elliptic problems</span><span lang="fr">3 · Problèmes elliptiques</span></a>
+<a class="tab on" href="04_elasticity_stokes.html" aria-current="page"><span lang="en">4 · Elasticity, Stokes, Navier-Stokes</span><span lang="fr">4 · Élasticité, Stokes, Navier-Stokes</span></a>
+<a class="tab" href="05_waves.html"><span lang="en">5 · Waves and vector fields</span><span lang="fr">5 · Ondes et champs vectoriels</span></a>
+<a class="tab" href="06_time_conservative.html"><span lang="en">6 · Time-dependent and conservative PDEs</span><span lang="fr">6 · EDP dépendant du temps et conservatives</span></a>
+<a class="tab" href="07_ode_data.html"><span lang="en">7 · ODE, data and fitting</span><span lang="fr">7 · EDO, données et ajustement</span></a>
+<a class="tab" href="08_post_processing.html"><span lang="en">8 · Post-processing as a representation</span><span lang="fr">8 · Le post-traitement comme représentation</span></a>
+</nav>
+<section id="elasticity">
+<div class="path">classical_weakform/linear_elasticity_weak_form.py</div>
+<h1 lang="en">1. Linear elasticity</h1>
+<h1 lang="fr">1. Élasticité linéaire</h1>
+<p lang="en">The displacement \(\bu\in H^1(\Omega)^d\) solves \(-\nabla\cdot\sigma(\bu)=\bf\) with</p>
+<p lang="fr">Le déplacement \(\bu\in H^1(\Omega)^d\) résout \(-\nabla\cdot\sigma(\bu)=\bf\) avec</p>
+<div class="math">\[ \varepsilon(\bu) = \tfrac12\big(\nabla\bu + \nabla\bu^{T}\big), \qquad \sigma(\bu) = 2\mu\,\varepsilon(\bu) + \lambda\,\mathrm{tr}\,\varepsilon(\bu)\,\bI, \]</div>
+<p lang="en">and the weak form \(a(\bu,\bv)=(\sigma(\bu),\varepsilon(\bv))\), \(l(\bv)=(\bf,\bv)\). The space is a Lagrange <code>"field"</code> space, one scalar component per direction. The scheme tests equation \(k\) against \(\varphi\,\be_k\) only, so the form returns, for each \(k\), \(\sigma(\bu):\varepsilon(\varphi\be_k)\). Because \(\sigma\) is symmetric, \(\sigma:\varepsilon(\varphi\be_k)=\sigma:\nabla(\varphi\be_k)\), and the code writes</p>
+<p lang="fr">et la forme faible \(a(\bu,\bv)=(\sigma(\bu),\varepsilon(\bv))\), \(l(\bv)=(\bf,\bv)\). L'espace est un espace de Lagrange <code>"field"</code>, une composante scalaire par direction. Le schéma ne teste l'équation \(k\) que contre \(\varphi\,\be_k\), la forme renvoie donc, pour chaque \(k\), \(\sigma(\bu):\varepsilon(\varphi\be_k)\). Comme \(\sigma\) est symétrique, \(\sigma:\varepsilon(\varphi\be_k)=\sigma:\nabla(\varphi\be_k)\), et le code écrit</p>
+<div class="math">\[ a(\bu,\bv)_k = \big(\sigma(\bu)\,\nabla v_k\big)_k, \qquad l(\bv)_k = f_k\,v_k . \]</div>
+<p lang="en">The tensor algebra (<code>jacobian</code>, <code>.T</code>, <code>trace</code>, <code>@</code>) stays in <code>ParamFunction</code> operators; <code>strain</code> and <code>stress</code> are public so that post-processing applies the same expression to \(\bu_h\).</p>
+<p lang="fr">L'algèbre tensorielle (<code>jacobian</code>, <code>.T</code>, <code>trace</code>, <code>@</code>) reste dans les opérateurs de <code>ParamFunction</code> ; <code>strain</code> et <code>stress</code> sont publics afin que le post-traitement applique la même expression à \(\bu_h\).</p>
+<p lang="en"><code>lame_parameters(E, nu)</code> gives \(\mu=E/(2(1+\nu))\), \(\lambda=E\nu/((1+\nu)(1-2\nu))\). With <code>plane_stress=True</code> (2D thin plate, zero out-of-plane stress) \(\lambda\) is replaced by \(2\mu\lambda/(\lambda+2\mu)\), and the same 2D form solves the plane-stress problem.</p>
+<p lang="fr"><code>lame_parameters(E, nu)</code> donne \(\mu=E/(2(1+\nu))\), \(\lambda=E\nu/((1+\nu)(1-2\nu))\). Avec <code>plane_stress=True</code> (plaque mince 2D, contrainte hors plan nulle), \(\lambda\) est remplacé par \(2\mu\lambda/(\lambda+2\mu)\), et la même forme 2D résout le problème de contraintes planes.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Lame coefficients, plane stress</span><span lang="fr">coefficients de Lamé, contraintes planes</span></td><td><code>lame_parameters</code></td><td><a href="../classical_weakform/linear_elasticity_weak_form.py"><code>physical_models/classical_weakform/linear_elasticity_weak_form.py:22</code></a></td></tr><tr><td><span lang="en">symmetric gradient</span><span lang="fr">gradient symétrique</span></td><td><code>LinearElasticityWeakForm.strain</code></td><td><a href="../classical_weakform/linear_elasticity_weak_form.py"><code>physical_models/classical_weakform/linear_elasticity_weak_form.py:121</code></a></td></tr><tr><td><span lang="en">Cauchy stress</span><span lang="fr">contrainte de Cauchy</span></td><td><code>LinearElasticityWeakForm.stress</code></td><td><a href="../classical_weakform/linear_elasticity_weak_form.py"><code>physical_models/classical_weakform/linear_elasticity_weak_form.py:133</code></a></td></tr><tr><td><span lang="en">one equation per test component</span><span lang="fr">une équation par composante test</span></td><td><code>LinearElasticityWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/linear_elasticity_weak_form.py"><code>physical_models/classical_weakform/linear_elasticity_weak_form.py:146</code></a></td></tr><tr><td><span lang="en">body force</span><span lang="fr">force volumique</span></td><td><code>LinearElasticityWeakForm.linear_form</code></td><td><a href="../classical_weakform/linear_elasticity_weak_form.py"><code>physical_models/classical_weakform/linear_elasticity_weak_form.py:166</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="stokes">
+<div class="path">classical_weakform/stokes_weak_form.py</div>
+<h1 lang="en">2. Stokes</h1>
+<h1 lang="fr">2. Stokes</h1>
+<p lang="en">For \(-\nu\Delta\bu + \nabla p = \bf\), \(\nabla\cdot\bu = 0\), <code>StokesWeakForm</code> takes one argument per space, the velocity (a <code>"field"</code>, which provides <code>divergence</code>) and the pressure (a <code>"scalar"</code>):</p>
+<p lang="fr">Pour \(-\nu\Delta\bu + \nabla p = \bf\), \(\nabla\cdot\bu = 0\), <code>StokesWeakForm</code> prend un argument par espace, la vitesse (un <code>"field"</code>, qui fournit <code>divergence</code>) et la pression (un <code>"scalar"</code>) :</p>
+<div class="math">\[ a\big((\bu,p),(\bv,q)\big) = \nu\,(\nabla\bu,\nabla\bv) - (p,\nabla\cdot\bv) - (\nabla\cdot\bu,\,q), \qquad l\big((\bv,q)\big) = (\bf,\bv). \]</div>
+<p lang="en">The code returns \(d+1\) integrands: for each axis \(i\), \(\nu\,\nabla u_i\cdot\nabla v_i - p\,\partial_i v_i\), then the continuity row \(-(\nabla\cdot\bu)\,q\). The minus sign on the continuity row makes the matrix symmetric,</p>
+<p lang="fr">Le code renvoie \(d+1\) intégrandes : pour chaque axe \(i\), \(\nu\,\nabla u_i\cdot\nabla v_i - p\,\partial_i v_i\), puis la ligne de continuité \(-(\nabla\cdot\bu)\,q\). Le signe moins sur la ligne de continuité rend la matrice symétrique,</p>
+<div class="math">\[ \begin{pmatrix} \bA & \bB^{T}\\ \bB & 0\end{pmatrix}, \qquad \bB = -\mathrm{div}, \]</div>
+<p lang="en">indefinite, so MINRES and the block preconditioners of <code>linear_approximation/solvers/schur</code> apply; the Schur complement \(\bS=-\bB\bA^{-1}\bB^{T}\) is negative definite and spectrally equivalent to \(-\bM_p/\nu\). The notes record that the former sign \(+(\nabla\cdot\bu,q)\) gave the same solution with a non-symmetric matrix (6 % relative asymmetry on a 3x3 Taylor-Hood grid, \(7\cdot10^{-18}\) after the change). The pressure is the multiplier of the constraint, so the pair of spaces must satisfy an inf-sup condition (Taylor-Hood does). <code>viscosity</code> is <code>dynamic()</code>: two problems of one batch may differ by it without recompiling.</p>
+<p lang="fr">indéfinie, de sorte que MINRES et les préconditionneurs par blocs de <code>linear_approximation/solvers/schur</code> s'appliquent ; le complément de Schur \(\bS=-\bB\bA^{-1}\bB^{T}\) est défini négatif et spectralement équivalent à \(-\bM_p/\nu\). Les notes consignent que l'ancien signe \(+(\nabla\cdot\bu,q)\) donnait la même solution avec une matrice non symétrique (6 % d'asymétrie relative sur une grille Taylor-Hood 3x3, \(7\cdot10^{-18}\) après le changement). La pression est le multiplicateur de la contrainte, la paire d'espaces doit donc satisfaire une condition inf-sup (Taylor-Hood la satisfait). <code>viscosity</code> est <code>dynamic()</code> : deux problèmes d'un même lot peuvent différer par elle sans recompilation.</p>
+<p lang="en"><code>StokesWeakFormSingleSpace</code> is the same form on one <code>"vec"</code> space holding \((u_1,\dots,u_d,p)\), split by the form; the divergence is summed by hand from the components. It is meant for DG (one broken space per variable); in CG-FEM equal orders fail the inf-sup condition.</p>
+<p lang="fr"><code>StokesWeakFormSingleSpace</code> est la même forme sur un seul espace <code>"vec"</code> contenant \((u_1,\dots,u_d,p)\), découpé par la forme ; la divergence est sommée à la main à partir des composantes. Elle est destinée au DG (un espace brisé par variable) ; en EF continus, des ordres égaux violent la condition inf-sup.</p>
+<p lang="en"><code>VectorLaplacianWeakForm</code> is the velocity block alone, \(\nu\sum_i(\nabla u_i,\nabla v_i)\) and \((\bf,\bv)\), with \(\bA=\nu\bI\) stored for the DG flux; it defines the multigrid levels of a block preconditioner on the velocity space.</p>
+<p lang="fr"><code>VectorLaplacianWeakForm</code> est le bloc vitesse seul, \(\nu\sum_i(\nabla u_i,\nabla v_i)\) et \((\bf,\bv)\), avec \(\bA=\nu\bI\) stocké pour le flux DG ; il définit les niveaux multigrilles d'un préconditionneur par blocs sur l'espace des vitesses.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">two-space Stokes: momentum and continuity rows</span><span lang="fr">Stokes à deux espaces : lignes de quantité de mouvement et de continuité</span></td><td><code>StokesWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/stokes_weak_form.py"><code>physical_models/classical_weakform/stokes_weak_form.py:53</code></a></td></tr><tr><td><span lang="en">body force, zero on continuity</span><span lang="fr">force volumique, nulle sur la continuité</span></td><td><code>StokesWeakForm.linear_form</code></td><td><a href="../classical_weakform/stokes_weak_form.py"><code>physical_models/classical_weakform/stokes_weak_form.py:79</code></a></td></tr><tr><td><span lang="en">velocity block</span><span lang="fr">bloc vitesse</span></td><td><code>VectorLaplacianWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/stokes_weak_form.py"><code>physical_models/classical_weakform/stokes_weak_form.py:127</code></a></td></tr><tr><td><span lang="en">packed velocity and pressure</span><span lang="fr">vitesse et pression empaquetées</span></td><td><code>StokesWeakFormSingleSpace._split / StokesWeakFormSingleSpace.bilinear_form</code></td><td><a href="../classical_weakform/stokes_weak_form.py"><code>physical_models/classical_weakform/stokes_weak_form.py:174, 179</code></a></td></tr><tr><td><span lang="en">the saddle-point scheme</span><span lang="fr">le schéma de point-selle</span></td><td><code>EllipticSaddleScheme</code></td><td><a href="../../linear_approximation/galerkin/fem/elliptic_saddle_scheme.py"><code>scimba_jax/linear_approximation/galerkin/fem/elliptic_saddle_scheme.py:12</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="navier-stokes">
+<div class="path">classical_weakform/navier_stokes_weak_form.py</div>
+<h1 lang="en">3. Navier-Stokes and the pressure convection-diffusion operator</h1>
+<h1 lang="fr">3. Navier-Stokes et l'opérateur de convection-diffusion de la pression</h1>
+<p lang="en"><code>NavierStokesWeakForm</code> adds the convection to the momentum rows, in the same symmetric convention for the continuity row:</p>
+<p lang="fr"><code>NavierStokesWeakForm</code> ajoute la convection aux lignes de quantité de mouvement, avec la même convention symétrique pour la ligne de continuité :</p>
+<div class="math">\[ a\big((\bu,p),(\bv,q)\big) = \big((\bu\cdot\nabla)\bu,\bv\big) + \nu\,(\nabla\bu,\nabla\bv) - (p,\nabla\cdot\bv) - (\nabla\cdot\bu,\,q). \]</div>
+<p lang="en">Component \(i\) of the convection is <code>u_i.advection("x", u)</code> \(=\bu\cdot\nabla u_i\), as in the strong residual. The Newton Jacobian, the Oseen operator \((\bw\cdot\nabla)\delta\bu + (\delta\bu\cdot\nabla)\bw\) plus Stokes, comes from autodiff. The convection is not skew-symmetrised, so the system is not symmetric (FGMRES or BiCGStab).</p>
+<p lang="fr">La composante \(i\) de la convection est <code>u_i.advection("x", u)</code> \(=\bu\cdot\nabla u_i\), comme dans le résidu fort. Le jacobien de Newton, l'opérateur d'Oseen \((\bw\cdot\nabla)\delta\bu + (\delta\bu\cdot\nabla)\bw\) plus Stokes, vient de l'autodiff. La convection n'est pas antisymétrisée, le système n'est donc pas symétrique (FGMRES ou BiCGStab).</p>
+<p lang="en"><code>PressureConvectionDiffusionWeakForm</code> is the \(\bF_p\) of the PCD approximation of the Schur complement (Kay, Loghin and Wathen 2002), \(\bS^{-1}\approx-\bM_p^{-1}\bF_p\bA_p^{-1}\):</p>
+<p lang="fr"><code>PressureConvectionDiffusionWeakForm</code> est le \(\bF_p\) de l'approximation PCD du complément de Schur (Kay, Loghin et Wathen 2002), \(\bS^{-1}\approx-\bM_p^{-1}\bF_p\bA_p^{-1}\) :</p>
+<div class="math">\[ F_p(p,q) = \nu\,(\nabla p,\nabla q) + (\bw\cdot\nabla p,\,q) + \delta\,(p,q), \]</div>
+<p lang="en">with \(\bw\) the velocity at the linearisation point, read on the velocity space through <code>known_field</code>, and \(\delta\) a mass shift that makes the pure-Neumann pressure Laplacian invertible. With \(\bw=0\) and \(\delta\) small it is the pressure Laplacian scaled by \(\nu\), \(\nu\bA_p\), and the approximation reduces to the Stokes one \(-\nu\bM_p^{-1}\).</p>
+<p lang="fr">avec \(\bw\) la vitesse au point de linéarisation, lue sur l'espace des vitesses par <code>known_field</code>, et \(\delta\) un décalage de masse qui rend inversible le laplacien de pression de Neumann pur. Avec \(\bw=0\) et \(\delta\) petit, c'est le laplacien de pression mis à l'échelle par \(\nu\), \(\nu\bA_p\), et l'approximation se réduit à celle de Stokes \(-\nu\bM_p^{-1}\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">convection plus Stokes</span><span lang="fr">convection plus Stokes</span></td><td><code>NavierStokesWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/navier_stokes_weak_form.py"><code>physical_models/classical_weakform/navier_stokes_weak_form.py:34</code></a></td></tr><tr><td><span lang="en">body force</span><span lang="fr">force volumique</span></td><td><code>NavierStokesWeakForm.linear_form</code></td><td><a href="../classical_weakform/navier_stokes_weak_form.py"><code>physical_models/classical_weakform/navier_stokes_weak_form.py:59</code></a></td></tr><tr><td><span lang="en">F_p at a frozen velocity</span><span lang="fr">F_p à vitesse figée</span></td><td><code>PressureConvectionDiffusionWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/navier_stokes_weak_form.py"><code>physical_models/classical_weakform/navier_stokes_weak_form.py:108</code></a></td></tr><tr><td><span lang="en">the velocity read off its space</span><span lang="fr">la vitesse lue sur son espace</span></td><td><code>AbstractWeakForm.known_field</code></td><td><a href="../abstract_weak_form.py"><code>physical_models/abstract_weak_form.py:589</code></a></td></tr><tr><td><span lang="en">the pressure mass M_p</span><span lang="fr">la masse de pression M_p</span></td><td><code>MassWeakForm</code></td><td><a href="../classical_weakform/mass_weak_form.py"><code>physical_models/classical_weakform/mass_weak_form.py:8</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="strong">
+<div class="path">elliptic_pde/navier_stokes_stationary.py</div>
+<h1 lang="en">4. Strong residuals: Stokes, Navier-Stokes, Boussinesq</h1>
+<h1 lang="fr">4. Résidus forts : Stokes, Navier-Stokes, Boussinesq</h1>
+<p lang="en">The residual side writes the same equations in strong form, momentum first and continuity last:</p>
+<p lang="fr">Côté résidu, les mêmes équations sont écrites sous forme forte, la quantité de mouvement d'abord et la continuité en dernier :</p>
+<div class="math" lang="en">\[ \begin{aligned}
+\text{Stokes:}\quad & -\nu\,\Delta u_i + \partial_i p, &&\nabla\cdot\bu,\\
+\text{Navier-Stokes:}\quad & \bu\cdot\nabla u_i - \nu\,\Delta u_i + \partial_i p, &&\nabla\cdot\bu,\\
+\text{Boussinesq:}\quad & \bu\cdot\nabla u_i - \nu\,\Delta u_i + \partial_i p + \alpha\,(T-T_\text{ref})\,g_i, &&\nabla\cdot\bu,\quad \bu\cdot\nabla T - \kappa\,\Delta T,
+\end{aligned} \]</div>
+<div class="math" lang="fr">\[ \begin{aligned}
+\text{Stokes :}\quad & -\nu\,\Delta u_i + \partial_i p, &&\nabla\cdot\bu,\\
+\text{Navier-Stokes :}\quad & \bu\cdot\nabla u_i - \nu\,\Delta u_i + \partial_i p, &&\nabla\cdot\bu,\\
+\text{Boussinesq :}\quad & \bu\cdot\nabla u_i - \nu\,\Delta u_i + \partial_i p + \alpha\,(T-T_\text{ref})\,g_i, &&\nabla\cdot\bu,\quad \bu\cdot\nabla T - \kappa\,\Delta T,
+\end{aligned} \]</div>
+<p lang="en">each equal to the components of <code>f_rhs</code>. The gravity defaults to \(\bg=(0,\dots,0,-1)\). \(\nu\), \(\kappa\), \(\alpha\) are floats, or entries of \(\mu\) when an index (<code>nu_mu_idx</code>, ...) is given. Three layouts of the unknowns are accepted (<code>mode</code>): one <code>"vec"</code> network \((u_1,\dots,u_d,p[,T])\), a <code>"field"</code> velocity plus <code>"scalar"</code> pressure (<code>"field_scalar"</code>), or one scalar network per unknown. The default boundary residual is no-slip \(\bu=0\) (and \(T=0\) for the thermal model).</p>
+<p lang="fr">chacune égale aux composantes de <code>f_rhs</code>. La gravité vaut par défaut \(\bg=(0,\dots,0,-1)\). \(\nu\), \(\kappa\), \(\alpha\) sont des flottants, ou des entrées de \(\mu\) quand un indice (<code>nu_mu_idx</code>, ...) est donné. Trois dispositions des inconnues sont acceptées (<code>mode</code>) : un réseau <code>"vec"</code> \((u_1,\dots,u_d,p[,T])\), une vitesse <code>"field"</code> plus une pression <code>"scalar"</code> (<code>"field_scalar"</code>), ou un réseau scalaire par inconnue. Le résidu de bord par défaut est l'adhérence \(\bu=0\) (et \(T=0\) pour le modèle thermique).</p>
+<div lang="en" class="warn">Fixed (2026-10-31, docstring). In the Boussinesq residual the buoyancy is added on the left-hand side, so the momentum equation solved is \((\bu\cdot\nabla)\bu-\nu\Delta\bu+\nabla p = \bf - \alpha(T-T_\text{ref})\bg\): with \(\bg=(0,-1)\), a warm fluid is pushed upwards. The class docstring wrote \(+\alpha\); it now writes the sign the code uses.</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, docstring). Dans le résidu de Boussinesq, la flottabilité est ajoutée au membre de gauche, l'équation de quantité de mouvement résolue est donc \((\bu\cdot\nabla)\bu-\nu\Delta\bu+\nabla p = \bf - \alpha(T-T_\text{ref})\bg\) : avec \(\bg=(0,-1)\), un fluide chaud est poussé vers le haut. La docstring de la classe écrivait \(+\alpha\) ; elle écrit maintenant le signe utilisé par le code.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Stokes residual</span><span lang="fr">résidu de Stokes</span></td><td><code>StokesResidual.construct_residual</code></td><td><a href="../elliptic_pde/navier_stokes_stationary.py"><code>physical_models/elliptic_pde/navier_stokes_stationary.py:127</code></a></td></tr><tr><td><span lang="en">Navier-Stokes residual</span><span lang="fr">résidu de Navier-Stokes</span></td><td><code>NavierStokesResidual.construct_residual</code></td><td><a href="../elliptic_pde/navier_stokes_stationary.py"><code>physical_models/elliptic_pde/navier_stokes_stationary.py:181</code></a></td></tr><tr><td><span lang="en">Boussinesq residual</span><span lang="fr">résidu de Boussinesq</span></td><td><code>NavierStokesThermalResidual.construct_residual</code></td><td><a href="../elliptic_pde/navier_stokes_stationary.py"><code>physical_models/elliptic_pde/navier_stokes_stationary.py:271</code></a></td></tr><tr><td><span lang="en">velocity and pressure from the three layouts</span><span lang="fr">vitesse et pression à partir des trois dispositions</span></td><td><code>_extract_u_p / _extract_u_p_t</code></td><td><a href="../elliptic_pde/navier_stokes_stationary.py"><code>physical_models/elliptic_pde/navier_stokes_stationary.py:54, 73</code></a></td></tr><tr><td><span lang="en">no-slip boundary residual</span><span lang="fr">résidu de bord d'adhérence</span></td><td><code>_NoSlipResidual</code></td><td><a href="../elliptic_pde/navier_stokes_stationary.py"><code>physical_models/elliptic_pde/navier_stokes_stationary.py:302</code></a></td></tr></tbody></table></div></div>
+<h2 lang="en">Unsteady incompressible Navier-Stokes (<code>temporal_pde/navier_stokes.py</code>)</h2>
+<h2 lang="fr">Navier-Stokes incompressible instationnaire (<code>temporal_pde/navier_stokes.py</code>)</h2>
+<p lang="en"><code>IncompressibleNavierStokesND</code> is the space-time version of the Navier-Stokes residual above, for a network of \((t,\bx)\) (<code>model_type="t_x"</code>). The interior residual adds the time derivative to each momentum component, the continuity is unchanged:</p>
+<p lang="fr"><code>IncompressibleNavierStokesND</code> est la version espace-temps du résidu de Navier-Stokes ci-dessus, pour un réseau de \((t,\bx)\) (<code>model_type="t_x"</code>). Le résidu intérieur ajoute la dérivée en temps à chaque composante de la quantité de mouvement, la continuité est inchangée :</p>
+<div class="math">\[ \partial_t u_i + \bu\cdot\nabla u_i - \nu\,\Delta u_i + \partial_i p,\quad i=1,\dots,d,\qquad \nabla\cdot\bu . \]</div>
+<p lang="en">The boundary residual (<code>VelocityDirichletResidual</code>, on every boundary label unless <code>bc_residuals</code> is given) and the initial residual (<code>VelocityInitialResidual</code>, label <code>"ic " + main label</code>) read the velocity only, so they have \(d\) components: the pressure enters the equations through \(\nabla p\) alone and needs neither a boundary nor an initial value. It is defined up to a constant; errors on \(p\) are measured after subtracting the mean. A custom <code>bc_residuals</code> dictionary (inflow, wall, outflow) replaces the velocity Dirichlet residuals, as for the stationary models.</p>
+<p lang="fr">Le résidu de bord (<code>VelocityDirichletResidual</code>, sur chaque label de bord sauf si <code>bc_residuals</code> est donné) et le résidu initial (<code>VelocityInitialResidual</code>, label <code>"ic " + label principal</code>) ne lisent que la vitesse, ils ont donc \(d\) composantes : la pression n'entre dans les équations que par \(\nabla p\) et n'a besoin ni de valeur au bord ni de valeur initiale. Elle est définie à une constante près ; les erreurs sur \(p\) se mesurent après soustraction de la moyenne. Un dictionnaire <code>bc_residuals</code> (entrée, paroi, sortie) remplace les résidus de Dirichlet en vitesse, comme pour les modèles stationnaires.</p>
+<p lang="en"><code>ethier_steinman_solution</code> is the Beltrami flow of Ethier and Steinman (1994), an exact solution for any \(a\), \(d\), \(\nu\) (\(\rho=1\), no source):</p>
+<p lang="fr"><code>ethier_steinman_solution</code> est l'écoulement de Beltrami d'Ethier et Steinman (1994), solution exacte pour tous \(a\), \(d\), \(\nu\) (\(\rho=1\), sans source) :</p>
+<div class="math">\[ \begin{aligned}
+u &= -a\big[e^{ax}\sin(ay+dz)+e^{az}\cos(ax+dy)\big]e^{-\nu d^2t},\quad v,\ w \text{ by } x\to y\to z\to x,\\
+p &= -\tfrac{a^2}{2}\big[e^{2ax}+e^{2ay}+e^{2az}+2\sin(ax+dy)\cos(az+dx)e^{a(y+z)}\\
+&\qquad+2\sin(ay+dz)\cos(ax+dy)e^{a(z+x)}+2\sin(az+dx)\cos(ay+dz)e^{a(x+y)}\big]e^{-2\nu d^2t}.
+\end{aligned} \]</div>
+<p lang="en">Ethier and Steinman take \(a=\pi/4\), \(d=\pi/2\); NSFnets (Jin et al., J. Comput. Phys. 426, 2021) take \(a=d=1\). Measured: the interior residual of the model, read on this solution at random points of \((-1,1)^3\times(0,1)\), is below \(3\cdot10^{-15}\) (the test asserts \(10^{-12}\)).</p>
+<p lang="fr">Ethier et Steinman prennent \(a=\pi/4\), \(d=\pi/2\) ; NSFnets (Jin et al., J. Comput. Phys. 426, 2021) prennent \(a=d=1\). Mesuré : le résidu intérieur du modèle, lu sur cette solution en des points aléatoires de \((-1,1)^3\times(0,1)\), est inférieur à \(3\cdot10^{-15}\) (le test affirme \(10^{-12}\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">unsteady residual</span><span lang="fr">résidu instationnaire</span></td><td><code>IncompressibleNavierStokesResidual.construct_residual</code></td><td><a href="../temporal_pde/navier_stokes.py"><code>physical_models/temporal_pde/navier_stokes.py:88</code></a></td></tr><tr><td><span lang="en">velocity Dirichlet residual</span><span lang="fr">résidu de Dirichlet en vitesse</span></td><td><code>VelocityDirichletResidual.construct_residual</code></td><td><a href="../temporal_pde/navier_stokes.py"><code>physical_models/temporal_pde/navier_stokes.py:146</code></a></td></tr><tr><td><span lang="en">initial velocity residual</span><span lang="fr">résidu de vitesse initiale</span></td><td><code>VelocityInitialResidual.construct_residual</code></td><td><a href="../temporal_pde/navier_stokes.py"><code>physical_models/temporal_pde/navier_stokes.py:194</code></a></td></tr><tr><td><span lang="en">model</span><span lang="fr">modèle</span></td><td><code>IncompressibleNavierStokesND</code></td><td><a href="../temporal_pde/navier_stokes.py"><code>physical_models/temporal_pde/navier_stokes.py:207</code></a></td></tr><tr><td><span lang="en">Ethier-Steinman solution</span><span lang="fr">solution d'Ethier-Steinman</span></td><td><code>ethier_steinman_solution</code></td><td><a href="../temporal_pde/navier_stokes.py"><code>physical_models/temporal_pde/navier_stokes.py:281</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="contact">
+<div class="path">classical_weakform/hyperelasticity_weak_form.py, contact_weak_form.py</div>
+<h1 lang="en">5. Hyperelasticity and contact with a rigid obstacle</h1>
+<h1 lang="fr">5. Hyperélasticité et contact avec un obstacle rigide</h1>
+<p lang="en">The displacement minimises \(\int_\Omega W(I+\nabla\bu)-\bf\cdot\bu\,dX\); the weak form is the first variation, \((P(F)\nabla v_k)_k=f_kv_k\), \(P=\partial W/\partial F\), by automatic differentiation. Two forms built alike compare equal, so that a load path compiles one solve.</p>
+<p lang="fr">Le déplacement minimise \(\int_\Omega W(I+\nabla\bu)-\bf\cdot\bu\,dX\) ; la forme faible est la première variation, \((P(F)\nabla v_k)_k=f_kv_k\), \(P=\partial W/\partial F\), par différentiation automatique. Deux formes construites à l'identique sont égales, un trajet de chargement compile donc une seule résolution.</p>
+
+<p lang="en">The two stored energies are, with \(F=I+\nabla\bu\), \(J=\det F\), the Lamé parameters \(\mu,\lambda\) of section 1 and \(E=\tfrac12(F^TF-I)\): <code>NeoHookean</code>, \(W=\tfrac\mu2\big(|F|^2-d-2\ln J\big)+\tfrac\lambda2(\ln J)^2\), and <code>SaintVenantKirchhoff</code>, \(W=\mu\,E:E+\tfrac\lambda2(\operatorname{tr}E)^2\).</p>
+<p lang="fr">Les deux énergies stockées sont, avec \(F=I+\nabla\bu\), \(J=\det F\), les paramètres de Lamé \(\mu,\lambda\) de la section 1 et \(E=\tfrac12(F^TF-I)\) : <code>NeoHookean</code>, \(W=\tfrac\mu2\big(|F|^2-d-2\ln J\big)+\tfrac\lambda2(\ln J)^2\), et <code>SaintVenantKirchhoff</code>, \(W=\mu\,E:E+\tfrac\lambda2(\operatorname{tr}E)^2\).</p>
+<p lang="en">Contact is frictionless, with a rigid obstacle of signed distance \(g\) read at the current position. On the boundary, with \(\nu=-\nabla g\) and \(s=\nu\cdot P\,n\) the normal stress, the Signorini conditions \(g\ge0\), \(s\le0\), \(s\,g=0\) read \(s=-[-kg-s]_+\) for any \(k&gt;0\). <code>Contact</code> adds the energy</p>
+<p lang="fr">Le contact est sans frottement, avec un obstacle rigide de distance signée \(g\) lue à la position courante. Au bord, avec \(\nu=-\nabla g\) et \(s=\nu\cdot P\,n\) la contrainte normale, les conditions de Signorini \(g\ge0\), \(s\le0\), \(s\,g=0\) s'écrivent \(s=-[-kg-s]_+\) pour tout \(k&gt;0\). <code>Contact</code> ajoute l'énergie</p>
+<div class="math">\[ \int_{\Gamma_C}\frac{1}{2k}\,(p^2-s^2)\,dS,\qquad p=\big[-k\,g(X+\bu)-s\big]_+,\qquad k=\sigma/h . \]</div>
+<p lang="en">Its variation is symmetric Nitsche's method, consistent (at the solution \(p=-s\)). Without <code>material</code>, \(s=0\): the penalty, \(p=k[-g]_+\), of error \(O(1/\sigma)\) (measured ratio about 10 for a ratio 10 of \(\sigma\)). \(\sigma\) is a stress. The Nitsche energy is of higher degree in the strain than the Saint-Venant Kirchhoff one (\(-s^2/2k\)): measured on the tire, \(\sigma=20E\) converges to another state (force +1.8 %), \(\sigma=100E\) agrees with the penalty within 0.1 %.</p>
+<p lang="fr">Sa variation est la méthode de Nitsche symétrique, consistante (à la solution \(p=-s\)). Sans <code>material</code>, \(s=0\) : la pénalité, \(p=k[-g]_+\), d'erreur \(O(1/\sigma)\) (rapport mesuré d'environ 10 pour un rapport 10 de \(\sigma\)). \(\sigma\) est une contrainte. L'énergie de Nitsche est de degré plus élevé en la déformation que celle de Saint-Venant Kirchhoff (\(-s^2/2k\)) : mesuré sur le pneu, \(\sigma=20E\) converge vers un autre état (force +1,8 %), \(\sigma=100E\) concorde avec la pénalité à 0,1 %.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">contact pressure</span><span lang="fr">pression de contact</span></td><td><code>Contact.pressure</code></td><td><a href="../classical_weakform/contact_weak_form.py"><code>physical_models/classical_weakform/contact_weak_form.py:60</code></a></td></tr><tr><td><span lang="en">contact energy and its variation</span><span lang="fr">énergie de contact et sa variation</span></td><td><code>Contact._energy / Contact.bilinear_form</code></td><td><a href="../classical_weakform/contact_weak_form.py"><code>physical_models/classical_weakform/contact_weak_form.py:77, 83</code></a></td></tr><tr><td><span lang="en">hyperelastic density</span><span lang="fr">densité hyperélastique</span></td><td><code>_HyperelasticDensity.__call__</code></td><td><a href="../classical_weakform/hyperelasticity_weak_form.py"><code>physical_models/classical_weakform/hyperelasticity_weak_form.py:72</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code>; the function names are the stable reference.<br>
+Design notes: <a href="../classical_weakform/NOTES.md">classical_weakform/NOTES.md</a> (Stokes, Navier-Stokes, linear elasticity), <a href="../elliptic_pde/NOTES.md">elliptic_pde/NOTES.md</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Notes de conception : <a href="../classical_weakform/NOTES.md">classical_weakform/NOTES.md</a> (Stokes, Navier-Stokes, élasticité linéaire), <a href="../elliptic_pde/NOTES.md">elliptic_pde/NOTES.md</a>.</span>
+</footer>
+</div>
+</html>

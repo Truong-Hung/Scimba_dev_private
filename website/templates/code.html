@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Code · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <span class="section-eyebrow">Code</span>
+    <h1>One code, two array backends</h1>
+    <p>
+      Scimba is written once, through the <code>scimba</code> backend layer, and
+      runs on JAX (the default) or on PyTorch. Domains, approximation spaces,
+      physical models, solvers and optimizers are the same objects on both.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section" id="jax">
+  <div class="container">
+    <div class="backend-card jax" style="padding: 3rem;">
+      <span class="badge">Double backend</span>
+      <h3 style="font-size: 1.9rem;">Scimba: JAX and PyTorch</h3>
+      <p style="max-width: 60ch; font-size: 1.05rem;">
+        The library (<code>scimba_jax</code>) is a functional core whose
+        building blocks for domains, approximation spaces and PDE solvers are
+        designed to be composed and to work with <code>jit</code> and
+        <code>vmap</code>. Every module calls the <code>scimba</code> backend
+        layer (<code>scimba.xp</code>, <code>scimba.vmap</code>,
+        <code>scimba.jit</code>, <code>scimba.grad</code>) instead of an array
+        library directly. JAX is the default; <code>SCIMBA_BACKEND=torch</code>
+        runs the same code on PyTorch, and a function that the torch side does
+        not provide yet raises a <code>NotImplementedError</code> naming it.
+        Both backends are tested in CI. For now the PyTorch backend is slower
+        than the JAX one: the code was optimised on JAX first.</p>
+      <div class="links">
+        <a href="#jax-tools-map">Overview</a>
+        <a href="{{ docs_root }}scimba_jax_documentation.html#tutorials">Tutorials (notebooks)</a>
+        <a href="https://gitlab.com/scimba/scimba/-/tree/main/src/scimba_jax" target="_blank" rel="noopener">Source on GitLab ↗</a>
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-top: 2rem;">
+      <div class="card">
+        <h3>Functional core</h3>
+        <p>Pure functions and pytrees throughout, designed around <code>jax.jit</code> and <code>jax.vmap</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Composable modules</h3>
+        <p>Domains, samplers, approximation spaces, physical models and solvers
+          compose the same way on both backends.</p>
+      </div>
+      <div class="card">
+        <h3>Active development</h3>
+        <p>New solvers and spaces are developed here first, so the API can
+          still change.</p>
+      </div>
+    </div>
+
+    <h3 id="jax-tools-map" style="margin-top: 3rem;">Tools / methods map</h3>
+    <p style="color: var(--color-text-muted); max-width: 70ch;">
+      The main tools and methods available in Scimba.
+    </p>
+    <div class="grid grid-3">
+      <a class="card card-link" href="domains-and-meshes.html">
+        <h3>Domains &amp; meshes <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Meshless and mesh-based domains, mappings, signed-distance functions, and
+          structured/DG meshes (<code>domains/</code>, <code>linear_approximation/meshes/</code>).</p>
+      </a>
+      <a class="card card-link" href="samplers.html">
+        <h3>Samplers <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Uniform collocation-point sampling over domains, boundaries and time,
+          by rejection against the level set. Adaptive sampling is under construction.</p>
+      </a>
+      <a class="card card-link" href="physical-models.html">
+        <h3>Physical models <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Elliptic PDEs, Monge-Ampère / optimal transport, Grad-Shafranov and
+          more (<code>physical_models/</code>).</p>
+      </a>
+      <a class="card card-link" href="mesh-based-solvers.html">
+        <h3>Mesh-based solvers <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>FEM, DG and finite volumes, with spline, Hermite-Bezier and de Rham
+          spaces, multigrid, Schwarz and sparse direct solvers, and nonlinear
+          and time-dependent solvers (<code>linear_approximation/</code>).</p>
+      </a>
+      <a class="card card-link" href="collocation-methods.html">
+        <h3>Collocation-based methods <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Kernel and random-feature approximation spaces, sampled once and
+          kept fixed. They require neither a mesh nor any training.</p>
+      </a>
+      <a class="card card-link" href="nonlinear-approx.html">
+        <h3>Nonlinear approximation space <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Networks (MLP, ResNet, ICNN), Fourier &amp; periodic embeddings,
+          activation functions, approximation spaces with pre/post-processing
+          and <code>create_variables()</code>.</p>
+      </a>
+      <a class="card card-link" href="pinns.html">
+        <h3>PINNs &amp; projector <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Physics-informed networks and least-squares projectors for function
+          approximation and PDE residual minimization.</p>
+      </a>
+      <a class="card card-link" href="neural-operators.html">
+        <h3>Neural operator <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Data-driven and physics-informed operator learning, with FNO, GINO,
+          U-Net and DeepONet architectures for parametric solution maps.</p>
+      </a>
+      <div class="card">
+        <h3>ROMs</h3>
+        <p>Linear and nonlinear reduced-order models built from snapshots (reduced bases, hyper-reduction, time-reduced models).</p>
+      </div>
+      <div class="card">
+        <h3>ODE discovery and learning flows</h3>
+        <p>Learning governing ODEs and flow maps from data, with neural ODEs
+          and ODE flows.</p>
+      </div>
+      <div class="card">
+        <h3>Hybrid numerical solver</h3>
+        <p>Combine network-based and classical linear approximation spaces within the
+          same least-squares training loop.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="legacy-torch">
+  <div class="container">
+    <div class="card" style="padding: 2rem;">
+      <span class="badge">Legacy</span>
+      <h3>The former PyTorch library</h3>
+      <p style="max-width: 70ch;">
+        Earlier versions of Scimba were built on a separate PyTorch package,
+        <code>scimba_torch</code> (PINNs, Deep Ritz, neural Galerkin, neural
+        semi-Lagrangian, ODE flows). It is still available, tested and
+        documented, and no longer receives new developments: new work goes into
+        the double-backend library above, which also runs on PyTorch.
+      </p>
+      <div class="links">
+        <a href="{{ docs_root }}index.html#available-packages">Legacy API documentation</a>
+        <a href="https://gitlab.com/scimba/scimba/-/tree/main/src/scimba_torch" target="_blank" rel="noopener">Source on GitLab ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

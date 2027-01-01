@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Ajouter une base ou un élément EF/DG">
+<title>Adding a FEM or DG basis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Style shared by the doc_dev pages: the doc_math style (see the doc_math folders under src/scimba_jax) plus the chain, tree and card blocks. */
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+/* doc_dev additions */
+.wrap{max-width:1000px}
+.chain{display:flex;flex-direction:column;align-items:stretch;margin:18px 0}
+.chain .box{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;min-width:0}
+.chain .box h3{margin:0 0 6px;font-size:16.5px}
+.chain .box h3 .n{display:inline-block;min-width:22px;color:var(--accent);font-family:"IBM Plex Mono",monospace;font-size:13px}
+.chain .arrow{text-align:center;color:var(--ink-3);font-size:20px;line-height:1.2;padding:2px 0}
+.chain .arrow small{display:block;font-size:11.5px;letter-spacing:.04em}
+.box dl{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:3px 14px;margin:6px 0 0;font-size:14px}
+.box dt{color:var(--ink-3);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding-top:3px}
+.box dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.box .file{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-3)}
+@media (max-width:560px){.box dl{grid-template-columns:1fr}.box dt{padding-top:6px}}
+.tree,.tree ul{list-style:none;margin:0;padding-left:0;max-width:none}
+.tree ul{margin-left:12px;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:7px 0;position:relative}
+.tree li li::before{content:"";position:absolute;left:-18px;top:14px;width:14px;border-top:2px solid var(--line)}
+.tree .q{display:inline-block;background:var(--accent-soft);border-radius:6px;padding:3px 10px;font-weight:500}
+.tree .a{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;display:block;max-width:76ch}
+.tree .a .lim{display:block;color:var(--ink-3);font-size:13.5px;margin-top:3px}
+.tree .a.d{border-color:var(--accent);border-width:2px}
+.def{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:0 7px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin:12px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h3{margin:0 0 3px;font-size:15.5px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.card p{margin:4px 0;font-size:14px;color:var(--ink-2)}
+.card .soon{font-size:11.5px;color:var(--warn)}
+.sub{color:var(--ink-3);font-size:13px}
+.crumbs{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}"}}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · developer guide · basis, DOF maps, variables, transfers</span><span lang="fr">scimba · guide du développeur · bases, cartes de DOFs, variables, transferts</span></div>
+<h1 lang="en" class="site">Adding a FEM or DG basis</h1>
+<h1 lang="fr" class="site">Ajouter une base ou un élément EF/DG</h1>
+<p lang="en">How to add a local basis or a finite element to scimba: the mathematics of the reference cell and of the DOFs, the exact contract of <code>AnalyticBasis</code>, <code>DofMap</code>, <code>VariablesFE</code>/<code>VariablesDG</code> and the multigrid transfer, a worked example that runs, the dispatchers to touch, a checklist and the traps met so far.</p>
+<p lang="fr">Comment ajouter une base locale ou un élément fini à scimba : les mathématiques de la cellule de référence et des DOFs, le contrat exact de <code>AnalyticBasis</code>, <code>DofMap</code>, <code>VariablesFE</code>/<code>VariablesDG</code> et du transfert multigrille, un exemple complet qui s'exécute, les aiguilleurs à modifier, une liste de vérification et les pièges rencontrés.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="#maths"><span lang="en">1 · Maths</span><span lang="fr">1 · Maths</span></a><a class="tab" href="#contract"><span lang="en">2 · Contract</span><span lang="fr">2 · Contrat</span></a><a class="tab" href="#example"><span lang="en">3 · Example</span><span lang="fr">3 · Exemple</span></a><a class="tab" href="#plug"><span lang="en">4 · Plug-in points</span><span lang="fr">4 · Points de branchement</span></a><a class="tab" href="#checklist"><span lang="en">5 · Checklist</span><span lang="fr">5 · Vérifications</span></a><a class="tab" href="#pitfalls"><span lang="en">6 · Pitfalls</span><span lang="fr">6 · Pièges</span></a>
+</nav>
+<section id="maths">
+<div class="path">basis/general_bases.py · basis/dof_map.py · variables/ · transfer/</div>
+<h1 lang="en">1. The maths</h1>
+<h1 lang="fr">1. Les mathématiques</h1>
+<h2 lang="en">1.1 The local space on the reference cell</h2>
+<h2 lang="fr">1.1 L'espace local sur la cellule de référence</h2>
+<p lang="en">A structured cell \(K\) is the image of the unit cell \(\hat K=[0,1]^d\) by a cell map \(x=F_K(y)\) (page <a href="../src/scimba_jax/linear_approximation/basis/doc_math/01_scalar_bases.html">basis 1</a>). A <em>basis</em> in scimba is a family of \(n_b\) reference functions \(\hat\varphi_1,\dots,\hat\varphi_{n_b}:\hat K\to\RR^m\) (<code>nb_basis</code>, <code>out_dim</code>) and the local field is</p>
+<p lang="fr">Une cellule structurée \(K\) est l'image de la cellule unité \(\hat K=[0,1]^d\) par une application de cellule \(x=F_K(y)\) (page <a href="../src/scimba_jax/linear_approximation/basis/doc_math/01_scalar_bases.html">basis 1</a>). Une <em>base</em> dans scimba est une famille de \(n_b\) fonctions de référence \(\hat\varphi_1,\dots,\hat\varphi_{n_b}:\hat K\to\RR^m\) (<code>nb_basis</code>, <code>out_dim</code>) et le champ local vaut</p>
+<div class="math">\[ u|_K(x)=\sum_{\ell=1}^{n_b}\theta_{K,\ell}\,\varphi_{K,\ell}(x),\qquad \varphi_{K,\ell}=\hat\varphi_\ell\circ F_K^{-1},\qquad \nabla_x\varphi_{K,\ell}=J_K^{-T}\,\nabla_y\hat\varphi_\ell . \]</div>
+<p lang="en">The assembly never asks for \(\nabla_x\varphi\) from the basis: it differentiates the basis function by automatic differentiation, with respect to the physical point. What the basis must give is the <em>value</em> of the \(n_b\) functions at a point, as a differentiable array. Everything else (element matrices, gradients, Hessians, face terms) comes from the weak form written in <code>ParamFunction</code>.</p>
+<p lang="fr">L'assemblage ne demande jamais \(\nabla_x\varphi\) à la base : il dérive la fonction de base par différentiation automatique, par rapport au point physique. La base doit donner la <em>valeur</em> des \(n_b\) fonctions en un point, sous forme de tableau différentiable. Tout le reste (matrices élémentaires, gradients, hessiennes, termes de face) vient de la forme faible écrite en <code>ParamFunction</code>.</p>
+<h2 lang="en">1.2 Global DOFs: a DOF is a linear form</h2>
+<h2 lang="fr">1.2 DOFs globaux : un DOF est une forme linéaire</h2>
+<p lang="en">Gluing the cells is a statement about <em>degrees of freedom</em>. A global DOF \(\lambda_I\) is a linear form on the field (nodal value, face flux, edge circulation, a derivative at a vertex). The <code>DofMap</code> builds, once, on the host, the connectivity table \(c(K,\ell)\in\{0,\dots,N-1\}\) and the signs \(s_{K,\ell}\in\{\pm1\}\), so that</p>
+<p lang="fr">Recoller les cellules est un énoncé sur les <em>degrés de liberté</em>. Un DOF global \(\lambda_I\) est une forme linéaire sur le champ (valeur nodale, flux à travers une face, circulation sur une arête, une dérivée en un sommet). Le <code>DofMap</code> construit, une fois, sur l'hôte, la table de connectivité \(c(K,\ell)\in\{0,\dots,N-1\}\) et les signes \(s_{K,\ell}\in\{\pm1\}\), de sorte que</p>
+<div class="math">\[ \theta_{K,\ell}=s_{K,\ell}\,U_{c(K,\ell)},\qquad u=\sum_{I=0}^{N-1}U_I\,\Phi_I,\qquad \Phi_I|_K=\sum_{\ell:\,c(K,\ell)=I}s_{K,\ell}\,\varphi_{K,\ell},\qquad \lambda_I(\Phi_J)=\delta_{IJ}. \]</div>
+<p lang="en">Two cells that share an entity share the DOF attached to it, and this is what makes the space conforming (\(C^0\) for nodal elements, \(H(\mathrm{div})\) or \(H(\mathrm{curl})\) for face and edge elements). A discontinuous space gives every cell its own copy: \(c(K,\ell)=K\,n_b+\ell\). The element matrix of a cell, \(A_K=\partial_\theta R_K\), is obtained by differentiating the cell residual with respect to the gathered coefficients, and the global operator is the scatter</p>
+<p lang="fr">Deux cellules qui partagent une entité partagent le DOF qui lui est attaché, ce qui rend l'espace conforme (\(C^0\) pour les éléments nodaux, \(H(\mathrm{div})\) ou \(H(\mathrm{curl})\) pour les éléments de face et d'arête). Un espace discontinu donne à chaque cellule sa propre copie : \(c(K,\ell)=K\,n_b+\ell\). La matrice élémentaire d'une cellule, \(A_K=\partial_\theta R_K\), s'obtient en dérivant le résidu de la cellule par rapport aux coefficients rassemblés, et l'opérateur global est la sommation</p>
+<div class="math">\[ A=\sum_K P_K^{T}\,S_K\,A_K\,S_K\,P_K,\qquad (P_K)_{\ell I}=\delta_{I,c(K,\ell)},\quad S_K=\mathrm{diag}(s_{K,\cdot}). \]</div>
+<h2 lang="en">1.3 What the DOF map owns</h2>
+<h2 lang="fr">1.3 Ce que possède le DofMap</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Element family</span><span lang="fr">Famille d'éléments</span></th><th><span lang="en">Global DOF \(\lambda_I\)</span><span lang="fr">DOF global \(\lambda_I\)</span></th><th><span lang="en">Shared by</span><span lang="fr">Partagé par</span></th><th><span lang="en">Signs</span><span lang="fr">Signes</span></th><th><span lang="en">Variables class</span><span lang="fr">Classe de variables</span></th></tr></thead><tbody>
+<tr><td><span lang="en">Lagrange \(Q_k\)</span><span lang="fr">Lagrange \(Q_k\)</span></td><td><span lang="en">value at a node</span><span lang="fr">valeur en un nœud</span></td><td><span lang="en">cells touching the node</span><span lang="fr">cellules touchant le nœud</span></td><td>none (<code>signs=None</code>)</td><td><code>VariablesFE</code> + <code>LagrangeDofMap</code></td></tr>
+<tr><td><span lang="en">DG, any basis</span><span lang="fr">DG, toute base</span></td><td><span lang="en">coefficient of \(\varphi_\ell\) in the cell</span><span lang="fr">coefficient de \(\varphi_\ell\) dans la cellule</span></td><td><span lang="en">nobody</span><span lang="fr">personne</span></td><td><span lang="en">none</span><span lang="fr">aucun</span></td><td><code>VariablesDG</code> (no DOF map)</td></tr>
+<tr><td><span lang="en">Raviart-Thomas, Nédélec</span><span lang="fr">Raviart-Thomas, Nédélec</span></td><td><span lang="en">moment of \(v\cdot n\) (or \(v\cdot t\)) on a face or edge</span><span lang="fr">moment de \(v\cdot n\) (ou \(v\cdot t\)) sur une face ou arête</span></td><td><span lang="en">the two cells of the face</span><span lang="fr">les deux cellules de la face</span></td><td><span lang="en">\(\pm1\): one global orientation per face, outward normal per cell</span><span lang="fr">\(\pm1\) : une orientation globale par face, normale sortante par cellule</span></td><td><code>VariablesVectorElement</code> + <code>FaceDofMap</code>/<code>EdgeDofMap</code></td></tr>
+<tr><td><span lang="en">Hermite-Bézier, splines</span><span lang="fr">Hermite-Bézier, splines</span></td><td><span lang="en">derivatives at a vertex; spline coefficient</span><span lang="fr">dérivées en un sommet ; coefficient de spline</span></td><td><span lang="en">the cells of the vertex or of the knot span</span><span lang="fr">les cellules du sommet ou de l'intervalle de nœuds</span></td><td><span lang="en">none; continuity by extraction operator \(E\)</span><span lang="fr">aucun ; continuité par opérateur d'extraction \(E\)</span></td><td><span lang="en"><code>VariablesFE</code> + <code>BSplineDofMap</code>, HB maps; pages <a href="../src/scimba_jax/linear_approximation/basis/doc_math/04_dof_maps.html">4</a>, <a href="../src/scimba_jax/linear_approximation/basis/doc_math/05_extraction.html">5</a>, <a href="../src/scimba_jax/linear_approximation/basis/doc_math/06_continuity.html">6</a></span><span lang="fr"><code>VariablesFE</code> + <code>BSplineDofMap</code>, cartes HB ; pages <a href="../src/scimba_jax/linear_approximation/basis/doc_math/04_dof_maps.html">4</a>, <a href="../src/scimba_jax/linear_approximation/basis/doc_math/05_extraction.html">5</a>, <a href="../src/scimba_jax/linear_approximation/basis/doc_math/06_continuity.html">6</a></span></td></tr>
+</tbody></table></div>
+<p lang="en">A strong Dirichlet condition imposes the <em>linear form</em>: the map supplies the indices of the constrained DOFs, the positions where \(g\) is read, and the value to write. For a nodal DOF that value is \(g(x_I)\). For a flux DOF it is the moment of \(g\cdot n\) over the face, which only the map knows how to compute.</p>
+<p lang="fr">Une condition de Dirichlet forte impose la <em>forme linéaire</em> : la carte fournit les indices des DOFs contraints, les positions où lire \(g\) et la valeur à écrire. Pour un DOF nodal, cette valeur est \(g(x_I)\). Pour un DOF de flux, c'est le moment de \(g\cdot n\) sur la face, que seule la carte sait calculer.</p>
+<h2 lang="en">1.4 Multigrid: the transfer is a change of DOFs</h2>
+<h2 lang="fr">1.4 Multigrille : le transfert est un changement de DOFs</h2>
+<p lang="en">For nested spaces \(V_H\subset V_h\), the prolongation expresses a coarse function in the fine DOFs, \(P_{IJ}=\lambda^h_I(\Phi^H_J)\), and the Galerkin coarse operator is \(A_H=P^TA_hP\). The restriction of a residual is \(P^T\); scimba never writes it by hand, it is the linear transpose of <code>prolong</code>. For a nodal element \(\lambda^h_I\) is a point evaluation, so \(P\) is an interpolation. For another set of DOFs the same formula holds with the right forms \(\lambda^h_I\), and the nodal interpolation is wrong.</p>
+<p lang="fr">Pour des espaces emboîtés \(V_H\subset V_h\), la prolongation exprime une fonction grossière dans les DOFs fins, \(P_{IJ}=\lambda^h_I(\Phi^H_J)\), et l'opérateur grossier de Galerkin est \(A_H=P^TA_hP\). La restriction d'un résidu est \(P^T\) ; scimba ne l'écrit jamais à la main, c'est la transposée linéaire de <code>prolong</code>. Pour un élément nodal, \(\lambda^h_I\) est une évaluation ponctuelle et \(P\) est une interpolation. Pour un autre jeu de DOFs la même formule vaut avec les bonnes formes \(\lambda^h_I\), et l'interpolation nodale est fausse.</p>
+<h2 lang="en">1.5 The two toy elements of this guide</h2>
+<h2 lang="fr">1.5 Les deux éléments jouets de ce guide</h2>
+<p lang="en"><strong>Orthonormal Legendre (DG).</strong> On \([0,1]\), \(\hat\varphi_j(t)=\sqrt{2j+1}\,P_j(2t-1)\), \(j=0..k\), and the tensor products in C order. They are \(L^2(\hat K)\)-orthonormal, so on an affine cell the mass matrix is \(M_K=|K|\,I\). The polynomial space is that of \(Q_k\) but no function is attached to a node.</p>
+<p lang="fr"><strong>Legendre orthonormées (DG).</strong> Sur \([0,1]\), \(\hat\varphi_j(t)=\sqrt{2j+1}\,P_j(2t-1)\), \(j=0..k\), et les produits tensoriels en ordre C. Elles sont orthonormées dans \(L^2(\hat K)\), donc sur une cellule affine la matrice de masse est \(M_K=|K|\,I\). L'espace polynomial est celui de \(Q_k\) mais aucune fonction n'est attachée à un nœud.</p>
+<p lang="en"><strong>Hierarchical \(P_2\) (continuous, 1D).</strong> \(\hat\varphi=(1-t,\;t,\;4t(1-t))\): two vertex hats and one bubble that vanishes at the vertices. With the Lagrange \(P_2\) functions \(\ell_0=(1-t)(1-2t)\), \(\ell_1=t(2t-1)\), \(\ell_2=4t(1-t)\) the change of basis is \(\hat\varphi_0=\ell_0+\tfrac12\ell_2\), \(\hat\varphi_1=\ell_1+\tfrac12\ell_2\), \(\hat\varphi_2=\ell_2\): the same space. The DOFs are the vertex values \(\lambda_j(u)=u(x_j)\) and the surplus \(\lambda_{\mathrm{bub}}(u)=u(x_{K,\mathrm{mid}})-\tfrac12\big(u(x_K^-)+u(x_K^+)\big)\). Continuity holds because the bubble vanishes on the cell boundary and the vertex hats are the only functions that do not.</p>
+<p lang="fr"><strong>\(P_2\) hiérarchique (continu, 1D).</strong> \(\hat\varphi=(1-t,\;t,\;4t(1-t))\) : deux chapeaux de sommet et une bulle nulle aux sommets. Avec les fonctions de Lagrange \(P_2\) \(\ell_0=(1-t)(1-2t)\), \(\ell_1=t(2t-1)\), \(\ell_2=4t(1-t)\), le changement de base est \(\hat\varphi_0=\ell_0+\tfrac12\ell_2\), \(\hat\varphi_1=\ell_1+\tfrac12\ell_2\), \(\hat\varphi_2=\ell_2\) : le même espace. Les DOFs sont les valeurs aux sommets \(\lambda_j(u)=u(x_j)\) et le surplus \(\lambda_{\mathrm{bub}}(u)=u(x_{K,\mathrm{mil}})-\tfrac12\big(u(x_K^-)+u(x_K^+)\big)\). La continuité tient parce que la bulle s'annule au bord de la cellule et que les chapeaux de sommet sont les seules fonctions qui ne s'y annulent pas.</p>
+</section>
+<section id="contract">
+<div class="path">basis/general_bases.py · basis/dof_map.py · variables/*.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+<h2 lang="en">2.1 The basis object (<code>GeneralBasis</code>, <code>AnalyticBasis</code>)</h2>
+<h2 lang="fr">2.1 L'objet base (<code>GeneralBasis</code>, <code>AnalyticBasis</code>)</h2>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">abstract base</span><span lang="fr">base abstraite</span></td><td><code>GeneralBasis</code></td><td><code>linear_approximation/basis/general_bases.py:11</code></td></tr>
+<tr><td><span lang="en">analytic basis (what you instantiate)</span><span lang="fr">base analytique (ce qu'on instancie)</span></td><td><code>AnalyticBasis</code></td><td><code>linear_approximation/basis/general_bases.py:119</code></td></tr>
+<tr><td><span lang="en">one entry point of the assembly</span><span lang="fr">un point d'entrée de l'assemblage</span></td><td><code>basis_values</code></td><td><code>linear_approximation/basis/general_bases.py:91</code></td></tr>
+<tr><td><span lang="en">the by-logical bridge</span><span lang="fr">le pont par coordonnées logiques</span></td><td><code>AnalyticBasis.at_unit_cell_point</code></td><td><code>linear_approximation/basis/general_bases.py:194</code></td></tr>
+<tr><td><span lang="en">equal-by-value wrapper</span><span lang="fr">enveloppe égale par valeur</span></td><td><code>LocalBasis</code></td><td><code>linear_approximation/basis/analytic_bases.py:18</code></td></tr>
+</tbody></table></div></div>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Field</span><span lang="fr">Champ</span></th><th><span lang="en">Rule</span><span lang="fr">Règle</span></th></tr></thead><tbody>
+<tr><td><code>nb_basis</code></td><td><span lang="en">\(n_b\), functions per cell. Must equal <code>dof_layout.nb_local_dofs(dim)</code> when a layout is given (checked in the constructor).</span><span lang="fr">\(n_b\), fonctions par cellule. Doit valoir <code>dof_layout.nb_local_dofs(dim)</code> quand un layout est donné (vérifié au constructeur).</span></td></tr>
+<tr><td><code>out_dim</code>, <code>basis_type</code></td><td><span lang="en"><code>"scalar"</code>: <code>out_dim==1</code>. <code>"vec"</code>: <code>out_dim&gt;1</code>, the scalar function repeated on every unknown (<code>iv,qiv-&gt;qv</code>). <code>"field"</code>: a vector-valued function with <code>out_dim==dim</code> (RT, Nédélec).</span><span lang="fr"><code>"scalar"</code> : <code>out_dim==1</code>. <code>"vec"</code> : <code>out_dim&gt;1</code>, la fonction scalaire répétée sur chaque inconnue (<code>iv,qiv-&gt;qv</code>). <code>"field"</code> : une fonction à valeurs vectorielles avec <code>out_dim==dim</code> (RT, Nédélec).</span></td></tr>
+<tr><td><code>mesh</code></td><td><span lang="en">A child of the pytree (<code>dynamic()</code>), even when it holds no array.</span><span lang="fr">Un enfant du pytree (<code>dynamic()</code>), même s'il ne contient aucun tableau.</span></td></tr>
+<tr><td><code>local_basis</code></td><td><span lang="en"><code>LocalBasis(fn, **params)</code> or a function <code>(coords, i, mesh) -&gt; (nb_basis, out_dim)</code>. Lives in the <code>aux_data</code>.</span><span lang="fr"><code>LocalBasis(fn, **params)</code> ou une fonction <code>(coords, i, mesh) -&gt; (nb_basis, out_dim)</code>. Vit dans l'<code>aux_data</code>.</span></td></tr>
+<tr><td><code>local_basis_by_logical</code></td><td><span lang="en">Same functions at a unit-cell point <code>y</code> instead of a physical point: <code>(y, i, mesh) -&gt; (nb_basis, out_dim)</code>. Optional on a Cartesian mesh, required on unstructured and block-structured meshes.</span><span lang="fr">Mêmes fonctions en un point <code>y</code> de la cellule unité au lieu d'un point physique : <code>(y, i, mesh) -&gt; (nb_basis, out_dim)</code>. Facultatif sur un maillage cartésien, obligatoire sur les maillages non structurés et à blocs.</span></td></tr>
+<tr><td><code>dof_layout</code></td><td><span lang="en"><code>DofLayout(per_vertex, per_edge, per_face, per_cell)</code>. Needed only when the count does not identify the element (RT<sub>k</sub>, k&ge;1).</span><span lang="fr"><code>DofLayout(per_vertex, per_edge, per_face, per_cell)</code>. Nécessaire seulement quand le nombre ne suffit pas à identifier l'élément (RT<sub>k</sub>, k&ge;1).</span></td></tr>
+<tr><td><code>spline_*</code>, <code>hermite_order</code>, <code>hermite_frame</code>, <code>reference_taylor_order</code></td><td><span lang="en">Declared by the families that need the dispatchers of §4 to recognise them. <code>reference_taylor_order</code> in {None, 1, 2} evaluates the reference element once per assembly through its Taylor expansion about the Gauss point.</span><span lang="fr">Déclarés par les familles que les aiguilleurs du §4 doivent reconnaître. <code>reference_taylor_order</code> dans {None, 1, 2} évalue l'élément de référence une fois par assemblage par son développement de Taylor au point de Gauss.</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">2.2 The two evaluators: signatures, shapes, what is traced</h2>
+<h2 lang="fr">2.2 Les deux évaluateurs : signatures, formes, ce qui est tracé</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">Input</span><span lang="fr">Entrée</span></th><th><span lang="en">Output</span><span lang="fr">Sortie</span></th></tr></thead><tbody>
+<tr><td><code>local_basis(coords, i, mesh, **params)</code></td><td><span lang="en">one physical point <code>(dim,)</code>, cell index <code>i</code> (may be traced)</span><span lang="fr">un point physique <code>(dim,)</code>, indice de cellule <code>i</code> (peut être tracé)</span></td><td><code>(nb_basis, out_dim)</code></td></tr>
+<tr><td><code>local_basis_by_logical(y, i, mesh, **params)</code></td><td><span lang="en">one unit-cell point <code>(dim,)</code>, <code>i</code></span><span lang="fr">un point de la cellule unité <code>(dim,)</code>, <code>i</code></span></td><td><code>(nb_basis, out_dim)</code></td></tr>
+<tr><td><code>basis(i, inputs)</code></td><td><code>inputs (n, dim)</code></td><td><code>(n, nb_basis, out_dim)</code></td></tr>
+<tr><td><code>basis.derivative(i, inputs)</code></td><td><code>inputs (n, dim)</code></td><td><code>(n, nb_basis, out_dim, dim)</code></td></tr>
+<tr><td><code>basis_values(basis, i, x, x_hat, geom)</code></td><td><span lang="en">one point <code>x (dim,)</code>, optional preimage <code>x_hat</code></span><span lang="fr">un point <code>x (dim,)</code>, préimage facultative <code>x_hat</code></span></td><td><code>(1, nb_basis, out_dim)</code></td></tr>
+</tbody></table></div>
+<p lang="en">The two evaluators must give the same numbers when <code>y</code> is the preimage of <code>coords</code>. The assembly chooses by the mesh: a mesh that inverts its cell map in closed form (Cartesian, <code>wants_unit_cell_points=False</code>) calls <code>local_basis</code> at the physical Gauss points. A mesh with <code>wants_unit_cell_points=True</code> (unstructured, block-structured patches) passes the unit-cell Gauss point <code>x_hat</code>, and <code>AnalyticBasis.at_unit_cell_point</code> composes <code>local_basis_by_logical</code> with the mesh's local expansion of \(F^{-1}\) about <code>x_hat</code>. The result is still a function of the physical <code>x</code>, which is what lets the weak form differentiate it exactly, with no Newton solve. At a point the volume storage does not hold (a face point, a plotting grid) <code>geom=None</code> makes the mesh recompute the geometry.</p>
+<p lang="fr">Les deux évaluateurs doivent donner les mêmes nombres quand <code>y</code> est la préimage de <code>coords</code>. L'assemblage choisit selon le maillage : un maillage qui inverse son application de cellule en forme close (cartésien, <code>wants_unit_cell_points=False</code>) appelle <code>local_basis</code> aux points de Gauss physiques. Un maillage avec <code>wants_unit_cell_points=True</code> (non structuré, patchs à blocs) passe le point de Gauss de la cellule unité <code>x_hat</code>, et <code>AnalyticBasis.at_unit_cell_point</code> compose <code>local_basis_by_logical</code> avec le développement local de \(F^{-1}\) du maillage autour de <code>x_hat</code>. Le résultat reste une fonction du <code>x</code> physique, ce qui permet à la forme faible de le dériver exactement, sans résolution de Newton. En un point que le stockage de volume ne contient pas (point de face, grille de tracé), <code>geom=None</code> fait recalculer la géométrie au maillage.</p>
+<p lang="en"><strong>Traced and static.</strong> <code>i</code> and the point are traced (the assembly is a <code>vmap</code> over cells and points): no Python <code>if</code> on them, no <code>int(i)</code>, no numpy on them. <code>order</code>, <code>out_dim</code> and every <code>params</code> value are Python ints or strings, known at trace time, so loops over the degree unroll. Constants (coefficients, indices) are numpy arrays built outside the trace (see <code>_lagrange_monomial_coeffs</code>). Use <code>scimba.xp</code>, <code>scimba.at</code>, <code>scimba.vmap</code>, never <code>jax.numpy</code> directly: the code must run on both backends.</p>
+<p lang="fr"><strong>Tracé et statique.</strong> <code>i</code> et le point sont tracés (l'assemblage est un <code>vmap</code> sur les cellules et les points) : pas de <code>if</code> Python dessus, pas de <code>int(i)</code>, pas de numpy dessus. <code>order</code>, <code>out_dim</code> et chaque valeur de <code>params</code> sont des entiers ou chaînes Python connus à la trace, donc les boucles sur le degré se déroulent. Les constantes (coefficients, indices) sont des tableaux numpy construits hors de la trace (voir <code>_lagrange_monomial_coeffs</code>). Utiliser <code>scimba.xp</code>, <code>scimba.at</code>, <code>scimba.vmap</code>, jamais <code>jax.numpy</code> directement : le code doit tourner sur les deux backends.</p>
+<h2 lang="en">2.3 <code>LocalBasis</code> and the pytree rules</h2>
+<h2 lang="fr">2.3 <code>LocalBasis</code> et les règles de pytree</h2>
+<p lang="en"><code>AnalyticBasis.local_basis</code> sits in the <code>aux_data</code>, which JAX compares with <code>==</code> to decide whether two programs are the same. A <code>lambda</code> built anew compares by identity: two schemes built identically get different treedefs and recompile (about 250 ms on JAX, about 25 s on torch for a 64x64 Q1 FEM, basis NOTES). So the function is a <em>module-level</em> function and the basis is <code>LocalBasis(fn, order=2, out_dim=1)</code>, equal by value when the function and the (hashable, plain Python) parameters are equal. The same rule holds for the <code>local_basis_by_logical</code>.</p>
+<p lang="fr"><code>AnalyticBasis.local_basis</code> vit dans l'<code>aux_data</code>, que JAX compare avec <code>==</code> pour décider si deux programmes sont les mêmes. Une <code>lambda</code> construite à nouveau se compare par identité : deux schémas construits de la même façon ont des treedefs différents et recompilent (environ 250 ms sous JAX, environ 25 s sous torch pour un FEM Q1 64x64, NOTES de basis). La fonction est donc une fonction <em>de niveau module</em> et la base est <code>LocalBasis(fn, order=2, out_dim=1)</code>, égale par valeur quand la fonction et les paramètres (hachables, Python simple) sont égaux. La même règle vaut pour <code>local_basis_by_logical</code>.</p>
+<h2 lang="en">2.4 The DOF map (<code>DofMap</code>, <code>DofTable</code>)</h2>
+<h2 lang="fr">2.4 Le DofMap (<code>DofMap</code>, <code>DofTable</code>)</h2>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">abstract map: <code>build() -&gt; DofTable</code></span><span lang="fr">carte abstraite : <code>build() -&gt; DofTable</code></span></td><td><code>DofMap</code></td><td><code>linear_approximation/basis/dof_map.py:134</code></td></tr>
+<tr><td><span lang="en">the table it returns</span><span lang="fr">la table qu'elle renvoie</span></td><td><code>DofTable</code></td><td><code>linear_approximation/basis/dof_map.py:114</code></td></tr>
+<tr><td><span lang="en">static integer table in the aux_data</span><span lang="fr">table entière statique dans l'aux_data</span></td><td><code>StaticTable</code></td><td><code>linear_approximation/basis/dof_map.py:81</code></td></tr>
+<tr><td><span lang="en">continuous nodal gluing (reference)</span><span lang="fr">recollement nodal continu (référence)</span></td><td><code>LagrangeDofMap</code></td><td><code>linear_approximation/basis/dof_map.py:154</code></td></tr>
+<tr><td><span lang="en">no gluing (DG numbering, flat)</span><span lang="fr">aucun recollement (numérotation DG, à plat)</span></td><td><code>DiscontinuousDofMap</code></td><td><code>linear_approximation/basis/dof_map.py:1597</code></td></tr>
+<tr><td><span lang="en">signed face DOFs (RT, Nédélec 2D)</span><span lang="fr">DOFs de face signés (RT, Nédélec 2D)</span></td><td><code>FaceDofMap</code></td><td><code>linear_approximation/basis/dof_map.py:1775</code></td></tr>
+<tr><td><span lang="en">per-entity DOF counts</span><span lang="fr">nombre de DOFs par entité</span></td><td><code>DofLayout</code></td><td><code>linear_approximation/basis/dof_map.py:35</code></td></tr>
+</tbody></table></div></div>
+<p lang="en"><code>DofMap(basis)</code> receives the basis (hence <code>basis.mesh</code>, <code>nb_basis</code>, <code>out_dim</code>, <code>dof_layout</code>) and <code>build()</code> returns a <code>DofTable</code>, called once at <code>VariablesFE</code> construction, on the host, with concrete numpy values:</p>
+<p lang="fr"><code>DofMap(basis)</code> reçoit la base (donc <code>basis.mesh</code>, <code>nb_basis</code>, <code>out_dim</code>, <code>dof_layout</code>) et <code>build()</code> renvoie une <code>DofTable</code>, appelée une fois à la construction de <code>VariablesFE</code>, sur l'hôte, avec des valeurs numpy concrètes :</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en"><code>DofTable</code> field</span><span lang="fr">Champ de <code>DofTable</code></span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th></tr></thead><tbody>
+<tr><td><code>connectivity</code></td><td><span lang="en">numpy integer <code>(n_cells_total, nb_basis)</code>: the global DOF of each local function. Becomes a <code>StaticTable</code>: topology, in the <code>aux_data</code>, gathered under a trace through its <code>.device</code> view.</span><span lang="fr">numpy entier <code>(n_cells_total, nb_basis)</code> : le DOF global de chaque fonction locale. Devient une <code>StaticTable</code> : topologie, dans l'<code>aux_data</code>, rassemblée sous trace par sa vue <code>.device</code>.</span></td></tr>
+<tr><td><code>signs</code></td><td><span lang="en"><code>None</code> for nodal DOFs (no multiply in the Krylov loop), else <code>(n_cells_total, nb_basis)</code> of \(\pm1\). Read only by <code>VariablesVectorElement</code>.</span><span lang="fr"><code>None</code> pour des DOFs nodaux (pas de multiplication dans la boucle de Krylov), sinon <code>(n_cells_total, nb_basis)</code> de \(\pm1\). Lu seulement par <code>VariablesVectorElement</code>.</span></td></tr>
+<tr><td><code>n_dofs_total</code></td><td><span lang="en">leading dimension of <code>dofsl</code></span><span lang="fr">première dimension de <code>dofsl</code></span></td></tr>
+<tr><td><code>n_coeff_per_dof</code></td><td><span lang="en"><code>basis.out_dim</code> for a nodal element (one coefficient per unknown), 1 for a vector element (one signed scalar per vector-valued function)</span><span lang="fr"><code>basis.out_dim</code> pour un élément nodal (un coefficient par inconnue), 1 pour un élément vectoriel (un scalaire signé par fonction à valeurs vectorielles)</span></td></tr>
+</tbody></table></div>
+<p lang="en"><strong>Optional hooks, read by duck typing.</strong> A strong Dirichlet condition and the boundary traces call the map; a missing method falls back on the nodal tensor layout of <code>VariablesFE.boundary_dofs</code> for the tensor Lagrange map only; any other map raises <code>NotImplementedError</code> (see the pitfalls).</p>
+<p lang="fr"><strong>Crochets facultatifs, lus par duck typing.</strong> Une condition de Dirichlet forte et les traces de bord appellent la carte ; une méthode absente retombe silencieusement sur la disposition nodale tensorielle de <code>VariablesFE.boundary_dofs</code>, fausse pour toute autre numérotation (voir les pièges).</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Method of the map</span><span lang="fr">Méthode de la carte</span></th><th><span lang="en">Role</span><span lang="fr">Rôle</span></th><th><span lang="en">Required when</span><span lang="fr">Requise quand</span></th></tr></thead><tbody>
+<tr><td><code>boundary_dofs(name)</code></td><td><span lang="en">global indices of the DOFs on <code>"boundary"</code> or a side (numpy). Return <em>DOFs</em>, not faces: with several DOFs per face the two differ.</span><span lang="fr">indices globaux des DOFs sur <code>"boundary"</code> ou un côté (numpy). Renvoyer des <em>DOFs</em>, pas des faces : avec plusieurs DOFs par face, les deux diffèrent.</span></td><td><span lang="en">always, unless the DOFs are a tensor Lagrange grid</span><span lang="fr">toujours, sauf si les DOFs forment une grille de Lagrange tensorielle</span></td></tr>
+<tr><td><code>boundary_dof_positions(idx)</code></td><td><span lang="en"><code>(n_bnd, dim)</code> physical points where \(g\) is read</span><span lang="fr"><code>(n_bnd, dim)</code> points physiques où lire \(g\)</span></td><td><span lang="en">same</span><span lang="fr">idem</span></td></tr>
+<tr><td><code>dirichlet_values(g, positions, indices)</code></td><td><span lang="en">what to write into the constrained DOFs (default: \(g(x_I)\))</span><span lang="fr">ce qu'on écrit dans les DOFs contraints (défaut : \(g(x_I)\))</span></td><td><span lang="en">the DOF is not a nodal value (flux moment, derivative)</span><span lang="fr">le DOF n'est pas une valeur nodale (moment de flux, dérivée)</span></td></tr>
+<tr><td><code>dirichlet_point_keys/coordinates/jets</code>, <code>dirichlet_collocation</code>, <code>dirichlet_trace_solver</code></td><td><span lang="en">batched data of many patches; spline trace interpolation</span><span lang="fr">données groupées de plusieurs patchs ; interpolation de trace des splines</span></td><td><span lang="en">containers, splines</span><span lang="fr">conteneurs, splines</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">2.5 The variables classes: how coefficients meet shape functions</h2>
+<h2 lang="fr">2.5 Les classes de variables : comment les coefficients rencontrent les fonctions de forme</h2>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">continuous nodal space (glued)</span><span lang="fr">espace nodal continu (recollé)</span></td><td><code>VariablesFE</code></td><td><code>linear_approximation/variables/variables_fe.py:45</code></td></tr>
+<tr><td><span lang="en">the trial contraction <code>iv,qiv-&gt;qv</code></span><span lang="fr">la contraction d'essai <code>iv,qiv-&gt;qv</code></span></td><td><code>VariablesFE.local_expansion_from_gathered</code></td><td><code>linear_approximation/variables/variables_fe.py:667</code></td></tr>
+<tr><td><span lang="en">the test contraction <code>i,qiv-&gt;qv</code></span><span lang="fr">la contraction de test <code>i,qiv-&gt;qv</code></span></td><td><code>VariablesFE.local_test_expansion_pure</code></td><td><code>linear_approximation/variables/variables_fe.py:694</code></td></tr>
+<tr><td><span lang="en">discontinuous space (one block per cell)</span><span lang="fr">espace discontinu (un bloc par cellule)</span></td><td><code>VariablesDG</code></td><td><code>linear_approximation/variables/variables_dg.py:47</code></td></tr>
+<tr><td><span lang="en">signed face/edge DOFs, one scalar per function</span><span lang="fr">DOFs de face/arête signés, un scalaire par fonction</span></td><td><code>VariablesVectorElement</code></td><td><code>linear_approximation/variables/variables_vector_element.py:64</code></td></tr>
+</tbody></table></div></div>
+<ul lang="en">
+<li><code>VariablesFE(basis, nb_variables, dof_map=LagrangeDofMap)</code>: <code>dofsl</code> has shape <code>(n_nodes_total, out_dim)</code>. The gather is <code>dofsl[connectivity[cell]]</code>, shape <code>(nb_basis, out_dim)</code>, contracted with the shape functions by <code>iv,qiv-&gt;qv</code>: unknown \(v\) reads only the DOFs of unknown \(v\). <code>nb_variables</code> must equal <code>trial_basis.out_dim</code>. A test basis, if different, must have the same <code>nb_basis</code> and <code>out_dim</code> (Petrov-Galerkin).</li>
+<li><code>VariablesDG(basis, nb_variables)</code>: <code>dofsl</code> has shape <code>(n_cells_total, nb_basis, out_dim)</code>; the cell's own block stands for the gather. There is no DOF map. It carries the local mass matrices (<code>factorise_mass</code>) used by the local projector.</li>
+<li><code>VariablesVectorElement(basis, dof_map=FaceDofMap|EdgeDofMap)</code>: <code>basis_type="field"</code>, one scalar per face or edge and per field, gather <code>signs * dofsl[connectivity]</code>, contraction <code>i,qiv-&gt;qv</code>. Galerkin only, no post-processing.</li>
+</ul>
+<ul lang="fr">
+<li><code>VariablesFE(basis, nb_variables, dof_map=LagrangeDofMap)</code> : <code>dofsl</code> a la forme <code>(n_nodes_total, out_dim)</code>. Le rassemblement est <code>dofsl[connectivity[cell]]</code>, de forme <code>(nb_basis, out_dim)</code>, contracté avec les fonctions de forme par <code>iv,qiv-&gt;qv</code> : l'inconnue \(v\) ne lit que les DOFs de l'inconnue \(v\). <code>nb_variables</code> doit valoir <code>trial_basis.out_dim</code>. Une base de test différente doit avoir le même <code>nb_basis</code> et <code>out_dim</code> (Petrov-Galerkin).</li>
+<li><code>VariablesDG(basis, nb_variables)</code> : <code>dofsl</code> a la forme <code>(n_cells_total, nb_basis, out_dim)</code> ; le bloc propre de la cellule tient lieu de rassemblement. Il n'y a pas de DofMap. Il porte les matrices de masse locales (<code>factorise_mass</code>) utilisées par le projecteur local.</li>
+<li><code>VariablesVectorElement(basis, dof_map=FaceDofMap|EdgeDofMap)</code> : <code>basis_type="field"</code>, un scalaire par face ou arête et par champ, rassemblement <code>signs * dofsl[connectivity]</code>, contraction <code>i,qiv-&gt;qv</code>. Galerkin seulement, sans post-traitement.</li>
+</ul>
+<h2 lang="en">2.6 How the assembly consumes the basis</h2>
+<h2 lang="fr">2.6 Comment l'assemblage consomme la base</h2>
+<ol lang="en">
+<li>The scheme (<code>EllipticFEscheme</code>, <code>EllipticDGscheme</code>) loops over cells with a <code>vmap</code>. At every Gauss point it builds the trial and test fields of the weak form through the variables' <code>local_expansion_*</code> (the two contractions above), which call <code>basis_values</code>.</li>
+<li>The weak form is differentiated by AD with respect to the gathered coefficients: the element matrix is \(\partial_\theta R_K\), so the basis needs no hand-written gradient and the matrix is exact for any basis that is differentiable in <code>x</code>.</li>
+<li><strong>Fast engine</strong> (<code>assembly="auto"</code>, <code>fem/fast_assembly.py</code>): reads the weak form point by point through jet probes and sees the basis as <em>tables of jets</em> at the Gauss points. It tests that the table of cell \(c\) is a linear image of that of cell 0 (\(T_c=M_c T_0\), least squares, checked exact); if so one reference table and one small map per cell suffice, if not it keeps one table per cell (splines) or recomputes at each evaluation (learned bases). It only accepts elements that follow the nodal contract <code>iv,qiv-&gt;qv</code> or the vector one <code>i,qiv-&gt;qv</code>; otherwise it falls back to the general path, transparently, with the same result.</li>
+<li><strong>Sum factorisation</strong> (<code>fem/sum_factorisation.py</code>): for a scalar tensor-product basis on a box mesh, the operator is applied as 1D contractions. It is enabled only when <code>tensor_factor_of(basis)</code> recognises the basis: <code>local_basis</code> is a <code>LocalBasis</code> whose function is in <code>_FACTORS</code> (<code>basis/tensor_factors.py</code>), and the assembly checks the 1D factors against the full basis before trusting them. A new basis is not in the table: it takes the general or fast path, correct and slower.</li>
+<li><strong>Cell families</strong> (<code>meshes/cell_family.py</code>): on a block-structured mesh, if the function carries a <code>cell_family</code> attribute (a class of static methods <code>key(mesh, **params)</code>, <code>parameters(mesh, **params)</code> returning <code>(n_cells, ...)</code> numpy, <code>evaluate_cell(key, params, y)</code>), every cell of every patch goes through ONE vmapped kernel, so the compile count does not depend on the number of patches. See <code>LagrangeCells</code> for the minimal one (no per-cell data). Without it the per-group path is used.</li>
+</ol>
+<ol lang="fr">
+<li>Le schéma (<code>EllipticFEscheme</code>, <code>EllipticDGscheme</code>) boucle sur les cellules par un <code>vmap</code>. À chaque point de Gauss il construit les champs d'essai et de test de la forme faible par les <code>local_expansion_*</code> des variables (les deux contractions ci-dessus), qui appellent <code>basis_values</code>.</li>
+<li>La forme faible est dérivée par AD par rapport aux coefficients rassemblés : la matrice élémentaire est \(\partial_\theta R_K\), donc la base n'a pas besoin de gradient écrit à la main et la matrice est exacte pour toute base dérivable en <code>x</code>.</li>
+<li><strong>Moteur rapide</strong> (<code>assembly="auto"</code>, <code>fem/fast_assembly.py</code>) : lit la forme faible point par point par des sondes de jets et voit la base comme des <em>tables de jets</em> aux points de Gauss. Il teste que la table de la cellule \(c\) est une image linéaire de celle de la cellule 0 (\(T_c=M_c T_0\), moindres carrés, vérifié exact) ; si oui une table de référence et une petite application par cellule suffisent, sinon il garde une table par cellule (splines) ou recalcule à chaque évaluation (bases apprises). Il n'accepte que les éléments suivant le contrat nodal <code>iv,qiv-&gt;qv</code> ou le contrat vectoriel <code>i,qiv-&gt;qv</code> ; sinon il retombe sur le chemin général, de façon transparente, avec le même résultat.</li>
+<li><strong>Factorisation par sommation</strong> (<code>fem/sum_factorisation.py</code>) : pour une base scalaire à produit tensoriel sur un maillage de boîtes, l'opérateur est appliqué par contractions 1D. Elle n'est active que si <code>tensor_factor_of(basis)</code> reconnaît la base : <code>local_basis</code> est une <code>LocalBasis</code> dont la fonction est dans <code>_FACTORS</code> (<code>basis/tensor_factors.py</code>), et l'assemblage vérifie les facteurs 1D contre la base complète avant de leur faire confiance. Une base nouvelle n'est pas dans la table : elle prend le chemin général ou rapide, correct et plus lent.</li>
+<li><strong>Familles de cellules</strong> (<code>meshes/cell_family.py</code>) : sur un maillage à blocs, si la fonction porte un attribut <code>cell_family</code> (une classe de méthodes statiques <code>key(mesh, **params)</code>, <code>parameters(mesh, **params)</code> renvoyant du numpy <code>(n_cells, ...)</code>, <code>evaluate_cell(key, params, y)</code>), chaque cellule de chaque patch passe par UN noyau vmappé, donc le nombre de compilations ne dépend pas du nombre de patchs. Voir <code>LagrangeCells</code> pour la plus simple (aucune donnée par cellule). Sans elle, le chemin par groupe est utilisé.</li>
+</ol>
+</section>
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_fem_dg_basis.py</div>
+<h1 lang="en">3. A worked example that runs</h1>
+<h1 lang="fr">3. Un exemple complet qui s'exécute</h1>
+<p lang="en">Two toy elements, each the smallest thing that exercises a part of the contract. Both are in <code>tests/test_jax/dev_guides/test_guide_fem_dg_basis.py</code>; the code below is that file's, and the test checks them against the Lagrange elements spanning the same polynomial space.</p>
+<p lang="fr">Deux éléments jouets, chacun la plus petite chose qui exerce une partie du contrat. Les deux sont dans <code>tests/test_jax/dev_guides/test_guide_fem_dg_basis.py</code> ; le code ci-dessous est celui de ce fichier, et le test les compare aux éléments de Lagrange engendrant le même espace polynomial.</p>
+<h2 lang="en">3.1 A new local basis: orthonormal Legendre, used in DG</h2>
+<h2 lang="fr">3.1 Une nouvelle base locale : Legendre orthonormées, utilisées en DG</h2>
+<pre><code>import numpy as np
+
+import scimba
+from scimba_jax.linear_approximation.basis.analytic_bases import (
+    LocalBasis,
+    local_lagrange_basis,
+)
+from scimba_jax.linear_approximation.basis.dof_map import DofMap, DofTable
+from scimba_jax.linear_approximation.basis.general_bases import AnalyticBasis
+from scimba_jax.linear_approximation.galerkin.dg.elliptic_dg_scheme import (
+    EllipticDGscheme,
+)
+from scimba_jax.linear_approximation.galerkin.dg.flux import SIPGFlux
+from scimba_jax.linear_approximation.galerkin.fem.elliptic_fe_scheme import (
+    EllipticFEscheme,
+)
+from scimba_jax.linear_approximation.meshes.mesh import Mesh
+from scimba_jax.linear_approximation.quad.gauss_quad import UnitSquareTensorized
+from scimba_jax.linear_approximation.transfer.base import AbstractTransfer
+from scimba_jax.linear_approximation.transfer.hierarchy import (
+    assemble_level_operator,
+    level_from_scheme,
+    transfer_between_spaces,
+)
+from scimba_jax.linear_approximation.variables.variables_dg import VariablesDG
+from scimba_jax.linear_approximation.variables.variables_fe import VariablesFE
+from scimba_jax.mapping.mapping import InvertibleFunction, Mapping
+from scimba_jax.physical_models.abstract_physical_weak_model import (
+    AbstractPhysicalWeakModel,
+)
+from scimba_jax.physical_models.classical_weakform.laplacian_weak_form import (
+    LaplacianWeakForm,
+)</code></pre>
+<pre><code>def _legendre_1d(s, order):
+    """Orthonormal Legendre on [0, 1]: ``sqrt(2j+1) P_j(2t - 1)``, ``(order+1,)``.
+
+    The degree is a static Python int, so the loop unrolls at trace time.
+    """
+    s = 2.0 * s - 1.0
+    p = [scimba.xp.ones_like(s), s]
+    for j in range(1, order):
+        p.append(((2 * j + 1) * s * p[j] - j * p[j - 1]) / (j + 1))
+    return scimba.xp.stack([np.sqrt(2 * j + 1.0) * p[j] for j in range(order + 1)])
+
+
+def local_legendre_basis_by_logical(y, i, mesh, order, out_dim):
+    """Tensor Legendre at a unit-cell point ``y``: ``((k+1)^dim, out_dim)``."""
+    phi = _legendre_1d(y[0], order)
+    for d in range(1, mesh.dim):  # C order: the first axis varies slowest
+        phi = (phi[:, None] * _legendre_1d(y[d], order)[None, :]).reshape(-1)
+    return scimba.xp.repeat(phi[:, None], out_dim, axis=-1)
+
+
+def local_legendre_basis(coords, i, mesh, order, out_dim):
+    """The same functions at a physical point: invert the map, then reference."""
+    x_logical = mesh.mapping.local_inverse_mapping(coords[None, :])[0]
+    y = mesh._cell_to_unit_hypercube(i, x_logical)
+    return local_legendre_basis_by_logical(y, i, mesh, order, out_dim)
+
+
+def legendre_basis(mesh, order):
+    return AnalyticBasis(
+        nb_basis=(order + 1) ** mesh.dim,
+        out_dim=1,
+        mesh=mesh,
+        local_basis=LocalBasis(local_legendre_basis, order=order, out_dim=1),
+        local_basis_by_logical=LocalBasis(
+            local_legendre_basis_by_logical, order=order, out_dim=1
+        ),
+        basis_type="scalar",
+    )</code></pre>
+<ul lang="en">
+<li>The two evaluators are the same function: <code>local_legendre_basis</code> only inverts the map (<code>local_inverse_mapping</code>, then <code>_cell_to_unit_hypercube</code>) and delegates. Writing the by-logical one first and wrapping it keeps them equal by construction.</li>
+<li>The degree loop runs over a Python <code>int</code>, so it unrolls; the recurrence has no traced exponent and no mask. The tensor product is built by successive outer products in C order, the order the DOF maps assume.</li>
+<li><code>basis_type="scalar"</code> with <code>out_dim=1</code>. No DOF map is involved: <code>VariablesDG</code> gives each cell its own block, shape <code>(n_cells, nb_basis, 1)</code>.</li>
+</ul>
+<ul lang="fr">
+<li>Les deux évaluateurs sont la même fonction : <code>local_legendre_basis</code> ne fait qu'inverser l'application (<code>local_inverse_mapping</code>, puis <code>_cell_to_unit_hypercube</code>) et délègue. Écrire d'abord celle par coordonnées logiques et l'envelopper les garde égales par construction.</li>
+<li>La boucle sur le degré parcourt un <code>int</code> Python, donc elle se déroule ; la récurrence n'a ni exposant tracé ni masque. Le produit tensoriel est construit par produits extérieurs successifs en ordre C, l'ordre que supposent les cartes de DOFs.</li>
+<li><code>basis_type="scalar"</code> avec <code>out_dim=1</code>. Aucun DofMap n'intervient : <code>VariablesDG</code> donne à chaque cellule son bloc, de forme <code>(n_cells, nb_basis, 1)</code>.</li>
+</ul>
+<h2 lang="en">3.2 A new element with its own DOF map: hierarchical \(P_2\)</h2>
+<h2 lang="fr">3.2 Un nouvel élément avec sa propre carte de DOFs : \(P_2\) hiérarchique</h2>
+<pre><code>def _hier_p2_1d(t):
+    """Hierarchical P2 on [0, 1]: ``(1 - t, t, 4 t (1 - t))``."""
+    return scimba.xp.stack([1.0 - t, t, 4.0 * t * (1.0 - t)])
+
+
+def local_hier_basis_by_logical(y, i, mesh):
+    return _hier_p2_1d(y[0])[:, None]  # (3, 1)
+
+
+def local_hier_basis(coords, i, mesh):
+    x_logical = mesh.mapping.local_inverse_mapping(coords[None, :])[0]
+    return local_hier_basis_by_logical(
+        mesh._cell_to_unit_hypercube(i, x_logical), i, mesh
+    )
+
+
+class HierarchicalP2DofMap(DofMap):
+    """1D: N+1 vertex DOFs shared by neighbours, then N cell-interior bubbles."""
+
+    def build(self):
+        n = int(self.mesh.n_cells_total)
+        cells = np.arange(n)
+        connectivity = np.stack([cells, cells + 1, n + 1 + cells], axis=1)
+        return DofTable(
+            connectivity=connectivity,  # (n_cells, 3), numpy, concrete
+            signs=None,  # scalar nodal DOFs carry no orientation
+            n_dofs_total=2 * n + 1,
+            n_coeff_per_dof=1,
+        )
+
+    def boundary_dofs(self, name="boundary"):
+        n = int(self.mesh.n_cells_total)
+        return np.array({"boundary": [0, n], "left": [0], "right": [n]}[name])
+
+    def boundary_dof_positions(self, bnd_indices):
+        n = int(self.mesh.n_cells_total)
+        return np.asarray(bnd_indices, dtype=float)[:, None] / n  # unit interval
+
+
+def hier_basis(mesh):
+    return AnalyticBasis(
+        nb_basis=3,
+        out_dim=1,
+        mesh=mesh,
+        local_basis=LocalBasis(local_hier_basis),
+        local_basis_by_logical=LocalBasis(local_hier_basis_by_logical),
+        basis_type="scalar",
+    )</code></pre>
+<ul lang="en">
+<li><code>build()</code> returns the numpy connectivity <code>[c, c+1, N+1+c]</code>: vertices <code>c</code> and <code>c+1</code> are shared with the neighbours (the continuity), the bubble <code>N+1+c</code> is private. <code>signs=None</code>, <code>n_coeff_per_dof=1</code> (scalar nodal DOFs).</li>
+<li><code>boundary_dofs</code> returns only the two vertex DOFs: the bubble DOFs are interior. Without this method <code>VariablesFE</code> would read the DOFs as a Lagrange grid and constrain the last bubble.</li>
+<li>Writing the vertex value in the DOF is what makes the default Dirichlet value (\(g(x_I)\)) right, so <code>dirichlet_values</code> need not be defined.</li>
+</ul>
+<ul lang="fr">
+<li><code>build()</code> renvoie la connectivité numpy <code>[c, c+1, N+1+c]</code> : les sommets <code>c</code> et <code>c+1</code> sont partagés avec les voisines (la continuité), la bulle <code>N+1+c</code> est privée. <code>signs=None</code>, <code>n_coeff_per_dof=1</code> (DOFs nodaux scalaires).</li>
+<li><code>boundary_dofs</code> ne renvoie que les deux DOFs de sommet : les DOFs de bulle sont intérieurs. Sans cette méthode <code>VariablesFE</code> lirait les DOFs comme une grille de Lagrange et contraindrait la dernière bulle.</li>
+<li>Mettre la valeur au sommet dans le DOF rend juste la valeur de Dirichlet par défaut (\(g(x_I)\)), donc <code>dirichlet_values</code> n'a pas à être définie.</li>
+</ul>
+<h2 lang="en">3.3 The multigrid transfer of the new DOFs</h2>
+<h2 lang="fr">3.3 Le transfert multigrille des nouveaux DOFs</h2>
+<p lang="en">A coarse level needs <code>prolong</code> (linear in its argument) and <code>restrict_primal</code> (a left inverse, for FAS); <code>restrict_dual</code> is inherited and is the linear transpose of <code>prolong</code>. The formulas follow from \(P_{IJ}=\lambda^h_I(\Phi^H_J)\):</p>
+<p lang="fr">Un niveau grossier a besoin de <code>prolong</code> (linéaire en son argument) et de <code>restrict_primal</code> (inverse à gauche, pour FAS) ; <code>restrict_dual</code> est héritée et vaut la transposée linéaire de <code>prolong</code>. Les formules découlent de \(P_{IJ}=\lambda^h_I(\Phi^H_J)\) :</p>
+<pre><code>class HierarchicalP2Transfer(AbstractTransfer):
+    """Coarse to fine (2 children per cell) for the hierarchical P2 DOFs.
+
+    Linear in the coarse DOFs, as ``prolong`` must be: with vertex values ``V``
+    (``N+1``) and bubbles ``B`` (``N``) on the coarse mesh,
+
+    * fine vertex ``2k``     = ``V[k]``;
+    * fine vertex ``2k + 1`` = ``(V[k] + V[k+1]) / 2 + B[k]``  (the coarse
+      function at the middle of coarse cell ``k``; the bubble equals 1 there);
+    * fine bubbles of the children of ``k``: ``B[k] / 4`` (the surplus of a
+      quadratic scales with the square of the cell size).
+    """
+
+    def prolong(self, dofs_coarse):
+        n = int(self.coarse.mesh.n_cells_total)
+        v, b = dofs_coarse[: n + 1, 0], dofs_coarse[n + 1 :, 0]
+        middle = 0.5 * (v[:-1] + v[1:]) + b
+        vertices = scimba.xp.stack([v[:-1], middle], axis=1).reshape(-1)
+        fine = scimba.xp.concatenate([vertices, v[-1:], scimba.xp.repeat(b / 4.0, 2)])
+        return fine[:, None]
+
+    def restrict_primal(self, dofs_fine):
+        """Injection of a solution (FAS): coarse vertices, bubble = surplus."""
+        n = int(self.coarse.mesh.n_cells_total)
+        v = dofs_fine[: 2 * n + 1 : 2, 0]
+        b = dofs_fine[1 : 2 * n : 2, 0] - 0.5 * (v[:-1] + v[1:])
+        return scimba.xp.concatenate([v, b])[:, None]</code></pre>
+<h2 lang="en">3.4 The tests</h2>
+<h2 lang="fr">3.4 Les tests</h2>
+<pre><code>def test_legendre_is_orthonormal_and_by_logical_matches_physical():
+    mesh = _mesh(3, quad_order=4, dim=2)
+    basis = legendre_basis(mesh, order=2)
+    weights, points = mesh.evaluate_mesh_weights_points()  # (n_cells, n_q[, dim])
+    cell = 4  # an interior cell of the 3x3 grid
+    phi = scimba.vmap(lambda x: basis(cell, x[None, :])[0])(points[cell])
+    gram = np.einsum("q,qi,qj-&gt;ij", np.asarray(weights[cell]), phi[..., 0], phi[..., 0])
+    h2 = 1.0 / 9.0  # cell area: unit-cell orthonormal =&gt; Gram = |K| * I
+    np.testing.assert_allclose(gram, h2 * np.eye(9), atol=1e-13)
+    # physical-point and unit-cell evaluators are the same functions
+    y = mesh._cell_to_unit_hypercube(
+        cell, mesh.mapping.local_inverse_mapping(points[cell, :1])[0]
+    )
+    a = basis.local_basis(points[cell, 0], cell, mesh)
+    b = basis.local_basis_by_logical(y, cell, mesh)
+    np.testing.assert_allclose(a, b, atol=1e-13)
+
+
+def test_dg_legendre_projects_and_solves_like_the_taylor_space():
+    mesh = _mesh(6)
+    variables = VariablesDG(basis=legendre_basis(mesh, 2), nb_variables=1)
+    variables.dofsl = variables.projector(lambda x: 1.0 + 2.0 * x**2)
+    # orthonormal: coefficient 0 is sqrt(h) times the cell mean
+    got = variables.evaluate_quad(mesh.evaluate_mesh_points())
+    want = 1.0 + 2.0 * mesh.evaluate_mesh_points() ** 2
+    np.testing.assert_allclose(got, want.reshape(got.shape), atol=1e-12)
+
+    h = 1.0 / 6
+    scheme = EllipticDGscheme(_MODEL, variables, SIPGFlux(sigma=6.0, h=h))
+    solved = EllipticDGscheme.solve(scheme, max_iter=3)
+    xs = mesh.evaluate_mesh_points()
+    u = solved.variables.evaluate_quad(xs)
+    np.testing.assert_allclose(u, _exact(xs).reshape(u.shape), atol=1e-8)
+
+
+def test_hierarchical_p2_fe_matches_lagrange_q2():
+    mesh = _mesh(5)
+    hier = VariablesFE(
+        basis=hier_basis(mesh), nb_variables=1, dof_map=HierarchicalP2DofMap
+    )
+    assert hier.n_nodes_total == 11 and hier.connectivity.shape == (5, 3)
+    solved = EllipticFEscheme.solve(EllipticFEscheme(_MODEL, hier), matrix_free=False)
+
+    lag_basis = AnalyticBasis(
+        nb_basis=3,
+        out_dim=1,
+        mesh=mesh,
+        local_basis=LocalBasis(local_lagrange_basis, order=2, out_dim=1),
+        basis_type="scalar",
+    )
+    lag = VariablesFE(basis=lag_basis, nb_variables=1)
+    solved_lag = EllipticFEscheme.solve(
+        EllipticFEscheme(_MODEL, lag), matrix_free=False
+    )
+
+    xs = mesh.evaluate_mesh_points()
+    u_h = solved.variables.evaluate_quad(xs)
+    u_l = solved_lag.variables.evaluate_quad(xs)
+    np.testing.assert_allclose(u_h, u_l, atol=1e-10)  # same space, same solution
+    np.testing.assert_allclose(u_h, _exact(xs).reshape(u_h.shape), atol=1e-10)
+    # hierarchical DOFs: vertex values then bubbles; vertex = u(x_j)
+    d = np.asarray(solved.variables.dofsl)[:, 0]
+    np.testing.assert_allclose(d[:6], _exact(np.linspace(0, 1, 6)), atol=1e-10)
+
+
+def _hier_space(n_cells):
+    mesh = _mesh(n_cells)
+    return VariablesFE(
+        basis=hier_basis(mesh), nb_variables=1, dof_map=HierarchicalP2DofMap
+    )
+
+
+def test_hierarchical_transfer_is_exact_and_galerkin():
+    coarse, fine = _hier_space(3), _hier_space(6)
+    transfer = HierarchicalP2Transfer(coarse, fine)
+    n_c, n_f = coarse.n_nodes_total, fine.n_nodes_total
+    # a random coarse function, seen on the fine space, is the same function
+    u = scimba.random.normal(scimba.random.key(0), (n_c, 1))
+    xs = scimba.xp.linspace(0.01, 0.99, 37)[:, None]
+    coarse.dofsl, fine.dofsl = u, transfer.prolong(u)
+    np.testing.assert_allclose(fine.evaluate(xs), coarse.evaluate(xs), atol=1e-13)
+    # restrict_primal is a left inverse of prolong; restrict_dual is P^T
+    np.testing.assert_allclose(
+        transfer.restrict_primal(transfer.prolong(u)), u, atol=1e-13
+    )
+    p = np.asarray(scimba.vmap(transfer.prolong)(scimba.xp.eye(n_c)[:, :, None]))[
+        :, :, 0
+    ].T
+    w = scimba.random.normal(scimba.random.key(1), (n_f, 1))
+    np.testing.assert_allclose(
+        transfer.restrict_dual(w)[:, 0], p.T @ np.asarray(w)[:, 0], atol=1e-13
+    )
+    # Galerkin: P^T A_h P = A_H on the free DOFs (nested spaces, same operator)
+    a_h = np.asarray(
+        assemble_level_operator(level_from_scheme(EllipticFEscheme(_MODEL, fine)))
+    )
+    a_c = np.asarray(
+        assemble_level_operator(level_from_scheme(EllipticFEscheme(_MODEL, coarse)))
+    )
+    free_c = np.setdiff1d(np.arange(n_c), coarse.boundary_dofs())
+    free_f = np.setdiff1d(np.arange(n_f), fine.boundary_dofs())
+    galerkin = (
+        p.T[np.ix_(free_c, free_f)]
+        @ a_h[np.ix_(free_f, free_f)]
+        @ p[np.ix_(free_f, free_c)]
+    )
+    np.testing.assert_allclose(galerkin, a_c[np.ix_(free_c, free_c)], atol=1e-12)
+
+
+def test_the_dispatcher_does_not_know_a_new_element():
+    # an element the dispatcher has no rule for used to fall through to the nodal
+    # StructuredTransfer, which interpolates at nodes and silently moves the
+    # function: it is now an error that names the element
+    import pytest
+
+    coarse, fine = _hier_space(3), _hier_space(6)
+    with pytest.raises(ValueError, match=&quot;no rule for the continuous element&quot;):
+        transfer_between_spaces(coarse, fine)
+
+
+def test_dg_legendre_gets_the_l2_transfer_and_keeps_the_function():
+    # no Kronecker property at the nodes: the dispatcher picks the L2 projection
+    coarse = VariablesDG(basis=legendre_basis(_mesh(3), 2), nb_variables=1)
+    fine = VariablesDG(basis=legendre_basis(_mesh(6), 2), nb_variables=1)
+    transfer = transfer_between_spaces(coarse, fine)
+    assert type(transfer).__name__ == "CellwiseL2Transfer"
+    coarse.dofsl = coarse.projector(lambda x: 1.0 + x**2)  # in both spaces
+    fine.dofsl = transfer.prolong(coarse.dofsl)
+    xs = scimba.xp.linspace(0.01, 0.99, 37)[:, None]
+    np.testing.assert_allclose(fine.evaluate(xs), coarse.evaluate(xs), atol=1e-12)</code></pre>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Test</span><span lang="fr">Test</span></th><th><span lang="en">What it proves</span><span lang="fr">Ce qu'il prouve</span></th></tr></thead><tbody>
+<tr><td><code>test_legendre_is_orthonormal_and_by_logical_matches_physical</code></td><td><span lang="en">Gram matrix \(=|K|I\) on a 3x3 mesh; the two evaluators agree</span><span lang="fr">matrice de Gram \(=|K|I\) sur un maillage 3x3 ; les deux évaluateurs concordent</span></td></tr>
+<tr><td><code>test_dg_legendre_projects_and_solves_like_the_taylor_space</code></td><td><span lang="en">local projection exact for a quadratic; SIPG Poisson reproduces \(x(1-x)/2\)</span><span lang="fr">projection locale exacte pour un quadratique ; Poisson SIPG reproduit \(x(1-x)/2\)</span></td></tr>
+<tr><td><code>test_hierarchical_p2_fe_matches_lagrange_q2</code></td><td><span lang="en">custom DOF map and boundary hooks: same solution as Lagrange \(Q_2\); the vertex DOFs equal \(u(x_j)\)</span><span lang="fr">carte de DOFs et crochets de bord personnalisés : même solution que Lagrange \(Q_2\) ; les DOFs de sommet valent \(u(x_j)\)</span></td></tr>
+<tr><td><code>test_hierarchical_transfer_is_exact_and_galerkin</code></td><td><span lang="en">the prolongation keeps the function, <code>restrict_dual</code> is \(P^T\), \(P^TA_hP=A_H\) on the free DOFs</span><span lang="fr">la prolongation conserve la fonction, <code>restrict_dual</code> vaut \(P^T\), \(P^TA_hP=A_H\) sur les DOFs libres</span></td></tr>
+<tr><td><code>test_the_dispatcher_does_not_know_a_new_element</code></td><td><span lang="en">the trap of §6: an element with no transfer rule is refused with a <code>ValueError</code> (it used to get the nodal transfer, which moves the function)</span><span lang="fr">le piège du §6 : un élément sans règle de transfert est refusé par une <code>ValueError</code> (il recevait le transfert nodal, qui déplace la fonction)</span></td></tr>
+<tr><td><code>test_dg_legendre_gets_the_l2_transfer_and_keeps_the_function</code></td><td><span lang="en">a non-nodal DG basis gets <code>CellwiseL2Transfer</code>, valid for any basis</span><span lang="fr">une base DG non nodale reçoit <code>CellwiseL2Transfer</code>, valable pour toute base</span></td></tr>
+</tbody></table></div>
+<p lang="en">Run: <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_fem_dg_basis.py</code> (6 passed, about 4 s). The same file passes with <code>SCIMBA_BACKEND=torch</code>. Not covered by the toy: the unit-cell path on an unstructured mesh (shown by the tests of <code>local_lagrange_basis_by_logical</code>) and a 2D/3D continuous element.</p>
+<p lang="fr">Lancer : <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_fem_dg_basis.py</code> (6 passés, environ 4 s). Le même fichier passe avec <code>SCIMBA_BACKEND=torch</code>. Non couvert par le jouet : le chemin cellule unité sur un maillage non structuré (montré par les tests de <code>local_lagrange_basis_by_logical</code>) et un élément continu 2D/3D.</p>
+</section>
+<section id="plug">
+<div class="path">transfer/hierarchy.py · basis/tensor_factors.py · meshes/cell_family.py</div>
+<h1 lang="en">4. Where it plugs</h1>
+<h1 lang="fr">4. Où ça se branche</h1>
+<p lang="en">Nothing is registered by name: scimba recognises an element by duck typing on the basis and the spaces. The table lists every place to look when adding an element, and what happens if it is left alone.</p>
+<p lang="fr">Rien n'est enregistré par nom : scimba reconnaît un élément par duck typing sur la base et les espaces. Le tableau liste chaque endroit à regarder quand on ajoute un élément, et ce qui arrive si on n'y touche pas.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">transfer dispatcher: add a branch for your element</span><span lang="fr">aiguilleur de transferts : ajouter une branche pour l'élément</span></td><td><code>transfer_between_spaces</code></td><td><code>linear_approximation/transfer/hierarchy.py:841</code></td></tr>
+<tr><td><span lang="en">DG: is the basis tensor-nodal (Kronecker test)?</span><span lang="fr">DG : la base est-elle tensorielle nodale (test de Kronecker) ?</span></td><td><code>_is_tensor_nodal</code></td><td><code>linear_approximation/transfer/hierarchy.py:775</code></td></tr>
+<tr><td><span lang="en">generic L2 transfer (any DG basis)</span><span lang="fr">transfert L2 générique (toute base DG)</span></td><td><code>CellwiseL2Transfer</code></td><td><code>linear_approximation/transfer/modal.py:183</code></td></tr>
+<tr><td><span lang="en">the transfer contract</span><span lang="fr">le contrat de transfert</span></td><td><code>AbstractTransfer</code></td><td><code>linear_approximation/transfer/base.py:17</code></td></tr>
+<tr><td><span lang="en">sum factorisation: 1D factors of tensor families</span><span lang="fr">factorisation par sommation : facteurs 1D des familles tensorielles</span></td><td><code>_FACTORS</code></td><td><code>linear_approximation/basis/tensor_factors.py:123</code></td></tr>
+<tr><td><span lang="en">cell family protocol (one kernel for all patches)</span><span lang="fr">protocole de famille de cellules (un noyau pour tous les patchs)</span></td><td><code>cell_family</code></td><td><code>linear_approximation/meshes/cell_family.py:66</code></td></tr>
+<tr><td><span lang="en">example of a family</span><span lang="fr">exemple de famille</span></td><td><code>LagrangeCells</code></td><td><code>linear_approximation/basis/analytic_bases.py:1001</code></td></tr>
+<tr><td><span lang="en">fallback of the boundary DOFs (nodal tensor layout)</span><span lang="fr">repli des DOFs de bord (disposition nodale tensorielle)</span></td><td><code>VariablesFE.boundary_dofs</code></td><td><code>linear_approximation/variables/variables_fe.py:420</code></td></tr>
+<tr><td><span lang="en">which VariablesFE hooks read the map</span><span lang="fr">quels crochets de VariablesFE lisent la carte</span></td><td><code>VariablesFE.dirichlet_values</code></td><td><code>linear_approximation/variables/variables_fe.py:494</code></td></tr>
+<tr><td><span lang="en">reference oracle for any transfer (tests only)</span><span lang="fr">oracle de référence pour tout transfert (tests seulement)</span></td><td><code>ProjectionOracle</code></td><td><code>linear_approximation/transfer/oracle.py:32</code></td></tr>
+</tbody></table></div></div>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">If you add...</span><span lang="fr">Si on ajoute...</span></th><th><span lang="en">Touch</span><span lang="fr">Toucher</span></th><th><span lang="en">Otherwise</span><span lang="fr">Sinon</span></th></tr></thead><tbody>
+<tr><td><span lang="en">a basis on an existing map (new polynomial family, same nodes)</span><span lang="fr">une base sur une carte existante (nouvelle famille polynomiale, mêmes nœuds)</span></td><td><span lang="en">nothing but the two functions and <code>LocalBasis</code></span><span lang="fr">rien d'autre que les deux fonctions et <code>LocalBasis</code></span></td><td><span lang="en">-</span><span lang="fr">-</span></td></tr>
+<tr><td><span lang="en">a DG basis</span><span lang="fr">une base DG</span></td><td><span lang="en">nothing: <code>CellwiseL2Transfer</code> is chosen when the Kronecker test fails</span><span lang="fr">rien : <code>CellwiseL2Transfer</code> est choisi quand le test de Kronecker échoue</span></td><td><span lang="en">-</span><span lang="fr">-</span></td></tr>
+<tr><td><span lang="en">a continuous element with new DOFs</span><span lang="fr">un élément continu avec de nouveaux DOFs</span></td><td><span lang="en">a <code>DofMap</code> (<code>build</code>, <code>boundary_dofs</code>, <code>boundary_dof_positions</code>, maybe <code>dirichlet_values</code>) and a transfer plus a branch in <code>transfer_between_spaces</code></span><span lang="fr">un <code>DofMap</code> (<code>build</code>, <code>boundary_dofs</code>, <code>boundary_dof_positions</code>, éventuellement <code>dirichlet_values</code>) et un transfert plus une branche dans <code>transfer_between_spaces</code></span></td><td><span lang="en">wrong boundary DOFs, and a nodal transfer that moves the function; no error</span><span lang="fr">DOFs de bord faux, et un transfert nodal qui déplace la fonction ; aucune erreur</span></td></tr>
+<tr><td><span lang="en">a signed vector element</span><span lang="fr">un élément vectoriel signé</span></td><td><span lang="en"><code>dof_layout</code>, a <code>FaceDofMap</code>/<code>EdgeDofMap</code> variant with its signs, <code>basis_type="field"</code></span><span lang="fr"><code>dof_layout</code>, une variante de <code>FaceDofMap</code>/<code>EdgeDofMap</code> avec ses signes, <code>basis_type="field"</code></span></td><td><span lang="en">two cells write opposite values in one DOF</span><span lang="fr">deux cellules écrivent des valeurs opposées dans un DOF</span></td></tr>
+<tr><td><span lang="en">sum factorisation for a tensor family</span><span lang="fr">la factorisation par sommation pour une famille tensorielle</span></td><td><span lang="en">one entry in <code>_FACTORS</code> (1D factor and size)</span><span lang="fr">une entrée dans <code>_FACTORS</code> (facteur 1D et taille)</span></td><td><span lang="en">general/fast path: correct, slower</span><span lang="fr">chemin général/rapide : correct, plus lent</span></td></tr>
+<tr><td><span lang="en">block-structured meshes at fixed compile count</span><span lang="fr">des maillages à blocs à nombre de compilations fixe</span></td><td><span lang="en">a <code>cell_family</code> attribute on <code>local_basis_by_logical</code></span><span lang="fr">un attribut <code>cell_family</code> sur <code>local_basis_by_logical</code></span></td><td><span lang="en">one program per patch shape</span><span lang="fr">un programme par forme de patch</span></td></tr>
+<tr><td><span lang="en">derivative DOFs, continuity across cells beyond \(C^0\)</span><span lang="fr">des DOFs de dérivées, une continuité au-delà de \(C^0\)</span></td><td><span lang="en">do not start here: read pages 2, 5, 6 of the basis doc_math and <code>basis/extraction.py</code>, <code>basis/continuity.py</code></span><span lang="fr">ne pas commencer ici : lire les pages 2, 5, 6 de doc_math basis et <code>basis/extraction.py</code>, <code>basis/continuity.py</code></span></td><td><span lang="en">-</span><span lang="fr">-</span></td></tr>
+</tbody></table></div>
+</section>
+<section id="checklist">
+<div class="path">CLAUDE.md · basis/NOTES.md</div>
+<h1 lang="en">5. Checklist</h1>
+<h1 lang="fr">5. Liste de vérification</h1>
+<ul lang="en">
+<li><strong>Equivalence test.</strong> The new element against the existing one spanning the same space (Lagrange, Taylor), on a mesh small enough that both finish in seconds: same solution to \(10^{-10}\), same projection. This is what the toy test does.</li>
+<li><strong>Evaluator agreement.</strong> <code>local_basis_by_logical(y)</code> equals <code>local_basis(F(y))</code> on a non-trivial map (a stretched or curved one), not only on the identity.</li>
+<li><strong>Reproduction.</strong> The space reproduces the polynomials it should (patch test): a manufactured solution inside the space is solved to solver precision.</li>
+<li><strong>Continuity or conformity.</strong> For a glued element, the jump of the field (or of its normal/tangential trace) across an interior face is zero at machine precision.</li>
+<li><strong>Transfer.</strong> Prolongation exactness (a coarse function seen on the fine space), <code>restrict_dual</code> equals \(P^T\), \(P^TA_hP=A_H\), and a two-level cycle converges. Do this before trusting a multigrid on the element.</li>
+<li><strong>Double backend.</strong> Run the same test file with <code>SCIMBA_BACKEND=torch</code> (a smoke test is enough). Only <code>scimba.xp</code>, <code>scimba.at</code>, <code>scimba.vmap</code> in the basis; constants as numpy built outside the trace.</li>
+<li><strong>Performance rules</strong> (<code>CLAUDE.md</code>, rules 1 to 10). The compile count must not grow with the number of cells; no Python loop over cells, patches or DOFs; no <code>x ** p</code> with a traced exponent (powers by repeated multiplication); 1D factors once per direction then outer products, no masks, gathers or <code>dot_general</code> in the evaluation (they block loop-invariant hoisting out of the Krylov loop, basis NOTES).</li>
+<li><strong>Batching.</strong> A <code>vmap</code> over two values of a parameter of the weak form gives the loop's result without recompiling (CLAUDE.md, "Solveurs : tout se batche").</li>
+<li><strong>Bilingual doc_math page</strong> (EN and FR in the same page, rule of 2026-11-04) under <code>basis/doc_math/</code>, then refresh the code references with <code>docs/scripts/update_doc_math_refs.py</code> and the global index with <code>docs/scripts/build_doc_math_index.py</code>.</li>
+<li><strong>NOTES entry</strong> in <code>basis/NOTES.md</code> (and <code>galerkin/fem/NOTES.md</code> if the assembly paths are touched): the decision, the measurement, the refuted lead. Docstrings say what, NOTES says why.</li>
+<li><strong>Before the commit</strong>: <code>pre-commit run ruff</code> and <code>pre-commit run pydoclint</code> on the new files; docstrings in Google style with <code>Args/Returns/Raises</code>; English everywhere in the code.</li>
+</ul>
+<ul lang="fr">
+<li><strong>Test d'équivalence.</strong> Le nouvel élément contre l'élément existant engendrant le même espace (Lagrange, Taylor), sur un maillage assez petit pour que les deux finissent en quelques secondes : même solution à \(10^{-10}\), même projection. C'est ce que fait le test du jouet.</li>
+<li><strong>Concordance des évaluateurs.</strong> <code>local_basis_by_logical(y)</code> égale <code>local_basis(F(y))</code> sur une application non triviale (étirée ou courbe), pas seulement sur l'identité.</li>
+<li><strong>Reproduction.</strong> L'espace reproduit les polynômes qu'il doit (patch test) : une solution fabriquée appartenant à l'espace est résolue à la précision du solveur.</li>
+<li><strong>Continuité ou conformité.</strong> Pour un élément recollé, le saut du champ (ou de sa trace normale/tangentielle) à travers une face intérieure est nul à la précision machine.</li>
+<li><strong>Transfert.</strong> Exactitude de la prolongation (une fonction grossière vue sur l'espace fin), <code>restrict_dual</code> égale \(P^T\), \(P^TA_hP=A_H\), et un cycle à deux niveaux converge. À faire avant de faire confiance à une multigrille sur l'élément.</li>
+<li><strong>Double backend.</strong> Lancer le même fichier de test avec <code>SCIMBA_BACKEND=torch</code> (un test de fumée suffit). Seulement <code>scimba.xp</code>, <code>scimba.at</code>, <code>scimba.vmap</code> dans la base ; constantes en numpy construites hors de la trace.</li>
+<li><strong>Règles de performance</strong> (<code>CLAUDE.md</code>, règles 1 à 10). Le nombre de compilations ne doit pas croître avec le nombre de cellules ; aucune boucle Python sur les cellules, patchs ou DOFs ; pas de <code>x ** p</code> avec un exposant tracé (puissances par multiplications répétées) ; facteurs 1D une fois par direction puis produits extérieurs, ni masques, ni gathers, ni <code>dot_general</code> dans l'évaluation (ils empêchent l'extraction hors de la boucle de Krylov, NOTES de basis).</li>
+<li><strong>Batching.</strong> Un <code>vmap</code> sur deux valeurs d'un paramètre de la forme faible donne le résultat de la boucle sans recompiler (CLAUDE.md, « Solveurs : tout se batche »).</li>
+<li><strong>Page doc_math bilingue</strong> (EN et FR dans la même page, règle du 2026-11-04) sous <code>basis/doc_math/</code>, puis rafraîchir les renvois de code avec <code>docs/scripts/update_doc_math_refs.py</code> et l'index global avec <code>docs/scripts/build_doc_math_index.py</code>.</li>
+<li><strong>Entrée NOTES</strong> dans <code>basis/NOTES.md</code> (et <code>galerkin/fem/NOTES.md</code> si les chemins d'assemblage sont touchés) : la décision, la mesure, la piste réfutée. Les docstrings disent quoi, NOTES dit pourquoi.</li>
+<li><strong>Avant le commit</strong> : <code>pre-commit run ruff</code> et <code>pre-commit run pydoclint</code> sur les nouveaux fichiers ; docstrings au style Google avec <code>Args/Returns/Raises</code> ; anglais partout dans le code.</li>
+</ul>
+</section>
+<section id="pitfalls">
+<div class="path">basis/NOTES.md · galerkin/fem/NOTES.md · transfer/NOTES.md</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<ul lang="en">
+<li><strong>A <code>lambda</code> as <code>local_basis</code>.</strong> Compared by identity in the <code>aux_data</code>: two identical schemes get two treedefs and recompile every time (JAX about 250 ms, torch about 25 s on FEM 64x64 Q1). Comparing lambdas by code and closure was rejected: examples' lambdas read <code>order</code> as a module global. Use <code>LocalBasis(fn, **params)</code>. <code>local_taylor_basis</code> is still shown with lambdas in older tests; new code does not copy that.</li>
+<li><strong>A new element has no transfer rule.</strong> <code>transfer_between_spaces</code> ends on <code>StructuredTransfer</code>, which assumes Lagrange nodes. For hierarchical DOFs it used to build without error and move the function (the multigrid then converged slowly or not at all, days later); since 2026-11-13 it raises <code>ValueError</code> unless both bases are the tensor Lagrange nodal one (<code>test_the_dispatcher_does_not_know_a_new_element</code>). Write the transfer and add the branch.</li>
+<li><strong>Missing <code>boundary_dofs</code>.</strong> <code>VariablesFE.boundary_dofs</code> falls back to the tensor Lagrange layout when the map has no such method; since 2026-11-13 it raises <code>NotImplementedError</code> unless the map is <code>LagrangeDofMap</code> (it used to constrain the wrong DOFs, silently). From <code>per_face&gt;=2</code>, returning face indices instead of DOF indices constrains DOF <code>f</code> instead of <code>2f</code> and <code>2f+1</code>: neither raises nor converges (basis NOTES).</li>
+<li><strong>A multiplicative factor on a nodal function.</strong> <code>N(x)\,\phi_i(x)</code> with \(N\ne1\) at the nodes still assembles and solves, but its DOFs stop being nodal values, and strong Dirichlet (<code>dofsl[boundary]=g(x_node)</code>) imposes something else. The enrichment that keeps the DOFs is additive with a bubble: \(\tilde\phi_i=\phi_i+\ell(x)\,u(x)\) with \(\ell\) vanishing on the cell boundary (basis NOTES, "Why a separate object").</li>
+<li><strong>Traced exponent.</strong> <code>x ** p</code> with a traced <code>p</code> (vmapping over degrees) emits a generic power whose derivative carries \(x^{p-1}\), infinite at 0: for Taylor, <code>y=0</code> whenever a Gauss point lands on the cell centre (every odd rule); for Lagrange and Bernstein, \(x_{\mathrm{ref}}=0\) is the lower corner of every reference cell. Build powers by repeated multiplication; keep multi-indices integer (<code>x**0.0</code> goes through <code>exp(0*log(x))</code> and gives NaN at the centroid).</li>
+<li><strong>Masks, gathers and <code>dot_general</code> in the evaluator.</strong> A masked product (<code>where</code> over the excluded node), a static-gather variant, or a <code>dot_general</code> blocks XLA from hoisting the basis out of the Krylov loop: 5 to 10 times per CG iteration, and 4 to 6 times slower on a V100 for <code>dot_general</code> (a separate unfused kernel). The three Lagrange forms of <code>LAGRANGE_1D_FORMS</code> exist because of this.</li>
+<li><strong>Uniform-knot and uniform-cell assumptions.</strong> A basis that reads the cell size from <code>1/n_cells</code>, or a spline whose knots are assumed uniform, silently gives wrong values on a mesh with non-uniform breaks or capped cells (graded meshes): the B-spline code reads the breaks through <code>mesh_axis_rows</code>/<code>mesh_breaks</code>, the Hermite-Bézier one through <code>_cell_box</code>. Read the geometry from the mesh (<code>cell_extent</code>, <code>cell_centroid</code>, <code>_cell_box</code>), not from the counts. For a new spline-like family, build knots, Bernstein values and extraction rows with <code>scimba_jax.splines</code> (<code>knots_from_breaks</code>, <code>bernstein</code>, <code>bezier_rows</code>, <code>dspline_rows</code>) instead of writing them again.</li>
+<li><strong>No <code>local_basis_by_logical</code>.</strong> Optional on a Cartesian mesh, so everything seems to work. On an unstructured mesh or a block patch (<code>wants_unit_cell_points</code>) the error comes only at the first assembly (<code>NotImplementedError</code>): building the variables alone, for topology or boundary DOFs, stays allowed. Write it from the start.</li>
+<li><strong><code>reference_taylor_order</code> hides higher derivatives.</strong> Order 2 covers a gradient and a Laplacian; a weak form that differentiates more gets exact zeros, silently.</li>
+<li><strong>Orientation of shared DOFs.</strong> Two neighbours that disagree on the direction of a face DOF write opposite values into it. On a structured mesh one sign per face is enough (<code>(-1,+1,-1,+1)</code>, only the normal disagrees). On an unstructured mesh two signs are needed: the owner keeps the pattern and the other side takes its negation, and an odd-degree face moment changes sign by \((-1)^m\) when the face is walked backwards. An equivalence test on a Cartesian grid described as unstructured cannot see the error: it is a tensor grid, so it made the first rule true by accident (basis NOTES).</li>
+<li><strong>The DOF map's tables must be concrete numpy.</strong> A <code>DofTable</code> built from a traced value cannot be wrapped (<code>StaticTable</code> needs a concrete array), and a numpy table turned into a tensor while torch traces crashes dynamo. Build topology outside any trace; positions that depend on a traced mapping are computed under <code>concrete_eval</code> or taken as dynamic data.</li>
+<li><strong>Integer topology must stay in the <code>aux_data</code>.</strong> An integer array as a pytree child makes <code>jax.grad</code> of anything holding the space refuse ("grad requires real- or complex-valued inputs") and gets stacked per patch in containers. This is why <code>connectivity</code> is a <code>StaticTable</code>.</li>
+<li><strong>Python loops over cells or DOFs in <code>build()</code>.</strong> A map runs once, but a per-cell Python loop costs seconds on a 50 000-DOF space (the face-midpoint example: 11.2 s of 13.4 s before vectorising). Build with numpy array operations over all cells.</li>
+</ul>
+<ul lang="fr">
+<li><strong>Une <code>lambda</code> comme <code>local_basis</code>.</strong> Comparée par identité dans l'<code>aux_data</code> : deux schémas identiques ont deux treedefs et recompilent à chaque fois (JAX environ 250 ms, torch environ 25 s sur FEM 64x64 Q1). Comparer les lambdas par code et fermeture a été refusé : les lambdas des exemples lisent <code>order</code> comme globale de module. Utiliser <code>LocalBasis(fn, **params)</code>. <code>local_taylor_basis</code> apparaît encore avec des lambdas dans d'anciens tests ; le code nouveau ne copie pas cela.</li>
+<li><strong>Un élément nouveau n'a pas de règle de transfert.</strong> <code>transfer_between_spaces</code> finit sur <code>StructuredTransfer</code>, qui suppose des nœuds de Lagrange. Pour des DOFs hiérarchiques il se construisait sans erreur et déplaçait la fonction (la multigrille convergeait alors lentement ou pas du tout, des jours plus tard) ; depuis le 2026-11-13 il lève <code>ValueError</code> sauf si les deux bases sont la base nodale de Lagrange tensorielle (<code>test_the_dispatcher_does_not_know_a_new_element</code>). Écrire le transfert et ajouter la branche.</li>
+<li><strong><code>boundary_dofs</code> manquante.</strong> <code>VariablesFE.boundary_dofs</code> retombe sur la disposition de Lagrange tensorielle quand la carte n'a pas cette méthode ; depuis le 2026-11-13 il lève <code>NotImplementedError</code> sauf pour <code>LagrangeDofMap</code> (il contraignait de mauvais DOFs, silencieusement). À partir de <code>per_face&gt;=2</code>, renvoyer des indices de faces au lieu d'indices de DOFs contraint le DOF <code>f</code> au lieu de <code>2f</code> et <code>2f+1</code> : ni erreur, ni convergence (NOTES de basis).</li>
+<li><strong>Un facteur multiplicatif sur une fonction nodale.</strong> <code>N(x)\,\phi_i(x)</code> avec \(N\ne1\) aux nœuds s'assemble et se résout encore, mais ses DOFs cessent d'être des valeurs nodales, et le Dirichlet fort (<code>dofsl[boundary]=g(x_node)</code>) impose autre chose. L'enrichissement qui conserve les DOFs est additif avec une bulle : \(\tilde\phi_i=\phi_i+\ell(x)\,u(x)\) avec \(\ell\) nulle au bord de la cellule (NOTES de basis, « Why a separate object »).</li>
+<li><strong>Exposant tracé.</strong> <code>x ** p</code> avec un <code>p</code> tracé (vmap sur les degrés) émet une puissance générique dont la dérivée porte \(x^{p-1}\), infinie en 0 : pour Taylor, <code>y=0</code> dès qu'un point de Gauss tombe au centre de la cellule (toute règle impaire) ; pour Lagrange et Bernstein, \(x_{\mathrm{ref}}=0\) est le coin inférieur de chaque cellule de référence. Construire les puissances par multiplications répétées ; garder les multi-indices entiers (<code>x**0.0</code> passe par <code>exp(0*log(x))</code> et donne NaN au centroïde).</li>
+<li><strong>Masques, gathers et <code>dot_general</code> dans l'évaluateur.</strong> Un produit masqué (<code>where</code> sur le nœud exclu), une variante à gather statique ou un <code>dot_general</code> empêche XLA d'extraire la base hors de la boucle de Krylov : 5 à 10 fois par itération de CG, et 4 à 6 fois plus lent sur V100 pour <code>dot_general</code> (un noyau séparé non fusionné). Les trois formes de Lagrange de <code>LAGRANGE_1D_FORMS</code> existent pour cette raison.</li>
+<li><strong>Hypothèses de nœuds ou de cellules uniformes.</strong> Une base qui lit la taille de cellule dans <code>1/n_cells</code>, ou une spline à nœuds supposés uniformes, donne des valeurs fausses en silence sur un maillage à coupures non uniformes ou à cellules bornées (maillages gradués) : le code B-spline lit les coupures par <code>mesh_axis_rows</code>/<code>mesh_breaks</code>, celui d'Hermite-Bézier par <code>_cell_box</code>. Lire la géométrie dans le maillage (<code>cell_extent</code>, <code>cell_centroid</code>, <code>_cell_box</code>), pas dans les comptes. Pour une nouvelle famille de type spline, construire les nœuds, les valeurs de Bernstein et les lignes d'extraction avec <code>scimba_jax.splines</code> (<code>knots_from_breaks</code>, <code>bernstein</code>, <code>bezier_rows</code>, <code>dspline_rows</code>) au lieu de les réécrire.</li>
+<li><strong>Pas de <code>local_basis_by_logical</code>.</strong> Facultatif sur un maillage cartésien, donc tout semble marcher. Sur un maillage non structuré ou un patch à blocs (<code>wants_unit_cell_points</code>), l'erreur ne vient qu'au premier assemblage (<code>NotImplementedError</code>) : construire les variables seules, pour la topologie ou les DOF de bord, reste permis. L'écrire dès le début.</li>
+<li><strong><code>reference_taylor_order</code> masque les dérivées supérieures.</strong> L'ordre 2 couvre un gradient et un laplacien ; une forme faible qui dérive davantage reçoit des zéros exacts, silencieusement.</li>
+<li><strong>Orientation des DOFs partagés.</strong> Deux voisines en désaccord sur le sens d'un DOF de face y écrivent des valeurs opposées. Sur un maillage structuré un signe par face suffit (<code>(-1,+1,-1,+1)</code>, seule la normale diffère). Sur un maillage non structuré il en faut deux : le propriétaire garde le motif et l'autre côté prend son opposé, et un moment de face de degré impair change de signe par \((-1)^m\) quand la face est parcourue à l'envers. Un test d'équivalence sur une grille cartésienne décrite comme non structurée ne voit pas l'erreur : c'est une grille tensorielle, qui a rendu la première règle vraie par accident (NOTES de basis).</li>
+<li><strong>Les tables du DofMap doivent être du numpy concret.</strong> Une <code>DofTable</code> construite à partir d'une valeur tracée ne peut pas être enveloppée (<code>StaticTable</code> exige un tableau concret), et une table numpy convertie en tenseur pendant la trace de torch fait planter dynamo. Construire la topologie hors de toute trace ; les positions qui dépendent d'une application tracée se calculent sous <code>concrete_eval</code> ou se prennent comme données dynamiques.</li>
+<li><strong>La topologie entière reste dans l'<code>aux_data</code>.</strong> Un tableau entier comme enfant de pytree fait refuser <code>jax.grad</code> de tout objet qui contient l'espace (« grad requires real- or complex-valued inputs ») et se retrouve empilé par patch dans les conteneurs. C'est pourquoi <code>connectivity</code> est une <code>StaticTable</code>.</li>
+<li><strong>Boucles Python sur les cellules ou DOFs dans <code>build()</code>.</strong> Une carte ne s'exécute qu'une fois, mais une boucle Python par cellule coûte des secondes sur un espace de 50 000 DOFs (l'exemple des milieux de faces : 11,2 s sur 13,4 s avant vectorisation). Construire par opérations numpy sur toutes les cellules.</li>
+</ul>
+</section>
+<hr>
+<footer><span lang="en">Code of the worked example: <code>tests/test_jax/dev_guides/</code>. The page shows the very code the test runs.</span><span lang="fr">Code de l'exemple : <code>tests/test_jax/dev_guides/</code>. La page montre le code même que le test exécute.</span></footer>
+</div>

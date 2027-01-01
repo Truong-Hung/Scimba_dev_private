@@ -1,0 +1,20 @@
+/* Hide the caption text from the main page */
+.main .caption-text {
+    display: none;
+}
+
+.sd-card-img-top, .card-img-top {
+    height: 200px !important;
+    width: auto !important;
+    max-width: 300px;
+    object-fit: contain;
+    margin: 0 auto;
+    display: block;
+}
+
+/* Link to the experimental website, right under the sidebar title */
+.sidebar-experimental-website {
+    text-align: center;
+    font-size: var(--sidebar-item-font-size);
+    padding: 0 var(--sidebar-item-spacing-horizontal) var(--sidebar-item-spacing-vertical);
+}

@@ -1,0 +1,29 @@
+Laplacian by hessian, vmap over points                                         FAIL                   TorchRuntimeError: Tensor device mismatch
+Laplacian by jacfwd(jacrev), vmap over points                                  FAIL                   TorchRuntimeError: Tensor device mismatch
+Laplacian by jacrev(jacrev), vmap over points                                  OK fullgraph           max |compiled - eager| = 1.4e-14
+Laplacian by jacfwd(jacfwd), vmap over points                                  OK fullgraph           max |compiled - eager| = 1.4e-14
+Laplacian by jvp(jvp), vmap over points                                        OK fullgraph           max |compiled - eager| = 1.4e-14
+grad of PINN loss wrt params (Laplacian by jacrev(jacrev))                     OK fullgraph           max |compiled - eager| = 1.1e-12
+ENG: per-point Jacobian of the Laplacian wrt params (jacrev(jacrev))           OK fullgraph           max |compiled - eager| = 8.5e-14
+grad of PINN loss wrt params (Laplacian by jacfwd(jacfwd))                     OK fullgraph           max |compiled - eager| = 9.1e-13
+ENG: per-point Jacobian of the Laplacian wrt params (jacfwd(jacfwd))           OK fullgraph           max |compiled - eager| = 5.7e-14
+grad of PINN loss wrt params (Laplacian by jvp(jvp))                           OK fullgraph           max |compiled - eager| = 2.4e-13
+ENG: per-point Jacobian of the Laplacian wrt params (jvp(jvp))                 OK fullgraph           max |compiled - eager| = 3.9e-14
+grad of PINN loss wrt params (Laplacian by jacfwd(jacrev))                     FAIL                   TorchRuntimeError: Tensor device mismatch
+ENG: per-point Jacobian of the Laplacian wrt params (jacfwd(jacrev))           FAIL                   TorchRuntimeError: Tensor device mismatch
+while_loop, one solve                                                          OK fullgraph           max |compiled - eager| = 0.0e+00
+vmap(while_loop), one solve per cell                                           eager fails            TorchRuntimeError: RuntimeError when making fake tensor call
+batched while_loop (all cells, masked)                                         OK fullgraph           max |compiled - eager| = 0.0e+00
+unrolled Python loop (30 masked steps), vmap-free                              OK fullgraph           max |compiled - eager| = 0.0e+00
+unrolled loop under vmap                                                       OK fullgraph           max |compiled - eager| = 0.0e+00
+scan, time loop                                                                OK fullgraph           max |compiled - eager| = 0.0e+00
+vmap(scan)                                                                     OK fullgraph           max |compiled - eager| = 0.0e+00
+grad through scan                                                              eager fails            AssertionError: Expected FakeTensor, got <class 'torch.Tensor'>
+cond under vmap                                                                OK fullgraph           max |compiled - eager| = 0.0e+00
+implicit differentiation around a while_loop (autograd.Function)               FAIL                   AssertionError: Expected FakeTensor, got <class 'torch.Tensor'>
+implicit differentiation around an unrolled loop (autograd.Function)           OK fullgraph           max |compiled - eager| = 1.0e-12
+implicit differentiation, plain autograd (.backward-free torch.autograd.grad)  OK with graph breaks   max |compiled - eager| = 0.0e+00
+Newton-Krylov: while(vmap(jacrev) blocks + CG while)                           OK fullgraph           max |compiled - eager| = 0.0e+00
+Newton unrolled (8 steps) + CG while                                           OK fullgraph           max |compiled - eager| = 0.0e+00
+Newton while + CG fixed (60 masked steps)                                      OK fullgraph           max |compiled - eager| = 0.0e+00
+one Newton step: vmap(jacrev) blocks + CG while                                OK fullgraph           max |compiled - eager| = 2.2e-16

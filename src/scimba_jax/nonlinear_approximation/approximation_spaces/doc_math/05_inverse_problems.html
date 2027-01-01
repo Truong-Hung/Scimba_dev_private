@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Problèmes inverses">
+<title>Inverse problems</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · approximation spaces · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · espaces d'approximation · documentation mathématique</span></div>
+<h1 lang="en" class="site">Inverse problems</h1>
+<h1 lang="fr" class="site">Problèmes inverses</h1>
+<p lang="en">An inverse problem identifies a quantity of the equation (a coefficient, a parameter, a source) from observations of its solution. scimba has no separate module for it: the unknown is a trainable leaf of an approximation space, the observations enter the loss as data residuals, and the derivative goes either through a network (the PINN route) or through a discrete solve (the solver route of page 3). This page writes the two formulations and says where each piece lives.</p>
+<p lang="fr">Un problème inverse identifie une grandeur de l'équation (un coefficient, un paramètre, un second membre) à partir d'observations de sa solution. scimba n'a pas de module séparé pour cela : l'inconnue est une feuille entraînable d'un espace d'approximation, les observations entrent dans la perte comme résidus de données, et la dérivée passe soit par un réseau (la voie PINN), soit par une résolution discrète (la voie solveur de la page 3). Cette page écrit les deux formulations et indique où se trouve chaque élément.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_spaces_and_variables.html"><span lang="en">1 · Spaces and variables</span><span lang="fr">1 · Espaces et variables</span></a>
+<a class="tab" href="02_structured_neural_spaces.html"><span lang="en">2 · Windows, shocks, operators</span><span lang="fr">2 · Fenêtres, chocs, opérateurs</span></a>
+<a class="tab" href="03_learned_bases_through_a_solve.html"><span lang="en">3 · Learned bases through a solve</span><span lang="fr">3 · Bases apprises par une résolution</span></a>
+<a class="tab" href="04_flows_and_densities.html"><span lang="en">4 · Flows and densities</span><span lang="fr">4 · Flots et densités</span></a>
+<a class="tab on" href="05_inverse_problems.html" aria-current="page"><span lang="en">5 · Inverse problems</span><span lang="fr">5 · Problèmes inverses</span></a>
+<a class="tab" href="06_interpolation_spaces.html"><span lang="en">6 · Interpolation spaces</span><span lang="fr">6 · Espaces d'interpolation</span></a>
+</nav>
+
+<section id="rule">
+<div class="path">CLAUDE.md · networks/doc_math/02_what_is_learned.html</div>
+<h1 lang="en">1. What makes a quantity unknown</h1>
+<h1 lang="fr">1. Ce qui rend une grandeur inconnue</h1>
+<p lang="en">The data of a physical model (coefficients, sources, boundary values) are optimised by nobody until a field declares them trainable. Learning a coefficient is therefore a modelling decision written in the model: either the coefficient is a variable of the space (a <code>ScalarParam</code> or a network), or it is a network held by the weak form or residual, whose own fields (<code>Linear.weight</code>, <code>ScalarParam.value</code>) declare its parameters. The traversal of the pytree is free, so a network placed in a weak form inside a scheme inside a space is found without any further declaration, while the mesh, the quadrature and the DOFs of the scheme stay frozen. The rule and the parameter count it guarantees are on <a href="../../networks/doc_math/02_what_is_learned.html">page 2 of the networks docs</a>.</p>
+<p lang="fr">Les données d'un modèle physique (coefficients, sources, valeurs au bord) ne sont optimisées par personne tant qu'un champ ne les déclare pas entraînables. Apprendre un coefficient est donc un choix de modélisation écrit dans le modèle : soit le coefficient est une variable de l'espace (un <code>ScalarParam</code> ou un réseau), soit c'est un réseau détenu par la forme faible ou le résidu, dont les champs propres (<code>Linear.weight</code>, <code>ScalarParam.value</code>) déclarent les paramètres. Le parcours du pytree est libre, si bien qu'un réseau placé dans une forme faible, elle-même dans un schéma, lui-même dans un espace, est trouvé sans aucune déclaration supplémentaire, tandis que le maillage, la quadrature et les DOFs du schéma restent gelés. La règle et le compte de paramètres qu'elle garantit figurent à la <a href="../../networks/doc_math/02_what_is_learned.html">page 2 des docs des réseaux</a>.</p>
+</section>
+
+<section id="data">
+<div class="path">physical_models/abstract_residuals.py · integration/data_sampler.py</div>
+<h1 lang="en">2. Observations as data residuals</h1>
+<h1 lang="fr">2. Observations comme résidus de données</h1>
+<p lang="en">Observations are pairs \((\xi_j, d_j)\), \(j=1,\dots,N_d\), with \(\xi_j\) the inputs (points, times, parameters) and \(d_j\) the measured values. A <code>DataResidual</code> carries them (<code>data=(args..., values)</code>) and an operator \(\mathcal O\) applied to the variables; <code>CollocDataResidual</code> is the pointwise observation \(\mathcal O[u]=u\). Its term in the loss of page 1 is</p>
+<p lang="fr">Les observations sont des couples \((\xi_j, d_j)\), \(j=1,\dots,N_d\), où \(\xi_j\) sont les entrées (points, temps, paramètres) et \(d_j\) les valeurs mesurées. Un <code>DataResidual</code> les porte (<code>data=(args..., values)</code>) et un opérateur \(\mathcal O\) appliqué aux variables ; <code>CollocDataResidual</code> est l'observation ponctuelle \(\mathcal O[u]=u\). Son terme dans la perte de la page 1 vaut</p>
+<div class="math">\[ L_{\text{data}}(\theta)=\frac{w_d}{n}\sum_{i=1}^{n}\big|\mathcal O[u_\theta](\xi_{j_i})-d_{j_i}\big|^2 , \]</div>
+<p lang="en">where the indices \(j_1,\dots,j_n\) are drawn at each epoch by the data sampler: a random permutation, so without repetition when \(n\le N_d\) (each observation used once per epoch when \(n=N_d\)), and each index at most \(\lceil n/N_d\rceil\) times otherwise. For a batch of models (one inverse problem per member), the arguments are either shared (<code>data_args</code>, stored as numpy, one copy for the whole batch) or one set per model (<code>data_args_dyn</code>, with <code>batchable_args=True</code>); the values are always one set per model.</p>
+<p lang="fr">où les indices \(j_1,\dots,j_n\) sont tirés à chaque époque par l'échantillonneur de données : une permutation aléatoire, donc sans répétition lorsque \(n\le N_d\) (chaque observation utilisée une fois par époque lorsque \(n=N_d\)), et chaque indice au plus \(\lceil n/N_d\rceil\) fois sinon. Pour un lot de modèles (un problème inverse par membre), les arguments sont soit partagés (<code>data_args</code>, stockés en numpy, une seule copie pour tout le lot), soit un ensemble par modèle (<code>data_args_dyn</code>, avec <code>batchable_args=True</code>) ; les valeurs sont toujours un ensemble par modèle.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">observations held by the residual</span><span lang="fr">observations portées par le résidu</span></td><td><code>DataResidual</code></td><td><a href="../../../physical_models/abstract_residuals.py"><code>scimba_jax/physical_models/abstract_residuals.py:307</code></a></td></tr><tr><td>\(\mathcal O[u]=u\)</td><td><code>CollocDataResidual.construct_residual</code></td><td><a href="../../../physical_models/data_residuals.py"><code>scimba_jax/physical_models/data_residuals.py:26</code></a></td></tr><tr><td><span lang="en">\(n\) random indices among \(N_d\)</span><span lang="fr">\(n\) indices aléatoires parmi \(N_d\)</span></td><td><code>get_indexes</code></td><td><a href="../../integration/data_sampler.py"><code>integration/data_sampler.py:16</code></a></td></tr><tr><td><span lang="en">draw \((\xi_j,d_j)\)</span><span lang="fr">tirer \((\xi_j,d_j)\)</span></td><td><code>DataSampler.build_sample_func</code></td><td><a href="../../integration/data_sampler.py"><code>integration/data_sampler.py:83</code></a></td></tr><tr><td><span lang="en">shared or per-model arguments</span><span lang="fr">arguments partagés ou par modèle</span></td><td><code>BatchedDataSampler.build_sample_func</code></td><td><a href="../../integration/data_sampler.py"><code>integration/data_sampler.py:183</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="pinn">
+<div class="path">approximation_spaces/approximation_spaces.py · networks/scalar_param.py</div>
+<h1 lang="en">3. The PINN route: solution and unknown learned together</h1>
+<h1 lang="fr">3. La voie PINN : solution et inconnue apprises ensemble</h1>
+<p lang="en">Both the solution and the unknown are variables of one <code>ApproximationSpace</code>, for instance \(u_\theta\) a network and \(\nu\) a <code>ScalarParam</code> (a single trainable value that ignores its input), read as <code>vars[1]</code> in the residual. For \(-\Delta u+\nu u=f\) with observations of \(u\):</p>
+<p lang="fr">La solution et l'inconnue sont toutes deux des variables d'un même <code>ApproximationSpace</code>, par exemple \(u_\theta\) un réseau et \(\nu\) un <code>ScalarParam</code> (une valeur unique entraînable qui ignore son entrée), lue comme <code>vars[1]</code> dans le résidu. Pour \(-\Delta u+\nu u=f\) avec des observations de \(u\) :</p>
+<div class="math">\[ \min_{\theta,\,\nu}\ \ \frac{w_r}{N}\sum_{i=1}^{N}\big|-\Delta u_\theta(x_i)+\nu\,u_\theta(x_i)-f(x_i)\big|^2 \;+\; \frac{w_d}{n}\sum_{i=1}^{n}\big|u_\theta(\xi_{j_i})-d_{j_i}\big|^2 . \]</div>
+<p lang="en">The equation is only satisfied in the least-squares sense, jointly with the data, and the gradient is the ordinary one through the networks: nothing specific to inverse problems happens in the space. A spatially varying coefficient is a network variable in place of the <code>ScalarParam</code>.</p>
+<p lang="fr">L'équation n'est satisfaite qu'au sens des moindres carrés, conjointement aux données, et le gradient est le gradient ordinaire à travers les réseaux : rien de propre aux problèmes inverses ne se produit dans l'espace. Un coefficient variable en espace est une variable réseau à la place du <code>ScalarParam</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">one trainable value</span><span lang="fr">une valeur entraînable</span></td><td><code>ScalarParam</code></td><td><a href="../../networks/scalar_param.py"><code>networks/scalar_param.py:9</code></a></td></tr><tr><td><span lang="en">solution and unknown as variables</span><span lang="fr">solution et inconnue comme variables</span></td><td><code>ApproximationSpace.create_variables</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:409</code></a></td></tr></tbody></table></div></div>
+<p lang="en">Example: <code>examples/examples_jax/pinns/inverse_problems/helmholtz_inverse_nu.py</code>.</p>
+<p lang="fr">Exemple : <code>examples/examples_jax/pinns/inverse_problems/helmholtz_inverse_nu.py</code>.</p>
+</section>
+
+<section id="solver">
+<div class="path">approximation_spaces/dg_approximation_spaces.py · linear_approximation/solvers/base.py</div>
+<h1 lang="en">4. The solver route: the equation solved at every step</h1>
+<h1 lang="fr">4. La voie solveur : l'équation résolue à chaque pas</h1>
+<p lang="en">Here the unknown is inside the discretisation. In the example of <code>dg/learnable_approach/dgelliptic_inverse_reaction_coeff.py</code>, \(c_\theta(x)\) is an <code>ApproximationSpace</code> held by the weak form <code>LaplacianReactionWeakFormLearnableCoeff</code> of \(-\Delta u+c(x)u=f\), that form is assembled by a DG scheme, and the scheme is the assembler of a <code>DGEllipticApproximationSpace</code>. The physical model has a data residual only. The problem is the reduced (PDE-constrained) one:</p>
+<p lang="fr">Ici l'inconnue est à l'intérieur de la discrétisation. Dans l'exemple de <code>dg/learnable_approach/dgelliptic_inverse_reaction_coeff.py</code>, \(c_\theta(x)\) est un <code>ApproximationSpace</code> détenu par la forme faible <code>LaplacianReactionWeakFormLearnableCoeff</code> de \(-\Delta u+c(x)u=f\), cette forme est assemblée par un schéma DG, et le schéma est l'assembleur d'un <code>DGEllipticApproximationSpace</code>. Le modèle physique n'a qu'un résidu de données. Le problème est le problème réduit (contraint par les EDP) :</p>
+<div class="math" lang="en">\[ \min_\theta\ J(\theta)=\frac{w_d}{n}\sum_{i}\big|u_h\big(U(\theta)\big)(\xi_{j_i})-d_{j_i}\big|^2 \qquad\text{with}\qquad F\big(U(\theta),\theta\big)=0 . \]</div>
+<div class="math" lang="fr">\[ \min_\theta\ J(\theta)=\frac{w_d}{n}\sum_{i}\big|u_h\big(U(\theta)\big)(\xi_{j_i})-d_{j_i}\big|^2 \qquad\text{avec}\qquad F\big(U(\theta),\theta\big)=0 . \]</div>
+<p lang="en">At every evaluation the discrete equation is solved (up to the Newton tolerance), so each iterate is an exact discrete solution for the current coefficient, and only the data misfit is minimised. The derivatives are those of page 3:</p>
+<p lang="fr">À chaque évaluation, l'équation discrète est résolue (à la tolérance de Newton près), si bien que chaque itéré est une solution discrète exacte pour le coefficient courant, et seul l'écart aux données est minimisé. Les dérivées sont celles de la page 3 :</p>
+<ul>
+<li lang="en">the gradient by one adjoint solve, \(K^T\lambda=-\partial J/\partial U\), \(\frac{dJ}{d\theta}=\lambda^T\frac{\partial F}{\partial\theta}\) (the custom VJP of the solve);</li>
+<li lang="fr">le gradient par une résolution adjointe, \(K^T\lambda=-\partial J/\partial U\), \(\frac{dJ}{d\theta}=\lambda^T\frac{\partial F}{\partial\theta}\) (le VJP personnalisé de la résolution) ;</li>
+<li lang="en">for ENG (the projector's default optimiser) the Jacobian \(\frac{dU}{d\theta}=-K^{-1}\frac{\partial F}{\partial\theta}\), from which the Jacobian of every data residual is \(\frac{\partial u_h(\xi)}{\partial U}\frac{dU}{d\theta}\) (plus the direct term when the basis depends on \(\theta\)).</li>
+<li lang="fr">pour ENG (l'optimiseur par défaut du projecteur), la jacobienne \(\frac{dU}{d\theta}=-K^{-1}\frac{\partial F}{\partial\theta}\), à partir de laquelle la jacobienne de chaque résidu de données vaut \(\frac{\partial u_h(\xi)}{\partial U}\frac{dU}{d\theta}\) (plus le terme direct lorsque la base dépend de \(\theta\)).</li>
+</ul>
+<p lang="en">The same space carries the warm starts of the full waveform inversion (forward and adjoint solves started from the previous step, page 3, section 2). NOTES reports that the implicit Jacobian agrees with the generic <code>jacrev</code> to \(10^{-9}\) (relative) on the DG and FEM containers of <code>test_container_learnable_coefficient.py</code>.</p>
+<p lang="fr">Le même espace porte les démarrages à chaud de l'inversion de forme d'onde complète (résolutions directe et adjointe démarrées depuis le pas précédent, page 3, section 2). NOTES signale que la jacobienne implicite concorde avec le <code>jacrev</code> générique à \(10^{-9}\) (relatif) près sur les conteneurs DG et EF de <code>test_container_learnable_coefficient.py</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(-\Delta u+c_\theta u=f\), \(c_\theta\) a space</span><span lang="fr">\(-\Delta u+c_\theta u=f\), \(c_\theta\) un espace</span></td><td><code>LaplacianReactionWeakFormLearnableCoeff.bilinear_form</code></td><td><a href="../../../physical_models/classical_weakform/laplacian_inverse_linear_problem.py"><code>scimba_jax/physical_models/classical_weakform/laplacian_inverse_linear_problem.py:41</code></a></td></tr><tr><td><span lang="en">solve at every evaluation</span><span lang="fr">résolution à chaque évaluation</span></td><td><code>DGEllipticApproximationSpace.get_intermediate_values</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:261</code></a></td></tr><tr><td><span lang="en">adjoint gradient</span><span lang="fr">gradient adjoint</span></td><td><code>_solve_bwd</code></td><td><a href="../../../linear_approximation/solvers/base.py"><code>scimba_jax/linear_approximation/solvers/base.py:303</code></a></td></tr><tr><td><span lang="en">\(dU/d\theta\) for ENG</span><span lang="fr">\(dU/d\theta\) pour ENG</span></td><td><code>DGEllipticApproximationSpace.jac_intermediate_value_theta</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:295</code></a></td></tr><tr><td><span lang="en">warm starts</span><span lang="fr">démarrages à chaud</span></td><td><code>DGEllipticApproximationSpace.with_warm_state</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:221</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="compare">
+<h1 lang="en">5. The two routes side by side</h1>
+<h1 lang="fr">5. Les deux voies côte à côte</h1>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th><span lang="en">PINN route</span><span lang="fr">voie PINN</span></th><th><span lang="en">Solver route</span><span lang="fr">voie solveur</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">unknowns</span><span lang="fr">inconnues</span></td><td><span lang="en">network of \(u\) and the coefficient, jointly</span><span lang="fr">réseau de \(u\) et du coefficient, conjointement</span></td><td><span lang="en">the coefficient only; \(U\) is a function of it</span><span lang="fr">le coefficient seul ; \(U\) est une fonction de celui-ci</span></td></tr>
+<tr><td><span lang="en">the equation</span><span lang="fr">l'équation</span></td><td><span lang="en">a penalty in the loss</span><span lang="fr">une pénalité dans la perte</span></td><td><span lang="en">solved at every evaluation</span><span lang="fr">résolue à chaque évaluation</span></td></tr>
+<tr><td><span lang="en">loss</span><span lang="fr">perte</span></td><td><span lang="en">physics + data</span><span lang="fr">physique + données</span></td><td><span lang="en">data (physics optional)</span><span lang="fr">données (physique facultative)</span></td></tr>
+<tr><td><span lang="en">gradient</span><span lang="fr">gradient</span></td><td><span lang="en">back-propagation through the networks</span><span lang="fr">rétropropagation à travers les réseaux</span></td><td><span lang="en">one adjoint solve; \(dU/d\theta\) by one factorisation for ENG</span><span lang="fr">une résolution adjointe ; \(dU/d\theta\) par une seule factorisation pour ENG</span></td></tr>
+<tr><td><span lang="en">cost of a step</span><span lang="fr">coût d'un pas</span></td><td><span lang="en">residuals at the collocation points</span><span lang="fr">résidus aux points de collocation</span></td><td><span lang="en">one Newton solve, plus the parameter Jacobian of the residual</span><span lang="fr">une résolution de Newton, plus la jacobienne paramétrique du résidu</span></td></tr>
+<tr><td><span lang="en">space</span><span lang="fr">espace</span></td><td><code>ApproximationSpace</code></td><td><span lang="en"><code>DGEllipticApproximationSpace</code> (FEM or DG), <code>CollocationEllipticApproximationSpace</code></span><span lang="fr"><code>DGEllipticApproximationSpace</code> (EF ou DG), <code>CollocationEllipticApproximationSpace</code></span></td></tr>
+</tbody></table></div>
+<p lang="en">Learning other parts of a scheme (a basis, a mapping, a numerical flux, a post-processing) uses exactly the solver route with another trainable leaf. CLAUDE.md records what can and cannot be learned that way: in a DG projection a linear post-processing operator is invisible to the loss, and a bare scalar moves poorly unless it is bounded (by a sigmoid, as for the learned SIPG penalty). The bilevel space of page 4 is the same idea one level up: the fields solve an inner optimisation problem and the gradient goes through its minimiser.</p>
+<p lang="fr">Apprendre d'autres parties d'un schéma (une base, une application, un flux numérique, un post-traitement) utilise exactement la voie solveur avec une autre feuille entraînable. CLAUDE.md consigne ce qui peut et ce qui ne peut pas être appris ainsi : dans une projection DG, un opérateur de post-traitement linéaire est invisible pour la perte, et un scalaire nu se déplace mal à moins d'être borné (par une sigmoïde, comme pour la pénalité SIPG apprise). L'espace biniveau de la page 4 est la même idée d'un cran au-dessus : les champs résolvent un problème d'optimisation interne et le gradient traverse son minimiseur.</p>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code> from the repository root).<br>
+Sources: <a href="../dg_approximation_spaces.py">dg_approximation_spaces.py</a>, <a href="../approximation_spaces.py">approximation_spaces.py</a>, <a href="../../networks/scalar_param.py">networks/scalar_param.py</a>, <a href="../../integration/data_sampler.py">integration/data_sampler.py</a>; design notes in <a href="../NOTES.md">approximation_spaces/NOTES.md</a>; examples in <code>examples/examples_jax/pinns/inverse_problems/</code> and <code>examples/examples_jax/dg/learnable_approach/</code>; benchmark <code>benchmarks/benchmarks_jax/inverse_reaction/</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code> depuis la racine du dépôt).<br>
+Sources : <a href="../dg_approximation_spaces.py">dg_approximation_spaces.py</a>, <a href="../approximation_spaces.py">approximation_spaces.py</a>, <a href="../../networks/scalar_param.py">networks/scalar_param.py</a>, <a href="../../integration/data_sampler.py">integration/data_sampler.py</a> ; notes de conception dans <a href="../NOTES.md">approximation_spaces/NOTES.md</a> ; exemples dans <code>examples/examples_jax/pinns/inverse_problems/</code> et <code>examples/examples_jax/dg/learnable_approach/</code> ; benchmark <code>benchmarks/benchmarks_jax/inverse_reaction/</code>.</span>
+</footer>
+</div>
+</html>

@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Nonlinear approximation · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="code.html#jax">← Back to the code overview</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Nonlinear approximation space</h1>
+    <p>
+      Neural networks, input embeddings, and approximation spaces that wrap them
+      into differentiable JAX function objects.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+
+    <!-- Overview grid -->
+    <div class="grid grid-3" style="margin-bottom: 3rem;">
+      <div class="card">
+        <h3>Base networks</h3>
+        <p>MLP, ResNet and ICNN are the basic building blocks. Each of them is a
+          <code>ScimbaPytree</code>, compatible with jit, vmap and grad, with
+          <code>ndof()</code> and access to individual layers.</p>
+      </div>
+      <div class="card">
+        <h3>Input embeddings</h3>
+        <p>Fourier features, periodic encodings and Neumann boundary maps are
+          composable lifts, applied before the first linear layer.</p>
+      </div>
+      <div class="card">
+        <h3>Approximation spaces</h3>
+        <p><code>ApproximationSpace</code> wraps one or more networks with
+          pre/post-processing and exposes them as
+          <code>ParamFunction</code> objects via
+          <code>create_variables()</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Activations</h3>
+        <p>18 activations, selected by name, among them tanh (plain or
+          adaptive), sin/cos, SiLU, GELU, Swish, ReLU<sup>k</sup>, hat,
+          rational, isotropic and anisotropic RBF.</p>
+      </div>
+      <div class="card">
+        <h3>ScalarParam</h3>
+        <p>A single learnable scalar, used in inverse problems to identify
+          an unknown coefficient (viscosity, diffusion, …) together with the
+          PDE solution.</p>
+      </div>
+      <div class="card">
+        <h3>Pre / post-processing</h3>
+        <p>Coordinate changes (polar, cylindrical, …) are handled by
+          <code>pre_processing</code>. Strong boundary conditions and output
+          constraints are handled by <code>post_processing</code> or by
+          <code>ParamFunction</code> algebra.</p>
+      </div>
+    </div>
+
+    <!-- ── 1. MLP and ResNet ────────────────────────────────────────────── -->
+    <div class="detail-row stacked">
+      <div>
+        <h3>1. MLP and ResNet</h3>
+        <p>
+          <code>MLP</code> is the standard building block: a sequence of
+          <code>Linear → activation</code> layers. Its main constructor
+          arguments are:
+        </p>
+        <ul style="color: var(--color-text-muted); font-size: 0.93rem; padding-left: 1.2rem; line-height: 1.8;">
+          <li><code>in_size</code>, <code>out_size</code>: input and output dimensions</li>
+          <li><code>hidden_sizes</code>: list of hidden widths, e.g. <code>[64, 64]</code></li>
+          <li><code>activation</code>: name of the activation function (see the Activations card above)</li>
+          <li><code>embedding</code>: optional embedding type, applied before the first layer (see §3)</li>
+          <li><code>final_bias</code>: set to <code>False</code> to remove the output bias, for instance to enforce u(0)=0</li>
+          <li><code>key</code>: JAX random key for the weight initialization</li>
+        </ul>
+        <p>
+          <code>ResNet</code> adds skip connections. It projects the input to
+          a shared hidden width, applies <code>n_blocks</code> residual
+          <code>block_class</code> instances (each of them must preserve this
+          width), and then projects the result to the output. Any callable
+          <code>ScimbaPytree</code> can be used as a block.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-mlp">Copy</button>
+        <pre id="code-mlp"><code class="hl">{{ code.mlp }}</code></pre>
+      </div>
+    </div>
+
+    <!-- ── 2. ICNN and ScalarParam ─────────────────────────────────────── -->
+    <div class="detail-row stacked">
+      <div>
+        <h3>2. ICNN and ScalarParam</h3>
+        <p>
+          <code>ICNN</code> (Input Convex Neural Network, Amos et al. 2017)
+          guarantees that the output is <strong>convex in x</strong> for
+          any set of learned weights. To that end, it uses non-negative
+          inner-layer weights (enforced with <code>softplus</code>) and skip
+          connections from the input at every layer. It is well suited to
+          Monge-Ampère problems and optimal transport.
+        </p>
+        <p>
+          <code>ScalarParam</code> returns a single trainable scalar,
+          whatever the value of <code>x</code>. It turns an unknown PDE
+          coefficient into a learnable parameter, optimized together with
+          the network weights.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-icnn">Copy</button>
+        <pre id="code-icnn"><code class="hl">{{ code.icnn }}</code></pre>
+      </div>
+    </div>
+
+    <!-- ── 3. Embeddings ────────────────────────────────────────────────── -->
+    <div class="detail-row stacked">
+      <div>
+        <h3>3. Input embeddings</h3>
+        <p>
+          Embeddings are lifts applied to the raw input before the first
+          linear layer. They are <code>ScimbaPytree</code>s, and they can be
+          chained with <code>ComposedEmbedding</code>.
+        </p>
+        <p>
+          <strong>FourierEmbedding</strong> draws <code>n_features</code>
+          frequency vectors from a Gaussian of standard deviation
+          <code>std</code>, and appends sin/cos projections. The frequencies
+          are frozen by default, and trained with <code>learnable=True</code>.
+          The output dimension grows by
+          <code>2 × n_features</code>. The argument <code>axes</code> applies
+          the lifting to a subset of the input dimensions only.
+        </p>
+        <p>
+          <strong>PeriodicEmbedding</strong> exactly encodes a known spatial
+          periodicity with <code>cos(2πkx/T)</code> and
+          <code>sin(2πkx/T)</code>, for the harmonics
+          <code>k = 1 … n_periodic_features</code>.
+          The frequencies are <em>fixed</em>.
+        </p>
+        <p>
+          <strong>NeumannEmbeddingOnSquare</strong> maps each coordinate
+          through <code>φ(x) = 3x²-2x³</code> (normalized to the unit
+          interval), so that the derivative of the embedding vanishes at the
+          boundary. It is used to strongly enforce zero-flux (Neumann)
+          boundary conditions.
+        </p>
+        <p>
+          The same embedding type can be passed as the <code>embedding</code>
+          keyword of <code>MLP</code>, which constructs it automatically and
+          adjusts <code>in_size</code>.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-embeddings">Copy</button>
+        <pre id="code-embeddings"><code class="hl">{{ code.embeddings }}</code></pre>
+      </div>
+    </div>
+
+    <!-- ── 4. ApproximationSpace ────────────────────────────────────────── -->
+    <div class="detail-row stacked">
+      <div>
+        <h3>4. ApproximationSpace, pre/post-processing and <code>create_variables()</code></h3>
+        <p>
+          <code>ApproximationSpace</code> connects the raw networks with the
+          rest of Scimba. It contains:
+        </p>
+        <ul style="color: var(--color-text-muted); font-size: 0.93rem; padding-left: 1.2rem; line-height: 1.8;">
+          <li><code>dims</code>: dict of named input dimensions,
+            e.g. <code>{"x": 2, "mu": 1}</code></li>
+          <li><code>list_models</code>: list of
+            <code>(network, type, size)</code> triples;
+            <code>type</code> is either
+            <code>"scalar"</code>, <code>"field"</code>, or
+            <code>"vec"</code></li>
+          <li><code>model_type</code>: call signature, e.g.
+            <code>"x_mu"</code>, <code>"x_t_mu"</code>,
+            <code>"x_t"</code>, …</li>
+          <li><code>pre_processing</code>: maps the raw inputs to the array
+            given to the network (by default, all arguments are
+            concatenated into one array)</li>
+          <li><code>post_processing</code>: transforms the raw network
+            output before it is wrapped (either one callable per model, or
+            a single callable applied to all models)</li>
+        </ul>
+
+        <p><strong>Coordinate changes with <code>pre_processing</code>.</strong>
+          Any smooth bijection can be used here: polar coordinates
+          <code>(r, θ)</code>, cylindrical, log-radial, or a learned
+          domain mapping. The Jacobian of the coordinate change is
+          handled automatically by JAX automatic differentiation, through the
+          <code>ParamFunction</code> operators
+          (<code>.gradient_x()</code>, <code>.jacobian_x()</code>, …).
+        </p>
+
+        <p><strong>Strong boundary conditions with <code>post_processing</code>
+          or <code>ParamFunction</code> algebra.</strong>
+          To exactly enforce a homogeneous Dirichlet condition, the raw
+          network output is multiplied by a distance-to-boundary function
+          <code>φ(x)</code> that vanishes on ∂Ω. Since the result is
+          still a <code>ParamFunction</code>, all differential operators
+          remain available. A <code>post_processing</code> function can
+          also enforce positivity, zero mean, or any pointwise constraint
+          that only depends on the output value.
+        </p>
+
+        <p>
+          Calling <code>create_variables()</code> wraps each network
+          in a <code>ParamFunction</code> (<code>ParamScalarFunction</code>,
+          <code>ParamVecFunction</code> or <code>ParamFieldFunction</code>),
+          which supports the full function algebra: arithmetic operations,
+          composition <code>f &lt;&lt; g</code> and automatic
+          differentiation operators.
+          These objects are the inputs to <code>AbstractResidual</code>
+          and to all Scimba physical models.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-approx-space">Copy</button>
+        <pre id="code-approx-space"><code class="hl">{{ code.approx_space }}</code></pre>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Applications · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+    <div class="container">
+        <span class="section-eyebrow">Applications</span>
+        <h1>Applications built on Scimba</h1>
+        <p>
+            Application packages that use Scimba for a given field of physics,
+            developed with collaborators from that field.
+        </p>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<!--
+  HOW TO ADD AN APPLICATION
+  =========================
+  Duplicate one of the <div class="card project-card"> blocks below. Fill in:
+  a short tag in .project-year, the name, the field, a description, and a link
+  to the collaborators on the team page (team.html#<anchor>).
+
+  Re-run `python website/build.py` to regenerate the site.
+-->
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Applications</span>
+            <h2>Scimba applications</h2>
+        </div>
+        <div class="project-list">
+
+            <div class="card project-card">
+                <div class="project-year">Plasma</div>
+                <div class="project-body">
+                    <h3>scimba-plasma <a href="https://github.com/scimba-app/scimba-plasma" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i></a></h3>
+                    <p class="project-authors">Plasma physics in tokamaks and stellarators</p>
+                    <p class="abstract">SciML methods for plasma problems in tokamaks and
+                        stellarators, built on Scimba.</p>
+                    <div class="project-links">
+                        <a href="team.html#plasma">Collaborators →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">Seismic</div>
+                <div class="project-body">
+                    <h3>scimba-waves <a href="https://github.com/scimba-app/scimba-waves" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i></a></h3>
+                    <p class="project-authors">Full-waveform inversion</p>
+                    <p class="abstract">SciML methods for full-waveform inversion
+                        problems, built on Scimba.</p>
+                    <div class="project-links">
+                        <a href="team.html#waves">Collaborators →</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

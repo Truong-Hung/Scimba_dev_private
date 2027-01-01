@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Transferts continus">
+<title>Continuous transfers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · transfer · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · transfer · documentation mathématique</span></div>
+<h1 lang="en" class="site">Nodal, spline and Hermite-Bezier transfers</h1>
+<h1 lang="fr" class="site">Transferts nodaux, splines et Hermite-Bezier</h1>
+<p lang="en">The transfers between continuous spaces whose coarse space is contained in the fine one: nodal Lagrange spaces on a Cartesian grid (<code>StructuredTransfer</code>) and on a nested unstructured hierarchy (<code>NestedTransfer</code>), B-spline spaces (<code>SplineTransfer</code>), Hermite-Bezier spaces (<code>HermiteBezierTransfer</code>), and the tensor spaces of a section times a factor (<code>FactorTransfer</code>, <code>KroneckerTransfer</code>). In every case \(\bP\) is the embedding \(V_H\hookrightarrow V_h\) written in the fine DOFs.</p>
+<p lang="fr">Les transferts entre espaces continus dont l'espace grossier est contenu dans l'espace fin : espaces nodaux de Lagrange sur grille cartésienne (<code>StructuredTransfer</code>) et sur une hiérarchie non structurée emboîtée (<code>NestedTransfer</code>), espaces B-splines (<code>SplineTransfer</code>), espaces de Hermite-Bezier (<code>HermiteBezierTransfer</code>), et espaces tensoriels d'une section par un facteur (<code>FactorTransfer</code>, <code>KroneckerTransfer</code>). Dans chaque cas, \(\bP\) est le plongement \(V_H\hookrightarrow V_h\) écrit dans les DOFs fins.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_transfer_contract.html"><span lang="en">1 · The transfer contract</span><span lang="fr">1 · Le contrat de transfert</span></a>
+<a class="tab on" href="02_continuous_transfers.html" aria-current="page"><span lang="en">2 · Nodal, spline, Hermite-Bezier</span><span lang="fr">2 · Nodal, spline, Hermite-Bezier</span></a>
+<a class="tab" href="03_broken_vector_patch.html"><span lang="en">3 · Broken, vector-element, patch</span><span lang="fr">3 · Brisé, éléments vectoriels, patchs</span></a>
+<a class="tab" href="04_hierarchy.html"><span lang="en">4 · Levels and hierarchies</span><span lang="fr">4 · Niveaux et hiérarchies</span></a>
+<a class="tab" href="05_row_matvec.html"><span lang="en">5 · Row-padded products</span><span lang="fr">5 · Produits à lignes remplies</span></a>
+</nav>
+<section id="structured">
+<div class="path">transfer/tensor.py · StructuredTransfer</div>
+<h1 lang="en">1. Lagrange spaces on a Cartesian grid</h1>
+<h1 lang="fr">1. Espaces de Lagrange sur une grille cartésienne</h1>
+<p lang="en">Both levels are \(Q_p\) spaces of the same degree on Cartesian meshes with \(n^H_a\) and \(n^h_a=r\,n^H_a\) cells per axis (one integer ratio \(r\) for all axes). The DOFs are the values at the node grid of <code>LagrangeDofMap</code>, \(N_a=n_a p+1\) nodes per axis, numbered row-major, so a DOF array can be reshaped onto \(\prod_a N_a\). The degree is read as \(p=\text{nb\_basis}^{1/d}-1\), and a space whose DOF count is not \(\prod_aN_a\) (broken, spline, vector) is refused.</p>
+<p lang="fr">Les deux niveaux sont des espaces \(Q_p\) de même degré sur des maillages cartésiens à \(n^H_a\) et \(n^h_a=r\,n^H_a\) cellules par axe (un seul rapport entier \(r\) pour tous les axes). Les DOFs sont les valeurs sur la grille de nœuds de <code>LagrangeDofMap</code>, \(N_a=n_a p+1\) nœuds par axe, numérotés par lignes (row-major), de sorte qu'un tableau de DOFs puisse être remis en forme sur \(\prod_a N_a\). Le degré se lit \(p=\text{nb\_basis}^{1/d}-1\), et un espace dont le nombre de DOFs n'est pas \(\prod_aN_a\) (brisé, spline, vectoriel) est refusé.</p>
+<p lang="en"><strong>1D kernel.</strong> Prolonging a nodal expansion is evaluating it at the fine nodes. Fine node \(i\) sits at \(x_i=i/(N^h-1)\), in coarse cell \(c=\min(\lfloor x_in^H\rfloor,n^H-1)\) at local coordinate \(t=x_in^H-c\), and</p>
+<p lang="fr"><strong>Noyau 1D.</strong> Prolonger un développement nodal revient à l'évaluer aux nœuds fins. Le nœud fin \(i\) se situe en \(x_i=i/(N^h-1)\), dans la cellule grossière \(c=\min(\lfloor x_in^H\rfloor,n^H-1)\) à la coordonnée locale \(t=x_in^H-c\), et</p>
+<div class="math">\[ (\bP_{1D})_{i,\;cp+j}=\ell_j(t)=\prod_{m\ne j}\frac{t-m/p}{j/p-m/p},\qquad j=0,\dots,p. \]</div>
+<p lang="en"><strong>Tensor product.</strong> \(\bP=\bP_{1D}^{(0)}\otimes\cdots\otimes\bP_{1D}^{(d-1)}\) is never formed: the DOFs are reshaped onto the node grid and contracted with one small matrix per axis (<code>tensordot</code>, then the axis moved back). The cost is linear in the number of DOFs. <code>restrict_primal</code> is injection, every \(r\)-th node along each axis: with an integer ratio each coarse node is a fine node, so \(\bR\bP=\bI\).</p>
+<p lang="fr"><strong>Produit tensoriel.</strong> \(\bP=\bP_{1D}^{(0)}\otimes\cdots\otimes\bP_{1D}^{(d-1)}\) n'est jamais formée : les DOFs sont remis en forme sur la grille de nœuds et contractés avec une petite matrice par axe (<code>tensordot</code>, puis l'axe est replacé). Le coût est linéaire en le nombre de DOFs. <code>restrict_primal</code> est l'injection, un nœud sur \(r\) le long de chaque axe : avec un rapport entier, chaque nœud grossier est un nœud fin, donc \(\bR\bP=\bI\).</p>
+<p lang="en"><strong>Local form.</strong> For a fine cell \(c\) with parent \(p(c)\), the entry between local fine node \(\alpha\) and local coarse node \(\beta\) is the product of the 1D entries at their grid coordinates, read off the two connectivities (so any local node order works):</p>
+<p lang="fr"><strong>Forme locale.</strong> Pour une cellule fine \(c\) de parent \(p(c)\), le coefficient entre le nœud fin local \(\alpha\) et le nœud grossier local \(\beta\) est le produit des coefficients 1D à leurs coordonnées sur la grille, lues dans les deux connectivités (tout ordre local des nœuds convient) :</p>
+<div class="math">\[ (\bP_c)_{\alpha\beta}=\prod_{a}\big(\bP^{(a)}_{1D}\big)_{\,g_a(\alpha),\;g_a(\beta)} . \]</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>StructuredTransfer</code></td><td><a href="../tensor.py"><code>transfer/tensor.py:81</code></a></td></tr><tr><td><span lang="en">\(\bP_{1D}\), by repeated products</span><span lang="fr">\(\bP_{1D}\), par produits répétés</span></td><td><code>lagrange_prolong_1d</code></td><td><a href="../tensor.py"><code>transfer/tensor.py:20</code></a></td></tr><tr><td><span lang="en">axis-by-axis contraction; injection</span><span lang="fr">contraction axe par axe ; injection</span></td><td><code>StructuredTransfer.prolong / restrict_primal</code></td><td><a href="../tensor.py"><code>transfer/tensor.py:142, 182</code></a></td></tr><tr><td><span lang="en">\(\bP_c\) from the connectivities</span><span lang="fr">\(\bP_c\) à partir des connectivités</span></td><td><code>StructuredTransfer.local_prolongation</code></td><td><a href="../tensor.py"><code>transfer/tensor.py:155</code></a></td></tr><tr><td><span lang="en">products of 1D weights per cell (jitted)</span><span lang="fr">produits de poids 1D par cellule (jitté)</span></td><td><code>_cell_weights</code></td><td><a href="../tensor.py"><code>transfer/tensor.py:70</code></a></td></tr><tr><td><span lang="en">degree, cell counts, node-grid check</span><span lang="fr">degré, nombres de cellules, vérification de la grille de nœuds</span></td><td><code>_lagrange_order / _n_cells / _check_nodal_grid</code></td><td><a href="../tensor.py"><code>transfer/tensor.py:233, 238, 246</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="nested">
+<div class="path">transfer/nested.py · NestedTransfer</div>
+<h1 lang="en">2. Lagrange spaces on a nested hierarchy</h1>
+<h1 lang="fr">2. Espaces de Lagrange sur une hiérarchie emboîtée</h1>
+<p lang="en">A hierarchy from <code>mapping/mesh_hierarchy.py</code> splits every cell into \(2^d\) children in reference space: child \(\mathbf a\in\{0,1\}^d\) (flat index with the first axis slowest, \(2a+b\) in 2D, \(4a+2b+c\) in 3D) covers \(\prod_k[a_k/2,(a_k+1)/2]\) of its parent's unit cell. The child's reference node \(\mathbf s_\alpha=\boldsymbol\alpha/p\) is the parent's point \((\mathbf a+\mathbf s_\alpha)/2\), so one matrix per child position serves every cell:</p>
+<p lang="fr">Une hiérarchie issue de <code>mapping/mesh_hierarchy.py</code> divise chaque cellule en \(2^d\) enfants dans l'espace de référence : l'enfant \(\mathbf a\in\{0,1\}^d\) (indice aplati, premier axe le plus lent, \(2a+b\) en 2D, \(4a+2b+c\) en 3D) couvre \(\prod_k[a_k/2,(a_k+1)/2]\) de la cellule unité de son parent. Le nœud de référence de l'enfant \(\mathbf s_\alpha=\boldsymbol\alpha/p\) est le point \((\mathbf a+\mathbf s_\alpha)/2\) du parent, de sorte qu'une matrice par position d'enfant sert pour toutes les cellules :</p>
+<div class="math">\[ (\mathbf C_{\mathbf a})_{\alpha\beta}=N_\beta\Big(\frac{\mathbf a+\mathbf s_\alpha}{2}\Big)=\prod_k\ell_{\beta_k}\Big(\frac{a_k+s_{\alpha,k}}{2}\Big). \]</div>
+<p lang="en">No point is located: <code>children_of</code> (from the hierarchy) says which fine cells a coarse cell splits into.</p>
+<p lang="fr">Aucun point n'est localisé : <code>children_of</code> (issu de la hiérarchie) indique en quelles cellules fines se divise une cellule grossière.</p>
+<p lang="en"><strong>Scatter with multiplicity.</strong> For each coarse cell \(K\) and child \(\mathbf a\), the values \(\mathbf C_{\mathbf a}\boldsymbol\theta_K\) (\(\boldsymbol\theta_K\) the parent's gathered DOFs) are added to the child's fine DOFs, weighted by \(1/m_i\), where \(m_i\) counts the (cell, child, local node) triples that write fine DOF \(i\):</p>
+<p lang="fr"><strong>Scatter avec multiplicité.</strong> Pour chaque cellule grossière \(K\) et chaque enfant \(\mathbf a\), les valeurs \(\mathbf C_{\mathbf a}\boldsymbol\theta_K\) (\(\boldsymbol\theta_K\) étant les DOFs rassemblés du parent) sont ajoutées aux DOFs fins de l'enfant, pondérées par \(1/m_i\), où \(m_i\) compte les triplets (cellule, enfant, nœud local) qui écrivent le DOF fin \(i\) :</p>
+<div class="math">\[ (\bP\bu_H)_i=\frac1{m_i}\sum_{(K,\mathbf a,\alpha)\to i}\big(\mathbf C_{\mathbf a}\boldsymbol\theta_K\big)_\alpha . \]</div>
+<p lang="en">All writers of a shared fine node compute the same value, so this is the interpolant; and the map is a plain linear scatter-add, whose transpose is \(\bP^T\) exactly (a <code>set</code> would give the same values but no such transpose). <code>restrict_primal</code> is injection: coarse node \(k/p\) is, in child \(a=[2k>p]\), the local node \(2k-ap\), an integer, so injection is exact.</p>
+<p lang="fr">Tous les écrivains d'un nœud fin partagé calculent la même valeur, c'est donc bien l'interpolant ; et l'application est un simple scatter-add linéaire, dont la transposée est exactement \(\bP^T\) (un <code>set</code> donnerait les mêmes valeurs mais pas une telle transposée). <code>restrict_primal</code> est l'injection : le nœud grossier \(k/p\) est, dans l'enfant \(a=[2k>p]\), le nœud local \(2k-ap\), un entier, donc l'injection est exacte.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>NestedTransfer</code></td><td><a href="../nested.py"><code>transfer/nested.py:75</code></a></td></tr><tr><td><span lang="en">\(\mathbf C_{\mathbf a}\), \(2^d\) matrices</span><span lang="fr">\(\mathbf C_{\mathbf a}\), \(2^d\) matrices</span></td><td><code>child_interpolation_matrices</code></td><td><a href="../nested.py"><code>transfer/nested.py:23</code></a></td></tr><tr><td><span lang="en">1D Lagrange interpolation rows on \([0,1]\) and their tensor products</span><span lang="fr">lignes d'interpolation de Lagrange 1D sur \([0,1]\) et leurs produits tensoriels</span></td><td><code>rows / tensor_rows</code></td><td><a href="../../../lagrange.py"><code>lagrange.py:295, 320</code></a></td></tr><tr><td><span lang="en">which child and local node holds each coarse node</span><span lang="fr">quel enfant et quel nœud local porte chaque nœud grossier</span></td><td><code>_injection_pairs</code></td><td><a href="../nested.py"><code>transfer/nested.py:48</code></a></td></tr><tr><td><span lang="en">gather, child matrices, weighted scatter; injection</span><span lang="fr">gather, matrices enfants, scatter pondéré ; injection</span></td><td><code>NestedTransfer.prolong / restrict_primal</code></td><td><a href="../nested.py"><code>transfer/nested.py:164, 187</code></a></td></tr><tr><td>\(\bP_c=\mathbf C_{\text{slot}(c)}\)</td><td><code>NestedTransfer.local_prolongation</code></td><td><a href="../nested.py"><code>transfer/nested.py:152</code></a></td></tr><tr><td><span lang="en">parent and slot of every fine cell</span><span lang="fr">parent et emplacement de chaque cellule fine</span></td><td><code>_parent_and_slot</code></td><td><a href="../modal.py"><code>transfer/modal.py:118</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="degree">
+<div class="path">transfer/nested.py · NestedDegreeTransfer</div>
+<h2 lang="en">Raising the degree on the same cells</h2>
+<h2 lang="fr">Élever le degré sur les mêmes cellules</h2>
+<p lang="en">A p-step keeps the cells and goes from degree \(p\) to \(q>p\). Every cell is its own child, with one matrix for all cells, the coarse shape functions at the fine nodes: \(\mathbf D=\mathbf d\otimes\mathbf d\), \(d_{ij}=\ell^{(p)}_j(i/q)\). For a continuous space the cell values are scattered with the inverse multiplicity, as for <code>NestedTransfer</code>; a broken space keeps each cell's block. It is chosen when the children table has one column (the identity), which <code>cells_hierarchy(coarse_order=...)</code> writes for a Q1 level under a Q2 or Q3 hierarchy: the coarsest level the cycle factorises dense stays small (JET: 6 500 DOFs instead of 25 000 or 55 000).</p>
+<p lang="fr">Un pas en p garde les cellules et passe du degré \(p\) au degré \(q>p\). Chaque cellule est son propre enfant, avec une seule matrice pour toutes les cellules, les fonctions de forme grossières aux nœuds fins : \(\mathbf D=\mathbf d\otimes\mathbf d\), \(d_{ij}=\ell^{(p)}_j(i/q)\). Pour un espace continu les valeurs par cellule sont réparties avec l'inverse de la multiplicité, comme pour <code>NestedTransfer</code> ; un espace brisé garde le bloc de chaque cellule. Ce transfert est choisi quand la table des enfants a une seule colonne (l'identité), ce que <code>cells_hierarchy(coarse_order=...)</code> écrit pour un niveau Q1 sous une hiérarchie Q2 ou Q3 : le niveau le plus grossier que le cycle factorise en dense reste petit (JET : 6 500 DOFs au lieu de 25 000 ou 55 000).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>NestedDegreeTransfer</code></td><td><a href="../nested.py"><code>transfer/nested.py:215</code></a></td></tr><tr><td>\(\mathbf D\)</td><td><code>degree_interpolation_matrix</code></td><td><a href="../nested.py"><code>transfer/nested.py:200</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="spline">
+<div class="path">transfer/spline.py · SplineTransfer</div>
+<h1 lang="en">3. B-spline spaces: knot insertion</h1>
+<h1 lang="fr">3. Espaces B-splines : insertion de nœuds</h1>
+<p lang="en">A 1D spline space of degree \(p\) and interior regularity \(C^r\) on \(n\) spans has the open knot vector with interior knots repeated \(p-r\) times and \(n(p-r)+r+1\) functions. Refining the spans \(r_f\) times inserts knots without changing the coarse space, so every coarse B-spline is a combination of fine ones:</p>
+<p lang="fr">Un espace de splines 1D de degré \(p\) et de régularité intérieure \(C^r\) sur \(n\) intervalles a le vecteur de nœuds ouvert dont les nœuds intérieurs sont répétés \(p-r\) fois et \(n(p-r)+r+1\) fonctions. Raffiner les intervalles \(r_f\) fois insère des nœuds sans changer l'espace grossier, de sorte que chaque B-spline grossière est une combinaison de B-splines fines :</p>
+<div class="math">\[ B^H_j=\sum_i(\bP_{1D})_{ij}\,B^h_i . \]</div>
+<p lang="en">Column \(j\) is obtained by inserting the missing knots (the multiset difference of the two knot vectors) one by one into the spline whose coefficients are \(\mathbf e_j\) (<code>scipy.interpolate.insert</code>). This is exact, including the low-regularity cases the de Rham spaces need (NOTES: \(2\cdot10^{-16}\) against pointwise evaluation for \((p,r)\in\{(1,0),(2,1),(3,2),(2,0),(3,0)\}\)). In \(d\) dimensions \(\bP=\bigotimes_a\bP^{(a)}_{1D}\), applied axis by axis as in section 1.</p>
+<p lang="fr">La colonne \(j\) s'obtient en insérant un à un les nœuds manquants (la différence de multi-ensembles des deux vecteurs de nœuds) dans la spline de coefficients \(\mathbf e_j\) (<code>scipy.interpolate.insert</code>). C'est exact, y compris dans les cas de faible régularité dont les espaces de de Rham ont besoin (NOTES : \(2\cdot10^{-16}\) par rapport à l'évaluation ponctuelle pour \((p,r)\in\{(1,0),(2,1),(3,2),(2,0),(3,0)\}\)). En dimension \(d\), \(\bP=\bigotimes_a\bP^{(a)}_{1D}\), appliquée axe par axe comme à la section 1.</p>
+<p lang="en"><strong>Primal restriction.</strong> A spline coefficient is not a point value, so injection is meaningless. <code>restrict_primal</code> applies the per-axis pseudo-inverse \(\bP_{1D}^{+}=(\bP_{1D}^T\bP_{1D})^{-1}\bP_{1D}^T\): exact on the coarse space (\(\bP^+\bP=\bI\)) and the least-squares answer otherwise.</p>
+<p lang="fr"><strong>Restriction primale.</strong> Un coefficient de spline n'est pas une valeur ponctuelle, l'injection n'a donc aucun sens. <code>restrict_primal</code> applique la pseudo-inverse par axe \(\bP_{1D}^{+}=(\bP_{1D}^T\bP_{1D})^{-1}\bP_{1D}^T\) : exacte sur l'espace grossier (\(\bP^+\bP=\bI\)) et réponse des moindres carrés sinon.</p>
+<p lang="en"><strong>Local form.</strong> On a fine span only its own \(p+1\) fine functions are non-zero, so the coarse function restricted there is the global column restricted to those rows; \(\bP_c\) is read from the global matrices as in section 1, and Galerkin coarse levels are available.</p>
+<p lang="fr"><strong>Forme locale.</strong> Sur un intervalle fin, seules ses propres \(p+1\) fonctions fines sont non nulles ; la fonction grossière restreinte à cet intervalle est donc la colonne globale restreinte à ces lignes ; \(\bP_c\) se lit dans les matrices globales comme à la section 1, et les niveaux grossiers de Galerkin sont disponibles.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>SplineTransfer</code></td><td><a href="../spline.py"><code>transfer/spline.py:19</code></a></td></tr><tr><td><span lang="en">\(\bP_{1D}\) by knot insertion</span><span lang="fr">\(\bP_{1D}\) par insertion de nœuds</span></td><td><code>bspline_prolong_1d</code></td><td><a href="../../../splines/insertion.py"><code>splines/insertion.py:206</code></a></td></tr><tr><td><span lang="en">inserted knots, with multiplicity</span><span lang="fr">nœuds insérés, avec multiplicité</span></td><td><code>_inserted_knots</code></td><td><a href="../../../splines/insertion.py"><code>splines/insertion.py:198</code></a></td></tr><tr><td>\(\bigotimes\bP_{1D}\); \(\bigotimes\bP_{1D}^{+}\); \(\bP_c\)</td><td><code>SplineDerhamTransfer.prolong / restrict_primal / local_prolongation</code></td><td><a href="../spline_derham.py"><code>transfer/spline_derham.py:201, 212, 238</code></a></td></tr><tr><td><span lang="en">\((p,r)\) of a spline space</span><span lang="fr">\((p,r)\) d'un espace de splines</span></td><td><code>_spline_signature</code></td><td><a href="../spline.py"><code>transfer/spline.py:45</code></a></td></tr><tr><td><span lang="en">knot vector and function count</span><span lang="fr">vecteur de nœuds et nombre de fonctions</span></td><td><code>bspline_knots / bspline_n_functions</code></td><td><a href="../../basis/analytic_bases.py"><code>basis/analytic_bases.py:25, 26</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="hermite-bezier">
+<div class="path">transfer/hermite_bezier.py · HermiteBezierTransfer</div>
+<h1 lang="en">4. Hermite-Bezier spaces</h1>
+<h1 lang="fr">4. Espaces de Hermite-Bezier</h1>
+<p lang="en">A Hermite-Bezier space of order \(n\) is \(C^n\) and piecewise of degree \(2n+1\); its global DOFs at a vertex are the physical derivatives \(\partial^{\mathbf q}u\), \(|q_a|\le n\). In 1D, on a cell of size \(h\) with local coordinate \(t\in[0,1]\) and local functions \(H_j\), \(j=k(n+1)+q\) (vertex \(k\in\{0,1\}\), derivative order \(q\)), a function is \(u=\sum_j h^{q_j}d_jH_j(t)\), since \(d/dx=h^{-1}d/dt\). Under uniform refinement by \(r\), the fine DOF of order \(q_f\) at fine vertex \(k_f\) of child \(b\) (the parent point \(t=(b+k_f)/r\)) is</p>
+<p lang="fr">Un espace de Hermite-Bezier d'ordre \(n\) est \(C^n\) et polynomial par morceaux de degré \(2n+1\) ; ses DOFs globaux en un sommet sont les dérivées physiques \(\partial^{\mathbf q}u\), \(|q_a|\le n\). En 1D, sur une cellule de taille \(h\) de coordonnée locale \(t\in[0,1]\) et de fonctions locales \(H_j\), \(j=k(n+1)+q\) (sommet \(k\in\{0,1\}\), ordre de dérivée \(q\)), une fonction s'écrit \(u=\sum_j h^{q_j}d_jH_j(t)\), puisque \(d/dx=h^{-1}d/dt\). Sous raffinement uniforme d'un facteur \(r\), le DOF fin d'ordre \(q_f\) au sommet fin \(k_f\) de l'enfant \(b\) (le point \(t=(b+k_f)/r\) du parent) vaut</p>
+<div class="math">\[ d^{h}_{k_f,q_f}=h^{-q_f}\frac{d^{q_f}u}{dt^{q_f}}\Big(\frac{b+k_f}{r}\Big)\quad\Longrightarrow\quad (\bP_{1D,b})_{(k_f,q_f),\,j_c}=h_{\text{parent}}^{\,q_{j_c}-q_f}\;H_{j_c}^{(q_f)}\Big(\frac{b+k_f}{r}\Big). \]</div>
+<p lang="en">The table of derivatives does not depend on the cell; the powers of the parent size are applied per cell, in numpy at setup. In \(d\) dimensions a fine cell's matrix is the Kronecker product of the 1D matrices along the physical axes. The child's position \(b_a\) along a physical axis comes from its parametric offset through the parent's orientation (<code>perm</code>, <code>sign</code> of the DOF geometry): \(b_{\text{perm}(a)}=o_a\) if the sign is positive, \(r-1-o_a\) otherwise, so flipped and rotated patches are handled. The factors are kept apart and applied one axis at a time (one matrix per cell would hold 16.7 M floats for a tricubic \(16^3\) level, code comment).</p>
+<p lang="fr">La table des dérivées ne dépend pas de la cellule ; les puissances de la taille du parent sont appliquées cellule par cellule, en numpy à l'initialisation. En dimension \(d\), la matrice d'une cellule fine est le produit de Kronecker des matrices 1D le long des axes physiques. La position \(b_a\) de l'enfant le long d'un axe physique provient de son décalage paramétrique via l'orientation du parent (<code>perm</code>, <code>sign</code> de la géométrie des DOFs) : \(b_{\text{perm}(a)}=o_a\) si le signe est positif, \(r-1-o_a\) sinon, de sorte que les patchs retournés et tournés sont traités. Les facteurs sont gardés séparés et appliqués un axe à la fois (une matrice par cellule contiendrait 16,7 M flottants pour un niveau tricubique \(16^3\), commentaire du code).</p>
+<p lang="en">Shared fine DOFs are averaged by their multiplicity, as in section 2. <code>restrict_primal</code> is injection: a coarse vertex \(\mathbf v\) is the fine vertex \(r\mathbf v\), with the same physical derivatives. The transfer is built from the coarse geometry and integer tables only (the fine space may be traced inside a two-level Schwarz solve); when the fine mapping is concrete, the nesting is checked (fine corners \(=\) parent corner \(+\) slot \(\cdot h_f\), \(h_c=r\,h_f\), coarse vertices among the fine ones).</p>
+<p lang="fr">Les DOFs fins partagés sont moyennés par leur multiplicité, comme à la section 2. <code>restrict_primal</code> est l'injection : un sommet grossier \(\mathbf v\) est le sommet fin \(r\mathbf v\), avec les mêmes dérivées physiques. Le transfert est construit à partir de la seule géométrie grossière et de tables d'entiers (l'espace fin peut être tracé à l'intérieur d'une résolution de Schwarz à deux niveaux) ; lorsque l'application fine est concrète, l'emboîtement est vérifié (coins fins \(=\) coin du parent \(+\) emplacement \(\cdot h_f\), \(h_c=r\,h_f\), sommets grossiers parmi les sommets fins).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>HermiteBezierTransfer</code></td><td><a href="../hermite_bezier.py"><code>transfer/hermite_bezier.py:85</code></a></td></tr><tr><td>\(H^{(q_f)}_{j_c}((b+k_f)/r)\)</td><td><code>hermite_bezier_child_values</code></td><td><a href="../hermite_bezier.py"><code>transfer/hermite_bezier.py:27</code></a></td></tr><tr><td><span lang="en">times \(h_{\text{parent}}^{q_c-q_f}\)</span><span lang="fr">fois \(h_{\text{parent}}^{q_c-q_f}\)</span></td><td><code>hermite_bezier_prolong_1d</code></td><td><a href="../hermite_bezier.py"><code>transfer/hermite_bezier.py:51</code></a></td></tr><tr><td><span lang="en">Kronecker product applied axis by axis</span><span lang="fr">produit de Kronecker appliqué axe par axe</span></td><td><code>_kronecker_cells</code></td><td><a href="../hermite_bezier.py"><code>transfer/hermite_bezier.py:77</code></a></td></tr><tr><td><span lang="en">averaged scatter; injection; \(\bP_c\)</span><span lang="fr">scatter moyenné ; injection ; \(\bP_c\)</span></td><td><code>HermiteBezierTransfer.prolong / restrict_primal / local_prolongation</code></td><td><a href="../hermite_bezier.py"><code>transfer/hermite_bezier.py:204, 243, 224</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="factor">
+<div class="path">transfer/factor.py · FactorTransfer · KroneckerTransfer</div>
+<h1 lang="en">5. Section times factor</h1>
+<h1 lang="fr">5. Section fois facteur</h1>
+<p lang="en">A <code>TensorBasis</code> space on a section \(\times\) factor (for instance a poloidal section times Fourier modes in the toroidal angle) has DOFs \(u_{k\,n_b+j}\), \(k\) a section DOF and \(j\) a factor function.</p>
+<p lang="fr">Un espace <code>TensorBasis</code> sur une section \(\times\) un facteur (par exemple une section poloïdale fois des modes de Fourier dans l'angle toroïdal) a pour DOFs \(u_{k\,n_b+j}\), \(k\) étant un DOF de la section et \(j\) une fonction du facteur.</p>
+<ul>
+<li lang="en"><strong>Shared factor</strong> (only the section is refined, one cell in the factor): \(\bP=\bP_{\text{section}}\otimes\bI_{n_b}\), the section transfer applied to each column of the \((n_\text{nodes},n_b)\) array, i.e. to each mode's coefficient field.</li>
+<li lang="fr"><strong>Facteur partagé</strong> (seule la section est raffinée, une cellule dans le facteur) : \(\bP=\bP_{\text{section}}\otimes\bI_{n_b}\), le transfert de la section appliqué à chaque colonne du tableau \((n_\text{nodes},n_b)\), c'est-à-dire au champ de coefficients de chaque mode.</li>
+<li lang="en"><strong>Both factors refined</strong> (a <code>GluedTensorDofMap</code>): \(\bP=\bP_a\otimes\bP_b\) on the \((N_a,N_b)\) DOF grid, applied along each axis. The parent of a product cell is the product of the parents, \(p(c_a,c_b)=p_a(c_a)\,n^H_b+p_b(c_b)\), and \(\bP_c=\bP_{a,c_a}\otimes\bP_{b,c_b}\).</li>
+<li lang="fr"><strong>Les deux facteurs raffinés</strong> (un <code>GluedTensorDofMap</code>) : \(\bP=\bP_a\otimes\bP_b\) sur la grille de DOFs \((N_a,N_b)\), appliqué le long de chaque axe. Le parent d'une cellule produit est le produit des parents, \(p(c_a,c_b)=p_a(c_a)\,n^H_b+p_b(c_b)\), et \(\bP_c=\bP_{a,c_a}\otimes\bP_{b,c_b}\).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(\bP_{\text{section}}\otimes\bI\)</td><td><code>FactorTransfer</code></td><td><a href="../factor.py"><code>transfer/factor.py:20</code></a></td></tr><tr><td><span lang="en">column by column</span><span lang="fr">colonne par colonne</span></td><td><code>FactorTransfer._columns</code></td><td><a href="../factor.py"><code>transfer/factor.py:35</code></a></td></tr><tr><td>\(\bP_a\otimes\bP_b\)</td><td><code>KroneckerTransfer</code></td><td><a href="../factor.py"><code>transfer/factor.py:68</code></a></td></tr><tr><td><span lang="en">both axes of the DOF grid; Kronecker \(\bP_c\)</span><span lang="fr">les deux axes de la grille de DOFs ; \(\bP_c\) de Kronecker</span></td><td><code>KroneckerTransfer._apply / local_prolongation</code></td><td><a href="../factor.py"><code>transfer/factor.py:92, 137</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the sources by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/transfer/doc_math</code>; the function names are the stable reference.<br>
+Sources: <a href="../tensor.py">transfer/tensor.py</a>, <a href="../nested.py">transfer/nested.py</a>, <a href="../spline.py">transfer/spline.py</a>, <a href="../hermite_bezier.py">transfer/hermite_bezier.py</a>, <a href="../factor.py">transfer/factor.py</a>; design notes in <a href="../NOTES.md">transfer/NOTES.md</a> (sections "Cartesian grids", "Nested GMSH hierarchy", "Splines", "Hermite-Bezier", "Factor transfer").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des sources par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/transfer/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../tensor.py">transfer/tensor.py</a>, <a href="../nested.py">transfer/nested.py</a>, <a href="../spline.py">transfer/spline.py</a>, <a href="../hermite_bezier.py">transfer/hermite_bezier.py</a>, <a href="../factor.py">transfer/factor.py</a> ; notes de conception dans <a href="../NOTES.md">transfer/NOTES.md</a> (sections "Cartesian grids", "Nested GMSH hierarchy", "Splines", "Hermite-Bezier", "Factor transfer").</span>
+</footer>
+</div>
+</html>

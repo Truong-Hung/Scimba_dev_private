@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="MUSCL, sources">
+<title>MUSCL, sources</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · finite_volume · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · finite_volume · documentation mathématique</span></div>
+<h1 lang="en" class="site">Second-order MUSCL reconstruction and state-dependent sources</h1>
+<h1 lang="fr" class="site">Reconstruction MUSCL d'ordre deux et termes sources dépendant de l'état</h1>
+<p lang="en">How <code>FiniteVolumeScheme(reconstruction=MUSCLReconstruction(...))</code> raises the cell-centred scheme of page 1 to second order in space on any mesh: least-squares gradients with boundary ghost cells, slope limiters, the choice of the reconstructed variables and the positivity fallback. Then the gravity source of the Euler equations, written in the reaction slot, and what it costs not to be well-balanced.</p>
+<p lang="fr">Comment <code>FiniteVolumeScheme(reconstruction=MUSCLReconstruction(...))</code> porte le schéma centré sur les cellules de la page 1 à l'ordre deux en espace sur tout maillage : gradients par moindres carrés avec des cellules fantômes au bord, limiteurs de pente, choix des variables reconstruites et repli de positivité. Puis la source de gravité des équations d'Euler, écrite dans le terme de réaction, et ce que coûte un schéma qui n'est pas équilibré.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_conservative_assembly.html"><span lang="en">1 · Conservative assembly</span><span lang="fr">1 · Assemblage conservatif</span></a>
+<a class="tab" href="02_numerical_fluxes.html"><span lang="en">2 · Numerical fluxes</span><span lang="fr">2 · Flux numériques</span></a>
+<a class="tab" href="03_time_and_steady.html"><span lang="en">3 · Time, steady state, Jacobi</span><span lang="fr">3 · Temps, état stationnaire, Jacobi</span></a>
+<a class="tab on" href="04_muscl_and_sources.html" aria-current="page"><span lang="en">4 · MUSCL, sources</span><span lang="fr">4 · MUSCL, sources</span></a>
+</nav>
+
+<section id="reconstruction">
+<div class="path">finite_volume/reconstruction.py · MUSCLReconstruction</div>
+<h1 lang="en">1. Piecewise-linear face states</h1>
+<h1 lang="fr">1. États de face affines par morceaux</h1>
+<p lang="en">The first-order flux of a face \(f\) shared by cells \(K\) and \(L\) reads the two cell averages. MUSCL replaces them, at each face quadrature point \(x_q\), by the values of a limited linear reconstruction of each cell:</p>
+<p lang="fr">Le flux d'ordre un d'une face \(f\) partagée par les cellules \(K\) et \(L\) lit les deux moyennes de cellule. MUSCL les remplace, en chaque point de quadrature \(x_q\) de la face, par les valeurs d'une reconstruction affine limitée de chaque cellule :</p>
+<div class="math">\[ u_K(x_q) = \bar u_K + \phi_K\,\nabla u_K\cdot(x_q-x_K),\qquad x_K=\frac{1}{|K|}\int_K x\,dx, \qquad \mathcal F_f=\sum_q w_q\,\hat F\big(u_K(x_q),u_L(x_q),n_q\big). \]</div>
+<p lang="en">\(x_K\) is the true centroid, computed with the cell quadrature: the cell average of a linear field is its value there, so the reconstruction of the averages of a linear field is exact. (<code>mesh.cell_centroid</code> is the image of the reference centre, another point on a bilinear or mapped cell.) The flux is still single valued and scattered with opposite signs to \(K\) and \(L\), so the scheme stays conservative. Only the first-order (hyperbolic) flux sees the reconstruction; the diffusive flux and the volume terms keep the cell averages, whose midpoint value is already second order. With a boundary face the interior trace is reconstructed and the exterior state is built from it (mirror for a wall, the trace for a transmissive side, \(g\) for Dirichlet).</p>
+<p lang="fr">\(x_K\) est le vrai barycentre, calculé avec la quadrature de la cellule : la moyenne d'un champ affine sur la cellule est sa valeur en ce point, donc la reconstruction des moyennes d'un champ affine est exacte. (<code>mesh.cell_centroid</code> est l'image du centre de référence, un autre point sur une cellule bilinéaire ou transformée.) Le flux reste univoque et est réparti avec des signes opposés sur \(K\) et \(L\), donc le schéma reste conservatif. Seul le flux d'ordre un (hyperbolique) voit la reconstruction ; le flux diffusif et les termes volumiques gardent les moyennes de cellule, dont la valeur au point milieu est déjà d'ordre deux. Sur une face de bord, la trace intérieure est reconstruite et l'état extérieur en est déduit (miroir pour une paroi, la trace pour un bord transparent, \(g\) pour Dirichlet).</p>
+<p lang="en">The default <code>reconstruction=None</code> leaves the first-order path untouched: the existing results are bitwise identical. Second order in time comes from the time scheme, Heun's method (<code>build_rk2_tableau</code>, the SSPRK2 method) or <code>build_ssprk3_tableau</code>, at \(\text{CFL}\le 1/2\): a limited face value lies between the cell value and its neighbour's, and the update of the means is then a convex combination.</p>
+<p lang="fr">Le défaut <code>reconstruction=None</code> laisse le chemin d'ordre un intact : les résultats existants sont identiques bit à bit. L'ordre deux en temps vient du schéma en temps, la méthode de Heun (<code>build_rk2_tableau</code>, la méthode SSPRK2) ou <code>build_ssprk3_tableau</code>, à \(\text{CFL}\le 1/2\) : une valeur de face limitée est comprise entre la valeur de la cellule et celle de sa voisine, et la mise à jour des moyennes est alors une combinaison convexe.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the reconstruction object</span><span lang="fr">l'objet de reconstruction</span></td><td><code>MUSCLReconstruction</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:364</code></a></td></tr><tr><td><span lang="en">face states of every slot of every cell</span><span lang="fr">états de face de chaque case de chaque cellule</span></td><td><code>MUSCLReconstruction.cell_states</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:576</code></a></td></tr><tr><td><span lang="en">the reconstructed assembly</span><span lang="fr">l'assemblage reconstruit</span></td><td><code>FiniteVolumeScheme._reconstructed_faces</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:623</code></a></td></tr><tr><td><span lang="en">true centroids</span><span lang="fr">vrais barycentres</span></td><td><code>_cell_geometry</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:209</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="gradients">
+<div class="path">finite_volume/reconstruction.py · least_squares_coefficients, MUSCLReconstruction.prepare</div>
+<h1 lang="en">2. Least-squares gradients with boundary ghosts</h1>
+<h1 lang="fr">2. Gradients par moindres carrés avec fantômes de bord</h1>
+<p lang="en">With \(d_j=x_j-x_K\) the offsets to the face neighbours \(j\) of \(K\) and \(w_j=1/|d_j|^2\), the gradient minimises \(\sum_j w_j\,(\bar u_K+g\cdot d_j-\bar u_j)^2\):</p>
+<p lang="fr">Avec \(d_j=x_j-x_K\) les décalages vers les voisines par face \(j\) de \(K\) et \(w_j=1/|d_j|^2\), le gradient minimise \(\sum_j w_j\,(\bar u_K+g\cdot d_j-\bar u_j)^2\) :</p>
+<div class="math">\[ \nabla u_K=\sum_j C_{Kj}\,(\bar u_j-\bar u_K),\qquad C_{Kj}=M_K^{+}\,w_j\,d_j,\qquad M_K=\sum_j w_j\,d_j d_j^{T}. \]</div>
+<p lang="en">It is exact on linear fields on any mesh (tested on Cartesian and perturbed bilinear quads to \(10^{-12}\)); the pseudo-inverse covers a cell whose neighbours span fewer than \(d\) directions. \(C\) is geometry: it is computed once on the host, batched over the cells, with the padded neighbour table (a padded slot holds the cell itself, a zero offset and a zero difference). Green-Gauss gradients are not written: they are exact on linear fields only on regular meshes.</p>
+<p lang="fr">Il est exact sur les champs affines sur tout maillage (testé sur des quadrangles cartésiens et bilinéaires perturbés à \(10^{-12}\)) ; la pseudo-inverse couvre une cellule dont les voisines engendrent moins de \(d\) directions. \(C\) est de la géométrie : il est calculé une fois sur l'hôte, vectorisé sur les cellules, avec la table de voisinage complétée (une case complétée contient la cellule elle-même, un décalage nul et une différence nulle). Les gradients de Green-Gauss ne sont pas écrits : ils ne sont exacts sur les champs affines que sur des maillages réguliers.</p>
+<p lang="en">Boundary faces enter the stencil through a ghost cell mirrored through the face centroid \(x_f\), at \(x_g=2x_f-x_K\), with the value</p>
+<p lang="fr">Les faces de bord entrent dans le stencil par une cellule fantôme symétrique par rapport au barycentre de face \(x_f\), en \(x_g=2x_f-x_K\), de valeur</p>
+<div class="math">\[ u_g=\begin{cases} R_n\,\bar u_K & \text{wall (mirror state)}\\ \bar u_K & \text{transmissive}\\ 2\,g(x_f)-\bar u_K & \text{Dirichlet (}g\text{ at the face)}.\end{cases} \]</div>
+<p lang="en">Without them a wall cell had a one-sided gradient, or no slope at all with a directional limiter, and \(v\cdot n\) did not reconstruct to zero at the wall. On the Rayleigh-Taylor instability (50 × 200) the bubble then lagged along the wall: interface at 0.53 in the wall column when the next columns were at 0.58 (\(t=4.25\)). With the mirror ghost every column rises together, as with the first-order scheme.</p>
+<p lang="fr">Sans eux, une cellule de paroi avait un gradient décentré, ou aucune pente avec un limiteur directionnel, et \(v\cdot n\) ne se reconstruisait pas à zéro à la paroi. Sur l'instabilité de Rayleigh-Taylor (50 × 200), la bulle restait alors en retard le long de la paroi : interface à 0,53 dans la colonne de paroi quand les colonnes suivantes étaient à 0,58 (\(t=4{,}25\)). Avec le fantôme miroir, toutes les colonnes montent ensemble, comme avec le schéma d'ordre un.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(C_{Kj}\)</td><td><code>least_squares_coefficients</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:279</code></a></td></tr><tr><td><span lang="en">neighbour table with ghosts</span><span lang="fr">table de voisinage avec fantômes</span></td><td><code>face_neighbour_table</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:236</code></a></td></tr><tr><td><span lang="en">ghost centroids</span><span lang="fr">barycentres des fantômes</span></td><td><code>MUSCLReconstruction.prepare</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:433</code></a></td></tr><tr><td><span lang="en">ghost values</span><span lang="fr">valeurs des fantômes</span></td><td><code>MUSCLReconstruction.ghost_values</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:546</code></a></td></tr><tr><td><span lang="en">ghost states from the conditions</span><span lang="fr">états fantômes à partir des conditions</span></td><td><code>FiniteVolumeScheme._boundary_ghost</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:552</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="limiters">
+<div class="path">finite_volume/reconstruction.py · BarthJespersenLimiter, VenkatakrishnanLimiter, MinmodLimiter, MCLimiter, VanLeerLimiter</div>
+<h1 lang="en">3. Slope limiters</h1>
+<h1 lang="fr">3. Limiteurs de pente</h1>
+<p lang="en"><b>Scalar limiters (any mesh).</b> With \(\delta_q=\nabla u_K\cdot(x_q-x_K)\) the unlimited increment at a face point of \(K\) and \(\Delta^{\pm}=\max/\min(\bar u_K,\bar u_j,u_g)-\bar u_K\) the range of the cell, its neighbours and its ghosts (\(g\) itself for a Dirichlet face), one \(\phi_K\in[0,1]\) per cell and variable is the minimum over every face point of the cell of</p>
+<p lang="fr"><b>Limiteurs scalaires (tout maillage).</b> Avec \(\delta_q=\nabla u_K\cdot(x_q-x_K)\) l'incrément non limité en un point de face de \(K\) et \(\Delta^{\pm}=\max/\min(\bar u_K,\bar u_j,u_g)-\bar u_K\) l'étendue de la cellule, de ses voisines et de ses fantômes (\(g\) lui-même pour une face de Dirichlet), un \(\phi_K\in[0,1]\) par cellule et par variable est le minimum, sur tous les points de face de la cellule, de</p>
+<div class="math">\[ \phi^{\text{BJ}}=\min\Big(1,\frac{\Delta}{\delta_q}\Big),\qquad \phi^{\text{V}}=\frac{\Delta^2+\varepsilon^2+2\delta_q\Delta}{\Delta^2+2\delta_q^2+\delta_q\Delta+\varepsilon^2},\qquad \Delta=\begin{cases}\Delta^{+}&\delta_q>0\\ \Delta^{-}&\delta_q<0\end{cases},\quad \varepsilon^2=(k\,h_K)^3 . \]</div>
+<p lang="en">Barth-Jespersen keeps every face value in the range (no new extremum); Venkatakrishnan is differentiable, so a steady residual converges further, and lets oscillations below \(\varepsilon\) through (\(k=0.3\), \(h_K=|K|^{1/d}\)). The cell itself belongs to the range: a first version that took the range over the neighbour table alone gave an interior extremum \(\Delta^{+}<0\), a negative \(\phi\) and a reversed slope (Rayleigh-Taylor blew up in 7 steps); \(\Delta^{+}\ge0\ge\Delta^{-}\) is now enforced and a one-cell spike test guards it.</p>
+<p lang="fr">Barth-Jespersen garde toute valeur de face dans l'étendue (pas de nouvel extremum) ; Venkatakrishnan est différentiable, donc un résidu stationnaire converge plus loin, et laisse passer les oscillations sous \(\varepsilon\) (\(k=0{,}3\), \(h_K=|K|^{1/d}\)). La cellule elle-même fait partie de l'étendue : une première version qui prenait l'étendue sur la seule table de voisinage donnait à un extremum intérieur \(\Delta^{+}<0\), un \(\phi\) négatif et une pente inversée (Rayleigh-Taylor explosait en 7 pas) ; \(\Delta^{+}\ge0\ge\Delta^{-}\) est désormais imposé et un test sur un pic d'une cellule le surveille.</p>
+<p lang="en"><b>Directional limiters (axis-aligned Cartesian cells).</b> Axis by axis, the slope is a limiter of the one-sided slopes \(a=(\bar u_K-\bar u_{K-1})/\Delta x^-\) and \(b=(\bar u_{K+1}-\bar u_K)/\Delta x^+\) (a ghost at a boundary):</p>
+<p lang="fr"><b>Limiteurs directionnels (cellules cartésiennes alignées sur les axes).</b> Axe par axe, la pente est un limiteur des pentes décentrées \(a=(\bar u_K-\bar u_{K-1})/\Delta x^-\) et \(b=(\bar u_{K+1}-\bar u_K)/\Delta x^+\) (un fantôme au bord) :</p>
+<div class="math">\[ \text{minmod}(a,b),\qquad \text{MC}=\text{minmod}\Big(2a,2b,\frac{a+b}{2}\Big),\qquad \text{van Leer}=\frac{2ab}{a+b}\ \ (ab>0). \]</div>
+<p lang="en">The axis tables are built on the host and refused, with a message, on a mesh whose neighbours are not along the axes. The default limiter is Barth-Jespersen, the one valid on every mesh; on a Cartesian mesh MC is the sharpest of the three directional ones.</p>
+<p lang="fr">Les tables d'axes sont construites sur l'hôte et refusées, avec un message, sur un maillage dont les voisines ne sont pas alignées sur les axes. Le limiteur par défaut est Barth-Jespersen, valable sur tout maillage ; sur un maillage cartésien, MC est le plus précis des trois limiteurs directionnels.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(\phi^{\text{BJ}}\)</td><td><code>BarthJespersenLimiter</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:60</code></a></td></tr><tr><td>\(\phi^{\text{V}}\)</td><td><code>VenkatakrishnanLimiter</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:94</code></a></td></tr><tr><td>minmod, MC, van Leer</td><td><code>MinmodLimiter / MCLimiter / VanLeerLimiter</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:166, 179, 195</code></a></td></tr><tr><td><span lang="en">axis tables</span><span lang="fr">tables d'axes</span></td><td><code>axis_neighbour_tables</code></td><td><a href="../reconstruction.py"><code>linear_approximation/finite_volume/reconstruction.py:311</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="variables">
+<div class="path">finite_volume/reconstruction.py · MUSCLReconstruction.cell_states</div>
+<h1 lang="en">4. Reconstructed variables and the positivity fallback</h1>
+<h1 lang="fr">4. Variables reconstruites et repli de positivité</h1>
+<p lang="en"><code>variables="primitive"</code> reconstructs \(q=P(\bar u)\) with the model's <code>to_primitive</code> (for Euler \(q=(\rho,v,p)\)) and returns \(P^{-1}(q_f)\) to the flux; <code>"conserved"</code> reconstructs \(\bar u\) itself; the default picks primitive variables when the model defines them. Limiting the primitive variables is the more robust choice for Euler (no pressure built from limited conserved quantities).</p>
+<p lang="fr"><code>variables="primitive"</code> reconstruit \(q=P(\bar u)\) avec le <code>to_primitive</code> du modèle (pour Euler \(q=(\rho,v,p)\)) et rend \(P^{-1}(q_f)\) au flux ; <code>"conserved"</code> reconstruit \(\bar u\) lui-même ; le défaut choisit les variables primitives quand le modèle les définit. Limiter les variables primitives est le choix le plus robuste pour Euler (aucune pression construite à partir de quantités conservatives limitées).</p>
+<p lang="en">With <code>positivity=True</code>, a cell one of whose reconstructed face states is not admissible (<code>pde.admissible</code>: \(\rho>0\) and \(p>0\) for Euler, finite by default) takes its average on all its faces, \(\phi_K=0\). There is no floor: the face states remain those of a conservative scheme. The fallback protects the flux evaluation; positive means come from the time step (\(\text{CFL}\le1/2\)).</p>
+<p lang="fr">Avec <code>positivity=True</code>, une cellule dont l'un des états de face reconstruits n'est pas admissible (<code>pde.admissible</code> : \(\rho>0\) et \(p>0\) pour Euler, fini par défaut) prend sa moyenne sur toutes ses faces, \(\phi_K=0\). Il n'y a pas de plancher : les états de face restent ceux d'un schéma conservatif. Le repli protège l'évaluation du flux ; la positivité des moyennes vient du pas de temps (\(\text{CFL}\le1/2\)).</p>
+<p lang="en"><strong>Cell by cell.</strong> The face points of each cell are numbered by its face slots \(s\) (the face layout of page 1, section 7), with the offsets \(x_{s,q}-x_K\) stored once as geometry \((n_{\text{cells}}, n_{\text{slots}}, n_q, d)\), zero on a padded slot. The increments \(\nabla q_K\cdot(x_{s,q}-x_K)\), the scalar limiter \(\phi_K=\min_{s,q}\phi(\cdot)\) and the positivity test \(\bigwedge_{s,q}\text{admissible}\) are then reductions over the slots of each cell, with no scatter; a padded slot has a zero increment (\(\phi=1\) there) and is excluded from the positivity test. The flux reads its two states from the slots of the two cells of each face: two slices of the cell grid on a Cartesian mesh, gathers elsewhere. Measured (NOTES, performance pass): with the gradient written as a product and a sum, the NACA quick MUSCL step went from 4.25 to 2.2 ms and the 200 × 200 explosion with Barth-Jespersen from 26.8 to 14 ms.</p>
+<p lang="fr"><strong>Cellule par cellule.</strong> Les points de face de chaque cellule sont numérotés par ses cases de face \(s\) (la table de faces de la page 1, section 7), les décalages \(x_{s,q}-x_K\) étant stockés une fois comme géométrie \((n_{\text{cellules}}, n_{\text{cases}}, n_q, d)\), nuls sur une case de bourrage. Les incréments \(\nabla q_K\cdot(x_{s,q}-x_K)\), le limiteur scalaire \(\phi_K=\min_{s,q}\phi(\cdot)\) et le test de positivité \(\bigwedge_{s,q}\text{admissible}\) sont alors des réductions sur les cases de chaque cellule, sans scatter ; une case de bourrage a un incrément nul (\(\phi=1\)) et est exclue du test de positivité. Le flux lit ses deux états dans les cases des deux cellules de chaque face : deux tranches de la grille de cellules sur un maillage cartésien, des gathers ailleurs. Mesuré (NOTES, passe de performance) : avec le gradient écrit comme un produit et une somme, le pas MUSCL du NACA rapide est passé de 4,25 à 2,2 ms et l'explosion 200 × 200 avec Barth-Jespersen de 26,8 à 14 ms.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">primitive variables, admissibility</span><span lang="fr">variables primitives, admissibilité</span></td><td><code>EulerPDE.to_primitive / to_conserved / admissible</code></td><td><a href="../../../physical_models/conservative_pde/euler.py"><code>physical_models/conservative_pde/euler.py:99, 113, 124</code></a></td></tr><tr><td><span lang="en">the defaults of a conservative PDE</span><span lang="fr">les défauts d'une EDP conservative</span></td><td><code>AbstractConservativePDE.to_primitive / admissible</code></td><td><a href="../../../physical_models/abstract_conservative_pde.py"><code>physical_models/abstract_conservative_pde.py:118, 156</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="gravity">
+<div class="path">physical_models/conservative_pde/euler.py · EulerPDE(gravity=...)</div>
+<h1 lang="en">5. A state-dependent source: gravity</h1>
+<h1 lang="fr">5. Une source dépendant de l'état : la gravité</h1>
+<p lang="en">Under a uniform gravitational acceleration \(\mathbf g\) the Euler system reads \(W_t+\nabla\cdot F(W)=S(W)\) with</p>
+<p lang="fr">Sous une accélération de pesanteur uniforme \(\mathbf g\), le système d'Euler s'écrit \(W_t+\nabla\cdot F(W)=S(W)\) avec</p>
+<div class="math">\[ S(W)=\big(0,\ \rho\,\mathbf g,\ \rho\,v\cdot\mathbf g\big). \]</div>
+<p lang="en">The conservative PDE already has a state-dependent slot, the reaction \(R(u)\) of \(\nabla\cdot F+R=0\) (the radial Euler geometric source uses it), so <code>EulerPDE(gravity=g)</code> sets \(R=-S\) through <code>construct_R</code>; the scheme integrates it with the cell average, \(-|K|\,S(\bar W_K)\) (exact, \(S\) is linear in \(W\)). No new API.</p>
+<p lang="fr">L'EDP conservative a déjà un terme dépendant de l'état, la réaction \(R(u)\) de \(\nabla\cdot F+R=0\) (la source géométrique d'Euler radial l'utilise), donc <code>EulerPDE(gravity=g)</code> pose \(R=-S\) via <code>construct_R</code> ; le schéma l'intègre avec la moyenne de cellule, \(-|K|\,S(\bar W_K)\) (exact, \(S\) est linéaire en \(W\)). Pas de nouvelle API.</p>
+<p lang="en">The scheme is not well-balanced. An isothermal hydrostatic column \(p=\rho=e^{-gy}\), \(g=0.1\), between walls, drifts at first order in \(h\) for both schemes (maximum speed at \(t=1\)):</p>
+<p lang="fr">Le schéma n'est pas équilibré. Une colonne hydrostatique isotherme \(p=\rho=e^{-gy}\), \(g=0{,}1\), entre deux parois, dérive à l'ordre un en \(h\) pour les deux schémas (vitesse maximale à \(t=1\)) :</p>
+<div class="tablewrap"><table><thead><tr><th>h</th><th>1/8</th><th>1/16</th><th>1/32</th><th>1/64</th></tr></thead><tbody><tr><td>P0 + Euler</td><td>8.5e-3</td><td>4.7e-3</td><td>2.5e-3</td><td>1.3e-3</td></tr><tr><td>MUSCL + SSPRK2</td><td>5.4e-3</td><td>2.7e-3</td><td>1.3e-3</td><td>6.6e-4</td></tr></tbody></table></div>
+<p lang="en">The imbalance sits in the wall cells: the mirror ghost carries the cell pressure, where hydrostatics puts \(p_K+\rho g h/2\) at the wall. A well-balanced reconstruction (of the deviation from a hydrostatic profile) is not written.</p>
+<p lang="fr">Le déséquilibre se trouve dans les cellules de paroi : le fantôme miroir porte la pression de la cellule, là où l'hydrostatique met \(p_K+\rho g h/2\) à la paroi. Une reconstruction équilibrée (de l'écart à un profil hydrostatique) n'est pas écrite.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(S(W)\)</td><td><code>EulerPDE.gravity_source</code></td><td><a href="../../../physical_models/conservative_pde/euler.py"><code>physical_models/conservative_pde/euler.py:136</code></a></td></tr><tr><td>\(R=-S\)</td><td><code>EulerPDE.construct_R</code></td><td><a href="../../../physical_models/conservative_pde/euler.py"><code>physical_models/conservative_pde/euler.py:154</code></a></td></tr><tr><td><span lang="en">the cell volume term</span><span lang="fr">le terme volumique de cellule</span></td><td><code>FiniteVolumeScheme._volume_term</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:434</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="measurements">
+<div class="path">examples/examples_jax/vf/hyperbolic</div>
+<h1 lang="en">6. What was measured</h1>
+<h1 lang="fr">6. Ce qui a été mesuré</h1>
+MEASUREMENTS
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/finite_volume/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../reconstruction.py">reconstruction.py</a>, <a href="../finite_volume_scheme.py">finite_volume_scheme.py</a>, <a href="../time_discrete_fv_scheme.py">time_discrete_fv_scheme.py</a>; design notes in <a href="../NOTES.md">finite_volume/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_fv_muscl.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/finite_volume/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../reconstruction.py">reconstruction.py</a>, <a href="../finite_volume_scheme.py">finite_volume_scheme.py</a>, <a href="../time_discrete_fv_scheme.py">time_discrete_fv_scheme.py</a> ; notes de conception dans <a href="../NOTES.md">finite_volume/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_fv_muscl.py</code>.</span>
+</footer>
+</div>
+</html>

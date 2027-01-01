@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique de Schwarz">
+<title>Schwarz math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · schwarz · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · schwarz · documentation mathématique</span></div>
+<h1 lang="en" class="site">Schwarz methods: mathematical documentation</h1>
+<h1 lang="fr" class="site">Méthodes de Schwarz : documentation mathématique</h1>
+<p lang="en">The mathematics of <code>scimba_jax.linear_approximation.solvers.schwarz</code>: one framework for the Schwarz smoothers of a multigrid, the domain-decomposition preconditioners of a Krylov method and the stationary Schwarz solver, with the files and functions that implement each formula. The rest of the solvers (Newton, Krylov, multigrid, block Schur, batches) is documented in <a href="../../doc_math/index.html">solvers/doc_math</a>.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.linear_approximation.solvers.schwarz</code> : un cadre unique pour les lisseurs de Schwarz d'un multigrille, les préconditionneurs de décomposition de domaine d'une méthode de Krylov et le solveur de Schwarz stationnaire, avec les fichiers et fonctions qui implémentent chaque formule. Le reste des solveurs (Newton, Krylov, multigrille, Schur par blocs, lots) est documenté dans <a href="../../doc_math/index.html">solvers/doc_math</a>.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="../../doc_math/index.html"><span lang="en">← Solvers</span><span lang="fr">← Solveurs</span></a>
+<a class="tab on" href="index.html" aria-current="page"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_schwarz_methods.html"><span lang="en">1 · Patches and combinations</span><span lang="fr">1 · Patchs et combinaisons</span></a>
+<a class="tab" href="02_transmission.html"><span lang="en">2 · Transmission, ORAS</span><span lang="fr">2 · Transmission, ORAS</span></a>
+<a class="tab" href="03_coarse_spaces.html"><span lang="en">3 · Coarse spaces</span><span lang="fr">3 · Espaces grossiers</span></a>
+<a class="tab" href="04_modes_and_batches.html"><span lang="en">4 · Mode blocks, batches</span><span lang="fr">4 · Blocs de modes, lots</span></a>
+<a class="tab" href="05_singular_point_stars.html"><span lang="en">5 · Singular-point stars</span><span lang="fr">5 · Étoiles des points singuliers</span></a>
+<a class="tab" href="06_thin_cell_strips.html"><span lang="en">6 · Strips of thin cells</span><span lang="fr">6 · Bandes de mailles minces</span></a>
+<a class="tab" href="07_frequency_blocks.html"><span lang="en">7 · Frequency blocks</span><span lang="fr">7 · Blocs de fréquences</span></a>
+</nav>
+<section>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_schwarz_methods.html">1 · Patches and combinations</a></span><span lang="fr"><a href="01_schwarz_methods.html">1 · Patchs et combinaisons</a></span></td><td><span lang="en">the one-level operator \(\sum_i\bR_i^T\bD_i\bA_i^{-1}\bR_i\); patch rules and the padded table (singletons, multiplicities, partitions, colours); subdomains by mesh kind with overlap, closure and interior rules, owners; vertex stars; extraction of the local blocks (factorised, COO, probing); local solvers (equilibrated inverse, LU, real form of complex blocks, Kronecker); weights and owned rows; additive, restricted and multiplicative combinations and their transposes; smoother, preconditioner and solver contracts; the frozen preconditioner; chunked set-up</span><span lang="fr">l'opérateur à un niveau \(\sum_i\bR_i^T\bD_i\bA_i^{-1}\bR_i\) ; règles de patchs et table remplie (singletons, multiplicités, partitions, couleurs) ; sous-domaines selon le type de maillage avec recouvrement, règles de fermeture et d'intérieur, propriétaires ; étoiles de sommets ; extraction des blocs locaux (factorisés, COO, sondage) ; solveurs locaux (inverse équilibrée, LU, forme réelle des blocs complexes, Kronecker) ; poids et lignes possédées ; combinaisons additive, restreinte et multiplicative et leurs transposées ; contrats de lisseur, de préconditionneur et de solveur ; le préconditionneur gelé ; mise en place par paquets</span></td><td><code>schwarz.py</code>, <code>patches.py</code>, <code>local.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_transmission.html">2 · Transmission, ORAS</a></span><span lang="fr"><a href="02_transmission.html">2 · Transmission, ORAS</a></span></td><td><span lang="en">local Neumann problems from the patch's own cells; the Robin term and the transmission matrix (<code>complex_robin</code>, normal and tangential traces); ORAS; DG face blocks, vector elements, conforming containers; measured RAS against ORAS on Poisson, Helmholtz and Maxwell</span><span lang="fr">problèmes locaux de Neumann à partir des cellules propres du patch ; le terme de Robin et la matrice de transmission (<code>complex_robin</code>, traces normale et tangentielle) ; ORAS ; blocs de faces DG, éléments vectoriels, conteneurs conformes ; comparaison mesurée RAS contre ORAS sur Poisson, Helmholtz et Maxwell</span></td><td><code>neumann.py</code>, <code>schwarz.py</code></td></tr>
+<tr><td><span lang="en"><a href="03_coarse_spaces.html">3 · Coarse spaces</a></span><span lang="fr"><a href="03_coarse_spaces.html">3 · Espaces grossiers</a></span></td><td><span lang="en">additive and hybrid two-level operators and their transposes; storing \(\bZ\) by patch blocks and forming \(\bE=\bZ^T\bA\bZ\) (sparse product, coloured probes, chunked columns); geometric, Nicolaides, GDSW and RGDSW, GenEO and H\(_k\)-GenEO; measured comparisons and where the spectral spaces fail</span><span lang="fr">opérateurs à deux niveaux additif et hybride et leurs transposées ; stockage de \(\bZ\) par blocs de patchs et formation de \(\bE=\bZ^T\bA\bZ\) (produit creux, sondes colorées, colonnes par paquets) ; géométrique, Nicolaides, GDSW et RGDSW, GenEO et H\(_k\)-GenEO ; comparaisons mesurées et cas où les espaces spectraux échouent</span></td><td><code>coarse.py</code>, <code>schwarz.py</code></td></tr>
+<tr><td><span lang="en"><a href="04_modes_and_batches.html">4 · Mode blocks, batches</a></span><span lang="fr"><a href="04_modes_and_batches.html">4 · Blocs de modes, lots</a></span></td><td><span lang="en">toroidal modes as patches of a section \(\times\) Fourier space, the fast extraction of every mode at once, dense, block-tridiagonal and multigrid local solvers, the frozen form; Schwarz in a batch of solves (set up per member, refusals, the bisection before the trace)</span><span lang="fr">modes toroïdaux comme patchs d'un espace section \(\times\) Fourier, l'extraction rapide de tous les modes à la fois, solveurs locaux denses, bloc-tridiagonaux et multigrille, la forme gelée ; Schwarz dans un lot de résolutions (mis en place par membre, refus, la bissection avant la trace)</span></td><td><code>modes.py</code>, <code>block_tridiagonal.py</code>, <code>schwarz.py</code></td></tr>
+<tr><td><span lang="en"><a href="05_singular_point_stars.html">5 · Singular-point stars</a></span><span lang="fr"><a href="05_singular_point_stars.html">5 · Étoiles des points singuliers</a></span></td><td><span lang="en">one more subdomain per DOF held by more than \(2^d\) subdomains (a pole, an extraordinary vertex): the cells around it, unscaled, solved by a banded interior and a Schur complement on the singular DOFs; why thin cells at a pole break the mesh independence of the stack-Schwarz multigrid</span><span lang="fr">un sous-domaine de plus par DOF contenu dans plus de \(2^d\) sous-domaines (un pôle, un sommet extraordinaire) : les mailles autour de lui, sans mise à l'échelle, résolues par un intérieur en bande et un complément de Schur sur les DOFs singuliers ; pourquoi des mailles minces à un pôle cassent l'indépendance au maillage du multigrille à piles de Schwarz</span></td><td><code>schwarz.py</code>, <code>local.py</code></td></tr>
+<tr><td><span lang="en"><a href="06_thin_cell_strips.html">6 · Strips of thin cells</a></span><span lang="fr"><a href="06_thin_cell_strips.html">6 · Bandes de mailles minces</a></span></td><td><span lang="en">the blocks of a quadrilateral cell list: strips of cells along their short sides, cut in pieces; past each cut a piece takes cells until the overlap measures a share of the cells' across length, so a band of very thin cells keeps the multigrid flat; at most two width classes per sweep colour, the same sweep with less padding</span><span lang="fr">les blocs d'une liste de cellules quadrilatérales : des bandes de mailles le long de leurs petits côtés, coupées en morceaux ; au-delà de chaque coupure un morceau prend des mailles jusqu'à ce que le recouvrement mesure une part de la largeur des mailles, si bien qu'une bande de mailles très minces garde le multigrille plat ; au plus deux classes de largeur par couleur du balayage, le même balayage avec moins de remplissage</span></td><td><code>strips.py</code>, <code>schwarz.py</code></td></tr>
+<tr><td><span lang="en"><a href="07_frequency_blocks.html">7 · Frequency blocks</a></span><span lang="fr"><a href="07_frequency_blocks.html">7 · Blocs de fréquences</a></span></td><td><span lang="en">a section times a periodic angle with angle-independent coefficients: the operator as a sum of Kronecker products, block-diagonalised by the grouping of Fourier modes or a real FFT of periodic Lagrange cells, mass-normalised slots, one section multigrid per frequency (refreshed) or one shared by all, the phi-averaged blocks of angle-dependent coefficients, measured on JET</span><span lang="fr">une section fois un angle périodique avec des coefficients indépendants de l'angle : l'opérateur comme somme de produits de Kronecker, bloc-diagonalisé par le groupement des modes de Fourier ou une FFT réelle des mailles de Lagrange périodiques, places normalisées par la masse, un multigrille de section par fréquence (rafraîchi) ou un seul partagé, les blocs moyennés en phi de coefficients dépendant de l'angle, mesurés sur JET</span></td><td><code>frequencies.py</code>, <code>multigrid.py</code></td></tr>
+</tbody></table></div>
+<p lang="en">Notation: \(\bA\) the operator of the level (a linearised Jacobian), \(N\) its size, \(I_i\) the DOFs of patch \(i\), \(\bR_i\) the restriction to them, \(\bA_i=\bR_i\bA\bR_i^T\) the local Dirichlet block, \(\bD_i\) a partition of unity on the slots of patch \(i\), \(\bZ\) a coarse basis.</p>
+<p lang="fr">Notation : \(\bA\) l'opérateur du niveau (une jacobienne linéarisée), \(N\) sa taille, \(I_i\) les DOFs du patch \(i\), \(\bR_i\) la restriction à ceux-ci, \(\bA_i=\bR_i\bA\bR_i^T\) le bloc local de Dirichlet, \(\bD_i\) une partition de l'unité sur les emplacements du patch \(i\), \(\bZ\) une base grossière.</p>
+<p lang="en">Design notes, measurements and traps: <a href="../NOTES.md">schwarz/NOTES.md</a>; the plan: <code>notes/schwarz_dd_plan.md</code>.</p>
+<p lang="fr">Notes de conception, mesures et pièges : <a href="../NOTES.md">schwarz/NOTES.md</a> ; le plan : <code>notes/schwarz_dd_plan.md</code>.</p>
+</section>
+</div>
+</html>

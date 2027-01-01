@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Étapes en temps, viscosité artificielle, bases enrichies">
+<title>Time stages, artificial viscosity, enriched bases</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · dg · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · dg · documentation mathématique</span></div>
+<h1 lang="en" class="site">Time stages, artificial viscosity, enriched bases</h1>
+<h1 lang="fr" class="site">Étapes en temps, viscosité artificielle, bases enrichies</h1>
+<p lang="en">What the DG package builds on its scheme: the time-discrete DG stages (implicit through the shared stage solve, explicit with stored cell-mass inverses), modal-decay artificial viscosity for unlimited high-order solutions near a discontinuity, and DG bases enriched with a prior steady state for approximately well-balanced schemes.</p>
+<p lang="fr">Ce que le paquet DG construit sur son schéma : les étapes DG discrètes en temps (implicites via la résolution d'étape partagée, explicites avec les inverses des masses de cellule stockés), la viscosité artificielle à décroissance modale pour les solutions d'ordre élevé non limitées près d'une discontinuité, et les bases DG enrichies d'un état stationnaire a priori pour des schémas approximativement équilibrés.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_dg_residual.html"><span lang="en">1 · DG residual and blocks</span><span lang="fr">1 · Résidu DG et blocs</span></a>
+<a class="tab" href="02_fluxes.html"><span lang="en">2 · Numerical fluxes</span><span lang="fr">2 · Flux numériques</span></a>
+<a class="tab on" aria-current="page" href="03_extensions.html"><span lang="en">3 · Time, viscosity, enrichment</span><span lang="fr">3 · Temps, viscosité, enrichissement</span></a>
+<a class="tab" href="04_limiters.html"><span lang="en">4 · Limiters</span><span lang="fr">4 · Limiteurs</span></a>
+</nav>
+<section id="time">
+<div class="path">galerkin/dg/time_discrete_dg_scheme.py</div>
+<h1 lang="en">1. Time-discrete DG</h1>
+<h1 lang="fr">1. DG discret en temps</h1>
+<p lang="en">A DG stage is a combination of whole DG operator evaluations (<a href="../../doc_math/03_containers_and_time.html">Galerkin page 3</a>): with \(\bA_h(\bu,t)\) the complete stationary residual (volume, fluxes, boundary) and \(\bM\) the DG mass,</p>
+<p lang="fr">Une étape DG est une combinaison d'évaluations d'opérateurs DG entiers (<a href="../../doc_math/03_containers_and_time.html">page 3 de Galerkin</a>) : avec \(\bA_h(\bu,t)\) le résidu stationnaire complet (volume, flux, bord) et \(\bM\) la masse DG,</p>
+<div class="math">\[ \mathbf R(\bU_i) = \bM(\bU_i)-\bM(\bu_n)+a_{ii}\Delta t\,\bA_h(\bU_i,t_i)+\Delta t\sum_{j\lt i}a_{ij}\,\bA_h(\bU_j,t_j). \]</div>
+<p lang="en">The mass operator is a DG scheme of the form \(u\,v\) (linear form 0) whose flux returns zero on every face, which gives \(\bM(\bu)\), block-diagonal per cell, and nothing more; it always uses the base one-space scheme (no boundary treatment changes a block-diagonal mass). An implicit stage is a <code>GalerkinStage</code> solved by <code>NewtonKrylov</code> (or the dense <code>NewtonSolver</code>) through the implicit-differentiation solve of every stationary problem; a preconditioner that reads blocks is handed the blocks of the stage operator \(\bM+a_{ii}\Delta t\,\bA_h'\). CG is for SPD Jacobians only (pure SIPG diffusion); advection or reaction cross-coupling needs GMRES or BiCGSTAB.</p>
+<p lang="fr">L'opérateur de masse est un schéma DG de la forme \(u\,v\) (forme linéaire 0) dont le flux renvoie zéro sur chaque face, ce qui donne \(\bM(\bu)\), bloc-diagonale par cellule, et rien de plus ; il utilise toujours le schéma de base à un espace (aucun traitement de bord ne change une masse bloc-diagonale). Une étape implicite est un <code>GalerkinStage</code> résolu par <code>NewtonKrylov</code> (ou par le <code>NewtonSolver</code> dense) via la résolution par différentiation implicite de tout problème stationnaire ; un préconditionneur qui lit des blocs reçoit les blocs de l'opérateur d'étape \(\bM+a_{ii}\Delta t\,\bA_h'\). Le CG ne convient qu'aux jacobiens SPD (diffusion SIPG pure) ; un couplage croisé d'advection ou de réaction demande GMRES ou BiCGSTAB.</p>
+<h2 lang="en">1.1 Explicit stages</h2>
+<h2 lang="fr">1.1 Étapes explicites</h2>
+<p lang="en">With an explicit tableau, <code>ExplicitTimeDiscreteDGscheme</code> stores the inverses of the cell masses once (or their Cholesky/LU factors, section 1.2) and a stage is</p>
+<p lang="fr">Avec un tableau explicite, <code>ExplicitTimeDiscreteDGscheme</code> stocke une fois les inverses des masses de cellule (ou leurs facteurs de Cholesky/LU, section 1.2) et une étape est</p>
+<div class="math">\[ \bU_i \;=\; \bu_n-\Delta t\,\bM^{-1}\sum_{j\lt i}a_{ij}\,\bA_h(\bU_j,t_j), \]</div>
+<p lang="en">one residual per stage (each \(\bA_h(\bU_j)\) is cached for the step, found by the identity of the stage value) and one batched product with the cell inverses. It agrees with the Newton path to \(10^{-10}\) (NOTES).</p>
+<p lang="fr">un résidu par étape (chaque \(\bA_h(\bU_j)\) est mis en cache pour le pas, retrouvé par l'identité de la valeur d'étape) et un produit par lots avec les inverses de cellule. Il coïncide avec le chemin de Newton à \(10^{-10}\) près (NOTES).</p>
+<h2 lang="en">1.2 Inverse or factors</h2>
+<h2 lang="fr">1.2 Inverse ou facteurs</h2>
+<p lang="en"><code>VariablesDG.factorise_mass("auto")</code> computes the condition numbers of the cell masses once and stores the explicit inverses when all are at most \(10^6\) (<code>INVERSE_MAX_COND</code>: error about \(\varepsilon\cdot\mathrm{cond}\le2\cdot10^{-10}\)), the factors otherwise. An explicit inverse is not backward stable on an ill-conditioned cell mass (an additive enrichment by a nearly constant prior); on a Lagrange basis the conditions stay below \(3\cdot10^3\) up to 3D Q4, while a Taylor basis is numerically singular from 3D Q3 (variables NOTES).</p>
+<p lang="fr"><code>VariablesDG.factorise_mass("auto")</code> calcule une fois les nombres de condition des masses de cellule et stocke les inverses explicites quand tous valent au plus \(10^6\) (<code>INVERSE_MAX_COND</code> : erreur d'environ \(\varepsilon\cdot\mathrm{cond}\le2\cdot10^{-10}\)), les facteurs sinon. Un inverse explicite n'est pas stable rétrograde sur une masse de cellule mal conditionnée (un enrichissement additif par un a priori presque constant) ; sur une base de Lagrange les conditionnements restent sous \(3\cdot10^3\) jusqu'à Q4 en 3D, alors qu'une base de Taylor est numériquement singulière dès Q3 en 3D (NOTES des variables).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the DG time scheme</span><span lang="fr">le schéma en temps DG</span></td><td><code>TimeDiscreteDGscheme</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:85</code></a></td></tr><tr><td><span lang="en">an implicit stage, through <code>GalerkinStage</code></span><span lang="fr">une étape implicite, via <code>GalerkinStage</code></span></td><td><code>TimeDiscreteDGscheme._solve_stage</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:273</code></a></td></tr><tr><td><span lang="en">the blocks of \(\bM+a_{ii}\Delta t\bA_h'\)</span><span lang="fr">les blocs de \(\bM+a_{ii}\Delta t\bA_h'\)</span></td><td><code>TimeDiscreteDGscheme._stage_blocks</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:307</code></a></td></tr><tr><td><span lang="en">the mass scheme</span><span lang="fr">le schéma de masse</span></td><td><code>TimeDiscreteDGscheme._mass_scheme</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:168</code></a></td></tr><tr><td><span lang="en">the mass form and the zero flux</span><span lang="fr">la forme de masse et le flux nul</span></td><td><code>_MassWeakForm / _ZeroFlux</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:75, 62</code></a></td></tr><tr><td><span lang="en">explicit stages</span><span lang="fr">étapes explicites</span></td><td><code>ExplicitTimeDiscreteDGscheme._solve_stage</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:434</code></a></td></tr><tr><td><span lang="en">cell masses inverted or factorised</span><span lang="fr">masses de cellule inversées ou factorisées</span></td><td><code>factorise_cell_masses / solve_cell_masses</code></td><td><a href="../../../variables/variables_dg.py"><code>linear_approximation/variables/variables_dg.py:103, 123</code></a></td></tr><tr><td><span lang="en">same, with the right-hand side laid out as the DOFs</span><span lang="fr">idem, avec le second membre disposé comme les DOFs</span></td><td><code>_solve_cell_masses</code></td><td><a href="../time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:330</code></a></td></tr><tr><td><span lang="en">the stored mass of a DG space</span><span lang="fr">la masse stockée d'un espace DG</span></td><td><code>VariablesDG.factorise_mass</code></td><td><a href="../../../variables/variables_dg.py"><code>linear_approximation/variables/variables_dg.py:317</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="viscosity">
+<div class="path">galerkin/dg/artificial_viscosity.py</div>
+<h1 lang="en">2. Modal-decay artificial viscosity</h1>
+<h1 lang="fr">2. Viscosité artificielle à décroissance modale</h1>
+<p lang="en">An alternative to a slope limiter: the DOFs are not modified; troubled cells are flagged from the decay of their modal coefficients and a diffusion \(-\nabla\!\cdot(\nu(x)\nabla u)\) is added there for one time step. The basis must be hierarchical, ordered from low to high degree (Taylor, modal Legendre); mode 0 is the cell mean. With \(E_m=\sum_c q_{m,c}^2\) the energy of mode \(m\) of a cell (raw coefficients, no mass weighting) and \(p\) the degree:</p>
+<p lang="fr">Une alternative à un limiteur de pente : les DOFs ne sont pas modifiés ; les cellules à problème sont repérées à partir de la décroissance de leurs coefficients modaux et une diffusion \(-\nabla\!\cdot(\nu(x)\nabla u)\) y est ajoutée pour un pas de temps. La base doit être hiérarchique, ordonnée du bas vers le haut degré (Taylor, Legendre modale) ; le mode 0 est la moyenne de la cellule. Avec \(E_m=\sum_c q_{m,c}^2\) l'énergie du mode \(m\) d'une cellule (coefficients bruts, sans pondération par la masse) et \(p\) le degré :</p>
+<ul>
+<li lang="en"><strong><code>"single_mode"</code></strong> (Persson-Peraire, default): \(S=\log_{10}(E_{\text{top}}/E_{\text{total}})\), \(E_{\text{top}}\) the energy of the top shell (see below; in 1D the last basis function); \(\nu=\nu_{\max}\,\mathrm{ramp}\big((S-(s_0-\kappa))/(2\kappa)\big)\), \(s_0=-4\log_{10}p\), \(\kappa=0.5\).</li>
+<li lang="fr"><strong><code>"single_mode"</code></strong> (Persson-Peraire, par défaut) : \(S=\log_{10}(E_{\text{top}}/E_{\text{total}})\), \(E_{\text{top}}\) l'énergie de la couche du haut (voir plus bas ; en 1D la dernière fonction de base) ; \(\nu=\nu_{\max}\,\mathrm{ramp}\big((S-(s_0-\kappa))/(2\kappa)\big)\), \(s_0=-4\log_{10}p\), \(\kappa=0.5\).</li>
+<li lang="en"><strong><code>"decay_rate"</code></strong> (Klöckner, Warburton, Hesthaven): least-squares fit of \(|q_n|\sim c\,n^{-s}\) over the shells \(n=1,\dots,p\), after a baseline \(\propto n^{-p}\) scaled by the cell norm is added in quadrature and the magnitudes are replaced by their suffix maxima (skyline); \(\nu=\nu_{\max}\big(1-\mathrm{ramp}((s-1)/2)\big)\). Needs \(p\ge2\); zero below.</li>
+<li lang="fr"><strong><code>"decay_rate"</code></strong> (Klöckner, Warburton, Hesthaven) : ajustement aux moindres carrés de \(|q_n|\sim c\,n^{-s}\) sur les couches \(n=1,\dots,p\), après qu'une ligne de base \(\propto n^{-p}\) mise à l'échelle par la norme de la cellule a été ajoutée en quadrature et que les modules ont été remplacés par leurs maxima de suffixe (skyline) ; \(\nu=\nu_{\max}\big(1-\mathrm{ramp}((s-1)/2)\big)\). Requiert \(p\ge2\) ; nul en dessous.</li>
+</ul>
+<p lang="en"><strong>Shells of a tensor basis.</strong> The basis is \(\mathbb Q_p\) in \(d\) dimensions, \((p+1)^d\) modes with multi-indices \(\alpha\in\{0,\dots,p\}^d\) (the order of <code>local_taylor_basis</code>). Mode \(\alpha\) belongs to shell \(n=\max_l\alpha_l\), the modes of \(\mathbb Q_n\) not in \(\mathbb Q_{n-1}\), and \(E_n=\sum_{\max\alpha=n}E_\alpha\); \(q_n=\sqrt{E_n}\) in the fit. The top shell holds \(x^p\), \(y^p\) and their products, so a front aligned with an axis is seen; the last mode alone (\(x^py^p\)) is zero for it. In 1D shell \(n\) is mode \(n\). The degree is read from \(\text{nb\_basis}=(p+1)^d\); any other count raises.</p>
+<p lang="fr"><strong>Couches d'une base tensorielle.</strong> La base est \(\mathbb Q_p\) en dimension \(d\), \((p+1)^d\) modes de multi-indices \(\alpha\in\{0,\dots,p\}^d\) (l'ordre de <code>local_taylor_basis</code>). Le mode \(\alpha\) appartient à la couche \(n=\max_l\alpha_l\), les modes de \(\mathbb Q_n\) absents de \(\mathbb Q_{n-1}\), et \(E_n=\sum_{\max\alpha=n}E_\alpha\) ; \(q_n=\sqrt{E_n}\) dans l'ajustement. La couche du haut contient \(x^p\), \(y^p\) et leurs produits, donc un front aligné sur un axe est vu ; le dernier mode seul (\(x^py^p\)) y est nul. En 1D la couche \(n\) est le mode \(n\). Le degré se lit sur \(\text{nb\_basis}=(p+1)^d\) ; tout autre nombre lève une erreur.</p>
+<div class="math">\[ \nu_{\max} = \nu_0\,\frac{h_K\,c_K}{p},\qquad h_K=|K|^{1/d},\qquad c_K=\max\lvert\mathtt{wave\_speed}(\text{mode }0)\rvert,\qquad \mathrm{ramp}(r)=\tfrac12\big(1-\cos(\pi\,\mathrm{clip}(r,0,1))\big). \]</div>
+<p lang="en">\(\nu\) is piecewise constant per cell. <code>WithArtificialViscosity</code> adds \(\nabla v\cdot(\nu\bI\,\nabla u)\) to the base bilinear form, component by component, and exposes \(\mathcal F[\mathtt{"A"}]=\nu\bI\), which the SIPG flux already reads: pair it with <code>SumFlux([base_flux, SIPGFlux(sigma, h=None)])</code>, \(\sigma=(p+1)(p+2)\) by default. The time scheme (<code>TimeDiscreteDGscheme</code> and <code>ExplicitTimeDiscreteDGscheme</code> alike) re-flags once per step from the previous state (never differentiated through Newton). With an explicit tableau, \(\Delta t\) must also satisfy the added term's parabolic limit. The NOTES explain why <code>"decay_rate"</code> is not the default at the degrees used here (two non-constant modes at \(p=2\) are too few for a slope) and record that the footnote fold of the paper's eq. 4.9 is deliberately left out.</p>
+<p lang="fr">\(\nu\) est constant par morceaux sur chaque cellule. <code>WithArtificialViscosity</code> ajoute \(\nabla v\cdot(\nu\bI\,\nabla u)\) à la forme bilinéaire de base, composante par composante, et expose \(\mathcal F[\mathtt{"A"}]=\nu\bI\), que le flux SIPG lit déjà : l'associer à <code>SumFlux([base_flux, SIPGFlux(sigma, h=None)])</code>, \(\sigma=(p+1)(p+2)\) par défaut. Le schéma en temps (<code>TimeDiscreteDGscheme</code> comme <code>ExplicitTimeDiscreteDGscheme</code>) repère de nouveau une fois par pas à partir de l'état précédent (jamais dérivé à travers Newton). Avec un tableau explicite, \(\Delta t\) doit aussi satisfaire la limite parabolique du terme ajouté. Les NOTES expliquent pourquoi <code>"decay_rate"</code> n'est pas le choix par défaut aux degrés utilisés ici (deux modes non constants à \(p=2\) sont trop peu pour une pente) et consignent que le repli de la note de bas de page de l'éq. 4.9 de l'article est volontairement omis.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the shells \(n=\max_l\alpha_l\)</span><span lang="fr">les couches \(n=\max_l\alpha_l\)</span></td><td><code>tensor_mode_shells</code></td><td><a href="../artificial_viscosity.py"><code>linear_approximation/galerkin/dg/artificial_viscosity.py:30</code></a></td></tr><tr><td>\(S=\log_{10}(E_{\text{top}}/E_{\text{total}})\)</td><td><code>modal_smoothness_indicator</code></td><td><a href="../artificial_viscosity.py"><code>linear_approximation/galerkin/dg/artificial_viscosity.py:69</code></a></td></tr><tr><td><span lang="en">the fitted decay exponent</span><span lang="fr">l'exposant de décroissance ajusté</span></td><td><code>decay_rate_smoothness_indicator</code></td><td><a href="../artificial_viscosity.py"><code>linear_approximation/galerkin/dg/artificial_viscosity.py:101</code></a></td></tr><tr><td><span lang="en">suffix maxima</span><span lang="fr">maxima de suffixe</span></td><td><code>_skyline_pessimize</code></td><td><a href="../artificial_viscosity.py"><code>linear_approximation/galerkin/dg/artificial_viscosity.py:94</code></a></td></tr><tr><td><span lang="en">the \(C^1\) ramp</span><span lang="fr">la rampe \(C^1\)</span></td><td><code>_smoothstep</code></td><td><a href="../artificial_viscosity.py"><code>linear_approximation/galerkin/dg/artificial_viscosity.py:147</code></a></td></tr><tr><td><span lang="en">\(\nu\) per cell</span><span lang="fr">\(\nu\) par cellule</span></td><td><code>ArtificialViscosity.cell_viscosities</code></td><td><a href="../artificial_viscosity.py"><code>linear_approximation/galerkin/dg/artificial_viscosity.py:222</code></a></td></tr><tr><td><span lang="en">\(\nu(x)\), piecewise constant</span><span lang="fr">\(\nu(x)\), constant par morceaux</span></td><td><code>ArtificialViscosity.nu_field</code></td><td><a href="../artificial_viscosity.py"><code>linear_approximation/galerkin/dg/artificial_viscosity.py:261</code></a></td></tr><tr><td><span lang="en">the added diffusion</span><span lang="fr">la diffusion ajoutée</span></td><td><code>WithArtificialViscosity.bilinear_form</code></td><td><a href="../artificial_viscosity.py"><code>linear_approximation/galerkin/dg/artificial_viscosity.py:307</code></a></td></tr><tr><td>\(h_K=\lvert K\rvert^{1/d}\)</td><td><code>_cell_size</code></td><td><a href="../elliptic_dg_scheme.py"><code>linear_approximation/galerkin/dg/elliptic_dg_scheme.py:74</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="enriched">
+<div class="path">galerkin/dg/enriched_approach/enriched_basis.py · well_balanced_enrichment.py</div>
+<h1 lang="en">3. Bases enriched with a prior</h1>
+<h1 lang="fr">3. Bases enrichies d'un a priori</h1>
+<p lang="en">Following Franck, Michel-Dansac and Navoret (arXiv:2310.14754), the local DG basis is enriched with a fixed prior \(g(x)\), an approximation of a steady state (a PINN in the paper; any function here). With \(T_k\) the polynomial modes (Taylor normalised by \(h\), or Lagrange) of degree \(p\) on the cell, per component:</p>
+<p lang="fr">Suivant Franck, Michel-Dansac et Navoret (arXiv:2310.14754), la base DG locale est enrichie d'un a priori fixe \(g(x)\), approximation d'un état stationnaire (un PINN dans l'article ; ici, n'importe quelle fonction). Avec \(T_k\) les modes polynomiaux (Taylor normalisés par \(h\), ou Lagrange) de degré \(p\) sur la cellule, par composante :</p>
+<div class="math" lang="en">\[ \text{no prior: } \varphi_k=T_k,\qquad \text{multiplicative: } \varphi_k=T_k\,g,\qquad \text{additive: } \varphi_k=T_k\ (k\lt k_{\max}),\ \ \varphi_{k_{\max}}=g . \]</div>
+<div class="math" lang="fr">\[ \text{sans a priori : } \varphi_k=T_k,\qquad \text{multiplicatif : } \varphi_k=T_k\,g,\qquad \text{additif : } \varphi_k=T_k\ (k\lt k_{\max}),\ \ \varphi_{k_{\max}}=g . \]</div>
+<p lang="en">A steady state close to \(g\) is then represented almost exactly, which makes the scheme approximately well balanced. Choices recorded in the NOTES:</p>
+<p lang="fr">Un état stationnaire proche de \(g\) est alors représenté presque exactement, ce qui rend le schéma approximativement équilibré. Choix consignés dans les NOTES :</p>
+<ul>
+<li lang="en">the additive enrichment replaces the <em>last</em> mode \(T_p\): replacing \(T_0\) by a prior that vanishes somewhere makes the cell mass singular there and freezes the cell mean;</li>
+<li lang="fr">l'enrichissement additif remplace le <em>dernier</em> mode \(T_p\) : remplacer \(T_0\) par un a priori qui s'annule quelque part rend la masse de cellule singulière en ce point et fige la moyenne de la cellule ;</li>
+<li lang="en">a prior component that is constant on the mesh (spread at most \(10^{-12}\) of its size) keeps its polynomial basis under an additive enrichment: \(\{1,\dots,g\}\) would be rank-deficient. The flags are arrays and the choice a <code>where</code>, so a prior closing over a vmapped parameter decides per batch element;</li>
+<li lang="fr">une composante de l'a priori constante sur le maillage (écart d'au plus \(10^{-12}\) de sa taille) conserve sa base polynomiale sous un enrichissement additif : \(\{1,\dots,g\}\) serait de rang déficient. Les drapeaux sont des tableaux et le choix un <code>where</code>, de sorte qu'un a priori refermé sur un paramètre vmappé décide par élément du lot ;</li>
+<li lang="en">the mixed enrichment chooses per component: multiplicative only for a component whose prior never crosses zero (shallow water: the depth), additive otherwise (the discharge).</li>
+<li lang="fr">l'enrichissement mixte choisit par composante : multiplicatif seulement pour une composante dont l'a priori ne croise jamais zéro (eaux peu profondes : la hauteur), additif sinon (le débit).</li>
+</ul>
+<p lang="en">The gradient of the enriched basis, chain rule through \(g'\) included, comes from autodiff of the local basis. The helpers of <code>well_balanced_enrichment.py</code> measure the drift from a steady state (relative \(L^2\) errors per group of components, traceable under <code>jit</code>/<code>vmap</code>), time a solve, and freeze a trained prior at one parameter value.</p>
+<p lang="fr">Le gradient de la base enrichie, règle de la chaîne par \(g'\) incluse, provient de la différentiation automatique de la base locale. Les utilitaires de <code>well_balanced_enrichment.py</code> mesurent la dérive par rapport à un état stationnaire (erreurs \(L^2\) relatives par groupe de composantes, traçables sous <code>jit</code>/<code>vmap</code>), chronomètrent une résolution, et figent un a priori entraîné à une valeur de paramètre.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the enriched basis at a point</span><span lang="fr">la base enrichie en un point</span></td><td><code>enriched_local_basis</code></td><td><a href="../enriched_approach/enriched_basis.py"><code>linear_approximation/galerkin/dg/enriched_approach/enriched_basis.py:89</code></a></td></tr><tr><td><span lang="en">the additive slot, kept polynomial where constant</span><span lang="fr">l'emplacement additif, conservé polynomial là où il est constant</span></td><td><code>_additive_last_mode</code></td><td><a href="../enriched_approach/enriched_basis.py"><code>linear_approximation/galerkin/dg/enriched_approach/enriched_basis.py:78</code></a></td></tr><tr><td><span lang="en">per-component choice</span><span lang="fr">choix par composante</span></td><td><code>mixed_enriched_local_basis</code></td><td><a href="../enriched_approach/enriched_basis.py"><code>linear_approximation/galerkin/dg/enriched_approach/enriched_basis.py:134</code></a></td></tr><tr><td><span lang="en">constant prior components</span><span lang="fr">composantes constantes de l'a priori</span></td><td><code>constant_prior_components</code></td><td><a href="../enriched_approach/enriched_basis.py"><code>linear_approximation/galerkin/dg/enriched_approach/enriched_basis.py:51</code></a></td></tr><tr><td><span lang="en">the DG variables on a mesh</span><span lang="fr">les variables DG sur un maillage</span></td><td><code>make_variables</code></td><td><a href="../enriched_approach/enriched_basis.py"><code>linear_approximation/galerkin/dg/enriched_approach/enriched_basis.py:242</code></a></td></tr><tr><td><span lang="en">relative \(L^2\) drift, traceable</span><span lang="fr">dérive \(L^2\) relative, traçable</span></td><td><code>relative_l2_errors_traced</code></td><td><a href="../enriched_approach/well_balanced_enrichment.py"><code>linear_approximation/galerkin/dg/enriched_approach/well_balanced_enrichment.py:16</code></a></td></tr><tr><td><span lang="en">a prior frozen at one parameter</span><span lang="fr">un a priori figé à un paramètre</span></td><td><code>make_prior_fn</code></td><td><a href="../enriched_approach/well_balanced_enrichment.py"><code>linear_approximation/galerkin/dg/enriched_approach/well_balanced_enrichment.py:109</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">dg/NOTES.md</a> (<code>time_discrete_dg_scheme.py</code>, <code>artificial_viscosity.py</code>), <a href="../enriched_approach/NOTES.md">dg/enriched_approach/NOTES.md</a>. References: Persson and Peraire, AIAA 2006-112; Klöckner, Warburton and Hesthaven, Math. Model. Nat. Phenom. 6(3), 2011.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">dg/NOTES.md</a> (<code>time_discrete_dg_scheme.py</code>, <code>artificial_viscosity.py</code>), <a href="../enriched_approach/NOTES.md">dg/enriched_approach/NOTES.md</a>. Références : Persson et Peraire, AIAA 2006-112 ; Klöckner, Warburton et Hesthaven, Math. Model. Nat. Phenom. 6(3), 2011.</span>
+</footer>
+</div>
+</html>

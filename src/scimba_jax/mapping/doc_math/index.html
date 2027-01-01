@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique du mapping">
+<title>Mapping math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · mapping · mathematical documentation</span><span lang="fr">scimba · jax · mapping · documentation mathématique</span></div>
+<h1 lang="en" class="site">Mapping mathematical documentation</h1>
+<h1 lang="fr" class="site">Documentation mathématique du mapping</h1>
+<p lang="en">The mathematics of <code>scimba_jax.mapping</code>, page by page, with the files and functions that implement each formula. Open the pages in a browser from this folder; the links to the sources are relative.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.mapping</code>, page par page, avec les fichiers et les fonctions qui implémentent chaque formule. Ouvrir les pages dans un navigateur depuis ce dossier ; les liens vers les sources sont relatifs.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab on" href="index.html" aria-current="page"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_patch_mappings.html"><span lang="en">1 · Patch mappings</span><span lang="fr">1 · Applications de patch</span></a>
+<a class="tab" href="02_macro_meshes.html"><span lang="en">2 · Macro-meshes and hierarchies</span><span lang="fr">2 · Macro-maillages et hiérarchies</span></a>
+<a class="tab" href="03_bsplines.html"><span lang="en">3 · B-splines</span><span lang="fr">3 · B-splines</span></a>
+<a class="tab" href="04_fitting_gluing.html"><span lang="en">4 · Fitting and G¹ gluing</span><span lang="fr">4 · Ajustement et recollement G¹</span></a>
+<a class="tab" href="05_field_spaces.html"><span lang="en">5 · Field spaces</span><span lang="fr">5 · Espaces de champs</span></a>
+</nav>
+<section>
+<p lang="en">The module describes the geometry of the mesh-based methods. A domain is cut into macro-cells (patches), each the image of the reference cell \([0,1]^d\) by a map \(F_c\) with a robust inverse; the macro-mesh records which patch edges or faces meet; hierarchies refine it exactly for multigrid. Spline curves and surfaces, their fitting and their \(G^1\) gluing build smooth multi-patch geometries such as the flux-aligned meshes of scimba-plasma-dev, and field spaces make any tensor-product field (B-spline, Hermite-Bezier, Lagrange, Bernstein) a patch map. The meshless domains are in <code>scimba_jax.domains</code> (its own <a href="../../domains/doc_math/index.html">math docs</a>).</p>
+<p lang="fr">Le module décrit la géométrie des méthodes à maillage. Un domaine est découpé en macro-cellules (patchs), chacune image de la maille de référence \([0,1]^d\) par une application \(F_c\) à inverse robuste ; le macro-maillage enregistre quelles arêtes ou faces de patchs se rencontrent ; des hiérarchies le raffinent exactement pour le multigrille. Les courbes et surfaces splines, leur ajustement et leur recollement \(G^1\) construisent des géométries multipatchs lisses, comme les maillages alignés sur le flux de scimba-plasma-dev, et les espaces de champs font de tout champ produit tensoriel (B-spline, Hermite-Bézier, Lagrange, Bernstein) une application de patch. Les domaines sans maillage sont dans <code>scimba_jax.domains</code> (avec ses propres <a href="../../domains/doc_math/index.html">documents mathématiques</a>).</p>
+<p lang="en">How the pieces connect: every patch map is a <code>_QuadMapping</code> (page 1); a <code>MacroMesh</code> holds one per cell (page 2); a <code>BSplineSurface</code> (page 3), fitted and glued with the tools of page 4, becomes a patch through <code>SplinePatchMapping</code> or <code>FieldPatchMapping.from_bspline_surface</code> (page 5); a <code>FieldPatchMapping</code> also gives the Hermite-Bezier geometry of the \(C^1\) meshes.</p>
+<p lang="fr">Comment les pièces s'articulent : chaque application de patch est une <code>_QuadMapping</code> (page 1) ; un <code>MacroMesh</code> en contient une par cellule (page 2) ; une <code>BSplineSurface</code> (page 3), ajustée et recollée avec les outils de la page 4, devient un patch par <code>SplinePatchMapping</code> ou <code>FieldPatchMapping.from_bspline_surface</code> (page 5) ; une <code>FieldPatchMapping</code> donne aussi la géométrie d'Hermite-Bézier des maillages \(C^1\).</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_patch_mappings.html">1 · Patch mappings</a></span><span lang="fr"><a href="01_patch_mappings.html">1 · Applications de patch</a></span></td><td><span lang="en">compositions of invertible maps and their Jacobians; the reference-cell maps (bilinear, transfinite, Q2, Lagrange in 2D and 3D, trilinear, spline box, analytic); pytree layout and grouping; the inverse: bilinear and affine seeds, projected Newton, singular Jacobians</span><span lang="fr">compositions d'applications inversibles et leurs jacobiennes ; les applications de la maille de référence (bilinéaire, transfinie, Q2, Lagrange en 2D et 3D, trilinéaire, boîte de spline, analytique) ; disposition du pytree et regroupement ; l'inverse : points de départ bilinéaire et affine, Newton projeté, jacobiennes singulières</span></td><td><code>mapping.py</code>, <code>quad_mappings.py</code>, <code>hex_macro_mesh.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_macro_meshes.html">2 · Macro-meshes and hierarchies</a></span><span lang="fr"><a href="02_macro_meshes.html">2 · Macro-maillages et hiérarchies</a></span></td><td><span lang="en">orientation, straight cells, macro connectivity and value equality; GMSH and analytic builders (O-grid, rectilinear, polar sectors, polar disk with a pole, star polygon); hexahedral macro-meshes and gnomonic O-grids; exact \(2^d\) refinement, why it nests, its limits</span><span lang="fr">orientation, cellules droites, connectivité macro et égalité par valeur ; constructeurs GMSH et analytiques (grille en O, rectiligne, secteurs polaires, disque polaire avec un pôle, polygone étoilé) ; macro-maillages hexaédriques et grilles en O gnomoniques ; raffinement exact en \(2^d\), pourquoi il emboîte, ses limites</span></td><td><code>macro_mesh.py</code>, <code>hex_macro_mesh.py</code>, <code>mesh_hierarchy.py</code></td></tr>
+<tr><td><span lang="en"><a href="03_bsplines.html">3 · B-spline curves and surfaces</a></span><span lang="fr"><a href="03_bsplines.html">3 · Courbes et surfaces B-splines</a></span></td><td><span lang="en">open and periodic knot vectors, Greville abscissae; basis functions and derivatives (A2.3), span convention; curves, surfaces, periodic storage; Boehm's insertion, clamping, splitting, joining, reversing</span><span lang="fr">vecteurs de nœuds ouverts et périodiques, abscisses de Greville ; fonctions de base et dérivées (A2.3), convention d'intervalle ; courbes, surfaces, stockage périodique ; insertion de Boehm, clampage, découpage, jonction, inversion</span></td><td><code>bsplines.py</code></td></tr>
+<tr><td><span lang="en"><a href="04_fitting_gluing.html">4 · Fitting and \(G^1\) gluing</a></span><span lang="fr"><a href="04_fitting_gluing.html">4 · Ajustement et recollement \(G^1\)</a></span></td><td><span lang="en">data parametrisations; constrained least-squares curves (KKT, relative fairing, point, join and direction constraints); thin-plate surface fit, separable grid fit, lofting; interfaces, conforming knots, the bisector field and the single ratio of exact \(G^1\)</span><span lang="fr">paramétrisations des données ; courbes aux moindres carrés sous contraintes (KKT, lissage relatif, contraintes de point, de jonction et de direction) ; ajustement de surface par plaque mince, ajustement séparable sur grille, lofting ; interfaces, nœuds conformes, champ de bissectrice et rapport unique du \(G^1\) exact</span></td><td><code>bspline_fitting.py</code>, <code>bspline_gluing.py</code></td></tr>
+<tr><td><span lang="en"><a href="05_field_spaces.html">5 · Field spaces and field fitting</a></span><span lang="fr"><a href="05_field_spaces.html">5 · Espaces de champs et ajustement de champ</a></span></td><td><span lang="en">tensor-product spaces of four kinds and their numbering; scaled Hermite-Bezier factors; jets; field patch mappings, their sampled inverse seed, the Hermite interpolant of a map, the restriction of a spline surface; least squares through an extraction</span><span lang="fr">espaces produit tensoriel de quatre types et leur numérotation ; facteurs d'Hermite-Bézier mis à l'échelle ; jets ; applications de patch de champ, leur point de départ d'inverse échantillonné, l'interpolant d'Hermite d'une application, la restriction d'une surface spline ; moindres carrés à travers une extraction</span></td><td><code>field_mapping.py</code>, <code>field_fitting.py</code></td></tr>
+</tbody></table></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/mapping/doc_math</code> from the repository root).<br>
+Design notes in <a href="../NOTES.md">mapping/NOTES.md</a>; tests in <code>tests/test_jax/mapping/</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/mapping/doc_math</code> depuis la racine du dépôt).<br>
+Notes de conception dans <a href="../NOTES.md">mapping/NOTES.md</a> ; tests dans <code>tests/test_jax/mapping/</code>.</span>
+</footer>
+</div>
+</html>

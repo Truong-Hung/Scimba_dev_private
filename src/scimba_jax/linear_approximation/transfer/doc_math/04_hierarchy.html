@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Niveaux et hiérarchies">
+<title>Levels and hierarchies</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · transfer · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · transfer · documentation mathématique</span></div>
+<h1 lang="en" class="site">Levels and hierarchies</h1>
+<h1 lang="fr" class="site">Niveaux et hiérarchies</h1>
+<p lang="en">A multigrid cycle walks a stack of levels, coarse to fine, joined by transfers. <code>transfer/hierarchy.py</code> defines what a level carries (its residual, its linearised operator, its strongly imposed DOFs), the <code>Hierarchy</code> that keeps levels and transfers in step, and the builders that make Cartesian and nested hierarchies with rediscretised or Galerkin coarse operators. The cycle itself is <code>MG</code> in <code>solvers/multigrid.py</code>.</p>
+<p lang="fr">Un cycle multigrille parcourt une pile de niveaux, du grossier au fin, reliés par des transferts. <code>transfer/hierarchy.py</code> définit ce que porte un niveau (son résidu, son opérateur linéarisé, ses DOFs imposés fortement), la <code>Hierarchy</code> qui maintient niveaux et transferts en cohérence, et les constructeurs qui fabriquent des hiérarchies cartésiennes et emboîtées avec des opérateurs grossiers rediscrétisés ou de Galerkin. Le cycle lui-même est <code>MG</code> dans <code>solvers/multigrid.py</code>.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_transfer_contract.html"><span lang="en">1 · The transfer contract</span><span lang="fr">1 · Le contrat de transfert</span></a>
+<a class="tab" href="02_continuous_transfers.html"><span lang="en">2 · Nodal, spline, Hermite-Bezier</span><span lang="fr">2 · Nodal, spline, Hermite-Bezier</span></a>
+<a class="tab" href="03_broken_vector_patch.html"><span lang="en">3 · Broken, vector-element, patch</span><span lang="fr">3 · Brisé, éléments vectoriels, patchs</span></a>
+<a class="tab on" href="04_hierarchy.html" aria-current="page"><span lang="en">4 · Levels and hierarchies</span><span lang="fr">4 · Niveaux et hiérarchies</span></a>
+<a class="tab" href="05_row_matvec.html"><span lang="en">5 · Row-padded products</span><span lang="fr">5 · Produits à lignes remplies</span></a>
+</nav>
+<section id="level">
+<div class="path">transfer/hierarchy.py · Level</div>
+<h1 lang="en">1. A level</h1>
+<h1 lang="fr">1. Un niveau</h1>
+<p lang="en">A level is a discrete problem \(F_\ell(\bu)=0\) on a space of \(n_\ell\) DOFs. It carries its space, its scheme, a linearisation point \(\bu^{\text{lin}}_\ell\) (zero by default, immaterial for a linear problem) and two operators, built on demand from these data:</p>
+<p lang="fr">Un niveau est un problème discret \(F_\ell(\bu)=0\) sur un espace de \(n_\ell\) DOFs. Il porte son espace, son schéma, un point de linéarisation \(\bu^{\text{lin}}_\ell\) (nul par défaut, sans importance pour un problème linéaire) et deux opérateurs, construits à la demande à partir de ces données :</p>
+<div class="math">\[ \texttt{residual\_fn}:\ \bu\mapsto F_\ell(\bu),\qquad \texttt{matvec}:\ \bv\mapsto \mathbf J_\ell\bv,\quad \mathbf J_\ell=\frac{\partial F_\ell}{\partial\bu}\Big|_{\bu^{\text{lin}}_\ell}, \]</div>
+<p lang="en">both on flat vectors. When the scheme says <code>linearization="blocks"</code>, the level assembles once its element matrices \(\mathbf A_c\) at \(\bu^{\text{lin}}\) (and the residual there, from the same trace when the scheme offers it), and <code>matvec</code> is a <code>BlockMatvec</code>: \(\mathbf J\bv=\sum_c\mathbf E_c^T\mathbf A_c\mathbf E_c\bv\) through the scheme's <code>_block_apply</code>, a gather, an <code>einsum</code> and a scatter. Otherwise <code>matvec</code> is the scheme's JVP. The operators are properties (no closure stored at setup), so a level can be passed to a <code>jit</code> with its blocks as pytree children.</p>
+<p lang="fr">tous deux sur des vecteurs aplatis. Lorsque le schéma indique <code>linearization="blocks"</code>, le niveau assemble une fois ses matrices élémentaires \(\mathbf A_c\) en \(\bu^{\text{lin}}\) (et le résidu en ce point, à partir de la même trace lorsque le schéma le propose), et <code>matvec</code> est un <code>BlockMatvec</code> : \(\mathbf J\bv=\sum_c\mathbf E_c^T\mathbf A_c\mathbf E_c\bv\) via le <code>_block_apply</code> du schéma, un gather, un <code>einsum</code> et un scatter. Sinon <code>matvec</code> est le JVP du schéma. Les opérateurs sont des propriétés (aucune fermeture stockée à l'initialisation), de sorte qu'un niveau peut être passé à un <code>jit</code> avec ses blocs comme enfants du pytree.</p>
+<p lang="en"><code>BlockMatvec</code> also exposes what smoothers read from the blocks: the COO triplets \((\text{values},\text{rows},\text{cols})\) of \(\mathbf J\) (<code>coo</code>), \(1/\operatorname{diag}\mathbf J\) in one compiled call (<code>inverse_diagonal</code>, from the scheme's <code>diagonal_from_blocks</code> when it has one, else the diagonal entries of the triplets summed; on traced blocks the same, without the compiled call, or <code>None</code> when the pattern cannot be read), dense patch blocks \(\mathbf J[I,I]\) and the data of fast-diagonalisation smoothers. <code>Level.csr</code> gives the CSR matrix (duplicates summed) for a sparse direct coarse solver.</p>
+<p lang="fr"><code>BlockMatvec</code> expose aussi ce que les lisseurs lisent dans les blocs : les triplets COO \((\text{values},\text{rows},\text{cols})\) de \(\mathbf J\) (<code>coo</code>), \(1/\operatorname{diag}\mathbf J\) en un seul appel compilé (<code>inverse_diagonal</code>, à partir de <code>diagonal_from_blocks</code> du schéma quand il en a un, sinon les entrées diagonales des triplets sommées ; sur des blocs tracés de même, sans l'appel compilé, ou <code>None</code> quand le motif ne peut pas être lu), les blocs de patchs denses \(\mathbf J[I,I]\) et les données des lisseurs à diagonalisation rapide. <code>Level.csr</code> donne la matrice CSR (doublons sommés) pour un solveur grossier direct creux.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>Level</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:323</code></a></td></tr><tr><td>\(F_\ell\), \(\mathbf J_\ell\bv\)</td><td><code>Level.residual_fn / matvec</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:445, 486</code></a></td></tr><tr><td><span lang="en">the same level at another point</span><span lang="fr">le même niveau en un autre point</span></td><td><code>Level.relinearised</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:399</code></a></td></tr><tr><td><span lang="en">a scheme bound into a level</span><span lang="fr">un schéma lié à un niveau</span></td><td><code>level_from_scheme</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:615</code></a></td></tr><tr><td><span lang="en">\(\mathbf J\bv\) from blocks; triplets; \(1/\operatorname{diag}\mathbf J\)</span><span lang="fr">\(\mathbf J\bv\) à partir des blocs ; triplets ; \(1/\operatorname{diag}\mathbf J\)</span></td><td><code>BlockMatvec.__call__ / coo / inverse_diagonal</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:78, 87, 216</code></a></td></tr><tr><td><span lang="en">the compiled diagonal</span><span lang="fr">la diagonale compilée</span></td><td><code>_inverse_diagonal</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:272</code></a></td></tr><tr><td><span lang="en">CSR from triplets</span><span lang="fr">CSR à partir des triplets</span></td><td><code>Level.csr / csr_from_triplets</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:385, 1347</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="constrained">
+<div class="path">transfer/hierarchy.py · constrained_flat_dofs</div>
+<h1 lang="en">2. Strongly imposed DOFs</h1>
+<h1 lang="fr">2. DOFs imposés fortement</h1>
+<p lang="en">A strong Dirichlet condition replaces the rows of its DOFs by identity rows, so the residual is zero there and the restriction carries nothing, while the prolongation would write a correction there. The cycle therefore needs the set \(\mathcal D_\ell\) of constrained flat DOFs, which it zeroes. It is built from the nodes of the Dirichlet sides only (a natural side is a free row; the whole boundary is used when the scheme does not say which conditions are Dirichlet), expanded to every component of each node:</p>
+<p lang="fr">Une condition de Dirichlet forte remplace les lignes de ses DOFs par des lignes identité, de sorte que le résidu y est nul et que la restriction n'y transporte rien, alors que la prolongation y écrirait une correction. Le cycle a donc besoin de l'ensemble \(\mathcal D_\ell\) des DOFs aplatis contraints, qu'il met à zéro. Il est construit à partir des seuls nœuds des côtés de Dirichlet (un côté naturel est une ligne libre ; tout le bord est utilisé quand le schéma ne dit pas quelles conditions sont de Dirichlet), étendus à chaque composante de chaque nœud :</p>
+<div class="math" lang="en">\[ \mathcal D=\{\,i\,w+c:\ i\in\text{Dirichlet nodes},\ 0\le c&lt;w\,\}, \]</div>
+<div class="math" lang="fr">\[ \mathcal D=\{\,i\,w+c:\ i\in\text{nœuds de Dirichlet},\ 0\le c&lt;w\,\}, \]</div>
+<p lang="en">with \(w\) the width of a DOF row, read from <code>dofsl</code> when it is 2D (an RT or Nédélec space has one DOF per node and <code>out_dim</code> equal to the field dimension) and from the container's <code>out_dim</code> otherwise. For a multi-space scheme each space's set is shifted by the offset of the space in the flat vector.</p>
+<p lang="fr">avec \(w\) la largeur d'une ligne de DOFs, lue dans <code>dofsl</code> lorsqu'il est 2D (un espace RT ou Nédélec a un DOF par nœud et un <code>out_dim</code> égal à la dimension du champ) et dans le <code>out_dim</code> du conteneur sinon. Pour un schéma multi-espaces, l'ensemble de chaque espace est décalé du décalage de l'espace dans le vecteur aplati.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\mathcal D\) of a scheme</span><span lang="fr">\(\mathcal D\) d'un schéma</span></td><td><code>constrained_flat_dofs</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:567</code></a></td></tr><tr><td><span lang="en">nodes of the Dirichlet sides, per space</span><span lang="fr">nœuds des côtés de Dirichlet, par espace</span></td><td><code>_dirichlet_nodes</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:640</code></a></td></tr><tr><td><span lang="en">on a level; as Python ints for a compiled torch cycle</span><span lang="fr">sur un niveau ; en entiers Python pour un cycle torch compilé</span></td><td><code>Level.constrained / constrained_static</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:473, 458</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="hierarchy">
+<div class="path">transfer/hierarchy.py · Hierarchy</div>
+<h1 lang="en">3. The hierarchy</h1>
+<h1 lang="fr">3. La hiérarchie</h1>
+<p lang="en">Levels \(0,\dots,L\) coarse first, and transfers \(\bP_k\) from level \(k\) to level \(k+1\). The constructor checks each transfer against its two levels on the DOF counts of the transfer's own examples (an equivalent copy of a space is legitimate; a transfer built on the wrong level is not). On flat vectors:</p>
+<p lang="fr">Niveaux \(0,\dots,L\) du grossier au fin, et transferts \(\bP_k\) du niveau \(k\) au niveau \(k+1\). Le constructeur vérifie chaque transfert par rapport à ses deux niveaux sur les nombres de DOFs des propres exemples du transfert (une copie équivalente d'un espace est légitime ; un transfert construit sur le mauvais niveau ne l'est pas). Sur des vecteurs aplatis :</p>
+<div class="math">\[ \texttt{prolong\_flat}(k,\bu_k)=\bP_k\bu_k,\qquad \texttt{restrict\_dual\_flat}(k,\br_{k+1})=\bP_k^T\br_{k+1},\qquad \texttt{restrict\_primal\_flat}(k,\bu_{k+1})=\bR_k\bu_{k+1}, \]</div>
+<p lang="en">the prolongation being cast to the precision of its argument (a cycle run in single precision under a double-precision Krylov). For a linear problem, one V-cycle on level \(k+1\) is: smooth \(\mathbf J_{k+1}\bu=\mathbf f\), restrict the residual \(\br_k=\bP_k^T(\mathbf f-\mathbf J_{k+1}\bu)\), solve or cycle on \(\mathbf J_k\be_k=\br_k\), correct \(\bu\leftarrow\bu+\bP_k\be_k\), smooth again; FAS also restricts the solution with \(\bR_k\).</p>
+<p lang="fr">la prolongation étant convertie à la précision de son argument (un cycle exécuté en simple précision sous un Krylov en double précision). Pour un problème linéaire, un cycle en V sur le niveau \(k+1\) est : lisser \(\mathbf J_{k+1}\bu=\mathbf f\), restreindre le résidu \(\br_k=\bP_k^T(\mathbf f-\mathbf J_{k+1}\bu)\), résoudre ou cycler sur \(\mathbf J_k\be_k=\br_k\), corriger \(\bu\leftarrow\bu+\bP_k\be_k\), lisser à nouveau ; FAS restreint aussi la solution avec \(\bR_k\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>Hierarchy</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:668</code></a></td></tr><tr><td><span lang="en">\(\bP_k\), \(\bP_k^T\), \(\bR_k\) on flat vectors</span><span lang="fr">\(\bP_k\), \(\bP_k^T\), \(\bR_k\) sur vecteurs aplatis</span></td><td><code>Hierarchy.prolong_flat / restrict_dual_flat / restrict_primal_flat</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:732, 747, 763</code></a></td></tr><tr><td><span lang="en">the cycle that uses them</span><span lang="fr">le cycle qui les utilise</span></td><td><code>MG</code></td><td><a href="../../solvers/multigrid.py"><code>solvers/multigrid.py:86</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="coarse-operators">
+<div class="path">transfer/hierarchy.py · _levels_from · galerkin_projector</div>
+<h1 lang="en">4. Coarse operators: rediscretised or Galerkin</h1>
+<h1 lang="fr">4. Opérateurs grossiers : rediscrétisés ou de Galerkin</h1>
+<p lang="en">A coarse level's operator can be</p>
+<p lang="fr">L'opérateur d'un niveau grossier peut être</p>
+<ul>
+<li lang="en"><strong>rediscretised</strong>: its own scheme assembles \(F_k\) and \(\mathbf J_k\) on the coarse space (required by FAS);</li>
+<li lang="fr"><strong>rediscrétisé</strong> : son propre schéma assemble \(F_k\) et \(\mathbf J_k\) sur l'espace grossier (requis par FAS) ;</li>
+<li lang="en"><strong>Galerkin</strong>: \(\mathbf J_k=\bP_k^T\mathbf J_{k+1}\bP_k\), assembled cell by cell from the fine blocks and the transfer's cell-local prolongation (page 1, section 2): \(\mathbf A^{(k)}_K=\sum_{p(c)=K}\bP_c^T\mathbf A^{(k+1)}_c\bP_c\). Nothing of the coarse level is assembled or traced.</li>
+<li lang="fr"><strong>de Galerkin</strong> : \(\mathbf J_k=\bP_k^T\mathbf J_{k+1}\bP_k\), assemblé cellule par cellule à partir des blocs fins et de la prolongation locale par cellule du transfert (page 1, section 2) : \(\mathbf A^{(k)}_K=\sum_{p(c)=K}\bP_c^T\mathbf A^{(k+1)}_c\bP_c\). Rien du niveau grossier n'est assemblé ni tracé.</li>
+</ul>
+<p lang="en"><code>coarse_blocks</code> selects <code>"rediscretised"</code>, <code>"galerkin"</code> or <code>"auto"</code> (the default). The levels are built from the finest down: level \(k\) asks for <code>galerkin_projector(level k+1, transfer k, scheme k)</code>, a projector \(\Pi_k\) mapping fine blocks to coarse blocks, dispatched on the fine scheme's class (a scheme may provide one that needs no cell matrices of \(\bP\), for factorised Kronecker blocks). Under <code>"auto"</code>, a level whose projector cannot be built (a JVP scheme, no <code>galerkin_projector</code>, a transfer that is not cell-local) is rediscretised and the level below may project again from it. The projectors are kept in the hierarchy, so <code>MG.relinearise</code> can re-apply them to the fine blocks of a new Newton iterate. A rediscretised coarse level follows a solved scheme's parameters through <code>with_model_of</code>, which swaps the model (weak forms and boundary conditions, checked to be the same problem).</p>
+<p lang="fr"><code>coarse_blocks</code> choisit <code>"rediscretised"</code>, <code>"galerkin"</code> ou <code>"auto"</code> (le défaut). Les niveaux sont construits du plus fin vers le bas : le niveau \(k\) demande <code>galerkin_projector(level k+1, transfer k, scheme k)</code>, un projecteur \(\Pi_k\) envoyant les blocs fins sur les blocs grossiers, réparti selon la classe du schéma fin (un schéma peut en fournir un qui n'a pas besoin des matrices de cellule de \(\bP\), pour des blocs de Kronecker factorisés). Avec <code>"auto"</code>, un niveau dont le projecteur ne peut pas être construit (un schéma JVP, pas de <code>galerkin_projector</code>, un transfert non local par cellule) est rediscrétisé et le niveau en dessous peut de nouveau projeter à partir de lui. Les projecteurs sont conservés dans la hiérarchie, de sorte que <code>MG.relinearise</code> peut les réappliquer aux blocs fins d'un nouvel itéré de Newton. Un niveau grossier rediscrétisé suit les paramètres d'un schéma résolu via <code>with_model_of</code>, qui échange le modèle (formes faibles et conditions aux limites, vérifiés comme étant le même problème).</p>
+<p lang="en"><strong>Constrained columns.</strong> A rediscretised nodal level lifts its Dirichlet data, so the columns of its constrained DOFs are scaled by the slopes \(\sigma_j=\prod(1-s)\) (zero on a Dirichlet DOF), and the coarse scheme re-imposes the rows. A Galerkin level carries the same slopes on the right: with \(\boldsymbol\Sigma=\operatorname{diag}(\sigma)\) gathered per parent cell,</p>
+<p lang="fr"><strong>Colonnes contraintes.</strong> Un niveau nodal rediscrétisé relève ses données de Dirichlet : les colonnes de ses DOFs contraints sont multipliées par les pentes \(\sigma_j=\prod(1-s)\) (nulles sur un DOF de Dirichlet), et le schéma grossier réimpose les lignes. Un niveau de Galerkin porte les mêmes pentes à droite : avec \(\boldsymbol\Sigma=\operatorname{diag}(\sigma)\) lue par cellule parente,</p>
+<div class="math" lang="en">\[ \mathbf A^{(k)}_K=\sum_{p(c)=K}\bP_c^T\mathbf A^{(k+1)}_c\bP_c\boldsymbol\Sigma_K , \]</div>
+<div class="math" lang="fr">\[ \mathbf A^{(k)}_K=\sum_{p(c)=K}\bP_c^T\mathbf A^{(k+1)}_c\bP_c\boldsymbol\Sigma_K , \]</div>
+<p lang="en">and the row blend of the coarse scheme gives \(\boldsymbol\Sigma\bP^T\mathbf A\bP\boldsymbol\Sigma+(\mathbf I-\boldsymbol\Sigma)\): symmetric, the free block exactly \(\bP_0^T\mathbf A\bP_0\) with \(\bP_0\) the prolongation of the free coarse DOFs. Without \(\boldsymbol\Sigma\) a free row keeps its coupling \(\mathbf A_{fd}\) to the constrained columns. An exact coarse solve does not see it (the right-hand side is zero on \(\mathcal D\)), but a smoothed Galerkin level does: the multiplicative Schwarz post-sweep applies the transposed local solves \(\mathbf A_{ii}^{-T}\), and with \(\mathbf A_{ii}=\begin{pmatrix}\mathbf A_{ff}&\mathbf A_{fd}\\0&\mathbf I\end{pmatrix}\) it writes \(-\mathbf A_{fd}^T\mathbf A_{ff}^{-T}\mathbf r_f\) into the constrained DOFs, which the prolongation then spreads into free fine DOFs. Measured on a flux-aligned JET mesh (Q2, three levels): 185 CG iterations against 32 rediscretised, and the two-grid cycle on the Galerkin Q2 level diverged (energy factor 10); with \(\boldsymbol\Sigma\), 32 against 32, and the HB cycle that returned NaN converges as its rediscretised twin.</p>
+<p lang="fr">et le mélange des lignes du schéma grossier donne \(\boldsymbol\Sigma\bP^T\mathbf A\bP\boldsymbol\Sigma+(\mathbf I-\boldsymbol\Sigma)\) : symétrique, avec un bloc libre exactement égal à \(\bP_0^T\mathbf A\bP_0\), où \(\bP_0\) est la prolongation des DOFs grossiers libres. Sans \(\boldsymbol\Sigma\), une ligne libre garde son couplage \(\mathbf A_{fd}\) aux colonnes contraintes. Un solve grossier exact ne le voit pas (le second membre est nul sur \(\mathcal D\)), mais un niveau de Galerkin lissé le voit : le balayage de post-lissage du Schwarz multiplicatif applique les solves locaux transposés \(\mathbf A_{ii}^{-T}\), et avec \(\mathbf A_{ii}=\begin{pmatrix}\mathbf A_{ff}&\mathbf A_{fd}\\0&\mathbf I\end{pmatrix}\) il écrit \(-\mathbf A_{fd}^T\mathbf A_{ff}^{-T}\mathbf r_f\) dans les DOFs contraints, que la prolongation répand ensuite dans des DOFs fins libres. Mesuré sur un maillage aligné de JET (Q2, trois niveaux) : 185 itérations de CG contre 32 en rediscrétisé, et le cycle à deux grilles sur le niveau Q2 de Galerkin divergeait (facteur 10 en énergie) ; avec \(\boldsymbol\Sigma\), 32 contre 32, et le cycle HB qui rendait NaN converge comme son jumeau rediscrétisé.</p>
+<p lang="en"><strong>A Lagrange level under HB cells.</strong> <code>LagrangeToHermiteCellTransfer</code> averages the corner jets over the cells sharing an HB DOF, so its \(\bP\) has no cell-local form (a transverse derivative DOF reads two cells). Its <code>local_prolongation</code> is each cell's own HB interpolant of the Lagrange field: on its cell the HB field is the Lagrange field, so \(\sum_c\bP_c^T\mathbf A_c\bP_c\) is the energy of the Lagrange field on the HB cells' bicubic geometry. It is a coarse operator of the rediscretised kind (not \(\bP^T\mathbf A\bP\)), on a geometry that does not fold where the corner-bilinear Lagrange cells do. Measured on JET g1: 36 / 53 iterations at r1 / r2, the same as rediscretised.</p>
+<p lang="fr"><strong>Un niveau de Lagrange sous des cellules HB.</strong> <code>LagrangeToHermiteCellTransfer</code> moyenne les jets aux coins sur les cellules qui partagent un DOF HB, si bien que son \(\bP\) n'a pas de forme locale par cellule (un DOF de dérivée transverse lit deux cellules). Sa <code>local_prolongation</code> est l'interpolant HB propre à chaque cellule du champ de Lagrange : sur sa cellule, le champ HB est le champ de Lagrange, donc \(\sum_c\bP_c^T\mathbf A_c\bP_c\) est l'énergie du champ de Lagrange sur la géométrie bicubique des cellules HB. C'est un opérateur grossier de type rediscrétisé (ce n'est pas \(\bP^T\mathbf A\bP\)), sur une géométrie qui ne se replie pas là où les cellules de Lagrange bilinéaires aux coins se replient. Mesuré sur JET g1 : 36 / 53 itérations à r1 / r2, comme en rediscrétisé.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">levels coarse first, per <code>coarse_blocks</code></span><span lang="fr">niveaux du grossier au fin, selon <code>coarse_blocks</code></span></td><td><code>_levels_from</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1120</code></a></td></tr><tr><td><span lang="en">\(\Pi_k\): fine blocks to coarse blocks</span><span lang="fr">\(\Pi_k\) : blocs fins vers blocs grossiers</span></td><td><code>galerkin_projector</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1028</code></a></td></tr><tr><td><span lang="en">\(\Pi_k\) applied once; the level carrying them</span><span lang="fr">\(\Pi_k\) appliqué une fois ; le niveau qui les porte</span></td><td><code>galerkin_coarse_blocks / galerkin_level</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1080, 1096</code></a></td></tr><tr><td><span lang="en">\(\sum_c\bP_c^T\mathbf A_c\bP_c\) per coarse cell</span><span lang="fr">\(\sum_c\bP_c^T\mathbf A_c\bP_c\) par cellule grossière</span></td><td><code>CellProjector</code></td><td><a href="../../galerkin/projection.py"><code>galerkin/projection.py:143</code></a></td></tr><tr><td><span lang="en">a coarse scheme on the solved model</span><span lang="fr">un schéma grossier sur le modèle résolu</span></td><td><code>with_model_of</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:500</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="builders">
+<div class="path">transfer/hierarchy.py · build_hierarchy_structured · build_hierarchy_nested</div>
+<h1 lang="en">5. Builders</h1>
+<h1 lang="fr">5. Constructeurs</h1>
+<p lang="en"><strong>Cartesian</strong> (and containers of Cartesian patches): from the finest counts \(n^{(L)}\), \(n^{(k)}=n^{(k+1)}/r\) for \(k=L-1,\dots,0\); a count not divisible by \(r\) at some level raises (rounding would build levels that are not nested). <code>scheme_factory(n_cells)</code> builds each level (<code>coarse_factory</code>, if given, the coarse ones: under Galerkin coarse levels they may skip their stored geometry), the transfers come from <code>transfer_between</code> (page 1, section 5), and the levels from <code>_levels_from</code>.</p>
+<p lang="fr"><strong>Cartésien</strong> (et conteneurs de patchs cartésiens) : à partir des nombres de cellules les plus fins \(n^{(L)}\), \(n^{(k)}=n^{(k+1)}/r\) pour \(k=L-1,\dots,0\) ; un nombre non divisible par \(r\) à un niveau lève une erreur (un arrondi construirait des niveaux non emboîtés). <code>scheme_factory(n_cells)</code> construit chaque niveau (<code>coarse_factory</code>, s'il est fourni, les niveaux grossiers : sous des niveaux grossiers de Galerkin, ils peuvent se passer de leur géométrie stockée), les transferts proviennent de <code>transfer_between</code> (page 1, section 5), et les niveaux de <code>_levels_from</code>.</p>
+<p lang="en"><strong>Nested</strong>: the levels are those of a <code>MeshHierarchy</code> from <code>mapping/mesh_hierarchy.py</code> (genuine 1-to-\(2^d\) refinements, the finest <code>n_levels</code> kept), and <code>children_of(level)</code> is passed to <code>transfer_between</code>. Two meshes generated independently at \(h\) and \(h/2\) are not nested; their child table means nothing and the prolongation would be wrong without any error.</p>
+<p lang="fr"><strong>Emboîté</strong> : les niveaux sont ceux d'une <code>MeshHierarchy</code> de <code>mapping/mesh_hierarchy.py</code> (de véritables raffinements 1 vers \(2^d\), les <code>n_levels</code> plus fins conservés), et <code>children_of(level)</code> est passé à <code>transfer_between</code>. Deux maillages générés indépendamment en \(h\) et \(h/2\) ne sont pas emboîtés ; leur table des enfants ne veut rien dire et la prolongation serait fausse sans aucune erreur.</p>
+<p lang="en"><strong>By break removal</strong> (spline sequences whose breaks come from no uniform refinement: graded, flux-aligned): <code>SplineDeRham.coarsened</code> removes every other break inside each piece between two macro breaks, so the T-points and segment ends stay; the two sides of a segment carry the same breaks and keep the same ones when each piece has an even number of cells (an odd piece is refused). The coarse knot vector is a subset of the fine one, so the spline spaces are nested and knot insertion is the exact prolongation; each fine cell's parent is the coarse cell holding its centre. <code>build_hierarchy_levels(factory, levels)</code> builds the levels described by the caller (here the sequences, coarse first), as <code>build_hierarchy_structured</code> does from cell counts. Measured, H1 \(p=2\) at 8 / 16 / 32 cells per patch: breaks of no rule on the annulus 4 / 4 / 4 PCG iterations; graded T-junction 7 / 8 / 10, the counts of the uniform-refinement hierarchy (uniform breaks: 4 / 4 / 4); prolongation error \(\le 2\cdot10^{-15}\).</p>
+<p lang="fr"><strong>Par retrait de points de rupture</strong> (suites de splines dont les points de rupture ne viennent d'aucun raffinement uniforme : gradués, alignés sur le flux) : <code>SplineDeRham.coarsened</code> retire un point sur deux dans chaque morceau entre deux points de rupture macro, donc les points T et les bouts de segments restent ; les deux côtés d'un segment portent les mêmes points et gardent les mêmes quand chaque morceau a un nombre pair de mailles (un morceau impair est refusé). Le vecteur de noeuds grossier est un sous-ensemble du fin, donc les espaces de splines sont emboîtés et l'insertion de noeuds est la prolongation exacte ; le parent de chaque maille fine est la maille grossière qui contient son centre. <code>build_hierarchy_levels(factory, levels)</code> construit les niveaux décrits par l'appelant (ici les suites, du grossier au fin), comme <code>build_hierarchy_structured</code> le fait à partir des nombres de mailles. Mesuré, H1 \(p=2\) à 8 / 16 / 32 mailles par patch : points sans règle sur l'anneau 4 / 4 / 4 itérations de PCG ; jonction en T graduée 7 / 8 / 10, les nombres de la hiérarchie par raffinement uniforme (points uniformes : 4 / 4 / 4) ; erreur de prolongation \(\le 2\cdot10^{-15}\).</p>
+<p lang="en"><strong>Dense operator of a level</strong> (coarse solvers, tests): with triplets, one scatter-add into an \(n\times n\) array; otherwise \(\mathbf J\) applied to the unit vectors in chunks of fixed width (at most \(n\)), then transposed into columns.</p>
+<p lang="fr"><strong>Opérateur dense d'un niveau</strong> (solveurs grossiers, tests) : avec des triplets, un scatter-add dans un tableau \(n\times n\) ; sinon \(\mathbf J\) appliqué aux vecteurs unité par paquets de largeur fixe (au plus \(n\)), puis transposé en colonnes.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Cartesian hierarchy</span><span lang="fr">hiérarchie cartésienne</span></td><td><code>build_hierarchy_structured</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1150</code></a></td></tr><tr><td><span lang="en">levels given by the caller</span><span lang="fr">niveaux donnés par l'appelant</span></td><td><code>build_hierarchy_levels</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1211</code></a></td></tr><tr><td><span lang="en">a coarse spline sequence by break removal</span><span lang="fr">une suite de splines grossière par retrait de points de rupture</span></td><td><code>removed_breaks</code></td><td><a href="../../basis/spline_multipatch.py"><code>basis/spline_multipatch.py:1442</code></a></td></tr><tr><td><span lang="en">nested hierarchy</span><span lang="fr">hiérarchie emboîtée</span></td><td><code>build_hierarchy_nested</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1275</code></a></td></tr><tr><td><span lang="en">dense \(\mathbf J\) of a level</span><span lang="fr">\(\mathbf J\) dense d'un niveau</span></td><td><code>assemble_level_operator</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1378</code></a></td></tr><tr><td><span lang="en">scatter-add of triplets; probe columns</span><span lang="fr">scatter-add de triplets ; colonnes sondes</span></td><td><code>_dense_from_triplets / _level_columns / _make_block_columns_fn</code></td><td><a href="../hierarchy.py"><code>transfer/hierarchy.py:1371, 1324, 1334</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the sources by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/transfer/doc_math</code>; the function names are the stable reference.<br>
+Sources: <a href="../hierarchy.py">transfer/hierarchy.py</a>, <a href="../../galerkin/projection.py">galerkin/projection.py</a>, <a href="../../solvers/multigrid.py">solvers/multigrid.py</a>; design notes in <a href="../NOTES.md">transfer/NOTES.md</a> (section "Levels and hierarchies").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des sources par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/transfer/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../hierarchy.py">transfer/hierarchy.py</a>, <a href="../../galerkin/projection.py">galerkin/projection.py</a>, <a href="../../solvers/multigrid.py">solvers/multigrid.py</a> ; notes de conception dans <a href="../NOTES.md">transfer/NOTES.md</a> (section "Levels and hierarchies").</span>
+</footer>
+</div>
+</html>

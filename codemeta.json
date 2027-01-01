@@ -1,0 +1,131 @@
+{
+    "@context": [
+        "https://w3id.org/codemeta/3.0",
+        {
+            "numpex-catalog": "https://numpex.github.io/sw-catalog/terms-1.0/index.jsonld#",
+            "Role": "https://schema.org/Role",
+            "roleName": "https://schema.org/roleName",
+            "url": "https://schema.org/url"
+        }
+    ],
+    "@type": "SoftwareSourceCode",
+    "applicationCategory": "Mathematics",
+    "author": [
+        {
+            "id": "https://orcid.org/0000-0001-6180-9485",
+            "@type": "Person",
+            "affiliation": {
+                "@type": "Organization",
+                "name": "INRIA, Macaron team"
+            },
+            "email": "emmanuel.franck@inria.fr",
+            "familyName": "Franck",
+            "givenName": "Emmanuel"
+        },
+        {
+            "@type": "Role",
+            "schema:author": "https://orcid.org/0000-0001-6180-9485"
+        },
+        {
+            "id": "https://orcid.org/0000-0002-3859-8517",
+            "@type": "Person",
+            "affiliation": {
+                "@type": "Organization",
+                "name": "INRIA, Macaron team"
+            },
+            "email": "victor.michel-dansac@inria.fr",
+            "familyName": "Michel-Dansac",
+            "givenName": "Victor"
+        },
+        {
+            "@type": "Role",
+            "schema:author": "https://orcid.org/0000-0002-3859-8517"
+        },
+        {
+            "id": "https://orcid.org/0000-0002-9191-6000",
+            "@type": "Person",
+            "affiliation": {
+                "@type": "Organization",
+                "name": "CNRS, IRMA UMR7501"
+            },
+            "email": "matthieu.boileau@cnrs.fr",
+            "familyName": "Boileau",
+            "givenName": "Matthieu"
+        },
+        {
+            "@type": "Role",
+            "schema:author": "https://orcid.org/0000-0002-9191-6000",
+            "roleName": "Maintainer",
+            "startDate": "2023-09-01"
+        },
+        {
+            "id": "https://orcid.org/0009-0003-0514-3369",
+            "@type": "Person",
+            "affiliation": {
+                "@type": "Organization",
+                "name": "INRIA, Macaron team"
+            },
+            "email": "remi.imbach@inria.fr",
+            "familyName": "Imbach",
+            "givenName": "Rémi"
+        },
+        {
+            "@type": "Role",
+            "schema:author": "https://orcid.org/0009-0003-0514-3369"
+        }
+    ],
+    "codeRepository": "https://gitlab.com/scimba/scimba",
+    "dateCreated": "2023-09-02",
+    "dateModified": "2026-11-30",
+    "datePublished": "2024-04-17",
+    "description": "Scimba is a Python library that implements several Scientific Machine Learning (SciML) methods for PDE problems, as well as tools for hybrid numerical methods.",
+    "discussionUrl": "https://gitlab.com/scimba/scimba/-/work_items",
+    "downloadUrl": "https://www.scimba.org/",
+    "funder": {
+        "@type": "Organization",
+        "name": "INRIA"
+    },
+    "keywords": [
+        "scientific computing",
+        "neural networks",
+        "hpc"
+    ],
+    "license": "https://spdx.org/licenses/MIT",
+    "name": "Scimba",
+    "operatingSystem": [
+        "Linux",
+        "Windows",
+        "Mac"
+    ],
+    "programmingLanguage": "Python",
+    "relatedLink": "https://www.scimba.org/",
+    "releaseNotes": "https://gitlab.com/scimba/scimba/-/blob/main/CHANGELOG.md",
+    "softwareRequirements": [
+        "https://docs.jax.dev",
+        "https://pytorch.org/"
+    ],
+    "version": "1.5.0",
+    "codemeta:contIntegration": {
+        "id": "https://gitlab.com/scimba/scimba/-/pipelines"
+    },
+    "continuousIntegration": "https://gitlab.com/scimba/scimba/-/pipelines",
+    "developmentStatus": "active",
+    "issueTracker": "https://gitlab.com/scimba/scimba/-/work_items",
+    "numpex-catalog:annotatedLink": [
+        {
+            "@type": "Role",
+            "roleName": "numpex-catalog:documentation",
+            "url": "https://www.scimba.org/docs/"
+        },
+        {
+            "@type": "Role",
+            "roleName": "numpex-catalog:discussion",
+            "url": "https://gitlab.com/scimba/scimba/-/work_items"
+        },
+        {
+            "@type": "Role",
+            "roleName": "numpex-catalog:spack_package",
+            "url": "https://github.com/spack/spack-packages/blob/develop/repos/spack_repo/builtin/packages/py_scimba/package.py"
+        }
+    ]
+}

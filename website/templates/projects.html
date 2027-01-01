@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Projects &amp; papers · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+    <div class="container">
+        <span class="section-eyebrow">Projects</span>
+        <h1>Research projects and papers involving Scimba</h1>
+        <p>
+            A selection of research projects that build on Scimba, and publications
+            that build on Scimba or that motivated some of its features.
+        </p>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<!--
+  HOW TO ADD A PROJECT
+  =====================
+  Duplicate one of the <div class="card project-card"> blocks in the
+  "Projects" section below. Fill in: a short tag (ANR / PEPR / platform
+  name) in .project-year, title, description, and a link to the project
+  page if there is one.
+
+  HOW TO ADD A PAPER
+  ====================
+  Duplicate one of the <div class="card project-card"> blocks in the
+  "Papers" section below. Fill in: year, title, authors, abstract, and
+  links (paper / code). Keep the list sorted by year, most recent first.
+
+  Re-run `python website/build.py` to regenerate the site.
+-->
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Projects</span>
+            <h2>Research projects</h2>
+        </div>
+        <div class="project-list">
+
+            <div class="card project-card">
+                <div class="project-year">PDE-AI</div>
+                <div class="project-body">
+                    <h3>PDE-AI</h3>
+                    <p class="abstract">A national research initiative on AI methods for PDEs. A small subset of this
+                        project uses Scimba.</p>
+                    <div class="project-links">
+                        <a href="https://pde-ai.math.cnrs.fr/">Project page →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">ANR</div>
+                <div class="project-body">
+                    <h3>ANR INFERNO</h3>
+                    <p class="project-authors">Joint ANR project involving IRMA, Inria Rennes, Sorbonne Université and
+                        École des Ponts ParisTech</p>
+                    <p class="abstract">More details to come.</p>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">PEPR NumPEx</div>
+                <div class="project-body">
+                    <h3>Exa-MA (PEPR NumPEx)</h3>
+                    <p class="abstract">A project on methods and algorithms for exascale computing. Several
+                        contributions on PINNs and surrogate models are integrated into Scimba.</p>
+                    <div class="project-links">
+                        <a href="https://numpex.org/fr/exa-ma-methodes-et-algorithmes-pour-exascale/">Project page →</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Papers</span>
+            <h2>Publications</h2>
+        </div>
+        <div class="project-list">
+
+            <div class="card project-card">
+                <div class="project-year">2026</div>
+                <div class="project-body">
+                    <h3>A neural characteristic mapping method: Lagrangian PINNs based on flow maps for
+                        transport-dominated problems</h3>
+                    <p class="project-authors">M. Campos Pinto, V. Fournet, E. Franck, P. Krah, V. Michel-Dansac</p>
+                    <p class="abstract">Physics-Informed Neural Networks approximate the flow map of a transport
+                        equation instead of its solution: one network per time subinterval, composed by the semigroup
+                        property. The solution is the exact initial condition pulled back through the map, so each
+                        network only represents a map close to the identity. The method is tested on linear advection,
+                        the incompressible Euler equations in vorticity form, Vlasov-Poisson and a drift-kinetic
+                        equation, against classical PINNs and classical schemes.</p>
+                    <div class="project-links">
+                        <a href="https://arxiv.org/abs/2610.12395">arXiv →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">2026</div>
+                <div class="project-body">
+                    <h3>Non-linear control variate in &delta;f particle-in-cell methods using symplectic neural networks
+                    </h3>
+                    <p class="project-authors">V. Fournet, M. Campos Pinto, E. Franck, V. Michel-Dansac</p>
+                    <p class="abstract">A &delta;f particle-in-cell method for kinetic plasma simulations. The bulk
+                        density, used as a control variate, is evolved with symplectic neural networks (SympNets) that
+                        approximate the backward flow. A periodic SympNet variant is validated on 1D1V and 3D3V
+                        Vlasov-Poisson configurations.</p>
+                    <div class="project-links">
+                        <a href="https://arxiv.org/abs/2606.30622">Paper (arXiv) →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">2026</div>
+                <div class="project-body">
+                    <h3>Enriching continuous Lagrange finite element approximation spaces using neural networks</h3>
+                    <p class="project-authors">H. Barucq, M. Duprez, F. Faucher, E. Franck, F. Lecourtier, V. Lleras, V.
+                        Michel-Dansac, N. Victorion</p>
+                    <p class="abstract">Classical FEM approximation spaces are enriched with a neural network prior.
+                        Error estimates show that the enriched scheme reaches a given accuracy on coarser meshes than
+                        standard FEM. The method is validated on parametric 1D, 2D and 3D problems.</p>
+                    <div class="project-links">
+                        <a href="https://www.esaim-m2an.org/articles/m2an/abs/2026/02/m2an250043/m2an250043.html">Paper
+                            (ESAIM: M2AN) →</a>
+                        <a href="https://arxiv.org/abs/2502.04947">arXiv →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">2026</div>
+                <div class="project-body">
+                    <h3>Neural semi-Lagrangian method for high-dimensional advection-diffusion problems</h3>
+                    <p class="project-authors">E. Franck, V. Michel-Dansac, L. Navoret, V. Vigon</p>
+                    <p class="abstract">A semi-Lagrangian scheme for high-dimensional advection-diffusion equations,
+                        which projects the solution onto a finite-dimensional neural space at each time step. It keeps
+                        the unconditional stability of semi-Lagrangian methods, and the neural space avoids the curse of
+                        dimensionality.</p>
+                    <div class="project-links">
+                        <a href="https://www.sciencedirect.com/science/article/abs/pii/S0045782525007534">Paper (CMAME)
+                            →</a>
+                        <a href="https://arxiv.org/abs/2504.20715">arXiv →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">2025</div>
+                <div class="project-body">
+                    <h3>Neural network-driven domain decomposition for efficient solutions to the Helmholtz equation
+                    </h3>
+                    <p class="project-authors">V. Dolean, D. Hrebenshchykova, S. Lanteri, V. Michel-Dansac</p>
+                    <p class="abstract">An assessment of Finite Basis Physics-Informed Neural Networks and their
+                        multilevel variants for the homogeneous Helmholtz equation in complex 2D domains. The
+                        computational domain is partitioned into overlapping subdomains, each with its own local
+                        network. The approach is compared with finite difference and finite element methods on
+                        high-frequency wave problems.</p>
+                    <div class="project-links">
+                        <a href="https://arxiv.org/abs/2511.15445">arXiv →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">2025</div>
+                <div class="project-body">
+                    <h3>Volume-preserving geometric shape optimization of the Dirichlet energy using variational neural
+                        networks</h3>
+                    <p class="project-authors">A. Bélières Frendo, E. Franck, V. Michel-Dansac, Y. Privat</p>
+                    <p class="abstract">A variational neural network approach to volume-constrained shape optimization
+                        of the Dirichlet energy. Admissible shapes are parametrized so that the volume constraint holds
+                        throughout training, without a penalization term.</p>
+                    <div class="project-links">
+                        <a href="https://www.sciencedirect.com/science/article/pii/S0893608024008864">Paper (Neural
+                            Networks) →</a>
+                        <a href="https://arxiv.org/abs/2407.19064">arXiv →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">2025</div>
+                <div class="project-body">
+                    <h3>Neural non-canonical Hamiltonian dynamics for long-time simulations</h3>
+                    <p class="project-authors">C. Courtès, E. Franck, M. Kraus, L. Navoret, L. Trémant</p>
+                    <p class="abstract">A study of learning non-canonical Hamiltonian dynamics from data, with the
+                        structure preserved in both the learned model and its numerical integration. Combining the two
+                        gives rise to a gauge-dependency instability. Two training strategies are proposed (learning the
+                        vector field directly, or the time-discrete map through the integration scheme), and validated
+                        on guiding-center dynamics from gyrokinetic plasma physics.</p>
+                    <div class="project-links">
+                        <a href="https://arxiv.org/abs/2510.01788">arXiv →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card project-card">
+                <div class="project-year">2024</div>
+                <div class="project-body">
+                    <h3>Approximately well-balanced Discontinuous Galerkin methods using bases enriched with
+                        Physics-Informed Neural Networks</h3>
+                    <p class="project-authors">E. Franck, V. Michel-Dansac, L. Navoret</p>
+                    <p class="abstract">Discontinuous Galerkin bases are enriched with a Physics-Informed Neural
+                        Network prior that approximates the steady solution. The resulting schemes are approximately
+                        well-balanced for hyperbolic systems of balance laws.</p>
+                    <div class="project-links">
+                        <a href="https://www.sciencedirect.com/science/article/abs/pii/S0021999124003930">Paper (JCP)
+                            →</a>
+                        <a href="https://arxiv.org/abs/2310.14754">arXiv →</a>
+                        <a href="https://github.com/Victor-MichelDansac/DG-PINNs">Code →</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

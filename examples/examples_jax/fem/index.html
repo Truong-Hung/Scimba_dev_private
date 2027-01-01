@@ -1,0 +1,2310 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba FEM examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · finite-element examples</div>
+<h1 class="site">FEM examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#laplacian" data-key="laplacian">laplacian<span class="count">9</span></a>
+<a class="tab" href="#stokes" data-key="stokes">stokes<span class="count">4</span></a>
+<a class="tab" href="#navier_stokes" data-key="navier_stokes">navier stokes<span class="count">9</span></a>
+<a class="tab" href="#helmholtz" data-key="helmholtz">helmholtz<span class="count">6</span></a>
+<a class="tab" href="#elasticity" data-key="elasticity">elasticity<span class="count">6</span></a>
+<a class="tab" href="#divdiv_curlcurl" data-key="divdiv_curlcurl">divdiv curlcurl<span class="count">2</span></a>
+<a class="tab" href="#general_elliptic" data-key="general_elliptic">general elliptic<span class="count">5</span></a>
+<a class="tab" href="#multi_materials" data-key="multi_materials">multi materials<span class="count">3</span></a>
+<a class="tab" href="#domain_decomposition" data-key="domain_decomposition">domain decomposition<span class="count">1</span></a>
+<a class="tab" href="#time_dependent" data-key="time_dependent">time dependent<span class="count">6</span></a>
+<a class="tab" href="#advanced" data-key="advanced">advanced<span class="count">1</span></a>
+<a class="tab" href="#learnable" data-key="learnable">learnable<span class="count">6</span></a>
+</nav>
+<main>
+<section id="laplacian" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/laplacian/</div><h1>Laplacian, CG-FEM</h1><p>The Poisson problem \(-\Delta u=f\) with every boundary condition the library codes, on Lagrange, B-spline and curved unstructured spaces.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>case</th>
+<th>checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/laplacian/solve_1d_laplacian.py"><code>solve_1d_laplacian.py</code></a></td>
+<td>1D, \(\mathbb P_1\)/\(\mathbb P_2\), Dirichlet</td>
+<td>convergence curves</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/laplacian/solve_2d_laplacian.py"><code>solve_2d_laplacian.py</code></a></td>
+<td>unit square, \(\mathbb Q_1\), Dirichlet</td>
+<td>two solver settings</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/laplacian/solve_2d_mixed_dirichlet_neumann.py"><code>solve_2d_mixed_dirichlet_neumann.py</code></a></td>
+<td>unit square, Dirichlet + Neumann</td>
+<td>exact affine solution</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/laplacian/solve_2d_robin.py"><code>solve_2d_robin.py</code></a></td>
+<td>unit square, mixed and pure Robin</td>
+<td>exact affine solution</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/laplacian/solve_2d_bspline_dirichlet_neumann_robin_nitsche.py"><code>solve_2d_bspline_dirichlet_neumann_robin_nitsche.py</code></a></td>
+<td>B-splines, 4 impositions</td>
+<td>\(L^2\) order \(p+1\) or not</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/laplacian/solve_laplacian_unstructured_2d.py"><code>solve_laplacian_unstructured_2d.py</code></a></td>
+<td>disk, two irregular domains, CG and DG</td>
+<td>curved unstructured meshes</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/laplacian/solve_2d_reduced_mhd_flux_function.py"><code>solve_2d_reduced_mhd_flux_function.py</code></a></td>
+<td>unit square, \(\mathbb Q_2\) flux \(\psi\) read as \(B=\operatorname{curl}\psi\) (<code>FeatureOp</code>)</td>
+<td>\(L^2\) order 2 on \(B\)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common to all cases</h2>
+<p><strong>Weak form.</strong> Find \(u_h\in V_h\) such that</p>
+<div class="math">\[
+a(u_h,v)=l(v)\qquad\forall v\in V_h^0,
+\]</div>
+<p>with</p>
+<div class="math">\[
+a(u,v)=\int_\Omega\nabla u\cdot\nabla v\,dx,\qquad l(v)=\int_\Omega f\,v\,dx .
+\]</div>
+<p><strong>Boundary terms.</strong> Each boundary side \(\Gamma\) adds its own terms (\(\mathbf n\) outward, \(h=|K|^{1/d}\) of the cell behind the face):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>condition</th>
+<th>datum</th>
+<th>added to \(a(u,v)\)</th>
+<th>added to \(l(v)\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Neumann</code></td>
+<td>\(\partial_nu=g\)</td>
+<td>none</td>
+<td>\(\int_\Gamma g\,v\)</td>
+</tr>
+<tr>
+<td><code>Robin</code></td>
+<td>\(\partial_nu+\alpha u=g\)</td>
+<td>\(\int_\Gamma\alpha\,u\,v\)</td>
+<td>\(\int_\Gamma g\,v\)</td>
+</tr>
+<tr>
+<td><code>Nitsche</code></td>
+<td>\(u=g\), penalty \(\sigma\)</td>
+<td>\(-\int_\Gamma(\partial_nu\,v+u\,\partial_nv)+\frac\sigma h\int_\Gamma u\,v\)</td>
+<td>\(-\int_\Gamma g\,\partial_nv+\frac\sigma h\int_\Gamma g\,v\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Strong <code>Dirichlet</code> is a lifting: the constrained DOFs take \(g(x_i)\) before assembly and their rows become \(u_i-g(x_i)\), so the Jacobian stays symmetric and CG applies even when \(g\neq0\).</p>
+<p>The default solve is Newton-Krylov with unpreconditioned CG on stored element matrices; <code>matrix_free=False</code> uses a dense Jacobian. One Newton step solves these linear problems.</p>
+<hr />
+<h2>1. 1D Dirichlet</h2>
+<p><a href="solve/classical_approach/laplacian/solve_1d_laplacian.py"><code>solve_1d_laplacian.py</code></a></p>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+-u&#x27;&#x27;=\sin(\pi x)\ \text{on }(0,1),\qquad u(0)=u(1)=0,\qquad u=\frac{\sin(\pi x)}{\pi^2}.
+\]</div>
+<p><span class="label">Method</span> Lagrange \(\mathbb P_1\) and \(\mathbb P_2\), 3 Gauss points, \(n\in\{5,10,20,40,80\}\) cells.</p>
+<p><span class="label">Results</span> It plots relative \(L^2\), \(H^1\)-seminorm and \(L^\infty\) errors with fitted slopes. The file records no numbers.</p>
+<hr />
+<h2>2. 2D Dirichlet, two solver settings</h2>
+<p><a href="solve/classical_approach/laplacian/solve_2d_laplacian.py"><code>solve_2d_laplacian.py</code></a></p>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+-\Delta u=2\pi^2\sin(\pi x)\sin(\pi y)\ \text{on }(0,1)^2,\qquad u=0\ \text{on }\partial\Omega .
+\]</div>
+<p><span class="label">Method</span> \(\mathbb Q_1\) on \(64\times64\) cells, solved at CG tolerance \(10^{-10}\) (timed), then again at the default \(10^{-14}\).</p>
+<p><span class="label">Results</span> It prints the errors and the gap between the two solutions; no numbers are recorded. ⚠ The second solve is labelled &quot;assembled-Jacobian reference&quot; but does not pass <code>matrix_free=False</code>, so both runs are Newton-Krylov.</p>
+<hr />
+<h2>3. Mixed Dirichlet / Neumann</h2>
+<p><a href="solve/classical_approach/laplacian/solve_2d_mixed_dirichlet_neumann.py"><code>solve_2d_mixed_dirichlet_neumann.py</code></a></p>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+-\Delta u=0,\qquad u\big|_{x=0}=1,\quad u\big|_{x=1}=0,\quad \partial_nu\big|_{y=0,1}=0,\qquad u=1-x .
+\]</div>
+<p><span class="label">Method</span> \(\mathbb Q_1\), \(8\times8\) cells, conditions keyed by side as in the DG twin; solved with the dense Jacobian and with Newton-Krylov CG.</p>
+<p><span class="label">Results</span> The solution is affine, so the error must sit at solver tolerance, not merely converge. The file records no numbers.</p>
+<hr />
+<h2>4. Robin, mixed and pure</h2>
+<p><a href="solve/classical_approach/laplacian/solve_2d_robin.py"><code>solve_2d_robin.py</code></a></p>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+-\Delta u=0,\qquad \partial_nu+\alpha u=g\ \text{on the Robin sides},\qquad u=1-\tfrac x2,\quad \alpha=2 .
+\]</div>
+<p>Mixed: Dirichlet west, Robin east, Neumann south/north. Pure: Robin on all four sides.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(\mathbb Q_1\), \(8\times8\) cells, <span class="mdisp">\[g=\partial_nu+\alpha u\]</span> taken from the exact solution.</li>
+<li>\(u\neq0\) on the Robin sides, so a missing \(\alpha u\) term would change the answer.</li>
+<li>Pure Robin constrains no DOF: coercivity comes from \(\alpha&gt;0\) alone.</li>
+</ul>
+<p><span class="label">Results</span> Affine solution again: the error must sit at solver tolerance for both configurations and both solvers. The file records no numbers.</p>
+<hr />
+<h2>5. B-splines: strong Dirichlet against Nitsche</h2>
+<p><a href="solve/classical_approach/laplacian/solve_2d_bspline_dirichlet_neumann_robin_nitsche.py"><code>solve_2d_bspline_dirichlet_neumann_robin_nitsche.py</code></a></p>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+-\Delta u=2\pi^2u\ \text{on }(0,1)^2,\qquad u=\sin\!\big(\pi(x+\tfrac14)\big)\sin\!\big(\pi(y+\tfrac14)\big),
+\]</div>
+<p>nonzero on every side, as is \(\partial_nu\). Configurations: strong Dirichlet everywhere; Dirichlet west/east + Neumann; Robin (\(\alpha=2\)) everywhere; Nitsche everywhere.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>B-splines of degree \(p\in\{2,3\}\), continuity \(r=p-1\), \(n\in\{4,8,16,32\}\), \(p+2\) Gauss points.</li>
+<li>A spline coefficient is not a point value, so strong Dirichlet sets \(c_i=g(\xi_i)\) at the Greville abscissae: exact for affine \(g\), second order otherwise.</li>
+<li>Nitsche penalty \(\sigma=10\,p(p+1)\); error is the relative RMS on a \(60\times60\) grid.</li>
+</ul>
+<p><span class="label">Results</span> (recorded in the file; expected \(L^2\) order \(p+1\)):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>imposition</th>
+<th>observed order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>strong Dirichlet</td>
+<td>capped at 2</td>
+</tr>
+<tr>
+<td>Robin</td>
+<td>\(p+1\)</td>
+</tr>
+<tr>
+<td>Nitsche</td>
+<td>\(p+1\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>At \(n=32\), \(p=3\), Nitsche is four orders of magnitude below strong Dirichlet. ⚠ A penalty sweep (\(p=3\), \(n=16\)) gives a flat error from \(\sigma=0\) to \(10^4\): the constant is not delicate here, which does not make it optional in general.</p>
+<hr />
+<h2>6. Curved unstructured meshes: disk and two irregular domains</h2>
+<p><a href="solve/classical_approach/laplacian/solve_laplacian_unstructured_2d.py"><code>solve_laplacian_unstructured_2d.py</code></a> (needs the <code>mesh</code> extra)</p>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+-\Delta u=1\ \text{in }\Omega,\qquad u=0\ \text{on }\partial\Omega,\qquad u_{\text{disk}}=\frac{1-r^2}{4}.
+\]</div>
+<p>Unit disk (exact solution), and two irregular domains from <code>mesh/irregular_domains.py</code>, a lopsided D with a notch and a pinched kidney (checks: \(u=0\) on the boundary, \(u&gt;0\) inside).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Isoparametric Lagrange: \(\mathbb Q_2\) on a 5-block O-grid disk (\(5n^2\) cells, \(n=1,2,4,8\)), \(\mathbb Q_3\) on the irregular domains.</li>
+<li>The irregular-domain meshes are cached in two <code>.npz</code> files next to the script because GMSH gives a different mesh at each call in a process.</li>
+<li>Same problem in DG, SIPG with \(\sigma=p(p+1)\) and local \(h_F\).</li>
+</ul>
+<p><span class="label">Results</span> It prints errors and ratios for the disk and \(\max u\) for the irregular domains; the file's commentary expects FEM ratios near 16 (order 4 at the nodes) and records no table. ⚠ <code>SIPGFlux</code> documents that \(\sigma=p(p+1)\) leaves negative eigenvalues on this curved disk; \(2p(p+1)\) was clean.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li>The DG twin of cases 3 and 4, <code>dg/classical_approach/laplacian/solve_2d_laplacian_boundary_conditions.py</code> (one file, <code>--bc</code> chooses the case).</li>
+<li><code>../helmholtz/</code>: Robin conditions on the unstructured disk.</li>
+</ul>
+</section>
+<section id="stokes" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/stokes/</div><h1>Stationary Stokes</h1><p>One manufactured Stokes problem, used to show the inf-sup condition, to precondition the saddle point, and to test spline pairs.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>question</th>
+<th>spaces</th>
+<th>solver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/stokes/solve_stokes_saddle_2d.py"><code>solve_stokes_saddle_2d.py</code></a></td>
+<td>stable vs unstable pair</td>
+<td>\(\mathbb Q_2/\mathbb Q_1\), \(\mathbb Q_1/\mathbb Q_1\)</td>
+<td>MINRES</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/stokes/solve_stokes_block_preconditioners_2d.py"><code>solve_stokes_block_preconditioners_2d.py</code></a></td>
+<td>iterations flat in \(h\)</td>
+<td>\(\mathbb Q_2/\mathbb Q_1\)</td>
+<td>MINRES / FGMRES, block preconditioners</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/stokes/solve_stokes_splines_2d.py"><code>solve_stokes_splines_2d.py</code></a></td>
+<td>inf-sup on spline pairs</td>
+<td>\(S^{p,r}\) B-splines</td>
+<td>MINRES</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<div class="math">\[
+\left\{
+\begin{aligned}
+-\nu\,\Delta\mathbf u+\nabla p&amp;=\mathbf f &amp;&amp;\text{in }\Omega=(0,1)^2,\\
+\nabla\cdot\mathbf u&amp;=0 &amp;&amp;\text{in }\Omega,\\
+\mathbf u&amp;=0 &amp;&amp;\text{on }\partial\Omega,
+\end{aligned}
+\right.
+\qquad \nu=1 .
+\]</div>
+<p><strong>Weak form</strong> (<code>StokesWeakForm</code>). Find \((\mathbf u_h,p_h)\in V_h\times Q_h\) such that</p>
+<div class="math">\[
+a\big((\mathbf u_h,p_h),(\mathbf v,q)\big)=(\mathbf f,\mathbf v)\qquad\forall(\mathbf v,q)\in V_h^0\times Q_h,
+\]</div>
+<p>with</p>
+<div class="math">\[
+a\big((\mathbf u,p),(\mathbf v,q)\big)=\nu\,(\nabla\mathbf u,\nabla\mathbf v)-(p,\nabla\cdot\mathbf v)-(\nabla\cdot\mathbf u,q).
+\]</div>
+<p>The matrix and its Schur complement:</p>
+<div class="math">\[
+\begin{pmatrix}A &amp; B^{T}\\ B &amp; 0\end{pmatrix},\qquad S=-BA^{-1}B^{T}.
+\]</div>
+<p>The minus sign on the continuity term makes the matrix symmetric indefinite: MINRES, not CG.</p>
+<p><strong>Manufactured solution</strong>, divergence-free with a mean-free pressure (\(\mathbf f\) by autodiff):</p>
+<div class="math">\[
+\mathbf u=\pi\begin{pmatrix}\sin^2(\pi x)\sin(\pi y)\cos(\pi y)\\ -\sin^2(\pi y)\sin(\pi x)\cos(\pi x)\end{pmatrix},\qquad p=\cos(\pi x)\sin(\pi y).
+\]</div>
+<p><strong>Inf-sup condition.</strong> A pair is stable when</p>
+<div class="math">\[
+\inf_{q\in Q_h}\ \sup_{\mathbf v\in V_h^0}\ \frac{(q,\nabla\cdot\mathbf v)}{\|q\|_0\,\|\nabla\mathbf v\|_0}\ \ge\ \beta&gt;0 \quad\text{uniformly in }h .
+\]</div>
+<p>A pair that fails it still solves; the velocity error does not show it, the pressure error does.</p>
+<hr />
+<h2>1. Stable and unstable pairs</h2>
+<p><span class="label">Problem</span> The setting above on \(n\times n\) meshes, \(n=4,8,16\).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Taylor-Hood \(\mathbb Q_2/\mathbb Q_1\) (stable) and equal-order \(\mathbb Q_1/\mathbb Q_1\) (unstable, checkerboard pressure mode).</li>
+<li>MINRES to \(10^{-11}\), no preconditioner.</li>
+<li>A second part rebuilds the same grid as an <code>UnstructuredMesh</code> and checks it gives the Cartesian errors.</li>
+</ul>
+<p><span class="label">Results</span> It prints \(L^2\) errors and the pressure rate. With \(\mathbb Q_1/\mathbb Q_1\) the velocity still converges and the pressure stagnates about two orders above Taylor-Hood; the unstructured run matches the Cartesian one to solver tolerance.</p>
+<hr />
+<h2>2. Block preconditioners, iterations flat in \(h\)</h2>
+<p><span class="label">Problem</span> Taylor-Hood on \(8^2\) to \(64^2\), Krylov tolerance \(10^{-8}\).</p>
+<p><span class="label">Method</span> The pressure mass matrix is spectrally equivalent to the Schur complement, \(S\sim-M_p/\nu\), so <code>BlockSchurPreconditioner</code> builds</p>
+<div class="math">\[
+P_D=\begin{pmatrix}A&amp;0\\0&amp;M_p/\nu\end{pmatrix}\ \text{(MINRES)},\qquad
+P_T=\begin{pmatrix}A&amp;B^{T}\\0&amp;-M_p/\nu\end{pmatrix}\ \text{(FGMRES)},
+\]</div>
+<p>and a block LU sweep \([\mathbf u,p,\mathbf u]\).</p>
+<ul>
+<li>\(\hat A^{-1}\): one V(2,2)-cycle on the velocity, Galerkin coarse levels, damped Jacobi.</li>
+<li>\(\hat M_p^{-1}\): eight Jacobi-Chebyshev steps on Wathen's bound \([1/4,9/4]\).</li>
+</ul>
+<p><span class="label">Results</span></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>DOFs</th>
+<th>659</th>
+<th>2 467</th>
+<th>9 539</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MINRES, no preconditioner</td>
+<td>271</td>
+<td>686</td>
+<td>1 365</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the block preconditioners: 32 MINRES or 18 FGMRES iterations, flat from 659 to 37 507 DOFs.</p>
+<p class="warn">The BiCGStab counts in the file's docstring (85, 580, 1 336) were measured with the former non-symmetric sign; on the current symmetric form BiCGStab hits the 20 000 cap from \(16^2\) on.</p>
+<hr />
+<h2>3. Stokes on spline spaces</h2>
+<p><span class="label">Problem</span> The same setting on tensor B-splines \(S^{p,r}\) (degree \(p\), continuity \(C^r\)), \(n=4,8,16\).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Isogeometric Taylor-Hood pairs \((S^{2,1})^2/S^{1,0}\) and \((S^{3,2})^2/S^{2,1}\).</li>
+<li>Equal order \((S^{2,1})^2/S^{2,1}\).</li>
+<li>MINRES to \(10^{-11}\); \(\|\nabla\cdot\mathbf u_h\|\) computed by autodiff of the discrete field.</li>
+</ul>
+<p><span class="label">Results</span> Both Taylor-Hood pairs converge in both fields. The equal-order pair keeps a converging pressure with a constant about 100 times worse: maximal continuity removes the checkerboard mode of \(\mathbb Q_1/\mathbb Q_1\).</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../navier_stokes/</code>: the nonlinear case, same element and preconditioners.</li>
+<li><code>benchmarks/benchmarks_jax/navier_stokes_preconditioners</code> (benchopt): Schur approximations compared.</li>
+<li><code>benchmarks/benchmarks_jax/fem_convergence</code>: the spline \(H(\mathrm{div})\) spaces.</li>
+</ul>
+</section>
+<section id="navier_stokes" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/navier_stokes/</div><h1>Navier-Stokes</h1><p>The unsteady cylinder by hand (any Re; every option: <code>--help</code>):</p>
+<pre><code class="language-bash">python solve_cylinder_schaefer_turek_unsteady_2d.py --re 100 --times 2,5,7.75,7.83,7.92,8 --output run.npz
+python replay_cylinder_unsteady_2d.py run.npz --fields vorticity,speed,pressure --save figures
+python compare_cylinder_unsteady_solvers.py --restart run.npz --solvers cahouet_chabat,pcd,lsc,fas
+</code></pre>
+<p>The first computes (about 3 min on a laptop: 24 092 DOFs, 960 steps), saves the history and draws it; the second
+draws a saved run again; the third runs the same steps with several stage solvers (table, JSON, bars). The
+results and what is not verified: section 4.</p>
+<p>The incompressible Navier-Stokes system on Taylor-Hood elements: three stationary solvers and the unsteady cylinder.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>solver</th>
+<th>reaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/solve_lid_driven_cavity_navier_stokes_2d.py"><code>solve_lid_driven_cavity_navier_stokes_2d.py</code></a></td>
+<td>lid-driven cavity</td>
+<td>Newton-Krylov, block preconditioner</td>
+<td>Re 400</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/solve_lid_driven_cavity_fas_2d.py"><code>solve_lid_driven_cavity_fas_2d.py</code></a></td>
+<td>lid-driven cavity</td>
+<td>nonlinear multigrid (FAS)</td>
+<td>Re 1000</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/solve_cylinder_schaefer_turek_2d.py"><code>solve_cylinder_schaefer_turek_2d.py</code></a></td>
+<td>Schäfer-Turek 2D-1</td>
+<td>Newton-Krylov, block preconditioner</td>
+<td>Re 20</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/solve_cylinder_schaefer_turek_unsteady_2d.py"><code>solve_cylinder_schaefer_turek_unsteady_2d.py</code></a></td>
+<td>Schäfer-Turek 2D-2 (2D-3), vortex shedding</td>
+<td>TR-BDF2, Newton-Krylov or FAS per stage</td>
+<td>Re 100</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/replay_cylinder_unsteady_2d.py"><code>replay_cylinder_unsteady_2d.py</code></a></td>
+<td>draws a saved run again</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/compare_cylinder_unsteady_solvers.py"><code>compare_cylinder_unsteady_solvers.py</code></a></td>
+<td>stage solvers side by side</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/schaefer_turek.py"><code>schaefer_turek.py</code></a></td>
+<td>the channel, its mesh, spaces and multigrids, shared</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/solve_aneurysm_3d.py"><code>solve_aneurysm_3d.py</code></a></td>
+<td>3D fusiform aneurysm, reference for the PINNs</td>
+<td>Newton-Krylov, block preconditioner, continuation</td>
+<td>Re 100</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/navier_stokes/aneurysm.py"><code>aneurysm.py</code></a></td>
+<td>the aneurysm, its mesh, spaces and preconditioner, shared</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<div class="math">\[
+\left\{
+\begin{aligned}
+(\mathbf u\cdot\nabla)\mathbf u-\nu\,\Delta\mathbf u+\nabla p&amp;=0,\\
+\nabla\cdot\mathbf u&amp;=0,
+\end{aligned}
+\right.
+\qquad \nu=1/\mathrm{Re}.
+\]</div>
+<p><strong>Weak form</strong> (<code>NavierStokesWeakForm</code>). Find \((\mathbf u_h,p_h)\in V_h\times Q_h\) such that</p>
+<div class="math">\[
+\big((\mathbf u_h\cdot\nabla)\mathbf u_h,\mathbf v\big)+a\big((\mathbf u_h,p_h),(\mathbf v,q)\big)=0\qquad\forall(\mathbf v,q),
+\]</div>
+<p>with the Stokes form</p>
+<div class="math">\[
+a\big((\mathbf u,p),(\mathbf v,q)\big)=\nu\,(\nabla\mathbf u,\nabla\mathbf v)-(p,\nabla\cdot\mathbf v)-(\nabla\cdot\mathbf u,q).
+\]</div>
+<p><strong>Element</strong>: \(\mathbb Q_2/\mathbb Q_1\), inf-sup stable. The Jacobian (Oseen plus Stokes)
+comes from automatic differentiation of this form, with the block structure</p>
+<div class="math">\[
+J=\begin{pmatrix}A &amp; B^{T}\\ B &amp; 0\end{pmatrix},\qquad S=-BA^{-1}B^{T}.
+\]</div>
+<p>The viscosity is a leaf of the weak form: a continuation in Re compiles once.</p>
+<hr />
+<h2>1. Lid-driven cavity, Newton-Krylov</h2>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+\left\{
+\begin{aligned}
+(\mathbf u\cdot\nabla)\mathbf u-\nu\,\Delta\mathbf u+\nabla p&amp;=0 &amp;&amp;\text{in }\Omega=(0,1)^2,\\
+\nabla\cdot\mathbf u&amp;=0 &amp;&amp;\text{in }\Omega,\\
+\mathbf u&amp;=(1,0) &amp;&amp;\text{on the lid } y=1,\\
+\mathbf u&amp;=0 &amp;&amp;\text{on the other walls.}
+\end{aligned}
+\right.
+\]</div>
+<p>The pressure is defined up to a constant. Continuation in Re: 100 → 400.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Newton; each step solved by FGMRES, preconditioned by
+<span class="mdisp">\[\begin{pmatrix}A &amp; B^{T}\\ 0 &amp; \hat S\end{pmatrix}^{-1}\,,\]</span> rebuilt at every iterate.</li>
+<li>\(A^{-1}\): one V-cycle, multiplicative Schwarz smoother.</li>
+<li>\(\hat S^{-1}\): LSC (default) or PCD (<code>--pcd</code>),</li>
+</ul>
+<div class="math">\[
+\hat S^{-1}_{\text{LSC}}=-(BD^{-1}B^T)^{-1}BD^{-1}AD^{-1}B^T(BD^{-1}B^T)^{-1},
+\qquad
+\hat S^{-1}_{\text{PCD}}=-M_p^{-1}F_pA_p^{-1}.
+\]</div>
+<p><span class="label">Results</span> (Newton / FGMRES / time; gap to Ghia's \(u(0.5,y)\)):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>mesh, Schur</th>
+<th>Re 100</th>
+<th>Re 400</th>
+<th>gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>32², PCD</td>
+<td>6 / 182 / 12.2 s</td>
+<td>15 / 4 568 / 72.6 s</td>
+<td>4.0e-3</td>
+</tr>
+<tr>
+<td>32², LSC</td>
+<td>4 / 89 / 6.8 s</td>
+<td>5 / 304 / 11.4 s</td>
+<td>4.0e-3</td>
+</tr>
+<tr>
+<td>64², LSC</td>
+<td>4 / 110 / 13.1 s</td>
+<td>4 / 387 / 28.0 s</td>
+<td>2.9e-3</td>
+</tr>
+</tbody>
+</table></div>
+<p class="warn">Re 1000 is not reached: FGMRES hits its cap at every Newton step.</p>
+<hr />
+<h2>2. Lid-driven cavity, nonlinear multigrid</h2>
+<p><span class="label">Problem</span> The same cavity, continuation 100 → 1000.</p>
+<p><span class="label">Method</span> The Full Approximation Scheme: the cycle carries the solution, and each coarse
+level solves</p>
+<div class="math">\[
+F_H(u_H)=F_H(R\,u_h)+R\,\big(b_h-F_h(u_h)\big),
+\qquad u_h\leftarrow u_h+P\,(u_H-R\,u_h).
+\]</div>
+<ul>
+<li>Coarse levels rediscretised (FAS needs a nonlinear coarse residual).</li>
+<li>Smoother: Vanka on vertex stars, one block per pressure node with the velocity DOFs
+around it; \(\omega=0.5\), then \(0.3\) past Re 400.</li>
+<li>Coarsest level (16²): Newton with a dense LU, bordered by the gauge <span class="mdisp">\[\operatorname{mean}(p)=0\,.\]</span></li>
+<li>Tolerance \(\|F\|&lt;10^{-6}\) on intermediate Re, \(10^{-7}\) on the last.</li>
+</ul>
+<p><span class="label">Results</span> (64², 37 507 DOFs, 3 levels, V(2,2)):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Re</th>
+<th>100</th>
+<th>400</th>
+<th>600</th>
+<th>800</th>
+<th>1000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cycles to \(10^{-9}\)</td>
+<td>17</td>
+<td>16</td>
+<td>31</td>
+<td>50</td>
+<td>147</td>
+</tr>
+<tr>
+<td>gap to Ghia</td>
+<td>5.1e-3</td>
+<td>2.9e-3</td>
+<td></td>
+<td></td>
+<td>6.5e-3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cycle counts do not grow with \(h\). ⚠ Open: 0.93 per cycle at Re 1000, the coarse levels
+being unstabilised at a cell Reynolds number near 60.</p>
+<hr />
+<h2>3. Flow past a cylinder, Schäfer-Turek 2D-1</h2>
+<p><span class="label">Problem</span> Channel \((0,2.2)\times(0,0.41)\) minus the disk of radius \(0.05\) centred at
+\((0.2,0.2)\), \(\nu=10^{-3}\):</p>
+<div class="math">\[
+\left\{
+\begin{aligned}
+(\mathbf u\cdot\nabla)\mathbf u-\nu\,\Delta\mathbf u+\nabla p&amp;=0,\quad \nabla\cdot\mathbf u=0 &amp;&amp;\text{in }\Omega,\\
+\mathbf u&amp;=\Big(\tfrac{4U_m\,y(H-y)}{H^2},\,0\Big),\quad U_m=0.3,\ H=0.41 &amp;&amp;\text{on the inflow } x=0,\\
+\mathbf u&amp;=0 &amp;&amp;\text{on the walls and the cylinder},\\
+\nu\,\partial_n\mathbf u-p\,\mathbf n&amp;=0 &amp;&amp;\text{on the outflow } x=2.2.
+\end{aligned}
+\right.
+\]</div>
+<p>With \(\bar U=2U_m/3\) and \(D=0.1\), \(\mathrm{Re}=\bar UD/\nu=20\). Curved gmsh mesh (needs the <code>mesh</code> extra).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>The Newton-Krylov of case 1 with LSC. PCD is singular here: with an outflow the pressure
+has no free constant.</li>
+<li>Forces from the residual, with the cylinder left free:</li>
+</ul>
+<div class="math">\[
+\mathbf F=-\sum_{i\in\Gamma_{\text{cyl}}}R_u(\mathbf u_h,p_h)_i,
+\qquad C_D=\frac{2F_x}{\bar U^2D},\quad C_L=\frac{2F_y}{\bar U^2D}.
+\]</div>
+<p><span class="label">Results</span> (reference \(C_D=5.57954\), \(C_L=0.010619\), \(\Delta p=0.117520\)):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>DOFs</th>
+<th>Newton / FGMRES</th>
+<th>\(C_D\)</th>
+<th>\(C_L\)</th>
+<th>\(\Delta p\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 282</td>
+<td>5 / 107</td>
+<td>5.57929</td>
+<td>0.00941</td>
+<td>0.11837</td>
+</tr>
+<tr>
+<td>79 948</td>
+<td>5 / 115</td>
+<td>5.57925</td>
+<td>0.01053</td>
+<td>0.11775</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2>4. Unsteady flow past a cylinder, Schäfer-Turek 2D-2</h2>
+<p><span class="label">Problem</span> The channel of case 3, inflow of maximum \(U_m=1.5\) (\(\bar U=1\)), \(\nu=\bar UD/\mathrm{Re}\)
+(\(10^{-3}\) at Re 100), ramped from rest by \(\tfrac12(1-\cos\pi t)\) on \([0,1]\):</p>
+<div class="math">\[
+\partial_t\mathbf u+(\mathbf u\cdot\nabla)\mathbf u-\nu\,\Delta\mathbf u+\nabla p=0,\qquad \nabla\cdot\mathbf u=0 .
+\]</div>
+<p><code>--case 2d-3</code>: the inflow times \(\sin(\pi t/8)\) on \([0,8]\), no ramp.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Time: TR-BDF2 (<code>--tableau</code>), the pressure an algebraic component. A stage, \(s=a_{ii}\Delta t\):</li>
+</ul>
+<div class="math">\[
+\begin{pmatrix}M+s(\nu K+N(\mathbf U))&amp;s\,B^T\\ s\,B&amp;0\end{pmatrix}\begin{pmatrix}\mathbf U\\ P\end{pmatrix}=\begin{pmatrix}\mathbf f\\ 0\end{pmatrix}.
+\]</div>
+<p>Velocity and pressure are second order; the SDIRK methods lose the pressure to order 1.</p>
+<ul>
+<li>Stage solver (<code>--solver newton</code>): Newton, FGMRES, block triangular, one velocity V-cycle (damped
+Jacobi, coarsest level smoothed) and the Schur complement of <code>--schur</code>:</li>
+</ul>
+<div class="math">\[
+\hat S^{-1}_{\text{CC}}=-\Big(\tfrac1{s^2}A_p^{-1}+\tfrac{\nu}{s}M_p^{-1}\Big),\qquad
+\hat S^{-1}_{\text{PCD}}=-\tfrac1s M_p^{-1}\big(\tfrac1sM_p+\nu A_p+N_p\big)A_p^{-1},\qquad \text{LSC},
+\]</div>
+<p>with \(A_p\) zero on the outflow. <code>--linearly-implicit</code>: one Newton step per stage.</p>
+<ul>
+<li>Each stage starts from an extrapolation in time of the velocity (<code>--guess</code>), and Newton keeps one
+linearisation for its steps (<code>--chord</code>).</li>
+<li><code>--solver fas</code>: the nonlinear multigrid, Vanka stars applied all at once, \(F\) evaluated once per smoothing and
+updated by the Jacobian between the sweeps; the patch inverses are kept over a chunk of steps (<code>--vanka</code>).</li>
+<li>Forces at every step by the unsteady residual, inertia included, the cylinder left free:</li>
+</ul>
+<div class="math">\[
+\mathbf F=-\sum_{i\in\Gamma_{\text{cyl}}}\big(M\,\partial_t\mathbf u+A(\mathbf u,p)\big)_i .
+\]</div>
+<ul>
+<li>One compiled program (chunks of a scan); Re and \(\Delta t\) are leaves. The run stops with a message
+at the first step whose stage solve does not converge.</li>
+</ul>
+<p><strong>Stage solvers</strong> (developed shedding, 24 092 DOFs, 3 levels, <span class="mdisp">\[\|F\|\le10^{-6}\Delta t\,;\]</span> per time step of 2 stages:
+Newton steps or cycles / FGMRES iterations / ms, quiet CPU):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>solver</th>
+<th>\(\Delta t=1/120\)</th>
+<th>\(\Delta t=1/480\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Newton, Cahouet-Chabat (default)</td>
+<td>4 / 22.4 / 71.5 ms</td>
+<td>2 / 16.2 / 57.3 ms</td>
+</tr>
+<tr>
+<td>the same, <code>--guess 3</code></td>
+<td>2 / 21.9 / 65.9 ms</td>
+<td>2 / 17.9 / 60.0 ms</td>
+</tr>
+<tr>
+<td>linearly implicit</td>
+<td>2 / 19.4 / 58.5 ms</td>
+<td></td>
+</tr>
+<tr>
+<td>FAS V(4,4)</td>
+<td>4.3 cycles / 141 ms</td>
+<td>4.0 cycles / 123 ms</td>
+</tr>
+<tr>
+<td>before the performance work: Newton</td>
+<td>4 / 28.0 / 130 ms</td>
+<td>4 / 17.6 / 103 ms</td>
+</tr>
+<tr>
+<td>before: FAS V(1,1)</td>
+<td>6 cycles / 1090 ms</td>
+<td>4 cycles / 792 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>95 128 DOFs, \(\Delta t=1/200\): 417 to 246 ms per step (FGMRES 20.0 to 21.6); Re 400: 718 to 409 ms (47 to 44), 343 ms
+(34) with <code>--guess 3</code>. Memory 0.8 GB (Newton) and 1.35 GB (FAS, 2.0 before) at 24 092 DOFs. Details and what does
+not pay (float32 cycles): solvers NOTES.</p>
+<p><span class="label">Results</span> (2D-2, Re 100, TR-BDF2, default solver, from rest to \(t=8\), values over the last 1.5; CPU shared
+with other jobs):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>mesh, \(\Delta t\)</th>
+<th>max \(C_D\)</th>
+<th>max \(C_L\)</th>
+<th>St</th>
+<th>\(\Delta p(t_0+\tfrac1{2f})\)</th>
+<th>ms per step, total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24 092 DOFs, 1/120</td>
+<td>3.2221</td>
+<td>0.9820</td>
+<td>0.3012</td>
+<td>2.5071</td>
+<td>181 ms, 190 s</td>
+</tr>
+<tr>
+<td>24 092 DOFs, 1/200</td>
+<td>3.2220</td>
+<td>0.9821</td>
+<td>0.3015</td>
+<td>2.5070</td>
+<td>131 ms, 223 s</td>
+</tr>
+<tr>
+<td>95 128 DOFs, 1/200</td>
+<td>3.2256</td>
+<td>0.9854</td>
+<td>0.3018</td>
+<td>2.4914</td>
+<td>458 ms, 752 s</td>
+</tr>
+<tr>
+<td>Schäfer and Turek 1996 (intervals)</td>
+<td>3.22-3.24</td>
+<td>0.99-1.01</td>
+<td>0.295-0.305</td>
+<td>2.46-2.50</td>
+<td></td>
+</tr>
+<tr>
+<td>FEATFLOW, level 6, 1/1600</td>
+<td>3.2274</td>
+<td>0.9866</td>
+<td>0.30184</td>
+<td>2.4852</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>On the finer mesh the values are 0.06 %, 0.1 %, 0.01 % and 0.25 % from FEATFLOW's; the minima are 3.1625 and
+-1.0199 (FEATFLOW 3.1643 and -1.0213). Peak memory 1.0 GB and 2.4 GB.</p>
+<p>2D-3 (24 092 DOFs, \(\Delta t=1/120\), 109 s): max \(C_D\) 2.9482 at \(t=3.933\), max \(C_L\) 0.4754 at \(t=5.700\),
+\(\Delta p(8)=-0.1111\). FEATFLOW level 6: 2.9438 at 3.937, 0.4775 at 5.693, \(-0.1115\).</p>
+<p>Sources, read on 2026-11-25. 2D-1: the FEATFLOW page (5.57953523384, 0.010618948146, 0.11752016697, spectral). 2D-2:
+FEATFLOW's official series of 2014 (<code>20141124_dfg_bench2_official.zip</code>, with the higher-order line integration),
+analysed with the script's own functions; \(\Delta p\) there is 2.4852 at \(t_0+1/(2f)\) and 2.4829 at the maximum of
+\(C_L\). (The table of the page itself is older: 3.2200, 0.9859, 0.30188 at level 6.) 2D-3: the table of the FEATFLOW
+page (old line integration, \(C_D\) still growing with the level) and the sign of \(\Delta p\) from its series. The
+1996 intervals of 2D-2 are those tabulated in arXiv:1902.06168 from Schäfer and Turek 1996. Not verified: the 1996
+paper itself (its copy at TU Dortmund is gone), hence its 2D-3 intervals, and the values of John (2004), not used.</p>
+<p><strong>Other Reynolds numbers.</strong> <code>--re</code> sets \(\nu\) (printed), <code>--re-start R0 --re-ramp T</code> brings the viscosity
+from its value at \(R_0\) to the one at Re over \([0,T]\). Above Re \(\approx\) 200 the real flow is
+three-dimensional, and Q2/Q1 without stabilisation needs a fine mesh at the cylinder.</p>
+<p>Tried (default solver): Re 20 (24 092 DOFs, \(t=5\)): steady, \(C_D\) 5.5769, \(C_L\) 0.0107 (2D-1: 5.5795, 0.0106), 61 ms
+per step. Re 200 (24 092 DOFs, \(\Delta t=1/200\), \(t=6\)): shedding, St 0.319, 144 ms per step. Re 400 (95 128 DOFs,
+\(\Delta t=1/250\), \(t=3\), still transient): with the Jacobi weight 0.5 FGMRES grows with the wake, 78 iterations per step in
+the mean and 727 at the worst; with the l1 weights (<code>--smoother l1_jacobi</code>, chosen by <code>auto</code> above Re 200), 30 and
+49, and the same forces (max \(C_D\) 3.4798 and 3.4799). At Re 100 the l1 weights cost more (38 against 29 iterations per
+step). Re 2000 on 3 964 DOFs with \(\Delta t=0.1\): the run stops at step 4 with its message. <code>--re 400 --re-start 50</code> on
+24 092 DOFs, \(\Delta t=1/120\), weight 0.5, ran to \(t=3\) (up to 240 FGMRES iterations per step). Re 400 to \(t=8\) (95 128
+DOFs, \(\Delta t=1/250\), <code>--guess 3</code>, 2026-11-25): 369 ms per step, 25 to 34 FGMRES per step, \(C_D\) in [2.873, 3.439], \(C_L\) in
+[-2.868, 2.800] over the last 1.5, St 0.344 (no reference known here; the mesh is too coarse for a converged wake).</p>
+<p><strong>By hand.</strong> <code>--times t1,t2,...</code> chooses the stored snapshots and <code>--fields vorticity,speed,pressure</code> what is
+drawn; the history goes to <code>--output</code> (<code>.npz</code>), which <a href="solve/classical_approach/navier_stokes/replay_cylinder_unsteady_2d.py"><code>replay_cylinder_unsteady_2d.py</code></a> draws again
+(<code>--movie flow.gif</code>) and from which a run restarts (<code>--restart</code>).
+<code>compare_cylinder_unsteady_solvers.py --restart cylinder_unsteady.npz --solvers pcd,lsc,fas</code> runs the same
+steps with several solvers: table, JSON and bars.</p>
+<h3>Where we stopped (2026-11-25)</h3>
+<p>Done: the runs above, the solver table (one mesh, two \(\Delta t\)), the replay and comparison scripts, the unit tests
+(<code>test_time_discrete_multi_space.py</code>), the orders in time (<code>benchmarks/slow_tests</code>, <code>time_discrete_multi_space.py</code>).
+Not verified: the mesh and the time needed for a converged wake at Re 400 and above; the stage solvers compared on
+one mesh (the default one ran on two); GPU; the torch backend (importing it fails on <code>double_backend</code> itself, in
+<code>utils/padded_batch.py</code>, before any of this code). Not done: a benchopt dataset for the unsteady case (its objective is
+the stationary one; the comparison script plays that part).</p>
+<hr />
+<h2>5. Stationary flow in a 3D fusiform aneurysm</h2>
+<p><a href="solve/classical_approach/navier_stokes/solve_aneurysm_3d.py"><code>solve_aneurysm_3d.py</code></a> (with <a href="solve/classical_approach/navier_stokes/aneurysm.py"><code>aneurysm.py</code></a>)</p>
+<p><span class="label">Problem</span> A straight vessel along \(z\) with a Gaussian bulge, \(0&lt;z&lt;12\), <span class="mdisp">\[|(x,y)-c(z)|&lt;R(z)\,:\]</span></p>
+<div class="math">\[
+R(z)=r_0\Big(1+\beta\,e^{-\left(\frac{z-z_c}{\lambda w}\right)^2}\Big),\qquad r_0=1,\ \beta=0.6,\ z_c=5,\ w=1.25,
+\]</div>
+<p>\(\lambda\) the stretch of the bulge (<code>--stretch</code>, 1 by default: the stretch widens the bulge and keeps the tube
+length, the inlet and the outlet), <span class="mdisp">\[c(z)=(\text{offset}\,\beta r_0 e^{-(\dots)^2},0)\]</span> an optional lateral offset
+(<code>--offset</code>, 0). Poiseuille inflow <span class="mdisp">\[\mathbf u=2\bar U(1-r^2)\mathbf e_z\,,\]</span> \(\bar U=1\), at \(z=0\), no-slip wall,
+do-nothing outflow at \(z=12\); <span class="mdisp">\[\mathrm{Re}=\bar U D/\nu=2/\nu=100\,.\]</span> The geometry is
+<code>FusiformAneurysm3D</code> (<code>domains/meshless_domains/domains_3d.py</code>), the same object for the mesh and for the
+meshless domain of the PINNs.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Mesh: <code>macro_mesh_ogrid_tube</code>, 5 O-grid blocks per segment along \(z\) (6 segments), the section scaled by
+\(R(z)\), geometry of degree 4 (volume error \(6.5\cdot10^{-4}\); \(1.2\cdot10^{-2}\) at degree 2, the quadratic
+quarter circles), nested refinements by <code>mesh_hierarchy</code> (3 levels).</li>
+<li>Taylor-Hood \(Q_2/Q_1\), Newton-Krylov with FGMRES and the block-triangular preconditioner of case 3: one
+V-cycle on the vector Laplacian, LSC on the Schur complement; continuation Re 50, 100.</li>
+<li>The velocity smoother is multiplicative Schwarz on the cell closures (one patch per cell). The default face
+patches (two cells) give the same iterations with twice the memory: 3.1 against 1.45 GB at 13 708 DOFs,
+6.3 GB at 27 124, the patches being rebuilt inside the traced Newton step.</li>
+<li>Output (<code>--output</code>): the DOFs and options (<code>aneurysm.load_reference</code> rebuilds the spaces, then
+<code>vessel.evaluate(points)</code> anywhere), 20 000 validation points with \((u,v,w,p)\), the fields on the plane
+\(y=0\) (<code>midplane_points</code>, <code>midplane_values</code>, for the PINN figures) and full-density slices
+\(z=\text{const}\) (23 planes, step 0.1, <code>plane_points</code>); the PINNs draw their measurements from the slices
+with <code>noisy_subset</code> (<code>pinns/stationary_pdes/elliptic_systems/navier_stokes_3d_aneurysm.py</code>).</li>
+</ul>
+<p><span class="label">Results</span> (CPU, 12 cores, 2026-11-29, Re 100):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>mesh</th>
+<th>DOFs</th>
+<th>Re 50: Newton / FGMRES</th>
+<th>Re 100: Newton / FGMRES</th>
+<th>solve</th>
+<th>peak memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6 segments, 2 levels (240 cells)</td>
+<td>7 000</td>
+<td>6 / 155</td>
+<td>3 / 115</td>
+<td>11 s</td>
+<td>0.8 GB</td>
+</tr>
+<tr>
+<td>6 segments, 3 levels (1920 cells, default)</td>
+<td>51 764</td>
+<td>5 / 193</td>
+<td>3 / 156</td>
+<td>85 s</td>
+<td>4.5 GB</td>
+</tr>
+<tr>
+<td>8 segments, 3 levels (2560 cells)</td>
+<td>68 652</td>
+<td>5 / 183</td>
+<td>3 / 149</td>
+<td>103 s</td>
+<td>7.3 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Times include compilation. The 2-level solution differs from the default one by \(1.6\cdot10^{-2}\) (velocity,
+relative \(L^2\) on the validation points) and \(1.5\cdot10^{-2}\) (pressure); with the \(h^3\) rate of \(Q_2\) the
+default reference is accurate to a few \(10^{-3}\) on the velocity. Upstream of the bulge (\(z=1\)) the axial
+velocity is the Poiseuille profile to \(1.0\cdot10^{-3}\) of its maximum. The flow separates in the bulge: a ring
+vortex, \(u_z&lt;0\) near the wall for \(4.1&lt;z&lt;5.45\) (minimum \(-0.012\)) on the plane \(y=0\).
+With the bulge stretched by 30 % (<code>--stretch 1.3</code>, same mesh): Newton 5 / 4, FGMRES 189 / 158, 94 s, 4.5 GB; a
+weaker vortex (\(u_z&lt;0\) for \(3.95&lt;z&lt;5.4\), minimum \(-0.005\)).</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../stokes/</code>: the linear case, same element and preconditioners.</li>
+<li><code>../../time_dependent/</code>: the other time-dependent problems.</li>
+<li><code>benchmarks/benchmarks_jax/navier_stokes_preconditioners</code>: Schur approximations and
+smoothers compared (benchopt).</li>
+</ul>
+</section>
+<section id="helmholtz" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/helmholtz/</div><h1>Helmholtz, CG-FEM</h1><p>These examples solve the complex Helmholtz equation with an absorbing boundary condition. The first two use a direct solve on a disk; the third uses a shifted-Laplacian multigrid preconditioner in a heterogeneous medium.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>domain, medium</th>
+<th>solver</th>
+<th>size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/helmholtz/solve_2d_helmholtz_robin_unstructured_disk.py"><code>solve_2d_helmholtz_robin_unstructured_disk.py</code></a></td>
+<td>unit disk, \(k=32\)</td>
+<td>dense direct solve</td>
+<td>GMSH mesh, \(\mathbb Q_3\)</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/helmholtz/solve_2d_helmholtz_robin_unstructured_disk_batched_sources.py"><code>solve_2d_helmholtz_robin_unstructured_disk_batched_sources.py</code></a></td>
+<td>same, 64 sources</td>
+<td>one LU, <code>jax.vmap</code> over sources</td>
+<td>same</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/helmholtz/solve_helmholtz_shifted_laplacian_precond_heterogeneous_hard.py"><code>solve_helmholtz_shifted_laplacian_precond_heterogeneous_hard.py</code></a></td>
+<td>unit square, \(k\) = 100 / 150</td>
+<td>BiCGSTAB + CSL multigrid</td>
+<td>\(290^2\) \(\mathbb Q_1\), 169 362 DOFs</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/helmholtz/solve_helmholtz_schwarz_oras_vs_shifted_laplacian.py"><code>solve_helmholtz_schwarz_oras_vs_shifted_laplacian.py</code></a></td>
+<td>unit square, \(k\) = 20 / 40 / 80 / 160</td>
+<td>BiCGSTAB + CSL multigrid, RAS, ORAS (impedance), additive and multiplicative; set-up, compilation and solve times; one figure per \(k\)</td>
+<td>up to \(320^2\) \(\mathbb Q_1\), 206 082 DOFs</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/helmholtz/solve_helmholtz_scattering_annulus_schwarz.py"><code>solve_helmholtz_scattering_annulus_schwarz.py</code></a></td>
+<td>annulus \(0.25&lt;\lvert x\rvert&lt;1\), plane wave on a sound-soft hole, \(k\) = 10 / 20 / 40</td>
+<td>FGMRES(20) + CSL multigrid, RAS, ORAS additive and multiplicative, ORAS + GDSW, ORAS + geometric coarse space, on coordinate-bisection subdomains; error against the Bessel series</td>
+<td>GMSH mesh refined once, \(\mathbb Q_2\), up to 40 392 DOFs</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common discretisation</h2>
+<p>The library writes the equation with \(+\Delta\). The complex field is stored as a real pair:</p>
+<div class="math">\[
+\Delta u+(\kappa+i\,\kappa_{\mathrm{im}})\,u=f,\qquad u=(u_{\mathrm{Re}},u_{\mathrm{Im}}),\qquad \kappa=k(x)^2 .
+\]</div>
+<p><strong>Weak form</strong> (<code>HelmholtzWeakForm(dim, kappa, f, kappa_im)</code>). Find \(u_h\in V_h\) such that</p>
+<div class="math">\[
+b(u_h,v)=(f,v)\qquad\forall v\in V_h,
+\]</div>
+<p>with</p>
+<div class="math">\[
+b(u,v)=-(\nabla u,\nabla v)+\big((\kappa+i\,\kappa_{\mathrm{im}})\,u,v\big)+i\,k\,\langle u,v\rangle_{\partial\Omega}.
+\]</div>
+<p>Each component is tested separately, so in complex notation \(b\) is bilinear, not sesquilinear.</p>
+<p><strong>Absorbing condition</strong> (<code>Sommerfeld(k)</code>, i.e. <code>ComplexRobin(0, -k)</code>): <span class="mdisp">\[\partial_n u-i\,k\,u=0\]</span> on the boundary.</p>
+<p><strong>Shifted Laplacian</strong> (<code>shifted_laplacian_solver</code>, after Oosterlee, Vuik, Mulder and Plessix). The preconditioner applies a multigrid cycle to the same problem with an imaginary shift \(\kappa_{\mathrm{im}}=\varepsilon\):</p>
+<div class="math">\[
+M_\varepsilon\,u=\Delta u+\big(k(x)^2+i\,\varepsilon(x)\big)\,u,\qquad \varepsilon(x)=2\,k(x).
+\]</div>
+<p>The shift is additive and \(O(k)\). The multiplicative \(\beta k^2\) used in the paper stalls at \(k=100\), while the additive shift carries over pointwise to a heterogeneous medium with no retuning.</p>
+<p>All sources are real, L1-normalised Gaussians: <span class="mdisp">\[f=(\delta_\sigma(x-x_0),0)\]</span> with <span class="mdisp">\[\delta_\sigma(y)=e^{-|y|^2/2\sigma^2}/(2\pi\sigma^2)\,.\]</span></p>
+<hr />
+<h2>1. Point sources on an unstructured disk</h2>
+<p><a href="solve/classical_approach/helmholtz/solve_2d_helmholtz_robin_unstructured_disk.py"><code>solve_2d_helmholtz_robin_unstructured_disk.py</code></a> (needs the <code>mesh</code> extra)</p>
+<p><span class="label">Problem</span> The domain is the unit disk with \(k=32\) (\(\kappa=1024\)), and the Sommerfeld condition holds on the whole circle. The source is two Gaussians with \(\sigma=0.01\), centred at \((0.3,-0.2)\) and \((-0.4,0.5)\). The solution is an outgoing wave leaving through the boundary.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>The mesh is triangulated freely by GMSH (<code>mesh_size=0.1</code>), then recombined into quadrilaterals.</li>
+<li>Isoparametric \(\mathbb Q_3\): geometry and element both have degree 3, with Gauss rule order 8.</li>
+<li>The problem is linear, so <code>LinearSolve</code> does one dense solve <span class="mdisp">\[u=u_0-J^{-1}F(u_0)\,.\]</span></li>
+<li>⚠ The default matrix-free CG assumes a definite operator. Helmholtz with \(\kappa&gt;0\) is not one.</li>
+</ul>
+<p><span class="label">Results</span> No measurement is recorded. The script plots \(\mathrm{Re}\,u\), \(\mathrm{Im}\,u\) and \(|u|\).</p>
+<hr />
+<h2>2. Same disk, 64 random sources at once</h2>
+<p><a href="solve/classical_approach/helmholtz/solve_2d_helmholtz_robin_unstructured_disk_batched_sources.py"><code>solve_2d_helmholtz_robin_unstructured_disk_batched_sources.py</code></a> (needs the <code>mesh</code> extra)</p>
+<p><span class="label">Problem</span> The equation, mesh and boundary condition are those of case 1. There are 64 random sources, each a mixture of three Gaussians:</p>
+<div class="math">\[
+f^{(j)}=\Big(\textstyle\sum_{i=1}^{3}A_i^{(j)}\,\delta_{\sigma_i^{(j)}}\big(x-c_i^{(j)}\big),\,0\Big),\qquad A\sim\mathcal U[0.5,1.5],\ \sigma\sim\mathcal U[0.02,0.05],
+\]</div>
+<p>with centres drawn uniformly in the disk of radius 0.85.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>The source enters only the right-hand side, so the Jacobian \(K\) is the same for every draw.</li>
+<li>\(K\) is LU-factorised once, outside the <code>vmap</code>.</li>
+<li><code>jax.vmap</code> runs one program that assembles each residual and back-substitutes: <span class="mdisp">\[u^{(j)}=u_0-K^{-1}F(u_0;f^{(j)})\,.\]</span></li>
+<li>⚠ The source must be a pytree (<code>GaussianMixtureSource</code>, a <code>ScimbaPytree</code>) whose parameters are leaves. With a plain closure, the traced values end up in <code>aux_data</code>, and the solve raises an error.</li>
+</ul>
+<p><span class="label">Results</span> No timing is recorded. The script plots the source and the solution for three random draws.</p>
+<hr />
+<h2>3. Heterogeneous medium, shifted-Laplacian multigrid</h2>
+<p><a href="solve/classical_approach/helmholtz/solve_helmholtz_shifted_laplacian_precond_heterogeneous_hard.py"><code>solve_helmholtz_shifted_laplacian_precond_heterogeneous_hard.py</code></a></p>
+<p><span class="label">Problem</span> The domain is \((0,1)^2\). The wavenumber is \(k=150\) in the disk of radius 0.12 centred at \((0.5,0.5)\), and \(k=100\) elsewhere. The boundary condition is <span class="mdisp">\[\partial_n u-100\,i\,u=0\]</span> on all four sides, and the source is a Gaussian (\(\sigma=0.02\)) at \((0.5,1/32)\), so the wave has to cross the inclusion.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(\mathbb Q_1\) on \(290^2\) cells, from the pollution rule \(h\sim k^{-3/2}\) calibrated on \(k=40\), \(h=1/40\) and applied at \(k=150\).</li>
+<li>The preconditioner is one V-cycle on \(M_\varepsilon\) with \(\varepsilon(x)=2k(x)\).</li>
+<li>The hierarchy has two levels (\(290\to145\), \(kh_{\text{coarse}}\approx1.03\)), with damped Jacobi (\(\omega=0.5\)), one pre-sweep and one post-sweep.</li>
+<li>The coarse level is solved by a dense LU. BiCGSTAB runs to tolerance \(10^{-8}\).</li>
+<li>⚠ Three levels amplify: at \(kh=2.5\) the coarse grid no longer represents the wave, and the residual grows threefold per cycle.</li>
+</ul>
+<p><span class="label">Results</span> BiCGSTAB converges in <strong>16 iterations</strong> to a residual of \(6.4\cdot10^{-9}\), where a dense direct solve would need about 230 GB. The field shows the shorter wavelength inside the inclusion.</p>
+<hr />
+<h2>4. Scattering by a sound-soft hole, Schwarz on an unstructured annulus</h2>
+<p><a href="solve/classical_approach/helmholtz/solve_helmholtz_scattering_annulus_schwarz.py"><code>solve_helmholtz_scattering_annulus_schwarz.py</code></a> (needs the <code>mesh</code> extra and scipy)</p>
+<p><span class="label">Problem</span> The plane wave \(u_{\mathrm{inc}}=e^{ikx}\) hits the hole \(\lvert x\rvert&lt;0.25\) of the annulus \(0.25&lt;\lvert x\rvert&lt;1\). The scattered field solves</p>
+<div class="math">\[
+\Delta u_s+k^2u_s=0,\qquad u_s=-u_{\mathrm{inc}}\ \text{on}\ \lvert x\rvert=0.25,\qquad \partial_nu_s-i\,k\,u_s=0\ \text{on}\ \lvert x\rvert=1,
+\]</div>
+<p>with \(k\) = 10, 20, 40. The Dirichlet datum is imposed by lifting.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>GMSH meshes the annulus (exact circles) in curved quads at \(2h\), and every cell is split into four: the fine level is the solve mesh, the coarse level serves the two-level methods.</li>
+<li>Isoparametric \(\mathbb Q_2\) at 11 nodes per wavelength (2 832, 11 256 and 40 392 DOFs). At \(k=20\), \(\mathbb Q_1\) at the same nodes per wavelength is 12 times less accurate.</li>
+<li>FGMRES(20) to \(10^{-8}\) with: no preconditioner; the two-level CSL multigrid on the nested pair; RAS; ORAS (<code>transmission=complex_robin(0, -k)</code>) additive and multiplicative; ORAS with a GDSW or a geometric (the coarse level) coarse space.</li>
+<li>Subdomains by recursive coordinate bisection of the cells, one cell of overlap: 16 at every \(k\), and \((k/5)^2\) (a fixed size in wavelengths).</li>
+</ul>
+<p><span class="label">Results</span> FGMRES iterations:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>\(k=10\), 4 / 16</th>
+<th>\(k=20\), 16</th>
+<th>\(k=40\), 16 / 64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none</td>
+<td>&gt; 2000</td>
+<td>&gt; 2000</td>
+<td>&gt; 2000</td>
+</tr>
+<tr>
+<td>CSL-MG</td>
+<td>25</td>
+<td>21</td>
+<td>24</td>
+</tr>
+<tr>
+<td>RAS</td>
+<td>61 / &gt; 500</td>
+<td>&gt; 500</td>
+<td>&gt; 500 / &gt; 500</td>
+</tr>
+<tr>
+<td>ORAS</td>
+<td>18 / 45</td>
+<td>51</td>
+<td>55 / 132</td>
+</tr>
+<tr>
+<td>ORAS mult</td>
+<td>8 / 22</td>
+<td>25</td>
+<td>28 / 61</td>
+</tr>
+<tr>
+<td>ORAS + GDSW</td>
+<td>18 / 64</td>
+<td>112</td>
+<td>261 / &gt; 500</td>
+</tr>
+<tr>
+<td>ORAS + geometric</td>
+<td>16 / 33</td>
+<td>18</td>
+<td>18 / 22</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>ORAS on a fixed decomposition hardly depends on \(k\); its count grows with the number of subdomains.</li>
+<li>GDSW makes ORAS worse: its coarse functions do not resolve the waves.</li>
+<li>The geometric coarse space and the CSL multigrid give counts independent of \(k\). Both factor densely a coarse problem a quarter of the fine one (10 236 DOFs at \(k=40\): 7 to 21 s of set-up, 2 to 3.6 s per solve), where one-level ORAS solves in 0.4 to 0.7 s.</li>
+<li>Relative \(L^2\) error against the Bessel series of the same problem: \(7.0\cdot10^{-3}\), \(6.7\cdot10^{-3}\), \(1.2\cdot10^{-2}\). Against free-space scattering (Hankel series) it is \(3.7\cdot10^{-2}\) at \(k=10\) and \(1.8\cdot10^{-2}\) at \(k=40\), mostly the reflection of the first-order condition.</li>
+</ul>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>benchmarks/benchmarks_jax/helmholtz_shifted_laplacian</code> (benchopt) compares BiCGSTAB alone with CSL + multigrid on the unit square. BiCGSTAB alone fails in both media. CSL converges in 35–37 iterations at \(k=100\) on \(160^2\) (about 6 s) and in 10 iterations with a \(k=40\) inclusion in a \(k=20\) background. Four <code>vmap</code>-batched sources take 6.7 s, against 5.9 s for one.</li>
+<li><code>src/scimba_jax/linear_approximation/solvers/helmholtz.py</code> explains the cost: the dense coarse LU accounts for almost all of it.</li>
+</ul>
+</section>
+<section id="elasticity" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/elasticity/</div><h1>Elasticity, CG-FEM</h1><p>The Timoshenko-Goodier cantilever: a 2D elasticity case whose exact solution is a polynomial, so convergence is measured against a closed form.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>element</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/elasticity/solve_2d_linear_elasticity_cantilever.py"><code>solve_2d_linear_elasticity_cantilever.py</code></a></td>
+<td>cantilever under end shear, plane stress</td>
+<td>Lagrange \(\mathbb Q_1\), \(\mathbb Q_2\)</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/elasticity/solve_2d_hyperelasticity_neo_hookean.py"><code>solve_2d_hyperelasticity_neo_hookean.py</code></a></td>
+<td>FEniCS solid tutorial &quot;2D Hyper-elasticity&quot;: neo-Hookean block under its top load and weight, load steps by continuation (adaptive), Newton-Krylov + multigrid, deformed mesh by <code>moved_mesh</code></td>
+<td>Lagrange \(\mathbb Q_2\)</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/elasticity/solve_2d_tire_contact.py"><code>solve_2d_tire_contact.py</code></a></td>
+<td>toy tires (smooth, grooved) pressed on a rigid floor, Saint-Venant Kirchhoff, frictionless contact (penalty or Nitsche), continuation, Newton-Krylov + multigrid, plots of the mesh and the solution</td>
+<td>Lagrange \(\mathbb Q_2\)</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/elasticity/solve_3d_homogenisation_octet_truss.py"><code>solve_3d_homogenisation_octet_truss.py</code></a></td>
+<td>periodic homogenisation of an octet-truss cell (EasyFEA <code>Homog5</code>), 6x6 Mandel stiffness</td>
+<td>Lagrange \(\mathbb Q_1\) on hexahedra</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/elasticity/solve_3d_hyperelasticity_liver.py"><code>solve_3d_hyperelasticity_liver.py</code></a></td>
+<td>a liver from its surface mesh (OBJ): Gmsh tetrahedra split into hexahedra, compressible neo-Hookean, held on a disc of its lower face, pushed by a Gaussian surface force; load steps, Newton-Krylov + multigrid (P1 on the tetrahedra, \(\mathbb Q_1\), \(\mathbb Q_2\))</td>
+<td>Lagrange \(\mathbb Q_2\) (\(\mathbb Q_1\) option) on hexahedra</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Problem</h2>
+<p>On <span class="mdisp">\[\Omega=(0,L)\times(-\tfrac D2,\tfrac D2)\,,\]</span> \(L=8\), \(D=1\):</p>
+<div class="math">\[
+\left\{
+\begin{aligned}
+-\nabla\cdot\sigma(\mathbf u)&amp;=\mathbf 0 &amp;&amp;\text{in }\Omega,\\
+\mathbf u&amp;=\mathbf u_{\text{exact}} &amp;&amp;\text{on the west end } x=0,\\
+\sigma(\mathbf u)\,\mathbf n&amp;=\sigma(\mathbf u_{\text{exact}})\,\mathbf n &amp;&amp;\text{on the east end } x=L\ \text{(parabolic shear, resultant } P=1),\\
+\sigma(\mathbf u)\,\mathbf n&amp;=\mathbf 0 &amp;&amp;\text{on the long faces } y=\pm\tfrac D2 .
+\end{aligned}
+\right.
+\]</div>
+<p>Plane stress, \(E=10^3\), \(\nu=0.3\):</p>
+<div class="math">\[
+\sigma(\mathbf u)=2\mu\,\varepsilon(\mathbf u)+\lambda^{*}\operatorname{tr}\varepsilon(\mathbf u)\,I,
+\qquad
+\varepsilon(\mathbf u)=\tfrac12\big(\nabla\mathbf u+\nabla\mathbf u^{T}\big),
+\qquad
+\mu=\frac{E}{2(1+\nu)},\quad \lambda^{*}=\frac{E\nu}{1-\nu^2}.
+\]</div>
+<p>The west datum is a <code>Dirichlet</code>, the three traction conditions are <code>Neumann</code>.</p>
+<p>The exact displacement (\(I=D^3/12\)) is cubic in \(x\) and in \(y\):</p>
+<div class="math">\[
+u_x=-\frac{P\,y}{6EI}\Big[(6L-3x)\,x+(2+\nu)\big(y^{2}-\tfrac{D^{2}}{4}\big)\Big],
+\qquad
+u_y=\frac{P}{6EI}\Big[3\nu\,y^{2}(L-x)+(4+5\nu)\frac{D^{2}x}{4}+(3L-x)\,x^{2}\Big].
+\]</div>
+<h2>Method</h2>
+<p><strong>Weak form</strong> (<code>LinearElasticityWeakForm</code>). Find \(\mathbf u_h\in V_h\), equal to the exact trace on the west side, such that</p>
+<div class="math">\[
+a(\mathbf u_h,\mathbf v)=l(\mathbf v)\qquad\forall\mathbf v\in V_h^0,
+\]</div>
+<p>with</p>
+<div class="math">\[
+a(\mathbf u,\mathbf v)=\int_\Omega\sigma(\mathbf u):\varepsilon(\mathbf v)\,dx,\qquad l(\mathbf v)=\int_{\Gamma_{\text{east}}}\mathbf t\cdot\mathbf v\,ds .
+\]</div>
+<ul>
+<li>One equation per component: testing with \(\varphi\,\mathbf e_k\) gives \(\big(\sigma(\mathbf u_h)\nabla\varphi\big)_k\), since \(\sigma\) is symmetric.</li>
+<li>Space: \(\mathbb Q_k\) Lagrange, one scalar component per direction (the Stokes velocity space), on \(8n_y\times n_y\) square cells, \(n_y=1,2,4\).</li>
+<li>The reference stress is \(\sigma(\mathbf u_{\text{exact}})\) by autodiff, never written by hand; the script checks \(\nabla\cdot\sigma=0\) and the free faces before solving.</li>
+<li>Linear and SPD: one Newton step with the assembled Jacobian, cross-checked by matrix-free CG. CG applies because Dirichlet is imposed by lifting, which keeps the operator symmetric.</li>
+</ul>
+<h2>Results</h2>
+<p>Expected \(L^2\) rates are 2 (\(\mathbb Q_1\)) and 3 (\(\mathbb Q_2\)); the script prints the table, no figures are recorded in the file. On the \(32\times4\) \(\mathbb Q_2\) run, the stress error sits on the mesh lines (\(|\delta\sigma_{xy}|\approx0.08\) on edges, \(0.03\) mid-cell), as expected for the gradient of a \(C^0\) field.</p>
+<h2>Hyperelasticity (<a href="solve/classical_approach/elasticity/solve_2d_hyperelasticity_neo_hookean.py"><code>solve_2d_hyperelasticity_neo_hookean.py</code></a>)</h2>
+<p>The case of the FEniCS solid tutorial (2DNonlinearElasticity): \(\Omega=(0,5)^2\), clamped at \(y=0\), the tutorial's total potential</p>
+<div class="math">\[
+\Pi(\mathbf u)=\int_\Omega W(F)-\rho_0 J\,\mathbf b\cdot\mathbf u\,dx+\int_{y=5}|\operatorname{cof}(F)N|\,\mathbf g\cdot\mathbf u\,ds,
+\qquad W(F)=\tfrac\mu2\big(|F|^2-2-2\ln J\big),
+\]</div>
+<p>\(F=I+\nabla\mathbf u\), \(J=\det F\), \(\mu=E/2=10\) MPa (\(\lambda=\nu=0\)), \(\rho_0=200\), \(\mathbf b=(0,-10)\), \(\mathbf g=(0,t)\). The weak form is the first variation of \(\Pi\) (<code>EnergyWeakForm</code>, <code>EnergyBoundaryWeakForm</code>; \(J\) and \(\operatorname{cof}F\) in the loads are differentiated too, as FEniCS's <code>derivative</code> does).</p>
+<ul>
+<li>Space: \(\mathbb Q_2\) on a \(32\times32\) grid (8 450 DOFs).</li>
+<li>Solver (user API): <code>EllipticFEscheme.solve_pure</code>, <code>NewtonKrylov</code> (FGMRES) preconditioned by a geometric multigrid set up on every Newton Jacobian (<code>per_solve</code>, <code>rebuild_preconditioner=True</code>, Galerkin coarse levels, Chebyshev smoother); the tutorial's linear model by <code>LinearKrylov</code> (CG, multigrid set up once).</li>
+<li>Load path: 100 warm-started steps \(t\in[0,3.5\cdot10^5]\); the load is a leaf of the model (<code>ParametricField</code>), so the steps compile nothing.</li>
+<li>Output: largest DOF value at \(t=10^5\), \(u_y(2.5,5)\) against \(t\) (mm) for both models, the deformed block (a moved mesh, <code>moved_mesh</code>) coloured by the Cauchy von Mises stress, and the check <span class="mdisp">\[|\Omega_t|=\int_\Omega J\,dx\,.\]</span></li>
+</ul>
+<p>Measured (32x32, laptop CPU): 3 Newton iterations and 19 FGMRES at \(t=10^5\) from rest, then 2 Newton per load step; 100 steps (both models) in 6.4 s; top centre \(-87.3\) mm (neo-Hooke) and \(-88.8\) mm (linear) at \(t=3.5\cdot10^5\); \(|\Omega_t|\) and <span class="mdisp">\[\int J\]</span> agree to \(4\cdot10^{-15}\). The tutorial prints \(0.0923\) on its own (unpublished) mesh, the largest entry of its DOF vector; on the \(5\times5\) block the vertical displacement at \(t=10^5\) is \(-0.027\) (1D estimate \(tL/E=0.025\)), so that figure is not reproducible here.</p>
+<p>The same case on four discretisations (Q2 structured, Q2 unstructured, Q2 on conforming patches, \(C^1\) quadratic splines) is the benchmark <code>benchmarks/benchmarks_jax/hyperelasticity</code> (deformed mesh by <code>moved_mesh</code> in all four). Measured at 64 cells per direction, 10 load steps: the three Q2 discretisations give the same discrete solution (\(u_y(2.5,5)=-87.303\) mm, 3 Newton / 19 FGMRES at \(t=10^5\), 30 Newton / 183 FGMRES over the steps); the splines reach \(-87.291\) mm with 8 712 DOFs against 33 282, at more Newton iterations (98 over the steps). Every row compiles its solve once.</p>
+<h2>Liver (<a href="solve/classical_approach/elasticity/solve_3d_hyperelasticity_liver.py"><code>solve_3d_hyperelasticity_liver.py</code></a>)</h2>
+<p>The input is a closed triangulated surface, <code>liver/liver.obj</code> (MeshLab OBJ, 9 202 vertices, 18 400 triangles, millimetres; not in the repository). <code>gmsh_hex_from_surface</code> checks that it is closed, reparametrises it (<code>classifySurfaces</code>, <code>createGeometry</code>) so that Gmsh remeshes it at the volume size, fills it with tetrahedra and splits each tetrahedron into four hexahedra (<code>split_simplices</code>; Gmsh's own <code>refine</code> moves the new nodes and folded 45 of 7 492 cells here). With <code>--geometry 2</code> (default) Gmsh first makes the tetrahedra quadratic (edge nodes on the surface, its high-order optimisation keeping them valid) and the split follows their maps (<code>curve_split</code>): hexahedra of degree 2 with curved boundary faces.</p>
+<p>Find \(\mathbf u\), \(\mathbf u=0\) on \(\Gamma_D\), stationary for</p>
+<div class="math">\[
+\Pi(\mathbf u)=\int_\Omega W(F)-s\,\rho\mathbf g\cdot\mathbf u\,dx-\int_{\Gamma_N}s\,\mathbf t\cdot\mathbf u\,ds,
+\qquad W(F)=\tfrac\mu2\big(|F|^2-3-2\ln J\big)+\tfrac\lambda2(\ln J)^2,
+\]</div>
+<div class="math">\[
+\mathbf t(\mathbf x)=F_{\text{total}}\,\mathbf d\,\frac{g(\mathbf x)}{\int_{\Gamma_N}g},\qquad g(\mathbf x)=e^{-|\mathbf x-\mathbf x_0|^2/(2\sigma^2)},
+\]</div>
+<p>\(s\in[0,1]\) the load factor, the loads dead (reference configuration). \(\Gamma_N\): the boundary faces within \(4\sigma\) of \(\mathbf x_0\); \(\Gamma_D\): those within \(r\) of \(\mathbf x_D\) (both by <code>label_boundary</code>). <span class="mdisp">\[\int_{\Gamma_N}g\]</span> is read off the scheme's load vector (minus the residual at rest, summed over the DOFs, is the resultant), and the resultant of the applied traction is checked the same way.</p>
+<p><strong>Placeholders</strong> (block &quot;Inputs&quot; at the top of the script, or the options): \(F_{\text{total}}=0.15\) N (<code>--force</code>), \(\sigma=15\) mm (<code>--sigma</code>), \(\mathbf x_0\) the highest surface point along <code>--up</code> (default \(z\); <code>--centre</code>), \(\mathbf d\) the inward normal there (<code>--direction</code>), \(\mathbf x_D\) the centre of the lower face: the area-weighted centroid of the input triangles facing down (<span class="mdisp">\[\mathbf n\cdot\mathbf{up}&lt;-\cos45^\circ\]</span>), brought back on them (<code>--fix-centre</code>), \(r=30\) mm (<code>--fix-radius</code>), gravity off (<code>--gravity</code>: \(\rho=1060\) kg/m\(^3\)). Material: \(E=5\) kPa, \(\nu=0.45\) (<code>--young</code> in MPa, <code>--poisson</code>).</p>
+<ul>
+<li>Space: \(\mathbb Q_2\) (<code>--order 1</code>: \(\mathbb Q_1\)) on the hexahedra, <code>--mesh-size</code> the tetrahedra's edge (20 mm).</li>
+<li>Solver: <code>natural_continuation</code> in \(s\), the whole load in one step (a refused step is halved; the load a leaf of the model, one compiled solve), <code>NewtonKrylov</code> (FGMRES, Eisenstat-Walker forcing) preconditioned by a multigrid set up on every Newton Jacobian (<code>per_solve</code>): P1 on the tetrahedra under \(\mathbb Q_1\) under \(\mathbb Q_2\) on the same cells, the coarse operators Galerkin products computed inside the solve (<code>simplex_galerkin_hierarchy</code>), a dense LU on P1, V(3,3) Chebyshev.</li>
+<li>Output (<code>--out</code>): <code>liver.vtu</code> (displacement, \(|\mathbf u|\), the regions; rotate it in ParaView), <code>liver.npz</code>, <code>liver_views.png</code> (six views: at rest with the regions, deformed coloured by \(|\mathbf u|\) over the rest shape as a grey wireframe; <code>--overlay</code> adds the input surface) and, with plotly installed (optional, <code>--no-plotly</code> to skip), <code>liver.html</code>: interactive, default view the deformed surface over the translucent rest shape, buttons for x2 and x5, arrows, the rest coloured by \(|\mathbf u|\), the set-up, and the input surface as an overlay, \(|\mathbf u|\) on hover.</li>
+</ul>
+<p>Measured (laptop CPU, defaults): 1 873 tetrahedra, 7 492 hexahedra of degree 2, 200 499 DOFs; levels 1 740 / 28 701 / 200 499 DOFs; scaled Jacobian min 0.05 to 0.07 (Gmsh's high-order optimisation is not bit-reproducible from run to run), no folded cell; resultant 0.15 N to \(2\cdot10^{-16}\). One load step, 10 Newton iterations, 64 FGMRES, 12.4 s; the whole script 25 to 30 s (mesh 3.4 to 4.0 s, set-up 9.4 to 10.4 s, plots included), 3.2 GB. Largest displacement 22.3 mm, 20.9 mm at the load centre.</p>
+<p><strong>Shape.</strong> Distances between the input surface and the mesh boundary (sampled on the curved faces), volume against the surface's:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>tetrahedra</th>
+<th>geometry</th>
+<th>OBJ to mesh, mean / 99 % / max</th>
+<th>mesh to OBJ, mean / max</th>
+<th>volume</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 mm</td>
+<td>straight</td>
+<td>0.89 / 6.8 / 11.6 mm</td>
+<td>0.59 / 7.3 mm</td>
+<td>-2.67 %</td>
+</tr>
+<tr>
+<td>20 mm</td>
+<td>curved (default)</td>
+<td>0.35 / 6.0 / 12.1 mm</td>
+<td>0.13 / 7.1 mm</td>
+<td>-0.72 %</td>
+</tr>
+<tr>
+<td>12 mm</td>
+<td>straight</td>
+<td>0.35 / 2.5 / 6.9 mm</td>
+<td>0.26 / 5.5 mm</td>
+<td>-1.00 %</td>
+</tr>
+<tr>
+<td>12 mm</td>
+<td>curved</td>
+<td>0.10 / 1.1 / 6.7 mm</td>
+<td>0.04 / 5.2 mm</td>
+<td>-0.10 %</td>
+</tr>
+<tr>
+<td>8 mm</td>
+<td>straight</td>
+<td>0.19 / 1.3 / 2.6 mm</td>
+<td>0.13 / 2.4 mm</td>
+<td>-0.47 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>The straight faces gave the faceted (&quot;pointy&quot;) look; the curved ones at 20 mm are as close on average as straight cells at 12 mm (three times the cells). The maxima sit on thin edges and tips narrower than the cells, which a 20 mm mesh cuts. Moving the boundary nodes one by one onto the surface was tried and dropped: it folded 38 (straight) and 263 (curved) cells.</p>
+<p><strong>Cost</strong> (before, after; same mesh, load and support, the same solution: max \(|\mathbf u|\) 20.97 mm, 20.31 mm at the load centre, 0.05 N): 4 load steps of 4 Newton iterations, 406 FGMRES, 28.0 s for the solve, 39.2 s in all; one step, Eisenstat-Walker forcing, 11 Newton, 54 FGMRES, 10.5 s, 23.6 s in all. Kept linearisations (<code>chord_steps=3</code>) took 53 s, a constant forcing 0.9 did not converge, rebuilding the multigrid once per step instead of per Newton step changed nothing. Per Newton step: \(\mathbb Q_2\) blocks 0.44 s, multigrid set-up 0.62 s, one cycle 0.05 s. A vertex-star Schwarz smoother on \(\mathbb Q_2\) would need 9.2 GB of patch inverses (306 DOFs per star on average, 2 085 at most): not tried.</p>
+<p><strong>Element</strong> (current defaults, 0.05 N): \(\mathbb Q_2\) 6.80 mm (6.38 at the load centre), 25 s; \(\mathbb Q_1\) 4.92 mm (4.61), 21 s. Earlier, at 0.1 N, the support at the lowest point and straight cells, against the size of the tetrahedra:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>30 mm</th>
+<th>20 mm</th>
+<th>12 mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(\mathbb Q_1\) (DOFs)</td>
+<td>34.6 mm (14 457)</td>
+<td>36.4 mm (28 701)</td>
+<td>47.3 mm (87 549)</td>
+</tr>
+<tr>
+<td>\(\mathbb Q_2\) (DOFs)</td>
+<td>49.6 mm (99 363)</td>
+<td>50.9 mm (200 499)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>\(\mathbb Q_1\) at 20 mm is 28 % too stiff (locking, below), \(\mathbb Q_2\) changes by 2.5 % from 30 to 20 mm.</p>
+<p><strong>Near-incompressibility.</strong> Liver tissue is close to incompressible (\(\nu\approx0.45\) to \(0.49\)). Pure-displacement \(\mathbb Q_1\) locks as \(\nu\to\tfrac12\) (\(\lambda/\mu=9\) at 0.45, 49 at 0.49): too stiff a response (28 % at 0.45 here, above), and a worse conditioned system. Linear tetrahedra (P1, scimba has none) lock more than \(\mathbb Q_1\). \(\mathbb Q_2\) (the default) delays it; the robust treatments are a mixed displacement-pressure formulation (\(\mathbb Q_2/\mathbb Q_1\), Taylor-Hood, as <code>StokesWeakForm</code> and <code>EllipticSaddleScheme</code> do for Stokes) or \(\bar F\) / selective reduced integration of the volumetric term. scimba has the saddle-point machinery but no mixed hyperelastic weak form yet.</p>
+<h2>See also</h2>
+<ul>
+<li><code>../stokes/</code>: the same vector Lagrange space, as the velocity.</li>
+<li><code>../divdiv_curlcurl/</code>: vector fields where the element must conform to \(H(\mathrm{div})\) or \(H(\mathrm{curl})\).</li>
+</ul>
+</section>
+<section id="divdiv_curlcurl" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/divdiv_curlcurl/</div><h1>Grad-div and curl-curl: Raviart-Thomas and Nédélec</h1><p>The coercive model problems of \(H(\mathrm{div})\) and \(H(\mathrm{curl})\), solved on a curved unstructured disk where the Piola transforms and the face orientations are genuinely exercised.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problems</th>
+<th>elements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/divdiv_curlcurl/solve_hdiv_hcurl_unstructured_disk_2d.py"><code>solve_hdiv_hcurl_unstructured_disk_2d.py</code></a></td>
+<td>grad-div, curl-curl</td>
+<td>\(RT_k\), Nédélec\(_k\), \(k=0,1\)</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/divdiv_curlcurl/solve_curlcurl_splines_hiptmair_2d.py"><code>solve_curlcurl_splines_hiptmair_2d.py</code></a></td>
+<td>curl-curl</td>
+<td>multipatch B-spline \(H(\mathrm{curl})\), degree 2, PCG with the Hiptmair-Xu auxiliary space preconditioner</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Problem</h2>
+<div class="math">\[
+\mathbf u-\nabla(\nabla\cdot\mathbf u)=\mathbf f,\quad \mathbf u\cdot\mathbf n=0
+\qquad\qquad
+\mathbf u+\operatorname{curl}\operatorname{curl}\mathbf u=\mathbf f,\quad \mathbf u\cdot\mathbf t=0
+\]</div>
+<p>In 2D, <span class="mdisp">\[\operatorname{curl}\mathbf u=\partial_x u_y-\partial_y u_x\]</span> (a scalar) and <span class="mdisp">\[\operatorname{curl}s=(\partial_y s,-\partial_x s)\,.\]</span> Unit disk, manufactured solution <span class="mdisp">\[\mathbf u=(1-r^2)\,(\cos y,\ \sin x)\,:\]</span> it vanishes on the circle, so both traces do, and it is not polynomial. The sources are obtained by autodiff.</p>
+<h2>Method</h2>
+<p><strong>Weak forms.</strong> Find \(\mathbf u_h\) in \(RT_k\) (resp. Nédélec\(_k\)) with zero normal (resp. tangential) trace such that</p>
+<div class="math">\[
+a(\mathbf u_h,\mathbf v)=(\mathbf f,\mathbf v)\qquad\forall\mathbf v,
+\]</div>
+<p>with, for <code>HdivWeakForm</code> and <code>HcurlWeakForm</code>,</p>
+<div class="math">\[
+a_{\mathrm{div}}(\mathbf u,\mathbf v)=(\mathbf u,\mathbf v)+(\nabla\cdot\mathbf u,\nabla\cdot\mathbf v),
+\qquad
+a_{\mathrm{curl}}(\mathbf u,\mathbf v)=(\mathbf u,\mathbf v)+(\operatorname{curl}\mathbf u,\operatorname{curl}\mathbf v).
+\]</div>
+<p>Both are SPD on one space, solved by CG in one Newton step.</p>
+<p><strong>Spaces.</strong></p>
+<ul>
+<li><span class="mdisp">\[RT_k=\mathbb Q_{k+1,k}\times\mathbb Q_{k,k+1}\]</span> on the reference square; DOFs are the \(k+1\) moments of the outward \(\hat{\mathbf v}\cdot\hat{\mathbf n}\) on each face against shifted Legendre polynomials, plus \(2k(k+1)\) interior moments. Nédélec\(_k\) is \(RT_k\) rotated a quarter turn, \((a,b)\mapsto(-b,a)\): face fluxes become edge circulations.</li>
+<li>The whole idea is which Piola transform maps the reference functions, with \(J\) the Jacobian of the curved cell map:</li>
+</ul>
+<div class="math">\[
+\mathbf v=\frac{1}{\det J}\,J\,\hat{\mathbf v}\ \ (RT,\ \text{keeps } \mathbf v\cdot\mathbf n),
+\qquad
+\mathbf v=J^{-T}\hat{\mathbf v}\ \ (\text{Nédélec, keeps } \mathbf v\cdot\mathbf t).
+\]</div>
+<ul>
+<li>Mesh: O-grid disk, \(5n^2\) curved cells of geometric degree 2 (error \(O(h^3)\), does not cap the orders), read as an unstructured mesh; DOFs glued through its stored face list (<code>UnstructuredFaceDofMap</code>).</li>
+<li>The boundary DOFs are set to zero: a DOF is a moment, so only a homogeneous datum is imposed (a nonzero one is refused).</li>
+</ul>
+<p class="warn">Face signs must come from the stored faces, not from the \((-1,+1,-1,+1)\) pattern of a Cartesian grid: a neighbour turned by a quarter turn then adds its flux instead of cancelling it. A square grid described as unstructured passed at \(10^{-14}\) with this bug; on the disk, RT stopped converging.</p>
+<h2>Results</h2>
+<p>Relative \(L^2\) error [observed order], O-grid \(n=2,4,8\) (20, 80, 320 cells; 44 to 2 592 DOFs), CPU; expected order \(k+1\).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>element</th>
+<th>20 cells</th>
+<th>80 cells</th>
+<th>320 cells</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>\(RT_0\), grad-div</td>
+<td>2.17e-01</td>
+<td>1.02e-01 [1.09]</td>
+<td>5.00e-02 [1.03]</td>
+</tr>
+<tr>
+<td>\(RT_1\), grad-div</td>
+<td>4.07e-02</td>
+<td>1.09e-02 [1.90]</td>
+<td>2.84e-03 [1.94]</td>
+</tr>
+<tr>
+<td>Nédélec\(_0\), curl-curl</td>
+<td>1.85e-01</td>
+<td>7.83e-02 [1.24]</td>
+<td>3.67e-02 [1.09]</td>
+</tr>
+<tr>
+<td>Nédélec\(_1\), curl-curl</td>
+<td>3.27e-02</td>
+<td>8.59e-03 [1.93]</td>
+<td>2.25e-03 [1.93]</td>
+</tr>
+</tbody>
+</table></div>
+<p>The whole table takes 52 s, mostly compilation: each refinement is a new mesh, hence new shapes.</p>
+<h2>See also</h2>
+<ul>
+<li><code>benchmarks/benchmarks_jax/fem_convergence</code> (benchopt): the same elements on the Cartesian square, with \(RT_2\) and the spline de Rham spaces.</li>
+</ul>
+<h2>Splines and the Hiptmair-Xu preconditioner</h2>
+<p><a href="solve/classical_approach/divdiv_curlcurl/solve_curlcurl_splines_hiptmair_2d.py"><code>solve_curlcurl_splines_hiptmair_2d.py</code></a> solves <span class="mdisp">\[\mathbf u+\operatorname{curl}\operatorname{curl}\mathbf u=\mathbf f\]</span> on the unit square cut into three affine patches (a T-junction), in the multipatch B-spline \(H(\mathrm{curl})\) space of the de Rham sequence (<code>SplineDeRham</code>, degree 2). The solver is PCG preconditioned by <code>spline_auxiliary_space</code>: a spline smoother plus one H1 multigrid on the potential (through the discrete gradient) and one on the vector field (through the commuting interpolation). Measured on CPU for \(n=4,8,16\) cells per patch direction (220, 684, 2380 DOFs): 6, 6, 6 PCG iterations (relative \(10^{-8}\)) and relative \(L^2\) errors \(3.6\cdot10^{-4}\), \(4.5\cdot10^{-5}\), \(5.4\cdot10^{-6}\) (order 3).</p>
+</section>
+<section id="general_elliptic" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/general_elliptic/</div><h1>General elliptic problems, CG-FEM</h1><p>Linear diffusion-advection problems written with the generic weak-form interface: a batch of 1D problems with an uncertain transport field.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>solver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/general_elliptic/uq_batched_transport_1d.py"><code>uq_batched_transport_1d.py</code></a></td>
+<td>1D advection-diffusion, 8 transports</td>
+<td>batched dense LU</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/general_elliptic/uq_batched_transport_1d_mg.py"><code>uq_batched_transport_1d_mg.py</code></a></td>
+<td>same batch</td>
+<td>batched BiCGStab + multigrid</td>
+</tr>
+</tbody>
+</table></div>
+<h2>The general linear elliptic problem</h2>
+<p>The classical second-order linear problem, with a matrix diffusion \(A\), an advection field \(\mathbf b\) and a reaction \(c\):</p>
+<div class="math">\[
+\left\{
+\begin{aligned}
+-\nabla\cdot(A\nabla u)+\mathbf b\cdot\nabla u+c\,u&amp;=f &amp;&amp;\text{in }\Omega,\\
+u&amp;=g_D &amp;&amp;\text{on }\Gamma_D,\\
+(A\nabla u)\cdot\mathbf n&amp;=g_N &amp;&amp;\text{on }\Gamma_N .
+\end{aligned}
+\right.
+\]</div>
+<p><strong>Weak form</strong> (<code>EllipticWeakForm(dim, A, b, c, f)</code>). Find \(u_h\in V_h\), \(u_h=g_D\) on \(\Gamma_D\), such that</p>
+<div class="math">\[
+a(u_h,v)=l(v)\qquad\forall v\in V_h^0,
+\]</div>
+<p>with</p>
+<div class="math">\[
+a(u,v)=\int_\Omega(A\nabla u)\cdot\nabla v+(\mathbf b\cdot\nabla u)\,v+c\,u\,v,
+\qquad
+l(v)=\int_\Omega f\,v+\int_{\Gamma_N}g_N\,v .
+\]</div>
+<p>\(A\), \(\mathbf b\), \(c\), \(f\) are functions of \(x\). The problem is well posed (Lax-Milgram) when \(A\) is uniformly elliptic and <span class="mdisp">\[c-\tfrac12\nabla\cdot\mathbf b\ge0\,.\]</span> With \(\mathbf b\neq0\) the matrix is not symmetric: BiCGStab or GMRES, not CG.</p>
+<p>The cases below are instances of it: one equation whose transport \(\mathbf b\) is random, solved as a batch.</p>
+<hr />
+<h2>1. Batched uncertainty quantification, direct solver</h2>
+<p><a href="solve/classical_approach/general_elliptic/uq_batched_transport_1d.py"><code>uq_batched_transport_1d.py</code></a></p>
+<p><span class="label">Problem</span> Eight problems solved at once, one per transport field \(b_k\):</p>
+<div class="math">\[
+-(A\,u_k&#x27;)&#x27;+b_k(x)\,u_k&#x27;=1\ \text{on }(0,1),\qquad u_k(0)=u_k(1)=0 .
+\]</div>
+<p>Data: \(A=0.05\); <span class="mdisp">\[b_k\in\{1+x,\ 1+x^2,\ 1+x^3,\ 1+\tfrac{x(3-x)}2,\ 1+\sin\tfrac{\pi x}2,\ 1+\tfrac{1-\cos\pi x}2,\ 1+\tfrac{\tanh 2x}{\tanh 2},\ 1+\tfrac{e^x-1}{e-1}\}\,,\]</span> all equal to 1 at \(x=0\) and 2 at \(x=1\), equally weighted; output: pointwise mean and standard deviation.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Continuous \(\mathbb Q_2\) on 512 cells (1 025 DOFs), <code>EllipticWeakForm</code> with no reaction.</li>
+<li>\(b_k\) becomes a pytree leaf through an <code>AbstractFunctionalField</code> (integer index, <code>lax.switch</code>); <code>create_batch</code> stacks the eight models.</li>
+<li>One shared space; per member, dense Jacobian, LU and back-substitution inside <code>jax.jit(jax.vmap(...))</code>.</li>
+</ul>
+<p><span class="label">Results</span> (CPU M3, 8 members; batch and loop agree to 8.8e-15):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>cells</th>
+<th>trace + compile</th>
+<th>batched solve</th>
+<th>Python loop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>64</td>
+<td>0.83 s</td>
+<td>1.0 ms</td>
+<td>4.08 s</td>
+</tr>
+<tr>
+<td>256</td>
+<td>0.67 s</td>
+<td>16.8 ms</td>
+<td>4.13 s</td>
+</tr>
+<tr>
+<td>512</td>
+<td>0.72 s</td>
+<td>86.5 ms</td>
+<td>4.30 s</td>
+</tr>
+</tbody>
+</table></div>
+<p class="warn">What varies must be a leaf: a bare callable stays in <code>aux_data</code> and <code>create_batch</code> silently keeps the first model's, which the nonzero standard deviation rules out.</p>
+<hr />
+<h2>2. Batched uncertainty quantification, Krylov and multigrid</h2>
+<p><a href="solve/classical_approach/general_elliptic/uq_batched_transport_1d_mg.py"><code>uq_batched_transport_1d_mg.py</code></a></p>
+<p><span class="label">Problem</span> Same eight models and space as case 1, whose batched LU is the reference.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Only the solve is vmapped: BiCGStab (tolerance \(10^{-10}\)) on \(J_k\,\delta=-F_k(0)\), \(J_k\) as a JVP of member \(k\)'s residual.</li>
+<li>Preconditioner: one V(2,2)-cycle, 2 levels, damped Jacobi \(\omega=2/3\).</li>
+<li>Shared multigrid built on the first member (the diagonals of the eight differ by 4.1e-6), or one per member, built outside and stacked.</li>
+</ul>
+<p><span class="label">Results</span> (CPU M3, 512 cells, 8 members):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>solver</th>
+<th>batched solve</th>
+<th>gap to the LU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dense LU</td>
+<td>85 ms</td>
+<td></td>
+</tr>
+<tr>
+<td>BiCGStab alone</td>
+<td>98 ms</td>
+<td>1.1e+02 (no convergence)</td>
+</tr>
+<tr>
+<td>BiCGStab + shared MG</td>
+<td>13.9 ms</td>
+<td>4.5e-10</td>
+</tr>
+</tbody>
+</table></div>
+<p class="warn">Build the multigrid outside the <code>vmap</code>: built inside it fails, or worse, only fails once a <code>bicgstab</code> loop forces the values.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>dg/classical_approach/general_elliptic/</code>: coupled 2D diffusion-advection systems (one vector space, two spaces). The CG-FEM versions were removed: they paired unknowns on meshes of different refinements or geometries, which the multi-space scheme no longer allows (one mesh per domain, the other unknown read in the same cell).</li>
+<li><code>../helmholtz/</code>: a batch where only the source varies, so the factorisation is shared.</li>
+</ul>
+</section>
+<section id="multi_materials" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/multi_materials/</div><h1>Multi-material magnetostatics, CG-FEM</h1><p>The two DG magnetostatic cases of <code>dg/classical_approach/multi_materials/</code>, same geometry and constants, in continuous finite elements. The materials are <strong>named regions of the mesh</strong>, and the weak form reads its coefficients per region.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>materials</th>
+<th>mesh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/multi_materials/solve_2d_magneto_static.py"><code>solve_2d_magneto_static.py</code></a></td>
+<td>vacuum + magnet</td>
+<td>\(50^2\)</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/multi_materials/solve_2d_magneto_static_3mat.py"><code>solve_2d_magneto_static_3mat.py</code></a></td>
+<td>vacuum + magnet + pole piece</td>
+<td>\(60^2\)</td>
+</tr>
+<tr>
+<td><a href="solve/classical_approach/multi_materials/solve_2d_magneto_static_nmat.py"><code>solve_2d_magneto_static_nmat.py</code></a></td>
+<td>vacuum + 5 magnets + 4 pole pieces on \((0,2)\times(0,1)\)</td>
+<td>\(80^2\)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<div class="math">\[
+\left\{
+\begin{aligned}
+-\nabla\cdot\big(\nu\,\nabla u\big)&amp;=-\nabla\cdot\mathbf M &amp;&amp;\text{in }\Omega=(0,1)^2,\\
+u&amp;=0 &amp;&amp;\text{on }\partial\Omega,
+\end{aligned}
+\right.
+\qquad \nu=1/\mu_r ,
+\]</div>
+<p>with \(\mathbf M=B_c\,\mathbf e_y\) in the magnet <span class="mdisp">\[\Omega_m=(0.3,0.5)\times(0.3,0.6)\]</span> (\(\mu_r=1.01\)), zero elsewhere; the pole piece <span class="mdisp">\[\Omega_p=(0.5,0.6)\times(0.2,0.7)\]</span> has \(\mu_r=2000\).</p>
+<p><strong>Weak form.</strong> Find \(u_h\in V_h^0\) such that</p>
+<div class="math">\[
+a(u_h,v)=l(v)\qquad\forall v\in V_h^0,
+\]</div>
+<p>with</p>
+<div class="math">\[
+a(u,v)=\int_\Omega\nu\,\nabla u\cdot\nabla v,\qquad l(v)=\int_\Omega\mathbf M\cdot\nabla v .
+\]</div>
+<p>Integrating \(-\nabla\cdot\mathbf M\) by parts puts the magnetisation in the volume; DG has to carry it as the jump \([\mathbf M]\cdot\mathbf n\) on the interfaces.</p>
+<hr />
+<h2>Materials as regions</h2>
+<p><span class="label">Method</span></p>
+<ul>
+<li><code>mesh.label_cells(&quot;magnet&quot;, predicate)</code> names the cells whose centre lies in the magnet; the grid resolves every material edge, so the region is exact.</li>
+<li>In the weak form, <code>self.per_region({&quot;magnet&quot;: 1 / 1.01, &quot;polar&quot;: 1 / 2000}, default=1.0)</code> reads \(\nu\) at the cell being assembled, and the same call with vectors gives \(\mathbf M\).</li>
+<li>One read per cell, no coordinate test: a third material is one more <code>label_cells</code> and one more dictionary entry.</li>
+</ul>
+<p><span class="label">Results</span> Relative \(L^2\) error against the reference solutions <code>Magneto_bi_validation.csv</code> / <code>Magneto_tri_validation.csv</code>, Q1 elements:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>case</th>
+<th>CG-FEM (regions)</th>
+<th>DG-SIPG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 materials, \(50^2\)</td>
+<td>\(1.04\times10^{-2}\)</td>
+<td>\(1.04\times10^{-2}\)</td>
+</tr>
+<tr>
+<td>3 materials, \(60^2\)</td>
+<td>\(1.01\times10^{-2}\)</td>
+<td>\(1.08\times10^{-2}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each FEM run takes about 3 s.</p>
+<p><strong>Nine materials</strong> (<a href="solve/classical_approach/multi_materials/solve_2d_magneto_static_nmat.py"><code>solve_2d_magneto_static_nmat.py</code></a>): \(\mu_r\) and \(B_c\) of the magnets are drawn at random (unseeded, a new sample per run, exported to CSV), with alternating signs of \(B_c\). On a fixed draw, Q1 and Q2 differ by \(5.6\times10^{-3}\) and the DG-SIPG solution of the same draw by \(4.2\times10^{-3}\) (relative \(L^2\) on the exported grid).</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../../../../dg/classical_approach/multi_materials/</code>: the DG version, interface source through the flux.</li>
+<li><code>tests/test_jax/linear_approximation/test_cell_regions.py</code>: <code>per_region</code> against the same coefficient written with <code>jnp.where</code>, in FEM and DG.</li>
+</ul>
+</section>
+<section id="domain_decomposition" class="folder"><div class="path">examples/examples_jax/fem/solve/classical_approach/domain_decomposition/</div><h1>Domain decomposition, CG-FEM</h1><p>Overlapping Schwarz preconditioners (<code>solvers/schwarz</code>) on a diffusion problem with a high-contrast coefficient: one level, and two levels with a geometric or a spectral (GenEO) coarse space.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>solver</th>
+<th>size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/classical_approach/domain_decomposition/solve_high_contrast_schwarz_coarse_spaces.py"><code>solve_high_contrast_schwarz_coarse_spaces.py</code></a></td>
+<td>\(-\nabla\cdot(\kappa\nabla u)=f\), channels of contrast 1 to \(10^6\)</td>
+<td>CG alone, additive Schwarz one level, hybrid two levels (<code>GeometricCoarse</code>, <code>GenEOCoarse</code>); set-up, compilation and solve times; one figure</td>
+<td>\(32^2\) \(\mathbb Q_1\), 1 089 DOFs, 4 x 4 subdomains</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<div class="math">\[
+\left\{
+\begin{aligned}
+-\nabla\cdot(\kappa\,\nabla u)&amp;=f &amp;&amp;\text{in }\Omega=(0,1)^2,\\
+u&amp;=0 &amp;&amp;\text{on }\partial\Omega,
+\end{aligned}
+\right.
+\]</div>
+<p><strong>Weak form</strong> (<code>EllipticWeakForm(dim=2, A=kappa I, f=f)</code>). Find \(u_h\in V_h^0\) such that \(a(u_h,v)=(f,v)\) for all \(v\in V_h^0\), with <span class="mdisp">\[a(u,v)=\int_\Omega\kappa\,\nabla u\cdot\nabla v\,.\]</span></p>
+<p><strong>Additive Schwarz.</strong> \(\Omega\) is split into subdomains \(\Omega_i\) (<code>Subdomains</code>: index boxes on a Cartesian mesh), each grown by <code>overlap</code> layers of cells. With \(R_i\) the restriction to the DOFs of \(\Omega_i\) and \(A_i=R_iAR_i^T\) its Dirichlet problem,</p>
+<div class="math">\[
+M_1^{-1}=\sum_i R_i^T A_i^{-1} R_i .
+\]</div>
+<p><strong>Two levels.</strong> A coarse space \(Z\) (its columns are fine vectors), \(E=Z^TAZ\), \(Q=ZE^{-1}Z^T\), and the hybrid combination (<code>coarse_mode=&quot;hybrid&quot;</code>, the default):</p>
+<div class="math">\[
+M^{-1}=Q+(I-QA)\,M_1^{-1}\,(I-AQ).
+\]</div>
+<ul>
+<li><code>GeometricCoarse(space)</code>: \(Z\) is the prolongation from a coarser space of the same family (the multigrid transfers).</li>
+<li><code>GenEOCoarse(rule, nev, tau)</code> (Spillane, Dolean, Hauret, Nataf, Pechstein, Scheichl 2014): on each subdomain, the generalized eigenproblem
+<div class="math">\[
+A_i^N v=\lambda\,D_iA_iD_i\,v,
+\]</div>
+
+with \(A_i^N\) the Neumann problem of the subdomain's cells and \(D_i\) the partition of unity (\(1/\)multiplicity). The <code>nev</code> smallest pairs with \(\lambda&lt;\tau\) give the columns \(R_i^TD_iv\) of \(Z\).</li>
+</ul>
+<hr />
+<h2>1. High contrast: geometric and GenEO coarse spaces</h2>
+<p><a href="solve/classical_approach/domain_decomposition/solve_high_contrast_schwarz_coarse_spaces.py"><code>solve_high_contrast_schwarz_coarse_spaces.py</code></a></p>
+<p><span class="label">Problem</span> \(f=\sin(13x)\cos(7y)+x\). \(\kappa=1\), except in six channels two cells wide (four horizontal, two vertical) where \(\kappa\) equals the contrast, \(1\), \(10^2\), \(10^4\) or \(10^6\). The channels cross the interfaces of the decomposition and stop two cells away from the walls. This is the bench of <code>tests/test_jax/linear_approximation/test_schwarz.py</code>.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(\mathbb Q_1\) on \(32\times32\) cells, CG to \(10^{-8}\).</li>
+<li>4 x 4 subdomains of 8 x 8 cells, overlap 1, dense local inverses, additive combination.</li>
+<li>Geometric coarse space: \(\mathbb Q_1\) on \(4\times4\) cells, one coarse cell per subdomain (25 coarse DOFs).</li>
+<li>GenEO: <code>nev=12</code>, <code>tau=0.5</code>.</li>
+<li>Each Schwarz is set up once per contrast (<code>freeze</code>). The contrast is an array, a leaf of the scheme, so the four contrasts share the compiled assembly, set-up and solve of each method.</li>
+</ul>
+<p><span class="label">Results</span> (CPU, CG iterations; in parentheses the coarse dimension, for GenEO the eigenvectors kept below \(\tau\) over the 16 subdomains):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>contrast</th>
+<th>none</th>
+<th>one level</th>
+<th>geometric</th>
+<th>GenEO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>60</td>
+<td>22</td>
+<td>16 (25)</td>
+<td>18 (16)</td>
+</tr>
+<tr>
+<td>\(10^2\)</td>
+<td>285</td>
+<td>36</td>
+<td>25 (25)</td>
+<td>18 (80)</td>
+</tr>
+<tr>
+<td>\(10^4\)</td>
+<td>979</td>
+<td>43</td>
+<td>28 (25)</td>
+<td>18 (103)</td>
+</tr>
+<tr>
+<td>\(10^6\)</td>
+<td>1728</td>
+<td>48</td>
+<td>28 (25)</td>
+<td>21 (103)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Times at contrast \(10^6\), once compiled: set-up 5 ms (one level, geometric) and 26 ms (GenEO); solve 4.5, 4.6 and 8.8 ms, 18 ms for CG alone. The first contrast pays the compilations, 1.6 s of them in the GenEO set-up. The whole script runs in about 5 s, and under <code>SCIMBA_BACKEND=torch</code> with the same Schwarz counts (GenEO 20 at \(10^6\)).</p>
+<ul>
+<li>The one-level count doubles with the contrast (22 to 48).</li>
+<li>The geometric coarse space lowers every count and stays sensitive to the contrast (16 to 28, +75 %): its \(\mathbb Q_1\) functions on \(4\times4\) cells cannot represent the slow modes, nearly constant along each channel.</li>
+<li>GenEO is robust (18 to 21). At contrast 1 it keeps one vector per subdomain; from \(10^2\) on it adds one per channel piece in a subdomain, the eigenvalues near zero.</li>
+</ul>
+<p>The script saves <code>high_contrast_schwarz_coarse_spaces.png</code>: \(\log_{10}\kappa\) at contrast \(10^6\) with the subdomains, and the iterations against the contrast.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>src/scimba_jax/linear_approximation/solvers/schwarz/NOTES.md</code>: the design of the Schwarz framework and its measurements (scaling with the number of subdomains, ORAS, GenEO spectra).</li>
+<li><a href="solve/classical_approach/helmholtz/solve_helmholtz_schwarz_oras_vs_shifted_laplacian.py"><code>../helmholtz/solve_helmholtz_schwarz_oras_vs_shifted_laplacian.py</code></a>: one-level optimised Schwarz (ORAS) for Helmholtz.</li>
+</ul>
+</section>
+<section id="time_dependent" class="folder"><div class="path">examples/examples_jax/fem/solve/time_dependent/</div><h1>Time-dependent problems, CG-FEM</h1><p>A stationary weak form plus a Butcher tableau, time-stepped by <code>TimeDiscreteFEscheme</code>: two heat-equation examples and one stiff reaction-diffusion system. The convergence studies of the integrators are a benchopt benchmark (see below).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>time scheme</th>
+<th>checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/time_dependent/1d_heat_equation_parametric.py"><code>1d_heat_equation_parametric.py</code></a></td>
+<td>heat, diffusivity \(\alpha\)</td>
+<td>implicit Euler</td>
+<td>2000 values of \(\alpha\) in one <code>vmap</code></td>
+</tr>
+<tr>
+<td><a href="solve/time_dependent/2d_heat_equation_unstructured_disk.py"><code>2d_heat_equation_unstructured_disk.py</code></a></td>
+<td>heat, unit disk</td>
+<td>implicit Euler</td>
+<td>curved unstructured mesh</td>
+</tr>
+<tr>
+<td><a href="solve/time_dependent/2d_gray_scott_reaction_diffusion.py"><code>2d_gray_scott_reaction_diffusion.py</code></a></td>
+<td>Gray-Scott, \((-1,1)^2\)</td>
+<td>Pareschi-Russo</td>
+<td>gap to a finite-difference reference</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Discretisation, common to the three</h2>
+<p><strong>Semi-discrete problem.</strong> Find \(u_h(t)\in V_h\), with \(u_h(0)\) the \(L^2\) projection of \(u_0\), such that</p>
+<div class="math">\[
+(\partial_t u_h,v)+a(u_h,v)=l(v,t)\qquad\forall v\in V_h^0 .
+\]</div>
+<p>The heat files use</p>
+<div class="math">\[
+a(u,v)=(\nabla u,\nabla v),\qquad l=0,
+\]</div>
+<p>with Lagrange elements and homogeneous Dirichlet.</p>
+<p><strong>Stages.</strong> With \(U_0=u_n\), stage \(i\) of the tableau is the stationary problem</p>
+<div class="math">\[
+(U_i,v)+a_{ii}\Delta t\,a(U_i,v)=(u_n,v)+a_{ii}\Delta t\,l(v,t_i)-\Delta t\sum_{j&lt;i}a_{ij}\big[a(U_j,v)-l(v,t_j)\big],
+\]</div>
+<p>and \(u_{n+1}\) is the last stage (a final \(b\)-weighted explicit stage is appended when \(b\) is not the last row of \(A\)). Each stage is solved by <code>EllipticFEscheme</code>: Dirichlet by lifting, Newton-Krylov (CG by default, \(\|F\|\le10^{-14}\)). An explicit stage is a solve with the consistent mass matrix. IMEX tableaux are refused. The explicit tableaux are the classical forward Euler, Heun (RK2) and RK4; the implicit ones are</p>
+<div class="math">\[
+\text{implicit Euler }\begin{array}{c|c}1&amp;1\\\hline&amp;1\end{array}
+\qquad
+\text{Crank-Nicolson }\begin{array}{c|cc}0&amp;0&amp;0\\1&amp;\tfrac12&amp;\tfrac12\\\hline&amp;\tfrac12&amp;\tfrac12\end{array}
+\qquad
+\text{Pareschi-Russo }\begin{array}{c|cc}\gamma&amp;\gamma&amp;0\\1&amp;1-\gamma&amp;\gamma\\\hline&amp;1-\gamma&amp;\gamma\end{array},\ \ \gamma=1-\tfrac{\sqrt2}{2}.
+\]</div>
+<hr />
+<h2>1. Heat 1D, batched over the diffusivity: <a href="solve/time_dependent/1d_heat_equation_parametric.py"><code>1d_heat_equation_parametric.py</code></a></h2>
+<p><span class="label">Problem</span> Same data as case 1; \(\alpha\sim\mathcal U([1,1.5])\), 2000 draws.</p>
+<div class="math">\[
+\partial_t u-\alpha\,\partial_{xx}u=0,\qquad u(x,t;\alpha)=e^{-\alpha\pi^2t}\sin\pi x .
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(\mathbb P_2\), 20 cells; implicit Euler, \(\Delta t=10^{-3}\), 100 steps: <span class="mdisp">\[(u_{n+1},v)+\Delta t\,\alpha(\partial_xu_{n+1},\partial_xv)=(u_n,v)\,.\]</span></li>
+<li>\(\alpha\) is a <code>jnp</code> leaf of the weak form, so <code>jax.vmap</code> solves the 2000 problems in one compiled program.</li>
+<li>Measured: time of 1 draw against the batch, and the error statistics over the draws.</li>
+</ul>
+<p><span class="label">Results</span> None recorded.</p>
+<p class="warn">An untimed warm-up solve runs first: without it, the one-time JAX start-up inverted the comparison (2000 draws timed faster than 1).</p>
+<hr />
+<h2>2. Heat on the disk, unstructured mesh: <a href="solve/time_dependent/2d_heat_equation_unstructured_disk.py"><code>2d_heat_equation_unstructured_disk.py</code></a></h2>
+<p><span class="label">Problem</span> Unit disk, \(u=0\) on the circle, \(T=0.15\); no closed form used.</p>
+<div class="math">\[
+\partial_t u-\Delta u=0,\qquad u_0=1-x^2-y^2 .
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li>O-grid mesh: central square and four curved petals, 3 cells per block edge, isoparametric \(\mathbb Q_2\).</li>
+<li>Implicit Euler, \(\Delta t=0.01\), 15 steps.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the script plots \(u_h(T)\).</p>
+<hr />
+<h2>3. Gray-Scott reaction-diffusion: <a href="solve/time_dependent/2d_gray_scott_reaction_diffusion.py"><code>2d_gray_scott_reaction_diffusion.py</code></a></h2>
+<p><span class="label">Problem</span> \(\Omega=(-1,1)^2\), zero-flux Neumann, Gaussian blobs <span class="mdisp">\[u_0=1-e^{-10((x+0.05)^2+(y+0.02)^2)}\,,\]</span> <span class="mdisp">\[v_0=e^{-10((x-0.05)^2+(y-0.02)^2)}\,;\]</span> \(\varepsilon_1=0.2\), \(\varepsilon_2=0.1\), \(b_1=40\), \(b_2=100\), \(c_1=c_2=1000\).</p>
+<div class="math">\[
+\partial_t u=\varepsilon_1\Delta u+b_1(1-u)-c_1uv^2,\qquad
+\partial_t v=\varepsilon_2\Delta v-b_2v+c_2uv^2 .
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(\mathbb Q_2\), \(24\times24\), one 2-component space; the reaction goes into \(a\), \(l=0\):</li>
+</ul>
+<div class="math">\[
+a\big((u,v),(\varphi,\psi)\big)=\varepsilon_1(\nabla u,\nabla\varphi)+\varepsilon_2(\nabla v,\nabla\psi)+\big(c_1uv^2-b_1(1-u),\varphi\big)+\big(b_2v-c_2uv^2,\psi\big).
+\]</div>
+<ul>
+<li>Pareschi-Russo, fully implicit (the reaction is stiff), \(\Delta t=10^{-2}\), 40 steps, \(T=0.4\).</li>
+<li>Newton-Krylov with BiCGSTAB (non-symmetric Jacobian), \(\|F\|\le10^{-10}\).</li>
+<li>Reference: periodic finite differences, \(160\times160\), RK4 with \(\Delta t=2\cdot10^{-5}\).</li>
+</ul>
+<p><span class="label">Results</span> Relative \(\ell^2\) and max gaps of \(u\), \(v\) to the reference are printed; none recorded.</p>
+<p class="warn">The reference is periodic and the FEM is Neumann (no periodic FEM scheme): a small genuine mismatch, visible near the edges.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>benchmarks/benchmarks_jax/heat_time_convergence</code> (benchopt): every tableau (explicit and implicit Euler, Heun, Crank-Nicolson, RK4, Pareschi-Russo) on Lagrange \(\mathbb Q_p\) and B-splines \(S^{p,r}\), orders in \(\Delta t\) (self-convergence) and in \(h\), the explicit stability limit, and the local order on \(u&#x27;=-u\).</li>
+<li><code>advanced_examples/</code>: anisotropic diffusion on the disk and reduced MHD; the 3D anisotropic case is in <code>benchmarks/benchmarks_jax/anisotropic_diffusion</code>.</li>
+<li><code>dg/time_dependent/</code>: the DG versions of these heat and Gray-Scott cases.</li>
+<li><code>../classical_approach/navier_stokes/</code>: the unsteady flow past a cylinder (several spaces, an algebraic pressure, forces by the residual).</li>
+</ul>
+</section>
+<section id="advanced" class="folder"><div class="path">examples/examples_jax/fem/solve/time_dependent/advanced_examples/</div><h1>Advanced time-dependent problems, CG-FEM</h1><p>Field-aligned transport on the disk, time-stepped by <code>TimeDiscreteFEscheme</code> with preconditioned stage solves. The comparisons (stage preconditioners, time schemes, the 3D pollution study) are a benchopt benchmark (see below).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>element, mesh</th>
+<th>time scheme</th>
+<th>measures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="solve/time_dependent/advanced_examples/2d_anisotropic_diffusion_disk.py"><code>2d_anisotropic_diffusion_disk.py</code></a></td>
+<td>purely parallel diffusion, circular field</td>
+<td>\(\mathbb Q_2\), Gmsh disk and O-grid</td>
+<td>Pareschi-Russo, RK4 reference</td>
+<td>snapshots, \(L^2\) gap to RK4</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Shared</h2>
+<p>The stage equation is the one of the parent page. One addition: the mass form carries per-component weights, <span class="mdisp">\[m(u,v)=\sum_k w_k\,(u_k,v_k)\,.\]</span> A weight \(w_k=0\) makes row \(k\) algebraic (a constraint with no time derivative), which only an implicit stage can advance. An explicit stage (\(a_{ii}=0\)) inverts the consistent mass \(M\), or its row-sum lump \(M_L\) with <code>mass_lumping=True</code>. The implicit tableaux of the anisotropic cases are SDIRK: Pareschi-Russo with \(\gamma=1-\sqrt2/2\) and \(b=(1-\gamma,\gamma)\), and, in the benchmark, DIRK(4,5) with \(\gamma=1/4\). For a linear problem at fixed \(\Delta t\), every implicit stage therefore solves the same operator \(M+\gamma\Delta t\,K\), so a preconditioner built once is exact for the whole run.</p>
+<hr />
+<h2>1. Rotational anisotropic diffusion on the disk</h2>
+<p><a href="solve/time_dependent/advanced_examples/2d_anisotropic_diffusion_disk.py"><code>2d_anisotropic_diffusion_disk.py</code></a></p>
+<p><span class="label">Problem</span> Case 5.3 of the HAL benchmark hal-01020955: diffusion along circles only,</p>
+<div class="math">\[
+\partial_tT=\nabla\cdot(\mathbf b\mathbf b^{T}\nabla T),\qquad
+\mathbf b=\frac{(-y,\,x)}{\max(r,\,r_{\min})}.
+\]</div>
+<p>Unit disk, \(T=0.1\) on the circle, <span class="mdisp">\[T_0=0.1+10\,e^{-((x-0.6)^2+y^2)/0.02}\,,\]</span> \(r_{\min}=10^{-3}\), \(T_{\rm final}=1.5\). Any radial spreading is discretisation error.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Isoparametric \(\mathbb Q_2\), 6 Gauss points per direction, on two meshes: unstructured Gmsh disk (\(h=0.15\), 207 cells) and O-grid (\(n=6\), 180 cells).</li>
+<li>Weak form: find \(T_h\) such that, for all \(v\),</li>
+</ul>
+<div class="math">\[
+(\partial_tT_h,v)+a(T_h,v)=0,\qquad a(T,v)=(\mathbf b\mathbf b^T\nabla T,\nabla v).
+\]</div>
+<ul>
+<li>Pareschi-Russo at \(\Delta t=5\cdot10^{-3}\). Each stage is one linear solve of \(M+\gamma\Delta t\,K\) (<code>LinearKrylov</code>, no Newton loop) by CG with the exact Jacobi diagonal, tol \(10^{-10}\), built once from <code>stage_scheme</code>.</li>
+<li>Reference: RK4 on the same consistent mass (each stage a CG solve on \(M\)), at <span class="mdisp">\[\Delta t=0.8\times2.7853/\lambda_{\max}(M^{-1}K)\,.\]</span> \(\lambda_{\max}\) comes from 30 matrix-free power iterations with an inner CG on \(M\); the smaller of the two meshes' values is used.</li>
+<li>Output: snapshots at \(t=0\), \(0.3\) and \(1.5\), one row per (mesh, scheme), and \(\lVert T_{\rm PR}-T_{\rm RK4}\rVert_{L^2}\) at \(t=1.5\) per mesh.</li>
+</ul>
+<p><span class="label">Results</span> (one run, CPU, 42 s in total, measured 2026-09-25):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>mesh</th>
+<th>\(\lambda_{\max}(M^{-1}K)\)</th>
+<th>\(L^2\) gap PR / RK4 at \(t=1.5\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gmsh disk</td>
+<td>\(1.10\cdot10^{4}\)</td>
+<td>\(6.0\cdot10^{-7}\)</td>
+</tr>
+<tr>
+<td>O-grid</td>
+<td>\(9.64\cdot10^{3}\)</td>
+<td>\(6.2\cdot10^{-7}\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>RK4 therefore runs 7 426 steps of \(2.02\cdot10^{-4}\). On a finer Gmsh disk (\(h=0.1\), 424 cells) the estimate gave <span class="mdisp">\[\Delta t\approx1.2\cdot10^{-4}\,;\]</span> a separate bisection found RK4 stable at \(1.35\cdot10^{-4}\) and divergent at \(1.4\cdot10^{-4}\).</p>
+<p class="warn">A hand-picked \(\Delta t=5\cdot10^{-4}\) was unstable for RK4. With the consistent mass, \(T\) reached about \(10^{58}\) even though every stage solve converged. The explicit \(\Delta t\) must therefore come from the operator actually solved.</p>
+<p class="warn">The reference uses the consistent mass, not the lump \(M_L\) (<code>mass_lumping=True</code>, one division per DOF). The lump is a different spatial discretisation: with a lumped RK4 reference the gap of the implicit schemes stopped shrinking under refinement, on both meshes.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><a href="../README.md"><code>../README.md</code></a>: the time-dependent folder, which gives the Runge-Kutta stage equation and the stage solve these cases build on.</li>
+<li><code>benchmarks/benchmarks_jax/anisotropic_diffusion</code> (benchopt): on the disk (<code>disk_2d</code>), Pareschi-Russo and DIRK(4,5) on finer nested meshes with four stage preconditioners (none, Jacobi, 2-level V(2,2) multigrid with damped Jacobi or Schwarz), time and \(L^2\) gap to RK4; in 3D (<code>circular_field_3d</code>), \(D_\parallel/D_\perp=1000\) and \(50\) on \([-1,1]^3\), the variance excess \(\mathrm{Var}_r\) (numerical perpendicular diffusion, \(O(h^2)\)), the exact \(\mathrm{Var}_z\) check and the azimuthal coherence. Its <code>benchmark_utils</code> docstring keeps the measurements of the former examples.</li>
+</ul>
+</section>
+<section id="learnable" class="folder"><div class="path">examples/examples_jax/fem/learnable_approach/</div><h1>Learned FEM</h1><p>Continuous FEM with a trained part, trained through a differentiable Galerkin solve (implicit differentiation, ENG): a basis carrying a trained factor, <span class="mdisp">\[\varphi_k(x)=m_\theta(x)\,L_k(x)\,,\]</span> or a trained closure \(u=u_h+g_\theta\) added to the FE solution.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>what is learned</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="learnable_approach/advection_3D_fem_patchwise.py"><code>advection_3D_fem_patchwise.py</code></a></td>
+<td>3D advection-diffusion with a corner layer, fixed \(\mu\); compared in three families: classical linear spaces (FEM with FGMRES + Jacobi or multigrid; random features of the Random Feature Method, <code>RandomFeaturePOUBasis</code>, collocation least squares), a learned space without projection (PINN, MLP [12, 12, 12, 12], weak Dirichlet, ENG) and learned spaces with a projection (this learned FEM basis, Galerkin; a trained <code>DeepBasis</code>, collocation least squares inside the ENG loss)</td>
+<td>the multiplier \(m_\theta\) of a Q2 basis</td>
+</tr>
+<tr>
+<td><a href="learnable_approach/nonlinear_elliptic_learned_basis.py"><code>nonlinear_elliptic_learned_basis.py</code></a></td>
+<td>3D \(-\varepsilon\Delta u+b\cdot\nabla u+u^3=f\) with a corner layer</td>
+<td>the multiplier \(m_\theta\) of a Q2 basis, Newton inside the loss</td>
+</tr>
+<tr>
+<td><a href="learnable_approach/advection_3D_pinn_bc_study.py"><code>advection_3D_pinn_bc_study.py</code></a></td>
+<td>the PINN of <a href="learnable_approach/advection_3D_fem_patchwise.py"><code>advection_3D_fem_patchwise.py</code></a>, Dirichlet imposed strongly (multiplier \(\prod_i x_i(1-x_i)\)) or weakly (boundary loss of weight \(w\)); weak, MLP \([20,20,20]\), 600 ENG epochs, \(w=100\): \(L^2\) error 7.8e-05 in 47 s, against 1.4e-03 in 62 s for the strong default</td>
+<td>nothing (a PINN study)</td>
+</tr>
+<tr>
+<td><a href="learnable_approach/cubic_reaction_trained_closure.py"><code>cubic_reaction_trained_closure.py</code></a></td>
+<td>2D \(-\Delta u+3u^3=f\), a manufactured solution with a fine mode, Q1 on \(8^2\) cells</td>
+<td>a closure \(g_\theta\) on Q2 added to the Q1 solution, \(u=u_h+g_\theta\), the residual tested on Q1 (<code>ClosedScheme</code>)</td>
+</tr>
+<tr>
+<td><a href="learnable_approach/supg_learned_tau_closure.py"><code>supg_learned_tau_closure.py</code></a></td>
+<td>2D \(-\varepsilon\Delta u+b\cdot\nabla u=1\), a family over the flow direction \(\theta\) and \(\varepsilon\), Q1 on \(16^2\) cells stabilised by SUPG</td>
+<td>the SUPG coefficient \(\tau_\theta\), a network of the cell Peclet number and the flow direction, fitted offline then fine-tuned through the solve (neural operator API); <code>--tau nonlinear</code>: \(\tau\) also a function of \(u,\nabla u\) (nonlinear SUPG, Newton); <code>--oracle</code>: a free \(\tau\) per cell fitted to one problem</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every timed measurement (classical solves, each learned seed) runs cold in its own process.</p>
+<h2>Common setting</h2>
+<p><strong>The basis.</strong> \(L_k\) the Lagrange functions of a coarse mesh, \(N_\theta\) one MLP for the whole domain
+(<code>PatchwiseParametricBasis</code>); the DOF count and the sparsity are the classical ones:</p>
+<div class="math">\[\varphi_k(x)=m_\theta(x)\,L_k(x),\qquad m_\theta=\exp\big(A\tanh N_\theta\big).\]</div>
+<p><strong>The solve as a map</strong> (<code>GalerkinEllipticApproximationSpace</code>): \(\theta\mapsto u_h(\theta)\) with <span class="mdisp">\[F\big(\theta,u_h(\theta)\big)=0\,,\]</span>
+one Newton solve per loss evaluation.</p>
+<p><strong>The loss</strong> (<code>Projector</code>): the strong residual \(R\) of the PDE at sampled points,
+<span class="mdisp">\[J(\theta)=\frac1N\sum_i|R(u_h(\theta))(x_i)|^2\,,\]</span> minimised by dense ENG.</p>
+<p><strong>Implicit differentiation</strong> at the root, with the Newton Jacobian:</p>
+<div class="math">\[\frac{du_h}{d\theta}=-\Big(\frac{\partial F}{\partial u}\Big)^{-1}\frac{\partial F}{\partial\theta}.\]</div>
+<hr />
+<h2>Nonlinear elliptic problem, 3D</h2>
+<p><span class="label">Problem</span> \(\varepsilon=0.05\), \(b=(1,1,1)\), a corner layer of width \(\varepsilon\) at \((1,1,1)\); \(u^3\) reaches 8, so Newton takes 4 steps from zero:</p>
+<div class="math">\[
+\left\{\begin{aligned}
+-\varepsilon\Delta u+b\cdot\nabla u+u^3&amp;=f &amp;&amp;\text{in }(0,1)^3,\\
+u&amp;=0 &amp;&amp;\text{on }\partial\Omega,
+\end{aligned}\right.
+\qquad u=2\prod_{i=1}^3 x_i\big(1-e^{-(1-x_i)/\varepsilon}\big).
+\]</div>
+<p><span class="label">Method</span> <code>NLEllipticWeakForm</code> (\(c(u)=u^2\)), Q2 on \(4^3\) cells (729 DOFs), MLP \([10,10,10]\) (271 parameters) with
+a zero last layer (training starts from the classical space), \(A=6\), 300 ENG epochs (\(\lambda=10^{-2}\), a line-search grid of 5 steps) on 6000 points, 3 seeds.
+In the loss: Newton with the assembled Jacobian and a dense LU, warm-started from the previous epoch, tolerance \(10^{-8}\); the final solve is tight (\(10^{-10}\)).
+Reference: the classical Q2 FEM, Newton-FGMRES preconditioned by multigrid set up again on every Newton Jacobian
+(<code>per_solve(MG(..., setup=False))</code>, <code>rebuild_preconditioner=True</code>, Galerkin coarse levels down to at least \(4^3\)), and by Jacobi,
+on \(8^3\), \(16^3\) and \(24^3\) cells (\(32^3\) would need about 13 GB).</p>
+<p><span class="label">Results</span> (measured 2026-10-29, laptop CPU, 2 threads; time = set-up + solve, cold, compilation included; memory = peak of the process):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>method</th>
+<th>mesh</th>
+<th>DOFs</th>
+<th>\(L^2\) error</th>
+<th>time (s)</th>
+<th>Krylov / Newton step</th>
+<th>memory (GB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>learned basis (3 seeds)</td>
+<td>\(4^3\)</td>
+<td>729</td>
+<td>4.6e-04 to 7.7e-04</td>
+<td>77</td>
+<td>-</td>
+<td>1.7</td>
+</tr>
+<tr>
+<td>classical, LU</td>
+<td>\(4^3\)</td>
+<td>729</td>
+<td>1.6e-01</td>
+<td>1.1</td>
+<td>-</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>classical, MG</td>
+<td>\(8^3\)</td>
+<td>4913</td>
+<td>3.7e-02</td>
+<td>2.0</td>
+<td>6</td>
+<td>0.9</td>
+</tr>
+<tr>
+<td>classical, MG</td>
+<td>\(16^3\)</td>
+<td>35937</td>
+<td>6.0e-03</td>
+<td>4.4</td>
+<td>6.5</td>
+<td>2.6</td>
+</tr>
+<tr>
+<td>classical, MG</td>
+<td>\(24^3\)</td>
+<td>117649</td>
+<td>1.9e-03</td>
+<td>10.3</td>
+<td>6.5</td>
+<td>6.1</td>
+</tr>
+<tr>
+<td>classical, Jacobi</td>
+<td>\(24^3\)</td>
+<td>117649</td>
+<td>1.9e-03</td>
+<td>10.7</td>
+<td>83</td>
+<td>5.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>A gain of about 350 on the same mesh (lowest training loss kept). No measured classical mesh reaches the learned error; from the measured rate
+(\(h^{2.9}\) between \(16^3\) and \(24^3\)) and memory (0.35 MB per cell), the classical FEM would need about \(39^3\) cells, \(5\cdot10^5\) DOFs,
+23 GB and 30 s. In the 77 s of the learned basis the classical FEM reaches 1.9e-03 on \(24^3\) cells, the finest mesh that fits here.
+For one solve the classical multigrid would be faster on a machine with the memory; the learned basis reaches the error in 1.7 GB. The full run takes 4.7 min, 6.1 GB at most.</p>
+<p><strong>Measured choices.</strong> \(\varepsilon=0.02\) (the 2D value) does not train on \(4^3\) cells: a cell is 12 layer widths, the multiplier plateaus at 1.2e-02
+or falls into a wrong minimum (4.3e-01, worse than the classical 3.6e-01) depending on the seed; on \(6^3\) cells it trains (2.2e-03 after 100 epochs)
+at 270 s per seed. Coarsest multigrid level: at \(\varepsilon=0.05\) every coarsening works down to \(2^3\) (6 to 7 Krylov iterations per Newton step);
+at \(\varepsilon=0.02\) it needs at least 6 cells per direction (7 iterations against 23 to 27 with 3 or 4 cells), against 16 cells in 2D.</p>
+<p>In 2D (\(8^2\) cells, \(\varepsilon=0.02\), MLP \([16,16]\)), the same method gave a gain of 560 on the same mesh; the classical FEM needed \(128^2\) cells (3.5 s with multigrid) for the same error.
+Measured choices for the solve inside the loss (2D, same seed, 100 to 300 epochs): Newton-Krylov (BiCGSTAB or GMRES, Jacobi)
+trains identically at 94 to 114 ms per epoch against 50 ms for the LU; a loose tolerance \(10^{-6}\) changes nothing;
+Eisenstat-Walker forcing makes Newton diverge as the basis moves; one warm Newton step per epoch stalls (biased gradient),
+two are 20 % faster than the default with the same final error. A line-search grid of 5 steps instead of 10
+(each is a Newton solve) brings an epoch from 42 to 30 ms, same errors.</p>
+<hr />
+<h2>Trained closure of a nonlinear solve, 2D</h2>
+<p><a href="learnable_approach/cubic_reaction_trained_closure.py"><code>cubic_reaction_trained_closure.py</code></a>. The FE space stays Q1; a trained function \(g_\theta\), outside that space, is added to its solution, and the Galerkin solve sees the sum. The closure is trained from data through the solve.</p>
+<p><span class="label">Problem</span> A manufactured solution with a mode the Q1 mesh resolves badly:</p>
+<div class="math">\[
+\left\{\begin{aligned}
+-\Delta u+3u^3&amp;=f &amp;&amp;\text{in }(0,1)^2,\\
+u&amp;=0 &amp;&amp;\text{on }\partial\Omega,
+\end{aligned}\right.
+\qquad u=\sin\pi x\,\sin\pi y+0.3\,\sin3\pi x\,\sin2\pi y .
+\]</div>
+<p><strong>The closed solution.</strong> \(V_h\) is Q1 on \(8^2\) cells (81 DOFs \(\alpha\)). The closure lives in \(W\), Q2 on the same mesh, restricted to its hierarchical surplus: the coefficients of \(W\) at the nodes of \(V_h\) and on the boundary are masked, so \(g\) holds only what Q1 cannot, and vanishes on \(\partial\Omega\):</p>
+<div class="math">\[
+u=u_h+g,\qquad u_h=\sum_j\alpha_j\varphi_j\in V_h,\qquad g=\sum_k\gamma_k\psi_k\in W,\qquad \gamma=M\,G_\theta(\alpha),
+\]</div>
+<p>with \(M\) the mask. Here \(G_\theta(\alpha)=N_\theta(x_k)\), an MLP \([16,16]\) of \(x\) (337 parameters) read at the nodes of \(W\) (<code>FieldClosure</code>); \(G_\theta\) may also be non-local, any network of all of \(\alpha\). In the code, <code>ClosureOp(W)</code> makes the space evaluate \(u_h+g\) in every cell (the post-processing channel), and <code>ClosedScheme(scheme, closure)</code> holds \(G_\theta\).</p>
+<p><strong>The equation is tested on \(V_h\) only:</strong></p>
+<div class="math">\[
+R_i(\alpha)=\int_\Omega\nabla(u_h+g)\cdot\nabla\varphi_i+3(u_h+g)^3\varphi_i-f\varphi_i=0,\qquad i=1,\dots,\dim V_h .
+\]</div>
+<p>What this can change. For a linear symmetric operator \(a\), <span class="mdisp">\[a(u_h+g,v)=a(u_{FE},v)\]</span> for every \(v\in V_h\), so \(P(u_h+g)=u_{FE}\) (\(P\) the Ritz projection on \(V_h\)), whatever \(g\):</p>
+<div class="math">\[
+u=u_{FE}+(I-P)\,g .
+\]</div>
+<p>The closure adds fine scales and leaves the resolved part optimal (\(u_{FE}=P\,u\) exactly); \(u_h\) adjusts by \(-Pg\) so that the coarse part is not counted twice. Through a nonlinear or non-symmetric term (\(3u^3\) here) \(g\) also feeds back into the coarse equation and moves \(u_h\) itself. The test space being \(V_h\), the equation says nothing of \((I-P)g\): the fine scales are learned from data (or from a strong residual, below), not from the Galerkin residual.</p>
+<p><strong>The solve.</strong> A fixed point first: with \(\gamma_k=MG_\theta(\alpha_k)\) frozen, one solve of the plain scheme with \(g\) known; stop on the closed residual, switch to the composite Newton if it does not contract. The composite Newton linearises the closed residual as</p>
+<div class="math">\[
+v\mapsto J_u\,v+J_g\big(M\,dG_\theta(\alpha)[v]\big),
+\]</div>
+<p>the FE part with its element blocks, the network linearised alone; it is not symmetric (BiCGSTAB or GMRES), preconditioned by the multigrid of the FE part \(J_u\). The adjoint goes through the whole composite operator, never through \(J_u^T\) alone (wrong by more than \(10^{-3}\), measured).</p>
+<p><strong>Training.</strong> The closed solve is a map <span class="mdisp">\[\theta\mapsto u_\theta=u_h(\theta)+g_\theta\]</span> (<code>GalerkinEllipticApproximationSpace</code> with the <code>ClosedScheme</code> as its assembler, as a learned basis is), fitted by the <code>Projector</code> to 400 values of the exact solution at random points:</p>
+<div class="math">\[
+J(\theta)=\frac1N\sum_{n=1}^N\big|u_\theta(x_n)-u(x_n)\big|^2,\qquad
+\frac{du_\theta}{d\theta}=\frac{\partial g}{\partial\theta}+\Big(\varphi+\frac{\partial g}{\partial\alpha}\Big)\frac{d\alpha}{d\theta},\qquad
+\frac{d\alpha}{d\theta}=-\Big(\frac{\partial R}{\partial\alpha}\Big)^{-1}\frac{\partial R}{\partial\theta},
+\]</div>
+<p>minimised by ENG. \(\theta\) reaches \(u\) twice: through \(g\) directly and through the solve; the Jacobian of ENG equals <code>jacrev</code> through the solve to 7.5e-16.</p>
+<p><span class="label">Results</span> (measured 2026-11-20, laptop CPU; relative \(L^2\) error of \(u\) on a \(41\times41\) grid):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>method</th>
+<th>parameters</th>
+<th>data</th>
+<th>epochs</th>
+<th>\(L^2\) error</th>
+<th>ms per epoch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>plain Q1 FE (the corrected space)</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>3.4e-02</td>
+<td>-</td>
+</tr>
+<tr>
+<td>plain Q2 FE (reference: \(W\) solved)</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>2.7e-03</td>
+<td>-</td>
+</tr>
+<tr>
+<td>closure \(g_\theta(x)\), untrained</td>
+<td>337</td>
+<td>-</td>
+<td>0</td>
+<td>8.3e-02</td>
+<td>-</td>
+</tr>
+<tr>
+<td>closure \(g_\theta(x)\), data loss (this example)</td>
+<td>337</td>
+<td>400 values</td>
+<td>200 / 1000</td>
+<td>1.5e-02 / <strong>5.2e-03</strong></td>
+<td>25</td>
+</tr>
+<tr>
+<td>closure \(G_\theta(\alpha)\) non-local, MLP \(81\to16\to289\), data loss</td>
+<td>6225</td>
+<td>400 values</td>
+<td>50</td>
+<td>5.3e-03</td>
+<td>360</td>
+</tr>
+<tr>
+<td>closure \(g_\theta(x)\), strong residual at 2000 points, no data</td>
+<td>337</td>
+<td>-</td>
+<td>200</td>
+<td>1.4e-02</td>
+<td>66</td>
+</tr>
+</tbody>
+</table></div>
+<p>With data the closure divides the Q1 error by 6.5 and comes within a factor 2 of Q2. The strong residual trains without data but less well: \(\Delta u_h=0\) inside each Q1 cell and the jumps of \(\nabla u_h\) between cells are not seen. On one problem the non-local \(G_\theta(\alpha)\) learns one \(\gamma\) only (6225 parameters for 400 values); its point is a family of problems (sources, coefficients), not measured yet. The last two rows are measured with the same model outside the example (<code>tests/test_jax/linear_approximation/test_closed_scheme_training.py</code> covers the non-local Jacobian).</p>
+<p><strong>Cost.</strong> One compiled training program, no compilation between epochs; the whole run takes 31 s (0.75 GB). A closed solve costs 4 to 5 times the plain Q1 solve (23 ms against 5 ms on \(32^2\) cells): the time is the point-by-point read of \(W\), not the network (0.17 ms); tabulating \(W\) in the fast assembly is the open lever (<code>notes/post_processing_closures_plan.md</code>, section 9.9).</p>
+<hr />
+<h2>Learned SUPG coefficient, 2D</h2>
+<p><a href="learnable_approach/supg_learned_tau_closure.py"><code>supg_learned_tau_closure.py</code></a>. The FE space stays Q1; what is learned is the stabilisation coefficient of the weak form, over a family of problems.</p>
+<p><span class="label">Problem</span> For \(\mu=(\theta,\varepsilon)\), \(\theta\sim U[0,\pi/2]\), \(\varepsilon\) log-uniform in \([0.004,0.04]\) (cell Peclet numbers 0.8 to 7.8 on \(16^2\) cells):</p>
+<div class="math">\[
+\left\{\begin{aligned}
+-\varepsilon\Delta u+b\cdot\nabla u&amp;=1 &amp;&amp;\text{in }(0,1)^2,\\
+u&amp;=0 &amp;&amp;\text{on }\partial\Omega,
+\end{aligned}\right.
+\qquad b=(\cos\theta,\sin\theta).
+\]</div>
+<p><strong>The stabilised scheme</strong> (<code>SUPGEllipticWeakForm</code>): Galerkin plus <span class="mdisp">\[\sum_K\int_K\tau_K\,(b\cdot\nabla u-f)\,(b\cdot\nabla v)\]</span> with</p>
+<div class="math">\[
+\tau_K=\frac{h_K}{2|b|}\,\xi,\qquad \mathrm{Pe}_K=\frac{|b|h_K}{2\varepsilon},\qquad
+\xi_{\text{classical}}=\coth\mathrm{Pe}_K-\frac1{\mathrm{Pe}_K},\qquad
+\xi_\theta=\mathrm{softplus}\,N_\theta\big(\log\mathrm{Pe}_K,\ \mathrm{sort}(|b_1|,|b_2|)/|b|\big)
+\]</div>
+<p>(<code>ClassicalSUPGTau</code>, <code>LearnedSUPGTau</code>, MLP \([16,16]\), 353 parameters).</p>
+<p><strong>Stage 1, offline.</strong> \(\xi_\theta\) is fitted by the <code>Projector</code> (ENG, <code>project_values</code> on the network's <code>feature_space</code>) to the classical formula at 2000 points of the feature space: no solve, and stage 2 starts from the classical scheme.</p>
+<p><strong>Stage 2, through the solve.</strong> <code>FEMClosureOperator</code> is the coarse scheme closed by \(\tau_\theta\) as a neural operator (encoder: the PDE closed by the current \(\tau\); propagator: the FEM solve, differentiated by the implicit function theorem; decoder: the Q1 expansion), in a <code>PhysicNOApproximationSpace</code>, trained by the <code>ContinuousBatchedProjector</code> (ENG, the 24 training problems per step) on the squared error at the \(17^2\) coarse nodes against reference solutions (Q2 on \(128^2\) cells, Galerkin, GMRES with a multigrid built per problem, one batched solve).</p>
+<p><strong>Nonlinear SUPG</strong> (<code>--tau nonlinear</code>, <code>NonlinearSUPGTau</code>). \(\tau\) also reads the discrete solution:</p>
+<div class="math">\[
+\xi=\mathrm{softplus}\Big(N_\theta(f)+2\tanh\big(N_\phi(f,s(u))/2\big)\Big),\qquad
+s(u)=\Big(\frac{|\nabla u|\,h}{U},\ \cos(\nabla u,b),\ \frac{h\,|b\cdot\nabla u-f|}{|b|\,U}\Big),\quad U=1,
+\]</div>
+<p>the features written as <code>ParamFunction</code> expressions of the trial expansion and evaluated by the assembly at its quadrature points. \(N_\phi\) (MLP \([16,16]\)) starts with a zero output layer (the scheme starts exactly at stage 1); the scheme is nonlinear, solved by Newton from the classical-SUPG solution (<code>FEMClosureOperator(..., warm_start=ClassicalSUPGTau())</code>) and differentiated by the implicit function theorem. Trained with 12 of the 24 problems per ENG step (all 24: 7.4 GB), 100 epochs.</p>
+<p><strong>The oracle</strong> (<code>--oracle</code>, <code>FreeSUPGTau</code>). On 4 held-out problems, \(\tau\) fitted freely to that problem's reference through the solve by the same projector: one \(\xi\) for the mesh, then one per cell (256 values).</p>
+<p><span class="label">Results</span> (measured 2026-11-29, laptop CPU; relative \(\ell^2\) error at the coarse nodes, mean over the problems):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(\tau\)</th>
+<th>train (24)</th>
+<th>held out (16)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>classical, \(\coth\mathrm{Pe}-1/\mathrm{Pe}\)</td>
+<td>1.99e-02</td>
+<td>1.57e-02</td>
+</tr>
+<tr>
+<td>learned \(\tau(\mathrm{Pe},b)\), stage 1 (offline)</td>
+<td>1.99e-02</td>
+<td>1.57e-02</td>
+</tr>
+<tr>
+<td>learned \(\tau(\mathrm{Pe},b)\), stage 2 (50 ENG epochs, 19 s)</td>
+<td>1.35e-02</td>
+<td>1.06e-02</td>
+</tr>
+<tr>
+<td>learned \(\tau(\mathrm{Pe},b,u,\nabla u)\) (100 epochs of 12 problems, 96 s)</td>
+<td>2.64e-03</td>
+<td>2.85e-03</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the held-out flows within \(\pi/8\) of an axis: 4.4e-03, 3.8e-03, 1.9e-03; on the oblique ones: 2.1e-02, 1.4e-02, 3.3e-03. Every held-out problem is better than classical with \(\tau(u)\); Newton takes 2 to 5 iterations. The fine-tuned linear \(\xi\) stays on the classical curve for a flow along an axis and grows by a factor close to \(\sqrt2\) at high Pe for a diagonal flow, the ratio of the streamline length across a square cell to its side (the \(h_b\) of the multi-dimensional SUPG formulas).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(\theta\), \(\varepsilon\)</th>
+<th>classical</th>
+<th>\(\tau(\mathrm{Pe},b)\)</th>
+<th>\(\tau(u)\)</th>
+<th>one \(\xi\)</th>
+<th>\(\xi\) per cell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.57, 0.0063</td>
+<td>6.2e-03</td>
+<td>6.0e-03</td>
+<td>1.5e-03</td>
+<td>6.0e-03</td>
+<td>4.6e-04</td>
+</tr>
+<tr>
+<td>1.54, 0.0350</td>
+<td>2.0e-03</td>
+<td>1.4e-03</td>
+<td>1.3e-03</td>
+<td>1.4e-03</td>
+<td>3.2e-04</td>
+</tr>
+<tr>
+<td>0.76, 0.0167</td>
+<td>1.4e-02</td>
+<td>1.0e-02</td>
+<td>4.2e-03</td>
+<td>1.0e-02</td>
+<td>9.2e-05</td>
+</tr>
+<tr>
+<td>0.83, 0.0126</td>
+<td>2.2e-02</td>
+<td>1.3e-02</td>
+<td>5.0e-03</td>
+<td>1.3e-02</td>
+<td>5.7e-05</td>
+</tr>
+</tbody>
+</table></div>
+<p>One \(\xi\) per problem is exactly what \(\tau(\mathrm{Pe},b)\) reaches (its features are constant over a problem): the linear closure is at its bound. One \(\xi\) per cell is 10 to 200 times below classical and 3 to 90 times below \(\tau(u)\), so a local closure of \(\tau\) still has room on this mesh; a crosswind (SOLD) term is not what limits it yet.</p>
+<p>The direction enters sorted (<code>supg_features_square_cells</code>): with the plain \(|b_i|/|b|\), the nonlinear closure was 5 times worse than classical on a held-out flow along \(y\) at high Pe, a corner the training set only covered along \(x\). Run times: reference 42 s, the whole <code>--tau nonlinear --oracle</code> run 202 s at 4.3 GB; the default (linear only) 75 s.</p>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Collocation dépendante du temps">
+<title>Time-dependent collocation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · collocation · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · collocation · documentation mathématique</span></div>
+<h1 lang="en" class="site">Time-dependent collocation</h1>
+<h1 lang="fr" class="site">Collocation dépendante du temps</h1>
+<p lang="en">How <code>TimeDiscreteCollocationScheme</code> solves \(\partial_t u + A(u,t) = f(t)\) with an explicit or diagonally implicit Runge-Kutta method: every stage is a stationary strong-form problem, collocated at the same points on the same basis and solved by the elliptic scheme of pages 1 and 2. Each section names the file and the function that implement it.</p>
+<p lang="fr">Comment <code>TimeDiscreteCollocationScheme</code> résout \(\partial_t u + A(u,t) = f(t)\) par une méthode de Runge-Kutta explicite ou diagonalement implicite : chaque étage est un problème stationnaire sous forme forte, collocé aux mêmes points sur la même base et résolu par le schéma elliptique des pages 1 et 2. Chaque section nomme le fichier et la fonction qui les implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_collocation_problem.html"><span lang="en">1 · The collocation problem</span><span lang="fr">1 · Le problème de collocation</span></a>
+<a class="tab" href="02_least_squares.html"><span lang="en">2 · Least squares and adjoints</span><span lang="fr">2 · Moindres carrés et adjoints</span></a>
+<a class="tab on" href="03_time_discrete.html" aria-current="page"><span lang="en">3 · Time-dependent collocation</span><span lang="fr">3 · Collocation dépendante du temps</span></a>
+</nav>
+
+<section id="problem">
+<div class="path">collocation/time_discrete_collocation_scheme.py · TimeDiscreteCollocationScheme</div>
+<h1 lang="en">1. The problem and the Runge-Kutta stages</h1>
+<h1 lang="fr">1. Le problème et les étages de Runge-Kutta</h1>
+<p lang="en">The user gives a factory \(t\mapsto\) an interior residual, the spatial operator \(A(u,t)\) with its right-hand side \(f(t)\) (the residual that would be handed to <code>EllipticCollocationScheme</code> for the stationary problem \(A(u)=f\), for instance <code>LaplacianResidual</code>), and, when there are boundary points, a factory \(t\mapsto g(t)\) of Dirichlet data. The problem is</p>
+<p lang="fr">L'utilisateur fournit une fabrique \(t\mapsto\) un résidu intérieur, l'opérateur spatial \(A(u,t)\) avec son second membre \(f(t)\) (le résidu qui serait remis à <code>EllipticCollocationScheme</code> pour le problème stationnaire \(A(u)=f\), par exemple <code>LaplacianResidual</code>), et, lorsqu'il y a des points de bord, une fabrique \(t\mapsto g(t)\) de données de Dirichlet. Le problème est</p>
+<div class="math" lang="en">\[ \partial_t u + A(u,t) = f(t)\ \text{ in }\Omega, \qquad u = g(t)\ \text{ on }\partial\Omega, \qquad u(\cdot,t_0)=u_0 . \]</div>
+<div class="math" lang="fr">\[ \partial_t u + A(u,t) = f(t)\ \text{ dans }\Omega, \qquad u = g(t)\ \text{ sur }\partial\Omega, \qquad u(\cdot,t_0)=u_0 . \]</div>
+<p lang="en">A step of a Runge-Kutta method with coefficients \(a_{ij}\) and nodes \(c_i\) computes the stages</p>
+<p lang="fr">Un pas d'une méthode de Runge-Kutta de coefficients \(a_{ij}\) et de nœuds \(c_i\) calcule les étages</p>
+<div class="math">\[ U_i \;=\; u_n + \Delta t\sum_{j} a_{ij}\,\big(f(t_j) - A(U_j,t_j)\big), \qquad t_j = t_n + c_j\Delta t , \]</div>
+<p lang="en">where only \(U_i\) is unknown at stage \(i\) (the tableau is explicit or diagonally implicit). Which \(j\) enter, with which weight and at which node, is the bookkeeping of <code>ButcherTableau.stage_terms</code>, shared with the FEM, DG and FV schemes and documented in <a href="../../../time_discrete/doc_math/01_butcher_tableaux.html">time_discrete, page 1</a>. IMEX tableaux are rejected: mixing an explicit and an implicit part is a different scheme.</p>
+<p lang="fr">où seul \(U_i\) est inconnu à l'étage \(i\) (le tableau est explicite ou diagonalement implicite). Les \(j\) qui interviennent, avec quel poids et à quel nœud, relèvent de la comptabilité de <code>ButcherTableau.stage_terms</code>, partagée avec les schémas EF, DG et VF et documentée dans <a href="../../../time_discrete/doc_math/01_butcher_tableaux.html">time_discrete, page 1</a>. Les tableaux IMEX sont refusés : mélanger une partie explicite et une partie implicite est un autre schéma.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>TimeDiscreteCollocationScheme</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:188</code></a></td></tr><tr><td><span lang="en">\(A(\cdot,t)\) and \(f(t)\) of one stage</span><span lang="fr">\(A(\cdot,t)\) et \(f(t)\) d'un étage</span></td><td><code>TimeDiscreteCollocationScheme._stage_data</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:317</code></a></td></tr><tr><td><span lang="en">the stage loop and the time loop</span><span lang="fr">la boucle des étages et la boucle en temps</span></td><td><code>AbstractTimeDiscreteLinearSolver.step / solve</code></td><td><a href="../../../time_discrete/abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:324, 484</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="stage">
+<div class="path">collocation/time_discrete_collocation_scheme.py · _RKStageResidual</div>
+<h1 lang="en">2. The stage equation in strong form</h1>
+<h1 lang="fr">2. L'équation d'étage sous forme forte</h1>
+<p lang="en">Moving the unknown to the left, stage \(i\) is the stationary problem</p>
+<p lang="fr">En faisant passer l'inconnue à gauche, l'étage \(i\) est le problème stationnaire</p>
+<div class="math" lang="en">\[ U_i + a_{ii}\Delta t\,A(U_i,t_i) \;=\; u_n + a_{ii}\Delta t\, f(t_i) - \Delta t\sum_{j\ \text{known}} w_j\,\big(A(U_j,t_j) - f(t_j)\big), \qquad U_i = g(t_i)\ \text{ on }\partial\Omega , \]</div>
+<div class="math" lang="fr">\[ U_i + a_{ii}\Delta t\,A(U_i,t_i) \;=\; u_n + a_{ii}\Delta t\, f(t_i) - \Delta t\sum_{j\ \text{connu}} w_j\,\big(A(U_j,t_j) - f(t_j)\big), \qquad U_i = g(t_i)\ \text{ sur }\partial\Omega , \]</div>
+<p lang="en">with \(w_j=a_{ij}\) (and \(U_0=u_n\) among the known stages). It is collocated at the interior and boundary points of the scheme like any elliptic problem (page 1, section 2). This is the recurrence of the FEM stage weak form without the test function: the mass term is \(U_i\) itself, and \(A(U_j)\) needs no bilinear/linear split since the residual applied to the fixed field \(U_j\) gives the whole term.</p>
+<p lang="fr">avec \(w_j=a_{ij}\) (et \(U_0=u_n\) parmi les étages connus). Il est collocé aux points intérieurs et de bord du schéma comme tout problème elliptique (page 1, section 2). C'est la récurrence de la forme faible de l'étage en EF, sans la fonction test : le terme de masse vaut \(U_i\) lui-même, et \(A(U_j)\) n'a pas besoin de séparation bilinéaire/linéaire, puisque le résidu appliqué au champ fixe \(U_j\) donne le terme entier.</p>
+<p lang="en">The split between the two sides is a choice of the code, made for differentiability:</p>
+<p lang="fr">La séparation entre les deux membres est un choix du code, fait pour la différentiabilité :</p>
+<ul>
+<li lang="en"><code>construct_residual</code> (the left-hand side) carries \(U_i\), \(a_{ii}\Delta t\,A(U_i)\), \(-u_n\) and every \(\Delta t\,w_j\,A(U_j)\): everything that depends on a coefficient array.</li>
+<li lang="fr"><code>construct_residual</code> (le membre de gauche) porte \(U_i\), \(a_{ii}\Delta t\,A(U_i)\), \(-u_n\) et chaque \(\Delta t\,w_j\,A(U_j)\) : tout ce qui dépend d'un tableau de coefficients.</li>
+<li lang="en"><code>f_rhs</code> carries only the static sources \(a_{ii}\Delta t\,f(t_i)-\Delta t\sum_j w_j f(t_j)\).</li>
+<li lang="fr"><code>f_rhs</code> ne porte que les sources statiques \(a_{ii}\Delta t\,f(t_i)-\Delta t\sum_j w_j f(t_j)\).</li>
+</ul>
+<p lang="en">The right-hand side goes through the <code>lax.switch</code> dispatch of <code>AbstractFunctionalField</code>, whose branch registry is a Python list outside any pytree: a bound method closing over a coefficient array registered there would be captured by reference. Everything in the left-hand side reads its arrays from the traced scheme pytree, so a trajectory of <code>solve</code> calls stays differentiable with respect to the basis (NOTES: otherwise <code>jax.grad</code> raises <code>CustomVJPException</code>).</p>
+<p lang="fr">Le second membre passe par l'aiguillage <code>lax.switch</code> de <code>AbstractFunctionalField</code>, dont le registre de branches est une liste Python hors de tout pytree : une méthode liée qui enfermerait un tableau de coefficients et y serait enregistrée serait capturée par référence. Tout ce qui est dans le membre de gauche lit ses tableaux dans le pytree du schéma tracé, de sorte qu'une trajectoire d'appels <code>solve</code> reste différentiable par rapport à la base (NOTES : sinon <code>jax.grad</code> lève <code>CustomVJPException</code>).</p>
+<p lang="en">A known stage \(U_j\) is a coefficient array wrapped as a ParamFunction of \((x,\mu)\), evaluated by the same <code>CollocationVariables</code> expansion as the trial variable. A zero weight \(w_j\) is skipped; \(a_{ii}=0\) (an explicit stage) drops the implicit term, and the stage reduces to the collocation of \(U_i = \text{known data}\), a fit.</p>
+<p lang="fr">Un étage connu \(U_j\) est un tableau de coefficients enveloppé comme une ParamFunction de \((x,\mu)\), évalué par la même expansion <code>CollocationVariables</code> que la variable d'essai. Un poids nul \(w_j\) est sauté ; \(a_{ii}=0\) (un étage explicite) supprime le terme implicite, et l'étage se réduit à la collocation de \(U_i = \text{données connues}\), c'est-à-dire à un ajustement.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the stage residual</span><span lang="fr">le résidu d'étage</span></td><td><code>_RKStageResidual</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:89</code></a></td></tr><tr><td><span lang="en">left-hand side: \(U_i\), \(A(U_i)\), \(u_n\), \(A(U_j)\)</span><span lang="fr">membre de gauche : \(U_i\), \(A(U_i)\), \(u_n\), \(A(U_j)\)</span></td><td><code>_RKStageResidual.construct_residual</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:160</code></a></td></tr><tr><td><span lang="en">right-hand side: \(f(t_i)\), \(f(t_j)\)</span><span lang="fr">membre de droite : \(f(t_i)\), \(f(t_j)\)</span></td><td><code>_RKStageResidual._stage_rhs</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:149</code></a></td></tr><tr><td><span lang="en">a solved stage as a field</span><span lang="fr">un étage résolu, comme champ</span></td><td><code>_RKStageResidual._known_field</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:135</code></a></td></tr><tr><td><span lang="en">the stage model (interior + one Dirichlet residual per boundary group)</span><span lang="fr">le modèle d'étage (intérieur + un résidu de Dirichlet par groupe de bord)</span></td><td><code>TimeDiscreteCollocationScheme._stage_pde / _CollocationModel</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:294, 56</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="solve">
+<div class="path">collocation/time_discrete_collocation_scheme.py · _solve_stage · initialize</div>
+<h1 lang="en">3. One elliptic solve per stage, and the initial condition</h1>
+<h1 lang="fr">3. Une résolution elliptique par étage, et la condition initiale</h1>
+<p lang="en">Each stage builds an <code>EllipticCollocationScheme</code> on the stage model, with the caller's basis, points and weights, and solves it by <code>EllipticCollocationScheme.solve</code> from \(\boldsymbol\alpha_n\) (the coefficients of \(u_n\)), forwarding the scheme's <code>newton_kwargs</code> (<code>max_iter</code>, <code>tol</code>, <code>matrix_free</code>, <code>solver</code>...). No assembly, Jacobian or adjoint is written for the time scheme: they are those of pages 1 and 2. The scan and the stage loop are the shared ones; the <code>adjoint_init</code> warm start of the discrete time adjoint is ignored by this scheme.</p>
+<p lang="fr">Chaque étage construit un <code>EllipticCollocationScheme</code> sur le modèle d'étage, avec la base, les points et les poids de l'appelant, et le résout par <code>EllipticCollocationScheme.solve</code> à partir de \(\boldsymbol\alpha_n\) (les coefficients de \(u_n\)), en transmettant les <code>newton_kwargs</code> du schéma (<code>max_iter</code>, <code>tol</code>, <code>matrix_free</code>, <code>solver</code>...). Aucune assemblée, jacobienne ou adjoint n'est écrit pour le schéma temporel : ce sont ceux des pages 1 et 2. Le scan et la boucle d'étages sont les parties communes ; le démarrage à chaud <code>adjoint_init</code> de l'adjoint temporel discret est ignoré par ce schéma.</p>
+<p lang="en"><strong>Initial condition.</strong> There is no projection on a kernel space, so \(u_0\) is fitted by a collocation solve of</p>
+<p lang="fr"><strong>Condition initiale.</strong> Il n'y a pas de projection sur un espace à noyau, donc \(u_0\) est ajustée par une résolution de collocation de</p>
+<div class="math" lang="en">\[ u - u_0 = 0 \ \text{ at the interior points}, \qquad u = u_0 \ \text{ at the boundary points}, \]</div>
+<div class="math" lang="fr">\[ u - u_0 = 0 \ \text{ aux points intérieurs}, \qquad u = u_0 \ \text{ aux points du bord}, \]</div>
+<p lang="en">a linear problem solved by the same elliptic scheme (one Gauss-Newton step does it). The interior residual of this fit is the identity (<code>_IdentityInteriorResidual</code>).</p>
+<p lang="fr">un problème linéaire résolu par le même schéma elliptique (un pas de Gauss-Newton suffit). Le résidu intérieur de cet ajustement est l'identité (<code>_IdentityInteriorResidual</code>).</p>
+<p lang="en"><strong>Weights.</strong> <code>weights</code> is forwarded to every stage and to the fit. A zero boundary entry leaves that component free at the boundary points: the way to impose Dirichlet data on some components of a coupled state, for instance <code>{"interior": [1, 1, 1], "boundary": [1, 0, 0]}</code>. The interior equation is collocated at every interior point and determines the other components there.</p>
+<p lang="fr"><strong>Poids.</strong> <code>weights</code> est transmis à chaque étage et à l'ajustement. Un poids de bord nul laisse cette composante libre aux points de bord : c'est le moyen d'imposer une donnée de Dirichlet sur certaines composantes d'un état couplé, par exemple <code>{"interior": [1, 1, 1], "boundary": [1, 0, 0]}</code>. L'équation intérieure est collocée en chaque point intérieur et détermine là les autres composantes.</p>
+<div lang="en" class="warn">Fixed (2026-10-31). The Dirichlet datum of stage \(i\) is \(g(t_n+c_i\Delta t)\), with \(c_i\) given by <code>compute_c_exp</code> / <code>compute_c_imp</code>. Explicit Euler used to be written <code>c_exp=[0]</code>, so its only stage, \(u_{n+1}\), was constrained by \(g(t_n)\): a lag of one step in the boundary data, invisible for data constant in time. Its node is now 1 (<code>test_collocation_explicit_euler_boundary_value_has_no_lag</code>).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31). La donnée de Dirichlet de l'étage \(i\) est \(g(t_n+c_i\Delta t)\), avec \(c_i\) donné par <code>compute_c_exp</code> / <code>compute_c_imp</code>. L'Euler explicite s'écrivait autrefois <code>c_exp=[0]</code>, de sorte que son seul étage, \(u_{n+1}\), était contraint par \(g(t_n)\) : un retard d'un pas sur la donnée de bord, invisible pour une donnée constante en temps. Son nœud vaut maintenant 1 (<code>test_collocation_explicit_euler_boundary_value_has_no_lag</code>).</div>
+<p lang="en"><strong>Validation</strong> (NOTES): on the 1D heat equation against the exact solution (<code>examples/examples_jax/kernel/1d_heat_equation.py</code>), explicit and implicit Euler and Pareschi-Russo show temporal orders about 1, 1 and 2, and refining the points reduces the spatial error.</p>
+<p lang="fr"><strong>Validation</strong> (NOTES) : sur l'équation de la chaleur 1D contre la solution exacte (<code>examples/examples_jax/kernel/1d_heat_equation.py</code>), Euler explicite et implicite et Pareschi-Russo montrent des ordres en temps d'environ 1, 1 et 2, et raffiner les points réduit l'erreur spatiale.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">one stage solve</span><span lang="fr">une résolution d'étage</span></td><td><code>TimeDiscreteCollocationScheme._solve_stage</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:321</code></a></td></tr><tr><td><span lang="en">fit of \(u_0\)</span><span lang="fr">ajustement de \(u_0\)</span></td><td><code>TimeDiscreteCollocationScheme.initialize</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:261</code></a></td></tr><tr><td><span lang="en">the identity residual of the fit</span><span lang="fr">le résidu identité de l'ajustement</span></td><td><code>_IdentityInteriorResidual</code></td><td><a href="../time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:49</code></a></td></tr><tr><td><span lang="en">the elliptic solve each stage calls</span><span lang="fr">la résolution elliptique qu'appelle chaque étage</span></td><td><code>CollocationScheme.solve</code></td><td><a href="../collocation_elliptic.py"><code>linear_approximation/collocation/collocation_elliptic.py:125</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="static">
+<h1 lang="en">4. What is static, what is a value</h1>
+<h1 lang="fr">4. Ce qui est statique, ce qui est une valeur</h1>
+<p lang="en">The scheme is a pytree passed as an argument of the jitted time loop. The points are numpy arrays: as JAX arrays they would be dynamic children, and the elliptic scheme built inside the trace would receive a tracer where it calls <code>np.asarray</code>. The domain's boundary list is computed once in the constructor (outside any trace): building it inside the <code>lax.scan</code> raised a <code>ConcretizationTypeError</code> (NOTES, the boundary-cache bug, fixed in <code>VolumetricDomain._get_all_bc_domains</code>).</p>
+<p lang="fr">Le schéma est un pytree passé en argument de la boucle en temps compilée. Les points sont des tableaux numpy : en tableaux JAX, ils seraient des enfants dynamiques, et le schéma elliptique construit à l'intérieur de la trace recevrait un tracer là où il appelle <code>np.asarray</code>. La liste des bords du domaine est calculée une fois dans le constructeur (hors de toute trace) : la construire dans le <code>lax.scan</code> levait une <code>ConcretizationTypeError</code> (NOTES, le bogue du cache de bords, corrigé dans <code>VolumetricDomain._get_all_bc_domains</code>).</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Static</span><span lang="fr">Statique</span></th><th><span lang="en">Values</span><span lang="fr">Valeurs</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">the points, the tableau, \(\Delta t\), the factories, the weights, the solver settings</span><span lang="fr">les points, le tableau, \(\Delta t\), les fabriques, les poids, les réglages du solveur</span></td><td><span lang="en">the basis (centres, widths, network weights), the coefficients of every stage</span><span lang="fr">la base (centres, largeurs, poids du réseau), les coefficients de chaque étage</span></td></tr>
+</tbody></table></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/collocation/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../time_discrete_collocation_scheme.py">time_discrete_collocation_scheme.py</a>; the shared stage loop in <a href="../../../time_discrete/abstract_time_discrete_linear_solver.py">time_discrete/abstract_time_discrete_linear_solver.py</a>; design notes in <a href="../NOTES.md">collocation/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_time_discrete_collocation.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/collocation/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../time_discrete_collocation_scheme.py">time_discrete_collocation_scheme.py</a> ; la boucle d'étages partagée dans <a href="../../../time_discrete/abstract_time_discrete_linear_solver.py">time_discrete/abstract_time_discrete_linear_solver.py</a> ; notes de conception dans <a href="../NOTES.md">collocation/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_time_discrete_collocation.py</code>.</span>
+</footer>
+</div>
+</html>

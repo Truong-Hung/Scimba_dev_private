@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Géométrie B-spline">
+<title>B-spline geometry</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · mapping · mathematical documentation</span><span lang="fr">scimba · jax · mapping · documentation mathématique</span></div>
+<h1 lang="en" class="site">B-spline curves and surfaces</h1>
+<h1 lang="fr" class="site">Courbes et surfaces B-splines</h1>
+<p lang="en">Knot vectors, the evaluation of the basis and its derivatives, curves and tensor-product surfaces with open or periodic directions, and the exact operations built on knot insertion.</p>
+<p lang="fr">Vecteurs de nœuds, évaluation de la base et de ses dérivées, courbes et surfaces produit tensoriel à directions ouvertes ou périodiques, et opérations exactes construites sur l'insertion de nœuds.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_patch_mappings.html"><span lang="en">1 · Patch mappings</span><span lang="fr">1 · Applications de patch</span></a>
+<a class="tab" href="02_macro_meshes.html"><span lang="en">2 · Macro-meshes and hierarchies</span><span lang="fr">2 · Macro-maillages et hiérarchies</span></a>
+<a class="tab on" href="03_bsplines.html" aria-current="page"><span lang="en">3 · B-splines</span><span lang="fr">3 · B-splines</span></a>
+<a class="tab" href="04_fitting_gluing.html"><span lang="en">4 · Fitting and G¹ gluing</span><span lang="fr">4 · Ajustement et recollement G¹</span></a>
+<a class="tab" href="05_field_spaces.html"><span lang="en">5 · Field spaces</span><span lang="fr">5 · Espaces de champs</span></a>
+</nav>
+<section id="knots">
+<div class="path">splines/knots.py · knot vectors</div>
+<h1 lang="en">1. Knot vectors</h1>
+<h1 lang="fr">1. Vecteurs de nœuds</h1>
+<p lang="en">This module is the geometry side of splines: curves and surfaces as maps, any knots, open or periodic directions, knot insertion. The 1D tools of this page (knot vectors, basis evaluation, Boehm insertion) live in <code>scimba_jax/splines</code> and are re-exported by <code>mapping/bsplines.py</code>; the finite-element bases in <code>linear_approximation/basis</code> use the same package. Everything is on the parameter interval \([0,1]\).</p>
+<p lang="fr">Ce module est le côté géométrique des splines : courbes et surfaces comme applications, nœuds quelconques, directions ouvertes ou périodiques, insertion de nœuds. Les outils 1D de cette page (vecteurs de nœuds, évaluation de la base, insertion de Boehm) se trouvent dans <code>scimba_jax/splines</code> et sont ré-exportés par <code>mapping/bsplines.py</code> ; les bases éléments finis de <code>linear_approximation/basis</code> utilisent le même paquet. Tout est sur l'intervalle de paramètres \([0,1]\).</p>
+<p lang="en">A spline space of degree \(p\) with \(n\) basis functions has a nondecreasing knot vector \(t_0\le\dots\le t_{n+p}\). From breakpoints \(0=\xi_0\lt \dots\lt \xi_E=1\) (or a number \(E\) of equal cells):</p>
+<p lang="fr">Un espace de splines de degré \(p\) à \(n\) fonctions de base a un vecteur de nœuds croissant au sens large \(t_0\le\dots\le t_{n+p}\). À partir de points de rupture \(0=\xi_0\lt \dots\lt \xi_E=1\) (ou d'un nombre \(E\) de cellules égales) :</p>
+<ul>
+<li><strong>Open (clamped)</strong>, <code>open_knots(breaks, p, r)</code>: the ends repeated \(p+1\) times, each interior breakpoint \(p-r\) times, for a regularity \(C^{r}\) there (\(r=p-1\) by default):
+<div class="math">\[ t=(\underbrace{0,\dots,0}_{p+1},\ \underbrace{\xi_1,\dots,\xi_1}_{p-r},\ \dots,\ \underbrace{\xi_{E-1},\dots}_{p-r},\ \underbrace{1,\dots,1}_{p+1}),\qquad n=E(p-r)+r+1 . \]</div>
+The curve interpolates its first and last control points.</li>
+<li><strong>Periodic</strong>, <code>periodic_knots(breaks, p)</code>: a \(C^{p-1}\) spline of period 1 with \(n=E\) distinct control points (\(E\ge p+1\)). The stored vector is the extended one, \(n+2p+1\) knots,
+<div class="math">\[ t_{p+k}=\xi_{k\bmod E}+\lfloor k/E\rfloor,\qquad k=-p,\dots,E+p,\qquad t_p=0,\ t_{n+p}=1 . \]</div></li>
+<li lang="en"><strong>Greville abscissae</strong>, \(g_i=(t_{i+1}+\dots+t_{i+p})/p\): one point per basis function, where the function is largest on average; they give interpolation points and identify control points along an edge (page 4).</li>
+<li lang="fr"><strong>Abscisses de Greville</strong>, \(g_i=(t_{i+1}+\dots+t_{i+p})/p\) : un point par fonction de base, là où la fonction est en moyenne la plus grande ; elles donnent des points d'interpolation et identifient les points de contrôle le long d'une arête (page 4).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">breakpoints checked</span><span lang="fr">points de rupture vérifiés</span></td><td><code>breakpoints</code></td><td><a href="../../splines/knots.py"><code>splines/knots.py:26</code></a></td></tr><tr><td><span lang="en">clamped knots with regularity \(r\)</span><span lang="fr">nœuds clampés de régularité \(r\)</span></td><td><code>open_knots</code></td><td><a href="../../splines/knots.py"><code>splines/knots.py:89</code></a></td></tr><tr><td><span lang="en">extended periodic knots</span><span lang="fr">nœuds périodiques étendus</span></td><td><code>periodic_knots</code></td><td><a href="../../splines/knots.py"><code>splines/knots.py:112</code></a></td></tr><tr><td><span lang="en">Greville abscissae</span><span lang="fr">abscisses de Greville</span></td><td><code>greville</code></td><td><a href="../../splines/knots.py"><code>splines/knots.py:238</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="basis">
+<div class="path">splines/evaluation.py · find_span, basis_derivatives</div>
+<h1 lang="en">2. Basis functions and their derivatives</h1>
+<h1 lang="fr">2. Fonctions de base et leurs dérivées</h1>
+<p lang="en">The B-splines are defined by the Cox-de Boor recursion,</p>
+<p lang="fr">Les B-splines sont définies par la récurrence de Cox-de Boor,</p>
+<div class="math">\[ N_{i,0}(t)=\mathbb 1_{[t_i,t_{i+1})}(t),\qquad N_{i,q}(t)=\frac{t-t_i}{t_{i+q}-t_i}N_{i,q-1}(t)+\frac{t_{i+q+1}-t}{t_{i+q+1}-t_{i+1}}N_{i+1,q-1}(t), \]</div>
+<p lang="en">and on the span \([t_k,t_{k+1})\) exactly \(N_{k-p,p},\dots,N_{k,p}\) are nonzero. The code evaluates these \(p+1\) functions and their derivatives up to order \(n_d\) by algorithm A2.3 of Piegl and Tiller (<em>The NURBS Book</em>), vectorised over the parameters: the loops run over the degree only, so the size of the traced graph depends on \(p^2\) only, whatever the number of points, and there are no powers, only products and quotients of knot differences (NOTES, "Evaluation"). The \(k\)-th derivative is</p>
+<p lang="fr">et sur l'intervalle \([t_k,t_{k+1})\) exactement \(N_{k-p,p},\dots,N_{k,p}\) sont non nulles. Le code évalue ces \(p+1\) fonctions et leurs dérivées jusqu'à l'ordre \(n_d\) par l'algorithme A2.3 de Piegl et Tiller (<em>The NURBS Book</em>), vectorisé sur les paramètres : les boucles ne portent que sur le degré, de sorte que la taille du graphe tracé ne dépend que de \(p^2\), quel que soit le nombre de points, et il n'y a aucune puissance, seulement des produits et des quotients de différences de nœuds (NOTES, « Evaluation »). La dérivée \(k\)-ième est</p>
+<div class="math">\[ N_{i,p}^{(k)}=\frac{p!}{(p-k)!}\sum_{j=0}^{k}a_{k,j}\,N_{i+j,p-k},\qquad a_{0,0}=1,\quad a_{k,j}=\frac{a_{k-1,j}-a_{k-1,j-1}}{t_{i+p+j-k+1}-t_{i+j}} , \]</div>
+<p lang="en">with the end terms of the recursion for \(a_{k,0}\) and \(a_{k,k}\). Derivatives of order above \(p\) are returned as zeros, so that asking for \(p+1\) derivatives gives the right shape.</p>
+<p lang="fr">avec les termes d'extrémité de la récurrence pour \(a_{k,0}\) et \(a_{k,k}\). Les dérivées d'ordre supérieur à \(p\) sont renvoyées nulles, de sorte que demander \(p+1\) dérivées donne la bonne forme.</p>
+<p lang="en"><strong>Span convention.</strong> The span index is <code>searchsorted(knots, t, side="right") - 1</code> clipped to \([p,\,n-1]\): right-continuous, and \(t=1\) falls in the last nonempty span (the convention of scipy's <code>BSpline</code>, against which the tests compare). With <code>left=True</code> the search is on the left side: the limit from the left at a knot, used to impose conditions on one side of a joint (page 4). All denominators are differences of knots enclosing a nonempty span and never vanish. Concrete inputs are padded (knots and parameters, by their last entry) to a few bucket lengths, so that the compiled kernel is reused across sizes.</p>
+<p lang="fr"><strong>Convention d'intervalle.</strong> L'indice d'intervalle est <code>searchsorted(knots, t, side="right") - 1</code> écrêté à \([p,\,n-1]\) : continu à droite, et \(t=1\) tombe dans le dernier intervalle non vide (la convention de <code>BSpline</code> de scipy, avec laquelle les tests comparent). Avec <code>left=True</code> la recherche se fait à gauche : la limite à gauche en un nœud, utilisée pour imposer des conditions d'un seul côté d'un raccord (page 4). Tous les dénominateurs sont des différences de nœuds encadrant un intervalle non vide et ne s'annulent jamais. Les entrées concrètes sont complétées (nœuds et paramètres, par leur dernière valeur) jusqu'à quelques longueurs de seau, de sorte que le noyau compilé est réutilisé d'une taille à l'autre.</p>
+<p lang="en"><code>basis_entries</code> returns, per parameter, the \(p+1\) column indices (folded modulo \(n\) in a periodic direction) and the values; <code>basis_matrix</code> scatters them into dense matrices \((n_d+1,m,n)\) for the set-up systems of page 4.</p>
+<p lang="fr"><code>basis_entries</code> renvoie, par paramètre, les \(p+1\) indices de colonnes (repliés modulo \(n\) dans une direction périodique) et les valeurs ; <code>basis_matrix</code> les disperse dans des matrices denses \((n_d+1,m,n)\) pour les systèmes de mise en place de la page 4.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">span of each parameter, right or left limit</span><span lang="fr">intervalle de chaque paramètre, limite à droite ou à gauche</span></td><td><code>find_span</code></td><td><a href="../../splines/knots.py"><code>splines/knots.py:291</code></a></td></tr><tr><td><span lang="en">A2.3: the \(p+1\) functions and their derivatives</span><span lang="fr">A2.3 : les \(p+1\) fonctions et leurs dérivées</span></td><td><code>basis_derivatives</code></td><td><a href="../../splines/evaluation.py"><code>splines/evaluation.py:31</code></a></td></tr><tr><td><span lang="en">global indices and values</span><span lang="fr">indices globaux et valeurs</span></td><td><code>local_basis / basis_entries</code></td><td><a href="../../splines/evaluation.py"><code>splines/evaluation.py:104, 138</code></a></td></tr><tr><td><span lang="en">dense collocation matrices</span><span lang="fr">matrices de collocation denses</span></td><td><code>basis_matrix</code></td><td><a href="../../splines/evaluation.py"><code>splines/evaluation.py:171</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="curves">
+<div class="path">mapping/bsplines.py · BSplineCurve, BSplineSurface</div>
+<h1 lang="en">3. Curves and surfaces</h1>
+<h1 lang="fr">3. Courbes et surfaces</h1>
+<div class="math">\[ C(t)=\sum_{i=0}^{n-1}N_{i,p}(t)\,P_i,\qquad S(u,v)=\sum_{i=0}^{n_u-1}\sum_{j=0}^{n_v-1}N_{i,p_u}(u)\,M_{j,p_v}(v)\,P_{ij}. \]</div>
+<p lang="en"><code>derivatives</code> gathers the control points of the span and contracts them with the local basis values: \((n_d+1,m,d)\) for a curve, \((n_d+1,n_d+1,m,d)\) for a surface, entry \([a,b]=\partial_u^a\partial_v^bS\). <code>BSplineSurface.forward</code> evaluates one point, so a surface is a patch map (<code>SplinePatchMapping</code>, page 1), and <code>jacobian</code> stacks \((\partial_uS,\partial_vS)\).</p>
+<p lang="fr"><code>derivatives</code> rassemble les points de contrôle de l'intervalle et les contracte avec les valeurs locales de la base : \((n_d+1,m,d)\) pour une courbe, \((n_d+1,n_d+1,m,d)\) pour une surface, l'entrée \([a,b]=\partial_u^a\partial_v^bS\). <code>BSplineSurface.forward</code> évalue un point, de sorte qu'une surface est une application de patch (<code>SplinePatchMapping</code>, page 1), et <code>jacobian</code> empile \((\partial_uS,\partial_vS)\).</p>
+<h2 lang="en">3.1 Periodic directions</h2>
+<h2 lang="fr">3.1 Directions périodiques</h2>
+<p lang="en">A periodic direction stores its \(n\) distinct control points; evaluation appends the first \(p\) of them (<code>_wrapped</code>, so \(P_{n+k}=P_k\)) and brings \(t\) back to \([0,1)\) by \(t-\lfloor t\rfloor\). Storing \(n\) points instead of \(n+p\) makes the seam structural: no duplicated point that a fit or an optimiser could move apart (NOTES, "Periodic directions").</p>
+<p lang="fr">Une direction périodique stocke ses \(n\) points de contrôle distincts ; l'évaluation ajoute les \(p\) premiers (<code>_wrapped</code>, donc \(P_{n+k}=P_k\)) et ramène \(t\) dans \([0,1)\) par \(t-\lfloor t\rfloor\). Stocker \(n\) points au lieu de \(n+p\) rend la couture structurelle : aucun point dupliqué qu'un ajustement ou un optimiseur pourrait écarter (NOTES, « Periodic directions »).</p>
+<h2 lang="en">3.2 Pytree layout</h2>
+<h2 lang="fr">3.2 Disposition du pytree</h2>
+<p lang="en">Control points and knots are children (floats), degree and periodic flags auxiliary data: patches with different knots share one compilation, and <code>searchsorted</code> on a traced knot vector is fine. Insertion, matrices and fitting are numpy set-up code.</p>
+<p lang="fr">Les points de contrôle et les nœuds sont des enfants (flottants), le degré et les indicateurs de périodicité des données auxiliaires : des patchs de nœuds différents partagent une seule compilation, et <code>searchsorted</code> sur un vecteur de nœuds tracé ne pose pas de problème. L'insertion, les matrices et l'ajustement sont du code de mise en place en numpy.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(C\) and its derivatives</span><span lang="fr">\(C\) et ses dérivées</span></td><td><code>BSplineCurve.derivatives</code></td><td><a href="../bsplines.py"><code>mapping/bsplines.py:110</code></a></td></tr><tr><td>\(\partial_u^a\partial_v^bS\)</td><td><code>BSplineSurface.derivatives</code></td><td><a href="../bsplines.py"><code>mapping/bsplines.py:199</code></a></td></tr><tr><td><span lang="en">Jacobian, one point as a patch map</span><span lang="fr">jacobienne, un point comme application de patch</span></td><td><code>BSplineSurface.jacobian / forward</code></td><td><a href="../bsplines.py"><code>mapping/bsplines.py:254, 266</code></a></td></tr><tr><td><span lang="en">cyclic control points, periodic parameter</span><span lang="fr">points de contrôle cycliques, paramètre périodique</span></td><td><code>_wrapped / _parameter</code></td><td><a href="../bsplines.py"><code>mapping/bsplines.py:43, 49</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="insertion">
+<div class="path">splines/insertion.py, mapping/bsplines.py · insert_knot and the exact operations</div>
+<h1 lang="en">4. Exact operations by knot insertion</h1>
+<h1 lang="fr">4. Opérations exactes par insertion de nœuds</h1>
+<p lang="en"><strong>Boehm's insertion</strong> (algorithm A5.1). Inserting \(\bar u\in[t_k,t_{k+1})\), already of multiplicity \(s\), adds one knot and one control point without changing the curve:</p>
+<p lang="fr"><strong>Insertion de Boehm</strong> (algorithme A5.1). Insérer \(\bar u\in[t_k,t_{k+1})\), déjà de multiplicité \(s\), ajoute un nœud et un point de contrôle sans changer la courbe :</p>
+<div class="math">\[ Q_i=\alpha_iP_i+(1-\alpha_i)P_{i-1},\qquad \alpha_i=\frac{\bar u-t_i}{t_{i+p}-t_i},\qquad i=k-p+1,\dots,k-s, \]</div>
+<p lang="en">\(Q_i=P_i\) before and \(Q_i=P_{i-1}\) after that range. It refuses a multiplicity above \(p\). The same function works on extended periodic vectors with wrapped points, and the surface version applies it to every line of control points.</p>
+<p lang="fr">\(Q_i=P_i\) avant et \(Q_i=P_{i-1}\) après cette plage. Elle refuse une multiplicité supérieure à \(p\). La même fonction opère sur les vecteurs périodiques étendus avec points repliés, et la version surface l'applique à chaque ligne de points de contrôle.</p>
+<p lang="en">Every exact operation of the module is built on it:</p>
+<p lang="fr">Chaque opération exacte du module est construite dessus :</p>
+<ul>
+<li lang="en"><strong><code>clamped(curve)</code></strong>: a periodic curve made open. Inserting 0 and 1 up to multiplicity \(p\) makes the curve pass through a control point there; the clamped knot vector and the control points between those two are kept.</li>
+<li lang="fr"><strong><code>clamped(curve)</code></strong> : une courbe périodique rendue ouverte. Insérer 0 et 1 jusqu'à la multiplicité \(p\) fait passer la courbe par un point de contrôle en ces valeurs ; le vecteur de nœuds clampé et les points de contrôle entre ces deux valeurs sont conservés.</li>
+<li lang="en"><strong><code>split_curve(curve, u)</code></strong>: insert \(u\) up to multiplicity \(p\); the basis functions left of \(u\) and those right of it share the control point at the cut, and each side keeps its knots rescaled to \([0,1]\): \(\text{left}(t)=C(ut)\), \(\text{right}(t)=C(u+(1-u)t)\). A tokamak leg cut out of a longer one this way is the same curve on both patches (two separate fits differed by 0.05 mm on JET, NOTES).</li>
+<li lang="fr"><strong><code>split_curve(curve, u)</code></strong> : insérer \(u\) jusqu'à la multiplicité \(p\) ; les fonctions de base à gauche de \(u\) et celles à droite partagent le point de contrôle à la coupure, et chaque côté conserve ses nœuds remis à l'échelle sur \([0,1]\) : \(\text{gauche}(t)=C(ut)\), \(\text{droite}(t)=C(u+(1-u)t)\). Une jambe de tokamak découpée ainsi dans une plus longue est la même courbe sur les deux patchs (deux ajustements séparés différaient de 0,05 mm sur JET, NOTES).</li>
+<li lang="en"><strong><code>join_curves(curves, breaks)</code></strong>: clamped pieces laid end to end, piece \(k\) on \([\xi_k,\xi_{k+1}]\), each joint of multiplicity \(p\) so the joined curve is \(C^0\) there (a separatrix with a corner at its X-point). The interior knots of piece \(k\) are mapped affinely, and the first control point of each piece after the first is dropped (it is the previous piece's last one, checked within <code>tol</code>).</li>
+<li lang="fr"><strong><code>join_curves(curves, breaks)</code></strong> : des morceaux clampés mis bout à bout, le morceau \(k\) sur \([\xi_k,\xi_{k+1}]\), chaque jonction de multiplicité \(p\) de sorte que la courbe jointe soit \(C^0\) en ce point (une séparatrice avec un coin à son point X). Les nœuds intérieurs du morceau \(k\) sont transformés de façon affine, et le premier point de contrôle de chaque morceau après le premier est supprimé (c'est le dernier du morceau précédent, vérifié à <code>tol</code> près).</li>
+<li lang="en"><strong><code>reverse_curve(curve)</code></strong>: \(C_{\text{rev}}(t)=C(1-t)\), knots \(1-t\) reversed and control points reversed. For a periodic curve the reversed extended vector numbers the basis from the other end, so the points are also rolled by \(+p\): \(P'_m=P_{(n+p-1-m)\bmod n}\) (rolled by \(-p\) the curve was off by 1.05 on a random test, NOTES).</li>
+<li lang="fr"><strong><code>reverse_curve(curve)</code></strong> : \(C_{\text{rev}}(t)=C(1-t)\), nœuds \(1-t\) inversés et points de contrôle inversés. Pour une courbe périodique, le vecteur étendu inversé numérote la base depuis l'autre bout, de sorte que les points sont aussi décalés cycliquement de \(+p\) : \(P'_m=P_{(n+p-1-m)\bmod n}\) (décalés de \(-p\), la courbe était fausse de 1,05 sur un test aléatoire, NOTES).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Boehm's insertion</span><span lang="fr">insertion de Boehm</span></td><td><code>insert_knot</code></td><td><a href="../../splines/insertion.py"><code>splines/insertion.py:31</code></a></td></tr><tr><td><span lang="en">periodic to open</span><span lang="fr">de périodique à ouvert</span></td><td><code>clamped</code></td><td><a href="../bsplines.py"><code>mapping/bsplines.py:278</code></a></td></tr><tr><td><span lang="en">cut at \(u\)</span><span lang="fr">coupure en \(u\)</span></td><td><code>split_curve</code></td><td><a href="../bsplines.py"><code>mapping/bsplines.py:358</code></a></td></tr><tr><td><span lang="en">knot vectors of the pieces end to end</span><span lang="fr">vecteurs de nœuds des morceaux bout à bout</span></td><td><code>join_knots</code></td><td><a href="../../splines/knots.py"><code>splines/knots.py:266</code></a></td></tr><tr><td><span lang="en">pieces end to end</span><span lang="fr">morceaux bout à bout</span></td><td><code>join_curves</code></td><td><a href="../bsplines.py"><code>mapping/bsplines.py:305</code></a></td></tr><tr><td>\(C(1-t)\)</td><td><code>reverse_curve</code></td><td><a href="../bsplines.py"><code>mapping/bsplines.py:340</code></a></td></tr><tr><td><span lang="en">insertion and cut of a surface</span><span lang="fr">insertion et coupure d'une surface</span></td><td><code>insert_surface_knot / split_surface</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:76, 672</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/mapping/doc_math</code> from the repository root).<br>
+Sources: <a href="../bsplines.py">bsplines.py</a>; design notes in <a href="../NOTES.md">mapping/NOTES.md</a> (B-spline geometry); tests in <code>tests/test_jax/mapping/test_bsplines.py</code>. Reference: L. Piegl and W. Tiller, The NURBS Book, 2nd ed., Springer (1997), algorithms A2.3 and A5.1.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/mapping/doc_math</code> depuis la racine du dépôt).<br>
+Sources : <a href="../bsplines.py">bsplines.py</a> ; notes de conception dans <a href="../NOTES.md">mapping/NOTES.md</a> (B-spline geometry) ; tests dans <code>tests/test_jax/mapping/test_bsplines.py</code>. Référence : L. Piegl et W. Tiller, The NURBS Book, 2e éd., Springer (1997), algorithmes A2.3 et A5.1.</span>
+</footer>
+</div>
+</html>

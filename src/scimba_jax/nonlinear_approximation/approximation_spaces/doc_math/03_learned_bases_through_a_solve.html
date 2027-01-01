@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Bases apprises par une résolution">
+<title>Learned bases through a solve</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · approximation spaces · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · espaces d'approximation · documentation mathématique</span></div>
+<h1 lang="en" class="site">Learned bases through a differentiable solve</h1>
+<h1 lang="fr" class="site">Bases apprises par une résolution différentiable</h1>
+<p lang="en">Spaces whose functions are the solution of a discrete problem: a Galerkin (FEM or DG) scheme or a kernel collocation scheme whose basis, mapping, coefficients or flux contain trainable networks. Every evaluation solves the problem, and the derivatives in the parameters go through the solve by implicit differentiation. This page gives the formulas for the gradient of a loss, for the Jacobian \(dU/d\theta\) that Gauss-Newton and natural-gradient optimisers need, and the time-dependent variant.</p>
+<p lang="fr">Espaces dont les fonctions sont la solution d'un problème discret : un schéma de Galerkin (EF ou DG) ou un schéma de collocation à noyau dont la base, l'application, les coefficients ou le flux contiennent des réseaux entraînables. Chaque évaluation résout le problème, et les dérivées par rapport aux paramètres traversent la résolution par différentiation implicite. Cette page donne les formules du gradient d'une perte, de la jacobienne \(dU/d\theta\) dont ont besoin les optimiseurs de Gauss-Newton et de gradient naturel, et la variante dépendant du temps.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_spaces_and_variables.html"><span lang="en">1 · Spaces and variables</span><span lang="fr">1 · Espaces et variables</span></a>
+<a class="tab" href="02_structured_neural_spaces.html"><span lang="en">2 · Windows, shocks, operators</span><span lang="fr">2 · Fenêtres, chocs, opérateurs</span></a>
+<a class="tab on" href="03_learned_bases_through_a_solve.html" aria-current="page"><span lang="en">3 · Learned bases through a solve</span><span lang="fr">3 · Bases apprises par une résolution</span></a>
+<a class="tab" href="04_flows_and_densities.html"><span lang="en">4 · Flows and densities</span><span lang="fr">4 · Flots et densités</span></a>
+<a class="tab" href="05_inverse_problems.html"><span lang="en">5 · Inverse problems</span><span lang="fr">5 · Problèmes inverses</span></a>
+<a class="tab" href="06_interpolation_spaces.html"><span lang="en">6 · Interpolation spaces</span><span lang="fr">6 · Espaces d'interpolation</span></a>
+</nav>
+
+<section id="setting">
+<div class="path">approximation_spaces/dg_approximation_spaces.py · DGEllipticApproximationSpace</div>
+<h1 lang="en">1. The space: a solve inside the evaluation</h1>
+<h1 lang="fr">1. L'espace : une résolution dans l'évaluation</h1>
+<p lang="en">An assembler is a Galerkin scheme with a residual \(F(U,\theta)\in\RR^N\) in its DOFs \(U\in\RR^N\); the parameters \(\theta\) are the trainable leaves of the scheme (a network in the basis, in the mapping, in a coefficient \(c_\theta\), in a numerical flux). The space solves</p>
+<p lang="fr">Un assembleur est un schéma de Galerkin avec un résidu \(F(U,\theta)\in\RR^N\) en ses DOFs \(U\in\RR^N\) ; les paramètres \(\theta\) sont les feuilles entraînables du schéma (un réseau dans la base, dans l'application, dans un coefficient \(c_\theta\), dans un flux numérique). L'espace résout</p>
+<div class="math">\[ F\big(U(\theta),\theta\big) = 0 \]</div>
+<p lang="en">at every call of <code>get_intermediate_values</code> (Newton, with the space's <code>newton_kwargs</code>; dense Newton by default, <code>matrix_free=True</code> for Newton-Krylov), stores the DOFs in the assembler and returns them stacked over the assemblers. The variable of assembler \(k\) is the finite element or DG function of these DOFs:</p>
+<p lang="fr">à chaque appel de <code>get_intermediate_values</code> (Newton, avec les <code>newton_kwargs</code> de l'espace ; Newton dense par défaut, <code>matrix_free=True</code> pour Newton-Krylov), stocke les DOFs dans l'assembleur et les renvoie empilés sur les assembleurs. La variable de l'assembleur \(k\) est la fonction d'éléments finis ou DG de ces DOFs :</p>
+<div class="math">\[ u_k(\theta;\,x) \;=\; \sum_{i=1}^{N} U^{(k)}_i(\theta)\;\varphi_i(x;\theta). \]</div>
+<p lang="en">It depends on \(\theta\) twice: through the solved DOFs, and directly through the basis functions when the basis itself is learned. Both are differentiated. The assemblers are pytree children of the space (the space holds no other model), so \(\theta\) is whatever the schemes declare trainable. <code>GalerkinEllipticApproximationSpace</code> is the same class under the name it has in the FEM examples.</p>
+<p lang="fr">Elle dépend de \(\theta\) deux fois : à travers les DOFs résolus, et directement à travers les fonctions de base lorsque la base elle-même est apprise. Les deux sont différentiées. Les assembleurs sont des enfants du pytree de l'espace (l'espace ne contient aucun autre modèle), si bien que \(\theta\) est ce que les schémas déclarent entraînable. <code>GalerkinEllipticApproximationSpace</code> est la même classe, sous le nom qu'elle a dans les exemples EF.</p>
+<p lang="en"><code>DGProjectionApproximationSpace</code> is the simpler case where the intermediate value is the \(L^2\) projection of a given function on each DG variable (<code>VariablesDG.projector</code>, with the variable's local post-processing when it has one) and there is no residual to solve.</p>
+<p lang="fr"><code>DGProjectionApproximationSpace</code> est le cas plus simple où la valeur intermédiaire est la projection \(L^2\) d'une fonction donnée sur chaque variable DG (<code>VariablesDG.projector</code>, avec le post-traitement local de la variable lorsqu'elle en a un) et où il n'y a aucun résidu à résoudre.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DGEllipticApproximationSpace</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:152</code></a></td></tr><tr><td><span lang="en">solve \(F(U,\theta)=0\), stack the DOFs</span><span lang="fr">résoudre \(F(U,\theta)=0\), empiler les DOFs</span></td><td><code>DGEllipticApproximationSpace.get_intermediate_values</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:261</code></a></td></tr><tr><td>\(\sum_i U_i\varphi_i(x;\theta)\)</td><td><code>DGEllipticApproximationSpace.create_variables</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:397</code></a></td></tr><tr><td><span lang="en">the solve without storing</span><span lang="fr">la résolution sans stockage</span></td><td><code>Galerkin.solve_pure</code></td><td><a href="../../../linear_approximation/galerkin/galerkin.py"><code>scimba_jax/linear_approximation/galerkin/galerkin.py:906</code></a></td></tr><tr><td><span lang="en">the projection space</span><span lang="fr">l'espace de projection</span></td><td><code>DGProjectionApproximationSpace.get_intermediate_values</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:101</code></a></td></tr><tr><td><span lang="en">\(L^2\) projection on a DG variable</span><span lang="fr">projection \(L^2\) sur une variable DG</span></td><td><code>CellExpansionVariables.projector</code></td><td><a href="../../../linear_approximation/variables/cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:277</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="gradient">
+<div class="path">linear_approximation/solvers/base.py · _solve_bwd</div>
+<h1 lang="en">2. The gradient of a loss through the solve</h1>
+<h1 lang="fr">2. Le gradient d'une perte à travers la résolution</h1>
+<p lang="en">Let \(L(\theta)=\mathcal L\big(U(\theta),\theta\big)\) and \(g=\partial\mathcal L/\partial U\). Differentiating \(F(U(\theta),\theta)=0\) gives \(K\,\frac{dU}{d\theta}=-\frac{\partial F}{\partial\theta}\), with \(K=\frac{\partial F}{\partial U}\) at the solution. Hence</p>
+<p lang="fr">Soit \(L(\theta)=\mathcal L\big(U(\theta),\theta\big)\) et \(g=\partial\mathcal L/\partial U\). Différentier \(F(U(\theta),\theta)=0\) donne \(K\,\frac{dU}{d\theta}=-\frac{\partial F}{\partial\theta}\), avec \(K=\frac{\partial F}{\partial U}\) à la solution. D'où</p>
+<div class="math">\[ \frac{dL}{d\theta} \;=\; \frac{\partial\mathcal L}{\partial\theta} \;+\; \lambda^{T}\,\frac{\partial F}{\partial\theta}\big(U,\theta\big), \qquad K^{T}\lambda = -g . \]</div>
+<p lang="en">This is the custom VJP of the solve: one adjoint solve with \(K^T\), then \(\lambda\) pulled back through the assembly by one reverse pass at \(U\) fixed. The Newton iterations themselves are never differentiated. A first-order optimiser (Adam, BFGS) and every scalar loss use only this.</p>
+<p lang="fr">C'est le VJP personnalisé de la résolution : une résolution adjointe avec \(K^T\), puis \(\lambda\) rétropropagé à travers l'assemblage par une passe inverse à \(U\) fixé. Les itérations de Newton elles-mêmes ne sont jamais différentiées. Un optimiseur du premier ordre (Adam, BFGS) et toute perte scalaire n'utilisent que ceci.</p>
+<p lang="en"><strong>Warm start.</strong> With <code>warm_start=True</code> the space carries <code>warm_state = {"dofsl_init", "adjoint_init"}</code>, one start per assembler in the solver's layout. The forward solve starts from <code>dofsl_init</code>, the adjoint from <code>adjoint_init</code>, and the backward rule returns \((U,\lambda)\) as the cotangents of the two starts, which the projector reads as the next state (<code>with_warm_state</code>). This is the contract of the full waveform inversion. NOTES records the measured effect on a 3D case (no gain there).</p>
+<p lang="fr"><strong>Démarrage à chaud.</strong> Avec <code>warm_start=True</code>, l'espace porte <code>warm_state = {"dofsl_init", "adjoint_init"}</code>, un point de départ par assembleur dans la disposition du solveur. La résolution directe part de <code>dofsl_init</code>, l'adjointe de <code>adjoint_init</code>, et la règle rétrograde renvoie \((U,\lambda)\) comme cotangents des deux points de départ, que le projecteur lit comme état suivant (<code>with_warm_state</code>). C'est le contrat de l'inversion de forme d'onde complète. NOTES consigne l'effet mesuré sur un cas 3D (aucun gain là-bas).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">solve with implicit differentiation</span><span lang="fr">résolution avec différentiation implicite</span></td><td><code>_solve_with_implicit_diff</code></td><td><a href="../../../linear_approximation/solvers/base.py"><code>scimba_jax/linear_approximation/solvers/base.py:256</code></a></td></tr><tr><td><span lang="en">\(K^T\lambda=-g\), then \(\lambda^T\partial F/\partial\theta\)</span><span lang="fr">\(K^T\lambda=-g\), puis \(\lambda^T\partial F/\partial\theta\)</span></td><td><code>_solve_bwd</code></td><td><a href="../../../linear_approximation/solvers/base.py"><code>scimba_jax/linear_approximation/solvers/base.py:303</code></a></td></tr><tr><td><span lang="en">the starts of one assembler</span><span lang="fr">les points de départ d'un assembleur</span></td><td><code>DGEllipticApproximationSpace._starts</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:247</code></a></td></tr><tr><td><span lang="en">the space with a new state</span><span lang="fr">l'espace avec un nouvel état</span></td><td><code>DGEllipticApproximationSpace.with_warm_state</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:221</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="jacobian">
+<div class="path">approximation_spaces/dg_approximation_spaces.py · jac_intermediate_value_theta</div>
+<h1 lang="en">3. The Jacobian \(dU/d\theta\) for Gauss-Newton and natural gradient</h1>
+<h1 lang="fr">3. La jacobienne \(dU/d\theta\) pour Gauss-Newton et gradient naturel</h1>
+<p lang="en">ENG and Gauss-Newton need the Jacobian of every residual at every point, assembled by the chain rule of page 1 (section 4) with the full matrix \(dU/d\theta\in\RR^{N\times P}\). The implicit function theorem gives it directly:</p>
+<p lang="fr">ENG et Gauss-Newton ont besoin de la jacobienne de chaque résidu en chaque point, assemblée par la règle de dérivation en chaîne de la page 1 (section 4) avec la matrice complète \(dU/d\theta\in\RR^{N\times P}\). Le théorème des fonctions implicites la donne directement :</p>
+<div class="math" lang="en">\[ \frac{dU}{d\theta} \;=\; -\,K^{-1}\,\frac{\partial F}{\partial\theta}\Big|_{U\ \text{fixed}} . \]</div>
+<div class="math" lang="fr">\[ \frac{dU}{d\theta} \;=\; -\,K^{-1}\,\frac{\partial F}{\partial\theta}\Big|_{U\ \text{fixé}} . \]</div>
+<ol>
+<li lang="en"><strong>The solution.</strong> \(U\) is solved again in the solver's layout and wrapped in <code>stop_gradient</code>.</li>
+<li lang="fr"><strong>La solution.</strong> \(U\) est de nouveau résolu dans la disposition du solveur et enveloppé dans <code>stop_gradient</code>.</li>
+<li lang="en"><strong>\(\partial F/\partial\theta\) at \(U\) fixed.</strong> If the scheme class provides <code>parameter_jacobian</code>, it is used; it may return <code>None</code>, and the fallback is the forward-mode Jacobian of \(\theta\mapsto F(U,\theta)\), <code>JACOBIAN_CHUNK</code> \(=16\) tangent columns per batch.</li>
+<li lang="fr"><strong>\(\partial F/\partial\theta\) à \(U\) fixé.</strong> Si la classe du schéma fournit <code>parameter_jacobian</code>, elle est utilisée ; elle peut renvoyer <code>None</code>, et la solution de repli est la jacobienne en mode direct de \(\theta\mapsto F(U,\theta)\), <code>JACOBIAN_CHUNK</code> \(=16\) colonnes tangentes par lot.</li>
+<li lang="en"><strong>One solve for all \(P\) columns.</strong> Up to <code>DENSE_SOLVE_MAX</code> \(=6000\) DOFs, \(K\) is assembled dense and factorised once; beyond, each column is solved matrix-free with the space's Krylov method (<code>cg_solver</code>, default <code>"gmres"</code>), \(K v\) being a JVP of the residual.</li>
+<li lang="fr"><strong>Une résolution pour les \(P\) colonnes.</strong> Jusqu'à <code>DENSE_SOLVE_MAX</code> \(=6000\) DOFs, \(K\) est assemblée dense et factorisée une fois ; au-delà, chaque colonne est résolue sans matrice avec la méthode de Krylov de l'espace (<code>cg_solver</code>, par défaut <code>"gmres"</code>), \(K v\) étant un JVP du résidu.</li>
+<li lang="en"><strong>Layout.</strong> Each column is brought from the solver's layout to the stored one (for a container, its patches stacked).</li>
+<li lang="fr"><strong>Disposition.</strong> Chaque colonne est ramenée de la disposition du solveur à celle qui est stockée (pour un conteneur, ses patchs empilés).</li>
+</ol>
+<p lang="en"><strong>The local parameter Jacobian.</strong> The rows of a cell (or a face) are the derivative of a contribution \(C_K(\theta,c)\) linear in the local test coefficients \(c\): row \(j\) is \(C_K(\theta,e_j)\). Its \(\theta\)-Jacobian is therefore one reverse pass in \(\theta\) per local test function, and no derivative in \(c\) is taken:</p>
+<p lang="fr"><strong>La jacobienne paramétrique locale.</strong> Les lignes d'une cellule (ou d'une face) sont la dérivée d'une contribution \(C_K(\theta,c)\) linéaire en les coefficients de test locaux \(c\) : la ligne \(j\) vaut \(C_K(\theta,e_j)\). Sa jacobienne en \(\theta\) est donc une passe inverse en \(\theta\) par fonction test locale, et aucune dérivée en \(c\) n'est prise :</p>
+<div class="math">\[ \frac{\partial F_{K,j}}{\partial\theta} \;=\; \nabla_\theta\,C_K(\theta,e_j), \qquad j=1,\dots,n_{\text{loc}} . \]</div>
+<p lang="en">The FEM and DG elliptic schemes implement it (volume, faces, Dirichlet rows) and use it when the parameters outnumber the local coefficients <code>LOCAL_JACOBIAN_MIN_RATIO</code> \(=4\) times; a scheme that assembles its own residual returns <code>None</code>. The reasons are measured in NOTES: the generic <code>jacrev</code> of the solve (one cotangent per DOF through the whole assembly) took 34.8 GB on a 3D Q2 advection with 729 DOFs and 353 parameters, the implicit Jacobian 1.2 GB for the whole process; it also returned NaN rows on strongly imposed Dirichlet DOFs, where the implicit one has exact zeros.</p>
+<p lang="fr">Les schémas elliptiques EF et DG l'implémentent (volume, faces, lignes de Dirichlet) et l'utilisent lorsque les paramètres dépassent les coefficients locaux d'un facteur <code>LOCAL_JACOBIAN_MIN_RATIO</code> \(=4\) ; un schéma qui assemble son propre résidu renvoie <code>None</code>. Les raisons sont mesurées dans NOTES : le <code>jacrev</code> générique de la résolution (un cotangent par DOF à travers tout l'assemblage) a pris 34.8 Go sur une advection Q2 3D à 729 DOFs et 353 paramètres, contre 1.2 Go pour toute la procédure avec la jacobienne implicite ; il renvoyait en outre des lignes NaN sur les DOFs de Dirichlet fortement imposés, où la version implicite a des zéros exacts.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(-K^{-1}\partial F/\partial\theta\)</td><td><code>DGEllipticApproximationSpace.jac_intermediate_value_theta</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:295</code></a></td></tr><tr><td><span lang="en">columns solved matrix-free</span><span lang="fr">colonnes résolues sans matrice</span></td><td><code>DGEllipticApproximationSpace._solve_columns</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:379</code></a></td></tr><tr><td><span lang="en">solver layout to stored layout</span><span lang="fr">disposition du solveur vers la disposition stockée</span></td><td><code>_dofs_view</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:34</code></a></td></tr><tr><td><span lang="en">chunk and dense limit</span><span lang="fr">taille de lot et limite dense</span></td><td><code>JACOBIAN_CHUNK / DENSE_SOLVE_MAX</code></td><td><a href="../dg_approximation_spaces.py"><code>approximation_spaces/dg_approximation_spaces.py:27, 31</code></a></td></tr><tr><td><span lang="en">forward-mode fallback</span><span lang="fr">repli en mode direct</span></td><td><code>forward_parameter_jacobian</code></td><td><a href="../../../linear_approximation/galerkin/galerkin.py"><code>scimba_jax/linear_approximation/galerkin/galerkin.py:484</code></a></td></tr><tr><td>\(\nabla_\theta C_K(\theta,e_j)\)</td><td><code>local_parameter_jacobian</code></td><td><a href="../../../linear_approximation/galerkin/galerkin.py"><code>scimba_jax/linear_approximation/galerkin/galerkin.py:516</code></a></td></tr><tr><td><span lang="en">FEM rows</span><span lang="fr">lignes EF</span></td><td><code>EllipticFEscheme.parameter_jacobian</code></td><td><a href="../../../linear_approximation/galerkin/fem/elliptic_fe_scheme.py"><code>scimba_jax/linear_approximation/galerkin/fem/elliptic_fe_scheme.py:840</code></a></td></tr><tr><td><span lang="en">DG rows</span><span lang="fr">lignes DG</span></td><td><code>EllipticDGscheme.parameter_jacobian</code></td><td><a href="../../../linear_approximation/galerkin/dg/elliptic_dg_scheme.py"><code>scimba_jax/linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1556</code></a></td></tr></tbody></table></div></div>
+<div lang="en" class="warn"><code>get_intermediate_values_shapes</code> returns one shape per assembler while <code>get_intermediate_values</code> returns a single stacked array. The override above does not read the shapes, so only the generic Jacobian of the base class would be affected, with more than one assembler.</div>
+<div lang="fr" class="warn"><code>get_intermediate_values_shapes</code> renvoie une forme par assembleur, tandis que <code>get_intermediate_values</code> renvoie un seul tableau empilé. La surcharge ci-dessus ne lit pas les formes, si bien que seule la jacobienne générique de la classe de base serait affectée, avec plus d'un assembleur.</div>
+</section>
+
+<section id="collocation">
+<div class="path">approximation_spaces/collocation_approximation_spaces.py · CollocationEllipticApproximationSpace</div>
+<h1 lang="en">4. Kernel collocation: a least squares inside the evaluation</h1>
+<h1 lang="fr">4. Collocation à noyau : moindres carrés à l'intérieur de l'évaluation</h1>
+<p lang="en">A collocation assembler (kernel or method of fundamental solutions) has coefficients \(c\) and a residual \(R(c,\theta)\in\RR^{M}\), one row per collocation equation, \(M\ge\dim c\). The space solves the regularised least squares</p>
+<p lang="fr">Un assembleur de collocation (à noyau ou par méthode des solutions fondamentales) a des coefficients \(c\) et un résidu \(R(c,\theta)\in\RR^{M}\), une ligne par équation de collocation, \(M\ge\dim c\). L'espace résout les moindres carrés régularisés</p>
+<div class="math">\[ c(\theta) \;=\; \arg\min_c\ \tfrac12\|R(c,\theta)\|^2 + \tfrac{\lambda}{2}\|c\|^2 \]</div>
+<p lang="en">(Gauss-Newton, or a linear least squares when \(R\) is affine in \(c\)), and its variable is the kernel expansion of these coefficients. The trainable parameters are the kernel or centre parameters (the assemblers are declared <code>dynamic()</code> children). Two backward modes are offered, forwarded to the solve:</p>
+<p lang="fr">(Gauss-Newton, ou moindres carrés linéaires lorsque \(R\) est affine en \(c\)), et sa variable est le développement en noyau de ces coefficients. Les paramètres entraînables sont les paramètres de noyau ou de centres (les assembleurs sont déclarés enfants <code>dynamic()</code>). Deux modes de rétropropagation sont proposés, transmis à la résolution :</p>
+<ul>
+<li><strong>Gauss-Newton adjoint</strong> (default). The optimality condition is \(J^TR+\lambda c=0\), \(J=\partial R/\partial c\). Its exact derivative involves the curvature terms \(\sum_m R_m\nabla^2 R_m\) and \((\partial J/\partial\theta)^TR\); dropping them gives
+<div class="math">\[ \frac{dc}{d\theta} \;\approx\; -\big(J^TJ+\lambda I\big)^{-1}J^T\,\frac{\partial R}{\partial\theta}, \qquad \lambda=0:\ \ -J^{+}\frac{\partial R}{\partial\theta}, \]</div>
+exact when the fit is exact (\(R=0\) at the solution). NOTES measures how far it can be from the exact derivative when the residual is not small.</li>
+<li lang="en"><strong>Danskin</strong>. If the downstream loss is exactly the inner objective (same points, same regularisation), the envelope theorem gives \(\frac{dL}{d\theta}=\frac{\partial}{\partial\theta}\big[\tfrac12\|R\|^2+\tfrac\lambda2\|c\|^2\big]\) at \(c\) fixed, since the derivative in \(c\) vanishes at the minimum. The solve then returns <code>stop_gradient(c)</code>. The condition is not checked.</li>
+<li lang="fr"><strong>Danskin</strong>. Si la perte aval est exactement l'objectif intérieur (mêmes points, même régularisation), le théorème de l'enveloppe donne \(\frac{dL}{d\theta}=\frac{\partial}{\partial\theta}\big[\tfrac12\|R\|^2+\tfrac\lambda2\|c\|^2\big]\) à \(c\) fixé, puisque la dérivée en \(c\) s'annule au minimum. La résolution renvoie alors <code>stop_gradient(c)</code>. La condition n'est pas vérifiée.</li>
+</ul>
+<p lang="en"><strong>The closed form of \(dc/d\theta\).</strong> For ENG the space computes the Gauss-Newton formula directly. \(\partial R/\partial\theta\) comes from the scheme's <code>parameter_jacobian</code> (one collocation point per reverse pass, <code>POINT_CHUNK</code> \(=256\) points per batch). With \(\lambda&gt;0\) it uses the QR factorisation of the stacked matrix, as the solver's own adjoint does:</p>
+<p lang="fr"><strong>La forme fermée de \(dc/d\theta\).</strong> Pour ENG, l'espace calcule directement la formule de Gauss-Newton. \(\partial R/\partial\theta\) provient du <code>parameter_jacobian</code> du schéma (un point de collocation par passe inverse, <code>POINT_CHUNK</code> \(=256\) points par lot). Avec \(\lambda&gt;0\), elle utilise la factorisation QR de la matrice empilée, comme le fait l'adjoint propre du solveur :</p>
+<div class="math">\[ \begin{bmatrix}J\\ \sqrt\lambda\,I\end{bmatrix}=Q\,\tilde R \ \Rightarrow\ J^TJ+\lambda I=\tilde R^T\tilde R, \qquad \frac{dc}{d\theta}=-\tilde R^{-1}\tilde R^{-T}J^T\frac{\partial R}{\partial\theta}, \]</div>
+<p lang="en">two triangular solves, without forming \(J^TJ\) (which squares the condition number). With \(\lambda=0\) it is <code>lstsq</code>. The generic <code>jacrev</code> is kept for a matrix-free solve, for Danskin, for a scheme without the hook, and for the exact adjoint unless the fit is exact (square \(J\), \(\lambda=0\)).</p>
+<p lang="fr">deux résolutions triangulaires, sans former \(J^TJ\) (qui élève le conditionnement au carré). Avec \(\lambda=0\), c'est <code>lstsq</code>. Le <code>jacrev</code> générique est conservé pour une résolution sans matrice, pour Danskin, pour un schéma sans ce point d'accroche, et pour l'adjoint exact sauf si l'ajustement est exact (\(J\) carrée, \(\lambda=0\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>CollocationEllipticApproximationSpace</code></td><td><a href="../collocation_approximation_spaces.py"><code>approximation_spaces/collocation_approximation_spaces.py:31</code></a></td></tr><tr><td><span lang="en">solve every assembler, stack \(c\)</span><span lang="fr">résoudre chaque assembleur, empiler \(c\)</span></td><td><code>CollocationEllipticApproximationSpace.get_intermediate_values</code></td><td><a href="../collocation_approximation_spaces.py"><code>approximation_spaces/collocation_approximation_spaces.py:98</code></a></td></tr><tr><td><span lang="en">\(-(J^TJ+\lambda I)^{-1}J^T\partial R/\partial\theta\) by QR</span><span lang="fr">\(-(J^TJ+\lambda I)^{-1}J^T\partial R/\partial\theta\) par QR</span></td><td><code>CollocationEllipticApproximationSpace.jac_intermediate_value_theta</code></td><td><a href="../collocation_approximation_spaces.py"><code>approximation_spaces/collocation_approximation_spaces.py:129</code></a></td></tr><tr><td><span lang="en">the kernel expansion</span><span lang="fr">le développement en noyau</span></td><td><code>CollocationEllipticApproximationSpace.create_variables</code></td><td><a href="../collocation_approximation_spaces.py"><code>approximation_spaces/collocation_approximation_spaces.py:210</code></a></td></tr><tr><td><span lang="en">least squares with custom VJP, both modes</span><span lang="fr">moindres carrés avec VJP personnalisé, les deux modes</span></td><td><code>newton_solve</code></td><td><a href="../../../linear_approximation/collocation/collocation_solve.py"><code>scimba_jax/linear_approximation/collocation/collocation_solve.py:384</code></a></td></tr><tr><td><span lang="en">\(\partial R/\partial\theta\), point by point</span><span lang="fr">\(\partial R/\partial\theta\), point par point</span></td><td><code>EllipticCollocationScheme.parameter_jacobian</code></td><td><a href="../../../linear_approximation/collocation/collocation_elliptic.py"><code>scimba_jax/linear_approximation/collocation/collocation_elliptic.py:238</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="time-discrete">
+<div class="path">approximation_spaces/time_discrete_collocation_approximation_spaces.py</div>
+<h1 lang="en">5. A time-dependent collocation basis</h1>
+<h1 lang="fr">5. Une base de collocation dépendant du temps</h1>
+<p lang="en">For \(\partial_t u + A(u)=0\) the assembler is a time-discrete collocation scheme. At every call each assembler fits the initial condition, \(U^0=\) <code>initialize(u0)</code>, then advances \(n_t\) Runge-Kutta steps from \(t_0\) (each implicit stage a collocation Newton solve), so the whole trajectory is differentiated with respect to the trainable basis (through the stepping and, inside each step, the implicit VJP of section 4). Three states are kept per assembler, stacked on an axis after the assembler axis:</p>
+<p lang="fr">Pour \(\partial_t u + A(u)=0\), l'assembleur est un schéma de collocation en temps discret. À chaque appel, chaque assembleur ajuste la condition initiale, \(U^0=\) <code>initialize(u0)</code>, puis avance de \(n_t\) pas de Runge-Kutta depuis \(t_0\) (chaque étape implicite étant une résolution de Newton de collocation), si bien que toute la trajectoire est différentiée par rapport à la base entraînable (à travers les pas, et dans chaque pas la VJP implicite de la section 4). Trois états sont conservés par assembleur, empilés sur un axe placé après l'axe des assembleurs :</p>
+<div class="math" lang="en">\[ \big(U^{n_t},\;U^{n_t-1},\;U^{0}\big) \quad(\texttt{FINAL},\ \texttt{PREV},\ \texttt{INIT}), \qquad \text{shape } (n_{\text{asm}},3,\dots), \]</div>
+<div class="math" lang="fr">\[ \big(U^{n_t},\;U^{n_t-1},\;U^{0}\big) \quad(\texttt{FINAL},\ \texttt{PREV},\ \texttt{INIT}), \qquad \text{forme } (n_{\text{asm}},3,\dots), \]</div>
+<p lang="en">and the space has three variables per assembler, in that order. The progress bar is off by default since the trajectory is recomputed at every epoch.</p>
+<p lang="fr">et l'espace a trois variables par assembleur, dans cet ordre. La barre de progression est désactivée par défaut, puisque la trajectoire est recalculée à chaque époque.</p>
+<p lang="en"><strong>A self-supervised residual.</strong> <code>RKStageConsistencyResidual</code> checks the last implicit stage and the initial condition at points other than the collocation points, without the exact time-dependent solution:</p>
+<p lang="fr"><strong>Un résidu auto-supervisé.</strong> <code>RKStageConsistencyResidual</code> vérifie la dernière étape implicite et la condition initiale en des points autres que les points de collocation, sans la solution exacte dépendant du temps :</p>
+<div class="math">\[ r_0 = u_i + a_{ii}\,\Delta t\,A(u_i) - u_n, \qquad r_1 = u_0 - u_0^{\text{data}}(x), \]</div>
+<p lang="en">with \(u_i\) the final state, \(u_n\) the previous one, \(a_{ii}\) the diagonal coefficient of the last stage (1 for implicit Euler). \(r_0\) is the equation the inner solve already zeroes at the collocation points, for one purely implicit stage whose value is the new state. \(r_1\) removes the null space of \(r_0\) alone (any basis with \(A(u_i)\approx0\) and \(u_i\approx u_n\) satisfies it); NOTES records the collapse measured without it.</p>
+<p lang="fr">avec \(u_i\) l'état final, \(u_n\) le précédent, \(a_{ii}\) le coefficient diagonal de la dernière étape (1 pour Euler implicite). \(r_0\) est l'équation que la résolution interne annule déjà aux points de collocation, pour une étape purement implicite dont la valeur est le nouvel état. \(r_1\) retire le noyau de \(r_0\) seul (toute base avec \(A(u_i)\approx0\) et \(u_i\approx u_n\) le satisfait) ; NOTES consigne l'effondrement mesuré sans lui.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>TimeDiscreteCollocationApproximationSpace</code></td><td><a href="../time_discrete_collocation_approximation_spaces.py"><code>approximation_spaces/time_discrete_collocation_approximation_spaces.py:39</code></a></td></tr><tr><td><span lang="en">fit, step, keep three states</span><span lang="fr">ajuster, avancer, garder trois états</span></td><td><code>TimeDiscreteCollocationApproximationSpace.get_intermediate_values</code></td><td><a href="../time_discrete_collocation_approximation_spaces.py"><code>approximation_spaces/time_discrete_collocation_approximation_spaces.py:104</code></a></td></tr><tr><td><span lang="en">shape \((n_{\text{asm}},3,\dots)\)</span><span lang="fr">forme \((n_{\text{asm}},3,\dots)\)</span></td><td><code>TimeDiscreteCollocationApproximationSpace.get_intermediate_values_shapes</code></td><td><a href="../time_discrete_collocation_approximation_spaces.py"><code>approximation_spaces/time_discrete_collocation_approximation_spaces.py:130</code></a></td></tr><tr><td><span lang="en">state indices</span><span lang="fr">indices d'états</span></td><td><code>N_STATES</code></td><td><a href="../time_discrete_collocation_approximation_spaces.py"><code>approximation_spaces/time_discrete_collocation_approximation_spaces.py:35</code></a></td></tr><tr><td>\((r_0,r_1)\)</td><td><code>RKStageConsistencyResidual.construct_residual</code></td><td><a href="../time_discrete_collocation_approximation_spaces.py"><code>approximation_spaces/time_discrete_collocation_approximation_spaces.py:204</code></a></td></tr><tr><td><span lang="en">the initial fit</span><span lang="fr">l'ajustement initial</span></td><td><code>TimeDiscreteCollocationScheme.initialize</code></td><td><a href="../../../linear_approximation/collocation/time_discrete_collocation_scheme.py"><code>scimba_jax/linear_approximation/collocation/time_discrete_collocation_scheme.py:261</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code> from the repository root).<br>
+Sources: <a href="../dg_approximation_spaces.py">dg_approximation_spaces.py</a>, <a href="../collocation_approximation_spaces.py">collocation_approximation_spaces.py</a>, <a href="../time_discrete_collocation_approximation_spaces.py">time_discrete_collocation_approximation_spaces.py</a>; design notes in <a href="../NOTES.md">approximation_spaces/NOTES.md</a> (sections on <code>d dofs / d theta</code>); examples in <code>examples/examples_jax/dg/learnable_approach/</code>, <code>fem/learnable_approach/</code> and <code>kernel/</code>; inverse problems through the same solve on <a href="05_inverse_problems.html">page 5</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code> depuis la racine du dépôt).<br>
+Sources : <a href="../dg_approximation_spaces.py">dg_approximation_spaces.py</a>, <a href="../collocation_approximation_spaces.py">collocation_approximation_spaces.py</a>, <a href="../time_discrete_collocation_approximation_spaces.py">time_discrete_collocation_approximation_spaces.py</a> ; notes de conception dans <a href="../NOTES.md">approximation_spaces/NOTES.md</a> (sections sur <code>d dofs / d theta</code>) ; exemples dans <code>examples/examples_jax/dg/learnable_approach/</code>, <code>fem/learnable_approach/</code> et <code>kernel/</code> ; problèmes inverses par la même résolution dans <a href="05_inverse_problems.html">page 5</a>.</span>
+</footer>
+</div>
+</html>

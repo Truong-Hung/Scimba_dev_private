@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Gradient naturel">
+<title>Natural gradient</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · optimizers · mathematical documentation</span><span lang="fr">scimba · jax · optimiseurs · documentation mathématique</span></div>
+<h1 lang="en" class="site">Least squares, Gauss-Newton and the energy natural gradient</h1>
+<h1 lang="fr" class="site">Moindres carrés, Gauss-Newton et gradient naturel énergétique</h1>
+<p lang="en">How a physics-informed loss is written as one weighted least-squares system, and how the energy natural gradient (ENG) and its variants (matrix-free, adaptive damping, a metric given by the caller) build their direction from it. Each section names the file and the function that implement it.</p>
+<p lang="fr">Comment une perte informée par la physique s'écrit comme un unique système de moindres carrés pondérés, et comment le gradient naturel énergétique (ENG) et ses variantes (sans matrice, amortissement adaptatif, métrique fournie par l'appelant) en construisent la direction. Chaque section nomme le fichier et la fonction qui les implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_natural_gradient.html" aria-current="page"><span lang="en">1 · Least squares and ENG</span><span lang="fr">1 · Moindres carrés et ENG</span></a>
+<a class="tab" href="02_pseudo_inverse_and_sketching.html"><span lang="en">2 · Pseudo-inverse and sketching</span><span lang="fr">2 · Pseudo-inverse et esquisses</span></a>
+<a class="tab" href="03_line_searches.html"><span lang="en">3 · Line searches</span><span lang="fr">3 · Recherches linéaires</span></a>
+<a class="tab" href="04_first_order_and_quasi_newton.html"><span lang="en">4 · First-order and quasi-Newton</span><span lang="fr">4 · Premier ordre et quasi-Newton</span></a>
+<a class="tab" href="05_physics_neural_operators.html"><span lang="en">5 · ENG for physics operators</span><span lang="fr">5 · ENG pour opérateurs physiques</span></a>
+</nav>
+
+<section id="loss">
+<div class="path">optimizers/losses.py · optimizers/optimizers.py</div>
+<h1 lang="en">1. The loss as a least-squares problem</h1>
+<h1 lang="fr">1. La perte comme problème de moindres carrés</h1>
+<p lang="en">A physical model carries residuals indexed by a label \(\ell\) (the interior, each boundary, an initial condition, a data set). Residual \(\ell\) has \(m_\ell\) components and is sampled at \(N_\ell\) points \(x_{\ell,i}\). With the approximation \(u_\theta\) and active parameters \(\theta\in\RR^P\), write \(R_{\ell,c}(\theta;x)\) for component \(c\) of its left-hand side and \(f_{\ell,c}(x)\) for its right-hand side (for a data residual, the observed value). The default loss of a projector is one weighted mean squared error per component:</p>
+<p lang="fr">Un modèle physique porte des résidus indexés par une étiquette \(\ell\) (l'intérieur, chaque bord, une condition initiale, un jeu de données). Le résidu \(\ell\) a \(m_\ell\) composantes et est échantillonné en \(N_\ell\) points \(x_{\ell,i}\). Avec l'approximation \(u_\theta\) et les paramètres actifs \(\theta\in\RR^P\), notons \(R_{\ell,c}(\theta;x)\) la composante \(c\) de son membre de gauche et \(f_{\ell,c}(x)\) celle de son membre de droite (pour un résidu de données, la valeur observée). La perte par défaut d'un projecteur est une erreur quadratique moyenne pondérée par composante :</p>
+<div class="math">\[ L(\theta) \;=\; \sum_{\ell}\sum_{c=1}^{m_\ell} w_{\ell,c}\,\frac{1}{N_\ell}\sum_{i=1}^{N_\ell}\big(R_{\ell,c}(\theta;x_{\ell,i})-f_{\ell,c}(x_{\ell,i})\big)^2 . \]</div>
+<p lang="en">This is a Monte-Carlo estimate of \(\sum_{\ell,c} w_{\ell,c}\,\|R_{\ell,c}-f_{\ell,c}\|^2_{L^2}\) up to the measure of each domain. The default weights (set by the <code>Projector</code>, see the numerical solvers documentation) are 1 for interior and data residuals and 10 for boundary and initial residuals.</p>
+<p lang="fr">Il s'agit d'une estimation de Monte-Carlo de \(\sum_{\ell,c} w_{\ell,c}\,\|R_{\ell,c}-f_{\ell,c}\|^2_{L^2}\), à la mesure de chaque domaine près. Les poids par défaut (fixés par le <code>Projector</code>, voir la documentation des solveurs numériques) valent 1 pour les résidus intérieurs et de données, et 10 pour les résidus de bord et initiaux.</p>
+<p lang="en">The other losses keep the same weighted-mean form \(w\,\frac1N\sum_i \phi(\cdot)\): <code>ScimbaMAE</code> with \(\phi = |R-f|\), and <code>ScimbaMean</code> with \(\phi = R\) (the right-hand side ignored, no square), the Monte-Carlo estimate of an energy integral such as the Deep Ritz functional \(\int \tfrac12|\nabla u|^2 - f u\). A <code>ScimbaLoss</code> applies an outer function \(g\) to the mean. <code>ProjectorLosses</code> returns the total and, per label, the unweighted value of each component (the weighted value divided by its weight).</p>
+<p lang="fr">Les autres pertes gardent la même forme de moyenne pondérée \(w\,\frac1N\sum_i \phi(\cdot)\) : <code>ScimbaMAE</code> avec \(\phi = |R-f|\), et <code>ScimbaMean</code> avec \(\phi = R\) (le membre de droite ignoré, sans carré), l'estimation de Monte-Carlo d'une intégrale d'énergie telle que la fonctionnelle de Deep Ritz \(\int \tfrac12|\nabla u|^2 - f u\). Une <code>ScimbaLoss</code> applique une fonction extérieure \(g\) à la moyenne. <code>ProjectorLosses</code> renvoie le total et, par étiquette, la valeur non pondérée de chaque composante (la valeur pondérée divisée par son poids).</p>
+
+<h2 lang="en">1.1 The scaled system</h2>
+<h2 lang="fr">1.1 Le système mis à l'échelle</h2>
+<p lang="en">Each row is multiplied by the factor that turns a sum of squares into the loss. For label \(\ell\) the scale of component \(c\) is</p>
+<p lang="fr">Chaque ligne est multipliée par le facteur qui transforme une somme de carrés en perte. Pour l'étiquette \(\ell\), l'échelle de la composante \(c\) vaut</p>
+<div class="math" lang="en">\[ s_{\ell,c} \;=\; \sqrt{\frac{w_{\ell,c}}{N_\ell}} \quad\text{(one weight per component)},\qquad s_{\ell,c} \;=\; \sqrt{\frac{w_{\ell}}{N_\ell\,m_\ell}} \quad\text{(a single weight for the label)}. \]</div>
+<div class="math" lang="fr">\[ s_{\ell,c} \;=\; \sqrt{\frac{w_{\ell,c}}{N_\ell}} \quad\text{(un poids par composante)},\qquad s_{\ell,c} \;=\; \sqrt{\frac{w_{\ell}}{N_\ell\,m_\ell}} \quad\text{(un seul poids pour l'étiquette)}. \]</div>
+<p lang="en">Stacking the scaled rows of every label and every point gives a residual vector \(\mathbf b(\theta)\in\RR^{n}\), \(n=\sum_\ell N_\ell m_\ell\), and its Jacobian \(A=\partial\mathbf b/\partial\theta\in\RR^{n\times P}\):</p>
+<p lang="fr">En empilant les lignes mises à l'échelle de chaque étiquette et de chaque point, on obtient un vecteur résiduel \(\mathbf b(\theta)\in\RR^{n}\), \(n=\sum_\ell N_\ell m_\ell\), et sa jacobienne \(A=\partial\mathbf b/\partial\theta\in\RR^{n\times P}\) :</p>
+<div class="math">\[ \mathbf b_{(\ell,i,c)} = s_{\ell,c}\big(R_{\ell,c}(\theta;x_{\ell,i})-f_{\ell,c}(x_{\ell,i})\big),\qquad L(\theta)=\|\mathbf b\|_2^2,\qquad \nabla L = 2A^T\mathbf b,\qquad G = A^TA . \]</div>
+<p lang="en">This one function is shared by ENG (Gram and analytic gradient), its kernel side, the matrix-free product, ANaGRAM, RATATAM and the oracle of DSGNAR (page 2). <code>halves=True</code> splits the points of every label into two halves, each scaled by its own number of points (the train and test halves of RATATAM); <code>stack=False</code> returns one \((A_\ell,\mathbf b_\ell)\) per label, which ENG sums label by label.</p>
+<p lang="fr">Cette seule fonction est partagée par ENG (Gram et gradient analytique), son côté noyau, le produit sans matrice, ANaGRAM, RATATAM et l'oracle de DSGNAR (page 2). <code>halves=True</code> scinde les points de chaque étiquette en deux moitiés, chacune mise à l'échelle par son propre nombre de points (les moitiés d'entraînement et de test de RATATAM) ; <code>stack=False</code> renvoie un \((A_\ell,\mathbf b_\ell)\) par étiquette, que ENG somme étiquette par étiquette.</p>
+
+<h2 lang="en">1.2 What enters the Jacobian</h2>
+<h2 lang="fr">1.2 Ce qui entre dans la jacobienne</h2>
+<ul>
+<li lang="en"><strong>Per-point Jacobians.</strong> The rows come from the <code>Evaluator</code>: for each point, one <code>vjp</code> of the residual and its value as the primal, vmapped over the points, so the values and the Jacobian cost one reverse pass.</li>
+<li lang="fr"><strong>Jacobiennes par point.</strong> Les lignes viennent de l'<code>Evaluator</code> : pour chaque point, un <code>vjp</code> du résidu et de sa valeur comme primal, vectorisé sur les points, de sorte que les valeurs et la jacobienne coûtent un seul passage en mode inverse.</li>
+<li><strong>Intermediate values.</strong> When the space carries intermediate values \(\beta_k(\theta)\) (the DOFs of a solve inside the loss, for instance), the residual depends on \(\theta\) directly and through them, and the Jacobian is corrected by the chain rule:
+<div class="math">\[ \frac{d\mathbf R}{d\theta} \;=\; \frac{\partial\mathbf R}{\partial\theta} + \sum_k \frac{\partial\mathbf R}{\partial\beta_k}\,\frac{\partial\beta_k}{\partial\theta}. \]</div>
+The \(\beta_k\) and \(\partial\beta_k/\partial\theta\) are evaluated once for all labels.</li>
+<li lang="en"><strong>Frozen pre-computed values.</strong> A model may pre-compute values from the current space (the axis flux of a Grad-Shafranov PINN). They are evaluated once, wrapped in <code>stop_gradient</code>, and handed to every residual, so the values and the Jacobian see the same ones as the loss.</li>
+<li lang="fr"><strong>Valeurs précalculées gelées.</strong> Un modèle peut précalculer des valeurs à partir de l'espace courant (le flux sur l'axe d'un PINN de Grad-Shafranov). Elles sont évaluées une fois, enveloppées dans <code>stop_gradient</code>, et transmises à chaque résidu, si bien que les valeurs et la jacobienne voient les mêmes que la perte.</li>
+<li lang="en"><strong>A space that builds its own rows.</strong> If the space has a method <code>residual_jacobians</code>, its output replaces the generic computation. It exists for spaces whose generic chain rule would materialise \(\partial\beta/\partial\theta\) at a prohibitive size (the full-waveform inversion of scimba-waves, where only the receiver rows are needed).</li>
+<li lang="fr"><strong>Un espace qui construit ses propres lignes.</strong> Si l'espace possède une méthode <code>residual_jacobians</code>, sa sortie remplace le calcul générique. Elle existe pour les espaces dont la règle de dérivation en chaîne générique matérialiserait \(\partial\beta/\partial\theta\) à une taille prohibitive (l'inversion de forme d'onde complète de scimba-waves, où seules les lignes des récepteurs sont nécessaires).</li>
+<li lang="en"><strong>A row provider in place of the evaluator.</strong> If the evaluator has <code>residual_jacobians</code> (and <code>n_rows</code>), its rows are used. <code>ContinuousBatchedProjector</code> passes one for a neural operator, whose rows are pairs (model, point) of a batch of models drawn at each step (<a href="05_physics_neural_operators.html">page 5</a>).</li>
+<li lang="fr"><strong>Un fournisseur de lignes à la place de l'évaluateur.</strong> Si l'évaluateur possède <code>residual_jacobians</code> (et <code>n_rows</code>), ses lignes sont utilisées. <code>ContinuousBatchedProjector</code> en passe un pour un opérateur neuronal, dont les lignes sont des couples (modèle, point) d'un lot de modèles tiré à chaque pas (<a href="05_physics_neural_operators.html">page 5</a>).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">weighted MSE, MAE, mean</span><span lang="fr">MSE, MAE, moyenne pondérées</span></td><td><code>ScimbaMSE / ScimbaMAE / ScimbaMean</code></td><td><a href="../losses.py"><code>optimizers/losses.py:95, 119, 106</code></a></td></tr><tr><td>\(w\,\frac1N\sum_i\phi\)</td><td><code>ScimbaWeightedLoss.__call__</code></td><td><a href="../losses.py"><code>optimizers/losses.py:90</code></a></td></tr><tr><td><span lang="en">total and per-component losses</span><span lang="fr">pertes totales et par composante</span></td><td><code>ProjectorLosses.__call__</code></td><td><a href="../losses.py"><code>optimizers/losses.py:292</code></a></td></tr><tr><td>\(s_{\ell,c}\)</td><td><code>_mse_row_scale</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1379</code></a></td></tr><tr><td><span lang="en">\((A,\mathbf b)\), halves, per label</span><span lang="fr">\((A,\mathbf b)\), moitiés, par étiquette</span></td><td><code>scaled_system</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1442</code></a></td></tr><tr><td><span lang="en">values, Jacobians, intermediate-value correction, the space hook</span><span lang="fr">valeurs, jacobiennes, correction des valeurs intermédiaires, point d'accrochage de l'espace</span></td><td><code>_residual_jacobians</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1275</code></a></td></tr><tr><td><span lang="en">frozen pre-computed values</span><span lang="fr">valeurs précalculées gelées</span></td><td><code>_frozen_precomputed</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1386</code></a></td></tr><tr><td><span lang="en">\(R-f\), shapes checked</span><span lang="fr">\(R-f\), formes contrôlées</span></td><td><code>_residual_minus_rhs</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1394</code></a></td></tr><tr><td><span lang="en">value and Jacobian in one vjp</span><span lang="fr">valeur et jacobienne en un seul vjp</span></td><td><code>_make_value_and_jacrev_theta_partial</code></td><td><a href="../../numerical_solvers/evaluators.py"><code>numerical_solvers/evaluators.py:139</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="eng">
+<div class="path">optimizers/optimizers.py · ENGOptimizer</div>
+<h1 lang="en">2. The ENG direction</h1>
+<h1 lang="fr">2. La direction ENG</h1>
+<p lang="en">ENG preconditions the gradient by the regularised Gram matrix of the scaled Jacobian and moves along the result with a line search (page 3):</p>
+<p lang="fr">ENG préconditionne le gradient par la matrice de Gram régularisée de la jacobienne mise à l'échelle, et avance le long du résultat par une recherche linéaire (page 3) :</p>
+<div class="math">\[ \mathbf d \;=\; \big(A^TA+\varepsilon\bI\big)^{-1}\nabla L(\theta), \qquad \theta_{k+1} \;=\; \theta_k-\eta_k\,\mathbf d . \]</div>
+<p lang="en">The damping \(\varepsilon\) is <code>matrix_regularization</code> (default \(10^{-6}\)). It is a traced leaf of the optimizer, so the adaptive rule of section 4 can change it at every epoch without a recompilation.</p>
+<p lang="fr">L'amortissement \(\varepsilon\) est <code>matrix_regularization</code> (par défaut \(10^{-6}\)). C'est une feuille tracée de l'optimiseur, si bien que la règle adaptative de la section 4 peut le modifier à chaque époque sans recompilation.</p>
+<div lang="en" class="warn">The code makes a choice of scale here (kept by decision on 2026-10-31, and stated in the <code>ENGOptimizer</code> docstring since). With the analytic gradient \(\nabla L = 2A^T\mathbf b\) and \(\varepsilon\to0\), \(\mathbf d = 2A^{+}\mathbf b\) when \(A\) has full column rank: the Gram is \(A^TA\) and the Hessian of the Gauss-Newton model of \(\|\mathbf b\|^2\) is \(2A^TA\). The step \(\eta=1\) is therefore twice the Gauss-Newton step, and \(\eta=\tfrac12\) is the Gauss-Newton step. The line searches choose \(\eta\) in \((0,1]\), so both are reachable.</div>
+<div lang="fr" class="warn">Le code fait ici un choix d'échelle (conservé par décision du 2026-10-31, et énoncé dans la docstring de <code>ENGOptimizer</code> depuis). Avec le gradient analytique \(\nabla L = 2A^T\mathbf b\) et \(\varepsilon\to0\), \(\mathbf d = 2A^{+}\mathbf b\) lorsque \(A\) est de rang colonne plein : la matrice de Gram vaut \(A^TA\) et le Hessien du modèle de Gauss-Newton de \(\|\mathbf b\|^2\) vaut \(2A^TA\). Le pas \(\eta=1\) est donc deux fois le pas de Gauss-Newton, et \(\eta=\tfrac12\) est le pas de Gauss-Newton. Les recherches linéaires choisissent \(\eta\) dans \((0,1]\), donc les deux sont atteignables.</div>
+
+<h2 lang="en">2.1 Where the gradient comes from</h2>
+<h2 lang="fr">2.1 D'où vient le gradient</h2>
+<ul>
+<li lang="en"><code>grad_from_jactheta</code> (default <code>"auto"</code>: on when every loss is a plain <code>ScimbaMSE</code>): \(\nabla L = 2A^T\mathbf b\) from the rows already built for the Gram. Exact for MSE losses only.</li>
+<li lang="fr"><code>grad_from_jactheta</code> (par défaut <code>"auto"</code> : actif lorsque chaque perte est un simple <code>ScimbaMSE</code>) : \(\nabla L = 2A^T\mathbf b\) à partir des lignes déjà construites pour la Gram. Exact pour les seules pertes MSE.</li>
+<li lang="en">Otherwise the gradient is the autodiff gradient of the loss, <code>grad_loss_function</code>. This is the case for any other loss and whenever <code>gram_weights</code> is given.</li>
+<li lang="fr">Sinon, le gradient est le gradient par différentiation automatique de la perte, <code>grad_loss_function</code>. C'est le cas de toute autre perte, et dès que <code>gram_weights</code> est fourni.</li>
+<li lang="en"><code>gram_weights</code> replaces, label by label, the loss weights used to scale the rows of the Gram (only the Gram). An energy loss (<code>ScimbaMean</code>) gets 0 there, and the metric it should be preconditioned with is another residual with loss weight 0 and a positive Gram weight.</li>
+<li lang="fr"><code>gram_weights</code> remplace, étiquette par étiquette, les poids de perte servant à mettre à l'échelle les lignes de la Gram (seulement la Gram). Une perte énergétique (<code>ScimbaMean</code>) y reçoit 0, et la métrique par laquelle elle doit être préconditionnée est un autre résidu de poids de perte nul et de poids de Gram positif.</li>
+</ul>
+
+<h2 lang="en">2.2 Two sides of the same system</h2>
+<h2 lang="fr">2.2 Deux côtés du même système</h2>
+<p lang="en">The \(P\times P\) system can be traded for an \(n\times n\) one with the kernel matrix \(K=AA^T+\varepsilon\bI_n\). When the gradient is \(A^T\mathbf u\) (here \(\mathbf u=2\mathbf b\)), the push-through identity gives the same direction exactly:</p>
+<p lang="fr">Le système \(P\times P\) peut être échangé contre un système \(n\times n\) avec la matrice noyau \(K=AA^T+\varepsilon\bI_n\). Lorsque le gradient vaut \(A^T\mathbf u\) (ici \(\mathbf u=2\mathbf b\)), l'identité de push-through donne exactement la même direction :</p>
+<div class="math">\[ \big(A^TA+\varepsilon\bI_P\big)^{-1}A^T\mathbf u \;=\; A^T\big(AA^T+\varepsilon\bI_n\big)^{-1}\mathbf u . \]</div>
+<p lang="en">For a general gradient \(\bg\) (autodiff), the Woodbury identity gives</p>
+<p lang="fr">Pour un gradient quelconque \(\bg\) (différentiation automatique), l'identité de Woodbury donne</p>
+<div class="math">\[ \big(A^TA+\varepsilon\bI_P\big)^{-1}\bg \;=\; \frac{1}{\varepsilon}\Big(\bg - A^T K^{-1}A\,\bg\Big), \]</div>
+<p lang="en">exact in exact arithmetic, with a cancellation of order \(\epsilon_{\text{mach}}\|A\|^2/\varepsilon\) (NOTES). <code>gram_side="auto"</code> (default) solves on the points side when \(n&lt;P\), on the parameters side otherwise; <code>"params"</code> and <code>"points"</code> force a side. Block-diagonal preconditioning needs the \(P\times P\) Gram and forces <code>"params"</code>.</p>
+<p lang="fr">exacte en arithmétique exacte, avec une annulation d'ordre \(\epsilon_{\text{mach}}\|A\|^2/\varepsilon\) (NOTES). <code>gram_side="auto"</code> (par défaut) résout côté points lorsque \(n&lt;P\), côté paramètres sinon ; <code>"params"</code> et <code>"points"</code> imposent un côté. Le préconditionnement diagonal par blocs nécessite la Gram \(P\times P\) et impose <code>"params"</code>.</p>
+
+<h2 lang="en">2.3 Assembly and solve</h2>
+<h2 lang="fr">2.3 Assemblage et résolution</h2>
+<p lang="en">The Gram is accumulated label by label, \(G=\varepsilon\bI+\sum_\ell A_\ell^TA_\ell\), and the analytic gradient in the same loop, \(\nabla L=\sum_\ell 2\,\mathbf b_\ell^TA_\ell\). With <code>gram_assembly="symmetric"</code> (default) the columns of \(A_\ell\) are cut in \(b\) blocks (<code>gram_blocks</code>, default 2) and only the \(b(b+1)/2\) upper products \(A_{\ell,i}^TA_{\ell,j}\), \(i\le j\), are computed; the lower blocks are their transposes. <code>"gemm"</code> computes \(A_\ell^TA_\ell\) in one product. The system is solved by <code>gram_solver</code>: Cholesky (default, the regularised Gram is symmetric positive definite), LU or QR.</p>
+<p lang="fr">La Gram est accumulée étiquette par étiquette, \(G=\varepsilon\bI+\sum_\ell A_\ell^TA_\ell\), et le gradient analytique dans la même boucle, \(\nabla L=\sum_\ell 2\,\mathbf b_\ell^TA_\ell\). Avec <code>gram_assembly="symmetric"</code> (par défaut), les colonnes de \(A_\ell\) sont découpées en \(b\) blocs (<code>gram_blocks</code>, 2 par défaut) et seuls les \(b(b+1)/2\) produits supérieurs \(A_{\ell,i}^TA_{\ell,j}\), \(i\le j\), sont calculés ; les blocs inférieurs en sont les transposés. <code>"gemm"</code> calcule \(A_\ell^TA_\ell\) en un seul produit. Le système est résolu par <code>gram_solver</code> : Cholesky (par défaut, la Gram régularisée est symétrique définie positive), LU ou QR.</p>
+<p lang="en"><strong>Block-diagonal preconditioning</strong> (<code>block_diagonal_preconditioning=True</code>, with <code>n_subdomains</code>), for parameters ordered subdomain by subdomain in equal blocks: with \(G_{ii}\) the diagonal blocks of the assembled Gram,</p>
+<p lang="fr"><strong>Préconditionnement diagonal par blocs</strong> (<code>block_diagonal_preconditioning=True</code>, avec <code>n_subdomains</code>), pour des paramètres ordonnés sous-domaine par sous-domaine en blocs égaux : avec \(G_{ii}\) les blocs diagonaux de la Gram assemblée,</p>
+<div class="math">\[ \bP=\operatorname{diag}\big((G_{ii}+\varepsilon\bI)^{-1}\big),\qquad (\bP G)\,\mathbf d=\bP\,\nabla L , \]</div>
+<p lang="en">solved by QR when the solver is Cholesky (\(\bP G\) is not symmetric). In exact arithmetic \(\mathbf d\) is the same as without preconditioning; only the conditioning of the direct solve changes.</p>
+<p lang="fr">résolu par QR lorsque le solveur est Cholesky (\(\bP G\) n'est pas symétrique). En arithmétique exacte, \(\mathbf d\) est le même que sans préconditionnement ; seul le conditionnement de la résolution directe change.</p>
+<div lang="en" class="warn">Fixed (2026-10-31). \(G\) already contains \(\varepsilon\bI\), and <code>_compute_block_diagonal_preconditioner</code> added \(\varepsilon\bI\) to each block again, so the inverted blocks were \(A_i^TA_i+2\varepsilon\bI\). It now inverts the blocks of \(G\) as they are, \(A_i^TA_i+\varepsilon\bI\), as the matrix-free variant (section 3) does.</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31). \(G\) contient déjà \(\varepsilon\bI\), et <code>_compute_block_diagonal_preconditioner</code> ajoutait à nouveau \(\varepsilon\bI\) à chaque bloc, si bien que les blocs inversés valaient \(A_i^TA_i+2\varepsilon\bI\). Il inverse maintenant les blocs de \(G\) tels quels, \(A_i^TA_i+\varepsilon\bI\), comme le fait la variante sans matrice (section 3).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>ENGOptimizer</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1520</code></a></td></tr><tr><td><span lang="en">one step: direction, line search, warm start</span><span lang="fr">un pas : direction, recherche linéaire, démarrage à chaud</span></td><td><code>AbstractPhysicInformedGradientDescent.update</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:454</code></a></td></tr><tr><td><span lang="en">analytic gradient and its direction, either side</span><span lang="fr">gradient analytique et sa direction, dans l'un ou l'autre côté</span></td><td><code>ENGOptimizer._natural_direction</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1723</code></a></td></tr><tr><td><span lang="en">direction from an autodiff gradient</span><span lang="fr">direction à partir d'un gradient par différentiation automatique</span></td><td><code>ENGOptimizer.preconditioned_grad</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1783</code></a></td></tr><tr><td><span lang="en">choice of side</span><span lang="fr">choix du côté</span></td><td><code>ENGOptimizer._on_points_side / _n_rows</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1663, 1649</code></a></td></tr><tr><td>\(A\), \(2A^T\mathbf b\), \(2\mathbf b\)</td><td><code>ENGOptimizer._points_side_system</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1671</code></a></td></tr><tr><td><span lang="en">push-through and Woodbury</span><span lang="fr">push-through et Woodbury</span></td><td><code>ENGOptimizer._points_side_direction</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1699</code></a></td></tr><tr><td><span lang="en">\(G\) and \(\nabla L\), label by label</span><span lang="fr">\(G\) et \(\nabla L\), étiquette par étiquette</span></td><td><code>ENGOptimizer._assemble_gram_and_grad</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1824</code></a></td></tr><tr><td><span lang="en">public wrappers</span><span lang="fr">enveloppes publiques</span></td><td><code>ENGOptimizer.gram_matrix_function / gram_and_grad_function</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1887, 1902</code></a></td></tr><tr><td><span lang="en">upper-triangle blocks of \(A^TA\)</span><span lang="fr">blocs du triangle supérieur de \(A^TA\)</span></td><td><code>_symmetric_gram</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1247</code></a></td></tr><tr><td><span lang="en">Cholesky, LU, QR</span><span lang="fr">Cholesky, LU, QR</span></td><td><code>GRAM_SOLVERS / solve_cholesky / solve_lu / lstsq_qr</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:85, 56, 70, 42</code></a></td></tr><tr><td><span lang="en">solve, with or without \(\bP\)</span><span lang="fr">résolution, avec ou sans \(\bP\)</span></td><td><code>ENGOptimizer._solve_with_gram</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1766</code></a></td></tr><tr><td><span lang="en">\(\bP\) from the dense Gram</span><span lang="fr">\(\bP\) à partir de la Gram dense</span></td><td><code>ENGOptimizer._compute_block_diagonal_preconditioner</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1734</code></a></td></tr><tr><td><span lang="en">"auto" gradient switch</span><span lang="fr">bascule du gradient "auto"</span></td><td><code>_all_losses_are_mse</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1266</code></a></td></tr><tr><td><span lang="en">Gram weights of a label</span><span lang="fr">poids de Gram d'une étiquette</span></td><td><code>_row_weights</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1430</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="mfeng">
+<div class="path">optimizers/matrix_free_ng.py</div>
+<h1 lang="en">3. Matrix-free ENG</h1>
+<h1 lang="fr">3. ENG sans matrice</h1>
+<p lang="en"><code>MatrixFreeENGOptimizer</code> never forms \(G\). It linearises \(\theta\mapsto\mathbf b(\theta)\) (the scaled residual of section 1.1, over the active parameters only) and applies</p>
+<p lang="fr"><code>MatrixFreeENGOptimizer</code> ne forme jamais \(G\). Il linéarise \(\theta\mapsto\mathbf b(\theta)\) (le résidu mis à l'échelle de la section 1.1, sur les seuls paramètres actifs) et applique</p>
+<div class="math">\[ G\mathbf v \;=\; A^T(A\mathbf v)+\varepsilon\mathbf v, \]</div>
+<p lang="en">where \(A\mathbf v\) is the <code>jvp</code> of the linearisation and \(A^T\) its <code>linear_transpose</code>. The direction solves \(G\mathbf d=\nabla L\) by conjugate gradient (relative tolerance <code>rtol</code> \(=10^{-10}\), at most <code>maxit</code> \(=1000\) iterations); the gradient is the autodiff one (<code>grad_from_jactheta</code> is forced off, so the conjugate gradient runs). The exit code of the last solve and their running sum are kept in the optimizer state.</p>
+<p lang="fr">où \(A\mathbf v\) est le <code>jvp</code> de la linéarisation et \(A^T\) son <code>linear_transpose</code>. La direction résout \(G\mathbf d=\nabla L\) par gradient conjugué (tolérance relative <code>rtol</code> \(=10^{-10}\), au plus <code>maxit</code> \(=1000\) itérations) ; le gradient est celui de la différentiation automatique (<code>grad_from_jactheta</code> est forcé à faux, si bien que le gradient conjugué s'exécute). Le code de sortie de la dernière résolution et leur somme cumulée sont conservés dans l'état de l'optimiseur.</p>
+<p lang="en">With <code>block_diagonal_preconditioning</code>, the preconditioner is \(\operatorname{diag}\big((A_i^TA_i+\varepsilon\bI)^{-1}\big)\), the diagonal blocks computed directly from the rows of \(A\) viewed as \((n, N_{\text{sub}}, p)\) (one <code>einsum</code>, \(nPp\) operations against \(nP^2\) for the whole Gram). \(A\) itself is still built once per epoch for this. <code>matrix_free=False</code> applies an assembled Gram instead (a reference for tests).</p>
+<p lang="fr">Avec <code>block_diagonal_preconditioning</code>, le préconditionneur est \(\operatorname{diag}\big((A_i^TA_i+\varepsilon\bI)^{-1}\big)\), les blocs diagonaux étant calculés directement à partir des lignes de \(A\) vues comme \((n, N_{\text{sub}}, p)\) (un seul <code>einsum</code>, \(nPp\) opérations contre \(nP^2\) pour toute la Gram). \(A\) lui-même est encore construit une fois par époque pour cela. <code>matrix_free=False</code> applique à la place une Gram assemblée (une référence pour les tests).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(\mathbf v\mapsto A^T A\mathbf v+\varepsilon\mathbf v\)</td><td><code>AbstractMatrixFreeENGOptimizer.build_g_vector_product_mf_func</code></td><td><a href="../matrix_free_ng.py"><code>optimizers/matrix_free_ng.py:74</code></a></td></tr><tr><td><span lang="en">CG solve, block preconditioner, exit codes</span><span lang="fr">résolution CG, préconditionneur par blocs, codes de sortie</span></td><td><code>MatrixFreeENGOptimizer.preconditioned_grad</code></td><td><a href="../matrix_free_ng.py"><code>optimizers/matrix_free_ng.py:164</code></a></td></tr><tr><td>\(A_i^TA_i+\varepsilon\bI\)</td><td><code>ENGOptimizer.block_diagonal_gram</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1844</code></a></td></tr><tr><td><span lang="en">the conjugate gradient</span><span lang="fr">le gradient conjugué</span></td><td><code>conjugate_gradient</code></td><td><a href="../../../utils/conjugate_gradient.py"><code>scimba_jax/utils/conjugate_gradient.py:17</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="adaptive">
+<div class="path">optimizers/optimizers.py · AbstractPIGDWithRegularization.update_with_adaptive_matrix_regularization</div>
+<h1 lang="en">4. Adaptive damping</h1>
+<h1 lang="fr">4. Amortissement adaptatif</h1>
+<p lang="en">With <code>adaptive_matrix_regularization=True</code> (Armijo or strong-Wolfe line search only), \(\varepsilon\) follows a Levenberg-Marquardt rule driven by the outcome of the line search:</p>
+<p lang="fr">Avec <code>adaptive_matrix_regularization=True</code> (recherche linéaire d'Armijo ou de Wolfe forte uniquement), \(\varepsilon\) suit une règle de Levenberg-Marquardt pilotée par le résultat de la recherche linéaire :</p>
+<div class="math" lang="en">\[ \varepsilon_{k+1}=\max\big(\varepsilon_{\min},\,\varepsilon_k\,\phi_k\big),\qquad \phi_k=\begin{cases} \gamma_{-} & \text{the loss decreased and the step is trusted},\\ 1 & \text{the loss decreased, step not trusted},\\ \gamma_{+} & \text{the loss did not decrease,}\end{cases} \]</div>
+<div class="math" lang="fr">\[ \varepsilon_{k+1}=\max\big(\varepsilon_{\min},\,\varepsilon_k\,\phi_k\big),\qquad \phi_k=\begin{cases} \gamma_{-} & \text{la perte a diminué et le pas est fiable},\\ 1 & \text{la perte a diminué, pas non fiable},\\ \gamma_{+} & \text{la perte n'a pas diminué,}\end{cases} \]</div>
+<p lang="en">with \(\gamma_-=0.5\), \(\gamma_+=10\), \(\varepsilon_{\min}=10^{-12}\) by default. Without warm start the step is trusted when the search used at most one backtracking (Armijo) or no zoom iteration (strong Wolfe); with warm start, when the accepted step satisfies \(\eta\ge\beta=0.5\). The direction is computed as in the non-adaptive path (the analytic gradient route when it is on, otherwise the polymorphic <code>preconditioned_grad</code>, so the matrix-free subclass keeps its conjugate gradient). <code>reset_matrix_regularization</code> returns a copy with the initial \(\varepsilon\), for successive independent stages.</p>
+<p lang="fr">avec \(\gamma_-=0.5\), \(\gamma_+=10\), \(\varepsilon_{\min}=10^{-12}\) par défaut. Sans démarrage à chaud, le pas est jugé fiable lorsque la recherche a utilisé au plus un retour arrière (Armijo) ou aucune itération de zoom (Wolfe forte) ; avec démarrage à chaud, lorsque le pas accepté vérifie \(\eta\ge\beta=0.5\). La direction est calculée comme dans le chemin non adaptatif (la voie du gradient analytique lorsqu'elle est active, sinon le <code>preconditioned_grad</code> polymorphe, si bien que la sous-classe sans matrice garde son gradient conjugué). <code>reset_matrix_regularization</code> renvoie une copie avec l'\(\varepsilon\) initial, pour des étapes indépendantes successives.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the rule</span><span lang="fr">la règle</span></td><td><code>AbstractPIGDWithRegularization.update_with_adaptive_matrix_regularization</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1048</code></a></td></tr><tr><td><span lang="en">back to the initial \(\varepsilon\)</span><span lang="fr">retour à l'\(\varepsilon\) initial</span></td><td><code>AbstractPIGDWithRegularization.reset_matrix_regularization</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1194</code></a></td></tr><tr><td><span lang="en">searches with diagnostics</span><span lang="fr">recherches avec diagnostics</span></td><td><code>AbstractPhysicInformedGradientDescent._build_armijo_linesearch_with_diagnostics / _build_strong_wolfe_linesearch_with_diagnostics</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:695, 572</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="gram-ng">
+<div class="path">optimizers/optimizers.py · GramNGOptimizer</div>
+<h1 lang="en">5. A metric given by the caller</h1>
+<h1 lang="fr">5. Une métrique fournie par l'appelant</h1>
+<p lang="en">A loss written on a weighted point cloud (a functional of its empirical measure) has no residual but may have a natural metric, such as the \(L^2(\rho)\) norm of a velocity field. <code>GramNGOptimizer</code> takes it as <code>gram_features(space, sample_dict) -&gt; (values, weights[, jac])</code>, values \(v_i\in\RR^{m}\) at \(N\) samples with weights \(\omega_i\), and builds</p>
+<p lang="fr">Une perte écrite sur un nuage de points pondérés (une fonctionnelle de sa mesure empirique) n'a pas de résidu mais peut avoir une métrique naturelle, telle que la norme \(L^2(\rho)\) d'un champ de vitesse. <code>GramNGOptimizer</code> la prend sous la forme <code>gram_features(space, sample_dict) -&gt; (values, weights[, jac])</code>, des valeurs \(v_i\in\RR^{m}\) en \(N\) échantillons avec des poids \(\omega_i\), et construit</p>
+<div class="math">\[ G=\sum_{i=1}^{N}\omega_i\,J_i^TJ_i+\varepsilon\bI,\qquad J_i=\frac{\partial v_i}{\partial\theta}, \]</div>
+<p lang="en">which preconditions the autodiff gradient of the loss. The solver, the line searches and the adaptive damping are those of ENG; the side is always <code>"params"</code>. The Jacobian is the caller's when given, otherwise <code>jacfwd</code> of the batched values. It is built through <code>optimize_pytree</code> (page 4).</p>
+<p lang="fr">qui préconditionne le gradient par différentiation automatique de la perte. Le solveur, les recherches linéaires et l'amortissement adaptatif sont ceux d'ENG ; le côté est toujours <code>"params"</code>. La jacobienne est celle de l'appelant lorsqu'elle est fournie, sinon le <code>jacfwd</code> des valeurs par lots. Elle est construite via <code>optimize_pytree</code> (page 4).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>GramNGOptimizer</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1965</code></a></td></tr><tr><td>\(\sum_i\omega_iJ_i^TJ_i+\varepsilon\bI\)</td><td><code>GramNGOptimizer.gram_matrix_function</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:2017</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="static">
+<h1 lang="en">6. What is static, what is traced</h1>
+<h1 lang="fr">6. Ce qui est statique, ce qui est tracé</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Static (aux data, compile constants)</span><span lang="fr">Statique (données auxiliaires, constantes de compilation)</span></th><th><span lang="en">Traced (children)</span><span lang="fr">Tracé (enfants)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">the line-search kind and constants, <code>gram_solver</code>, <code>gram_assembly</code>, <code>gram_blocks</code>, <code>gram_side</code>, <code>gram_weights</code>, the adaptive factors, the space and losses templates (boxed in a <code>StaticRef</code>), <code>maxit</code>, <code>rtol</code></span><span lang="fr">le type et les constantes de recherche linéaire, <code>gram_solver</code>, <code>gram_assembly</code>, <code>gram_blocks</code>, <code>gram_side</code>, <code>gram_weights</code>, les facteurs adaptatifs, les gabarits d'espace et de pertes (encadrés dans un <code>StaticRef</code>), <code>maxit</code>, <code>rtol</code></span></td><td><span lang="en">\(\varepsilon\) (<code>matrix_regularization</code>) and its initial value, the warm-start step <code>linesearch_eta</code>, the CG exit codes of the matrix-free variant</span><span lang="fr">\(\varepsilon\) (<code>matrix_regularization</code>) et sa valeur initiale, le pas de démarrage à chaud <code>linesearch_eta</code>, les codes de sortie CG de la variante sans matrice</span></td></tr>
+</tbody></table></div>
+<p lang="en">The space being trained is an argument of every step; the stored space is only the template that the flat parameter vector is unravelled into.</p>
+<p lang="fr">L'espace entraîné est un argument de chaque pas ; l'espace stocké n'est que le gabarit dans lequel le vecteur plat de paramètres est déplié.</p>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/optimizers/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../optimizers.py">optimizers.py</a>, <a href="../matrix_free_ng.py">matrix_free_ng.py</a>, <a href="../losses.py">losses.py</a>; design notes in <a href="../NOTES.md">optimizers/NOTES.md</a>; tests in <code>tests/test_jax/nonlinear_approximation/optimizers/test_optimizers.py</code>, <code>test_eng_gram_side.py</code>, <code>test_matrix_free_ng.py</code>, <code>test_losses.py</code>. Reference: Müller and Zeinhofer, <em>Achieving high accuracy with PINNs via energy natural gradients</em>, ICML 2023.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/optimizers/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../optimizers.py">optimizers.py</a>, <a href="../matrix_free_ng.py">matrix_free_ng.py</a>, <a href="../losses.py">losses.py</a> ; notes de conception dans <a href="../NOTES.md">optimizers/NOTES.md</a> ; tests dans <code>tests/test_jax/nonlinear_approximation/optimizers/test_optimizers.py</code>, <code>test_eng_gram_side.py</code>, <code>test_matrix_free_ng.py</code>, <code>test_losses.py</code>. Référence : Müller et Zeinhofer, <em>Achieving high accuracy with PINNs via energy natural gradients</em>, ICML 2023.</span>
+</footer>
+</div>
+</html>

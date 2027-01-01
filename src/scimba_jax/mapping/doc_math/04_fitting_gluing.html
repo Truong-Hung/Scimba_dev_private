@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Ajustement et recollement de splines">
+<title>Spline fitting and gluing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · mapping · mathematical documentation</span><span lang="fr">scimba · jax · mapping · documentation mathématique</span></div>
+<h1 lang="en" class="site">Spline fitting and G<sup>1</sup> gluing</h1>
+<h1 lang="fr" class="site">Ajustement de splines et recollement G<sup>1</sup></h1>
+<p lang="en">Least-squares curves and surfaces through data with exact constraints and relative fairing, lofting, and the gluing of tensor-product patches into a geometry whose cross-boundary derivatives are colinear along every interface.</p>
+<p lang="fr">Courbes et surfaces aux moindres carrés à travers des données, avec contraintes exactes et lissage relatif, génération de surfaces par sections (lofting), et recollement de patchs produit tensoriel en une géométrie dont les dérivées transverses sont colinéaires le long de chaque interface.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_patch_mappings.html"><span lang="en">1 · Patch mappings</span><span lang="fr">1 · Applications de patch</span></a>
+<a class="tab" href="02_macro_meshes.html"><span lang="en">2 · Macro-meshes and hierarchies</span><span lang="fr">2 · Macro-maillages et hiérarchies</span></a>
+<a class="tab" href="03_bsplines.html"><span lang="en">3 · B-splines</span><span lang="fr">3 · B-splines</span></a>
+<a class="tab on" href="04_fitting_gluing.html" aria-current="page"><span lang="en">4 · Fitting and G¹ gluing</span><span lang="fr">4 · Ajustement et recollement G¹</span></a>
+<a class="tab" href="05_field_spaces.html"><span lang="en">5 · Field spaces</span><span lang="fr">5 · Espaces de champs</span></a>
+</nav>
+<section id="params">
+<div class="path">mapping/bspline_fitting.py · parametrize</div>
+<h1 lang="en">1. Parameters of the data</h1>
+<h1 lang="fr">1. Paramètres des données</h1>
+<p lang="en">Fitting a curve to ordered points \(V_0,\dots,V_{m-1}\) needs a parameter \(t_k\) per point. With the chords \(\ell_k=\|V_{k+1}-V_k\|\) (closed back to \(V_0\) when <code>closed</code>) and steps \(\delta_k=1\) (uniform), \(\ell_k\) (chordal) or \(\sqrt{\ell_k}\) (centripetal, the default),</p>
+<p lang="fr">Ajuster une courbe à des points ordonnés \(V_0,\dots,V_{m-1}\) demande un paramètre \(t_k\) par point. Avec les cordes \(\ell_k=\|V_{k+1}-V_k\|\) (refermées sur \(V_0\) quand <code>closed</code>) et les pas \(\delta_k=1\) (uniforme), \(\ell_k\) (par cordes) ou \(\sqrt{\ell_k}\) (centripète, le choix par défaut),</p>
+<div class="math">\[ t_0=0,\qquad t_k=\frac{\sum_{j\lt k}\delta_j}{\sum_j\delta_j}. \]</div>
+<p lang="en"><code>angle_parametrize</code> is the parametrisation Tokamesh uses for the closed flux surfaces of the core: the polar angle about the magnetic axis, unwrapped, over \(2\pi\); the points must turn once, monotonically, around the centre.</p>
+<p lang="fr"><code>angle_parametrize</code> est la paramétrisation que Tokamesh utilise pour les surfaces de flux fermées du cœur : l'angle polaire autour de l'axe magnétique, déplié, sur \(2\pi\) ; les points doivent tourner une fois, de façon monotone, autour du centre.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">uniform, chordal, centripetal</span><span lang="fr">uniforme, par cordes, centripète</span></td><td><code>parametrize</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:25</code></a></td></tr><tr><td><span lang="en">polar angle about a centre</span><span lang="fr">angle polaire autour d'un centre</span></td><td><code>angle_parametrize</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:58</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="curvefit">
+<div class="path">mapping/bspline_fitting.py · fit_curve</div>
+<h1 lang="en">2. Constrained least-squares curves</h1>
+<h1 lang="fr">2. Courbes aux moindres carrés sous contraintes</h1>
+<p lang="en">In a fixed spline space (knots, degree, periodicity) <code>fit_curve</code> finds the control points \(\bP\in\RR^{n\times d}\) that minimise</p>
+<p lang="fr">Dans un espace de splines fixé (nœuds, degré, périodicité), <code>fit_curve</code> trouve les points de contrôle \(\bP\in\RR^{n\times d}\) qui minimisent</p>
+<div class="math" lang="en">\[ \sum_{k}w_k\,\big\|C(t_k)-V_k\big\|^2+\mu\int_0^1\|C''(t)\|^2\,dt\qquad\text{subject to}\quad \bC\,\bP=\bc . \]</div>
+<div class="math" lang="fr">\[ \sum_{k}w_k\,\big\|C(t_k)-V_k\big\|^2+\mu\int_0^1\|C''(t)\|^2\,dt\qquad\text{sous la contrainte}\quad \bC\,\bP=\bc . \]</div>
+<p lang="en">With \(\bD_{ki}=N_i(t_k)\), \(\bW=\operatorname{diag}(w)\) and the bending Gram matrix \(\bE_{ij}=\int_0^1N_i''N_j''\) (Gauss-Legendre with \(p+1\) points per knot span, exact), the weight is <em>relative</em>,</p>
+<p lang="fr">Avec \(\bD_{ki}=N_i(t_k)\), \(\bW=\operatorname{diag}(w)\) et la matrice de Gram de flexion \(\bE_{ij}=\int_0^1N_i''N_j''\) (Gauss-Legendre à \(p+1\) points par intervalle de nœuds, exacte), le poids est <em>relatif</em>,</p>
+<div class="math">\[ \mu=\texttt{fairing}\cdot\frac{\operatorname{tr}(\bD^T\bW\bD)}{\operatorname{tr}\bE}, \]</div>
+<p lang="en">so that <code>fairing</code> does not depend on the units nor on the number of points (the convention of the reconstruction code of scimba-plasma-dev; measured on a noisy \(\sin3t\): 0.1 divides the bending energy by 8 and brings the curve closer to the truth, NOTES "Fitting"). The constraints are exact, through the KKT system</p>
+<p lang="fr">de sorte que <code>fairing</code> ne dépend ni des unités ni du nombre de points (la convention du code de reconstruction de scimba-plasma-dev ; mesuré sur un \(\sin3t\) bruité : 0,1 divise l'énergie de flexion par 8 et rapproche la courbe de la vérité, NOTES « Fitting »). Les contraintes sont exactes, par le système KKT</p>
+<div class="math">\[ \begin{pmatrix}\bD^T\bW\bD+\mu\bE & \bC^T\\ \bC & 0\end{pmatrix}\begin{pmatrix}\bP\\ \boldsymbol\lambda\end{pmatrix}=\begin{pmatrix}\bD^T\bW\bV\\ \bc\end{pmatrix}, \]</div>
+<p lang="en">each constraint row scaled to unit norm first (a derivative row is about \(3/\text{knot step}\), \(10^4\) in refined cells, which the conditioning test read as singular). A system with condition number above \(10^{14}\) is refused (too few data, or contradictory constraints). The end points and end tangents of the isolines are what the \(C^1\) gluing imposes, so they are imposed exactly, as constraints (NOTES).</p>
+<p lang="fr">chaque ligne de contrainte étant d'abord normalisée à la norme 1 (une ligne de dérivée vaut environ \(3/\text{pas de nœuds}\), soit \(10^4\) dans les cellules raffinées, ce que le test de conditionnement lisait comme singulier). Un système de conditionnement supérieur à \(10^{14}\) est refusé (trop peu de données, ou contraintes contradictoires). Les points d'extrémité et les tangentes d'extrémité des isolignes sont ce qu'impose le recollement \(C^1\), ils sont donc imposés exactement, comme contraintes (NOTES).</p>
+<h2 lang="en">2.1 The constraint rows</h2>
+<h2 lang="fr">2.1 Les lignes de contrainte</h2>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Constraint</span><span lang="fr">Contrainte</span></th><th><span lang="en">Condition</span><span lang="fr">Condition</span></th><th><span lang="en">Row</span><span lang="fr">Ligne</span></th></tr></thead>
+<tbody>
+<tr><td><code>PointConstraint(t, value, order)</code></td><td>\(C^{(r)}(t)=\text{value}\)</td><td><span lang="en">\(N^{(r)}(t)\), one per coordinate</span><span lang="fr">\(N^{(r)}(t)\), une par coordonnée</span></td></tr>
+<tr><td><code>JoinConstraint(t, order, ratio)</code></td><td>\(C^{(r)}(t^+)=\rho\,C^{(r)}(t^-)\)</td><td><span lang="en">\(\rho\,N^{(r)}(t^-)-N^{(r)}(t^+)=0\), left limit by <code>left=True</code></span><span lang="fr">\(\rho\,N^{(r)}(t^-)-N^{(r)}(t^+)=0\), limite à gauche par <code>left=True</code></span></td></tr>
+<tr><td><code>DirectionConstraint(t, normal, order)</code></td><td>\(\nu\cdot C^{(r)}(t)=0\)</td><td><span lang="en">\(N^{(r)}(t)\otimes\nu^T\), couples the coordinates</span><span lang="fr">\(N^{(r)}(t)\otimes\nu^T\), couple les coordonnées</span></td></tr>
+</tbody></table></div>
+<p lang="en">A <code>JoinConstraint</code> keeps a curve smooth through a multiple knot that the space has for other curves (a separatrix corner): \(\rho=1\) is \(C^r\), another \(\rho\) keeps the direction (\(G^1\) for \(r=1\)) and lets the parametric speed change, which is what JET's scrape-off layer needed (a 7 cm leg against an 8 m loop, NOTES). A <code>DirectionConstraint</code> imposes the direction of a tangent without its length. Because it mixes the coordinates, the fit is then solved for all of them at once (<code>_fit_coupled</code>, unknown index \(i\,d+k\), normal matrix \(\bD^T\bW\bD\otimes I_d\), the other constraints \(\otimes I_d\)).</p>
+<p lang="fr">Une <code>JoinConstraint</code> maintient une courbe lisse à travers un nœud multiple que l'espace possède pour d'autres courbes (un coin de séparatrice) : \(\rho=1\) donne \(C^r\), un autre \(\rho\) conserve la direction (\(G^1\) pour \(r=1\)) et laisse changer la vitesse paramétrique, ce dont la couche de bord (scrape-off layer) de JET avait besoin (une jambe de 7 cm contre une boucle de 8 m, NOTES). Une <code>DirectionConstraint</code> impose la direction d'une tangente sans sa longueur. Comme elle mélange les coordonnées, l'ajustement est alors résolu pour toutes à la fois (<code>_fit_coupled</code>, indice d'inconnue \(i\,d+k\), matrice normale \(\bD^T\bW\bD\otimes I_d\), les autres contraintes \(\otimes I_d\)).</p>
+<p lang="en"><code>interpolate_curve</code> is the square case: as many points as control points, solved from the collocation matrix (refused when singular, the Schoenberg-Whitney condition failing).</p>
+<p lang="fr"><code>interpolate_curve</code> est le cas carré : autant de points que de points de contrôle, résolu à partir de la matrice de collocation (refusé quand elle est singulière, la condition de Schoenberg-Whitney n'étant pas satisfaite).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">KKT fit</span><span lang="fr">ajustement KKT</span></td><td><code>fit_curve</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:135</code></a></td></tr><tr><td><span lang="en">all coordinates as one unknown</span><span lang="fr">toutes les coordonnées comme une seule inconnue</span></td><td><code>_fit_coupled</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:212</code></a></td></tr><tr><td>\(\int N_i^{(r)}N_j^{(r)}\)</td><td><code>gram_matrix</code></td><td><a href="../../splines/projections.py"><code>splines/projections.py:279</code></a></td></tr><tr><td><span lang="en">constraint kinds</span><span lang="fr">types de contraintes</span></td><td><code>PointConstraint / JoinConstraint / DirectionConstraint</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:82, 96, 116</code></a></td></tr><tr><td><span lang="en">square interpolation</span><span lang="fr">interpolation carrée</span></td><td><code>interpolate_curve</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:239</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="surfacefit">
+<div class="path">mapping/bspline_fitting.py · fit_surface, fit_surface_on_grid, loft_surface</div>
+<h1 lang="en">3. Surfaces</h1>
+<h1 lang="fr">3. Surfaces</h1>
+<h2 lang="en">3.1 Scattered data, thin-plate fairing</h2>
+<h2 lang="fr">3.1 Données dispersées, lissage de plaque mince</h2>
+<p lang="en"><code>fit_surface</code> minimises \(\sum_kw_k\|S(u_k,v_k)-V_k\|^2+\mu\,\mathcal E(S)\) with the thin-plate energy of the <em>physical</em> second derivatives. With \(x=l_uu\), \(y=l_vv\) (<code>lengths</code>, the physical sizes of the box), \(\partial_x=l_u^{-1}\partial_u\) and \(dx\,dy=l_ul_v\,du\,dv\), so</p>
+<p lang="fr"><code>fit_surface</code> minimise \(\sum_kw_k\|S(u_k,v_k)-V_k\|^2+\mu\,\mathcal E(S)\) avec l'énergie de plaque mince des dérivées secondes <em>physiques</em>. Avec \(x=l_uu\), \(y=l_vv\) (<code>lengths</code>, les tailles physiques de la boîte), \(\partial_x=l_u^{-1}\partial_u\) et \(dx\,dy=l_ul_v\,du\,dv\), donc</p>
+<div class="math">\[ \mathcal E=\int\!\!\int |S_{xx}|^2+2|S_{xy}|^2+|S_{yy}|^2\,dx\,dy=\frac{l_v}{l_u^3}\,G^{(2)}_u\otimes G^{(0)}_v+\frac{2}{l_ul_v}\,G^{(1)}_u\otimes G^{(1)}_v+\frac{l_u}{l_v^3}\,G^{(0)}_u\otimes G^{(2)}_v \]</div>
+<p lang="en">as a quadratic form on the control points in C order (\(u\) slow), \(G^{(r)}\) the 1D Gram matrices of the \(r\)-th derivatives (Tokamesh eq. 26-28). On a box twice as tall as wide the parametric energy would penalise the vertical curvature four times too little (NOTES). The weight is relative, \(\mu=\texttt{fairing}\cdot\operatorname{tr}(\bD^T\bW\bD)/\operatorname{tr}\mathcal E\), and the system is sparse (<code>splu</code>): a flux on a fine grid has \(10^3\) to \(10^4\) control points. Fairing also fills the cells without data (a flux known only inside the wall, fitted on a box around it); with <code>fairing = 0</code> such a system is singular and refused.</p>
+<p lang="fr">comme forme quadratique sur les points de contrôle en ordre C (\(u\) lent), \(G^{(r)}\) les matrices de Gram 1D des dérivées \(r\)-ièmes (Tokamesh éq. 26-28). Sur une boîte deux fois plus haute que large, l'énergie paramétrique pénaliserait quatre fois trop peu la courbure verticale (NOTES). Le poids est relatif, \(\mu=\texttt{fairing}\cdot\operatorname{tr}(\bD^T\bW\bD)/\operatorname{tr}\mathcal E\), et le système est creux (<code>splu</code>) : un flux sur une grille fine a de \(10^3\) à \(10^4\) points de contrôle. Le lissage remplit aussi les cellules sans données (un flux connu seulement à l'intérieur de la paroi, ajusté sur une boîte qui l'entoure) ; avec <code>fairing = 0</code> un tel système est singulier et refusé.</p>
+<h2 lang="en">3.2 Gridded data, two 1D solves</h2>
+<h2 lang="fr">3.2 Données sur grille, deux résolutions 1D</h2>
+<p lang="en">For data \(\bV\) on a tensor grid the least-squares problem separates:</p>
+<p lang="fr">Pour des données \(\bV\) sur une grille tensorielle, le problème aux moindres carrés se sépare :</p>
+<div class="math">\[ \bP=\big(\bB_u^T\bB_u+\mu_u\bE_u\big)^{-1}\bB_u^T\,\bV\,\bB_v\big(\bB_v^T\bB_v+\mu_v\bE_v\big)^{-1}, \]</div>
+<p lang="en">each direction regularised by its own bending energy (the thin-plate energy does not separate; here the term only has to make the systems regular, a cubic spline on the grid's own cells having two more functions than points). Measured on MAST-U's EQDSK (118 000 control points): 31 s for <code>fit_surface</code>, under a second here. The contraction is done in two products: one four-index <code>einsum</code> without <code>optimize</code> took 23 s on a 257 x 513 grid (NOTES).</p>
+<p lang="fr">chaque direction étant régularisée par sa propre énergie de flexion (l'énergie de plaque mince ne se sépare pas ; ici le terme n'a qu'à rendre les systèmes réguliers, une spline cubique sur les cellules propres de la grille ayant deux fonctions de plus que de points). Mesuré sur l'EQDSK de MAST-U (118 000 points de contrôle) : 31 s pour <code>fit_surface</code>, moins d'une seconde ici. La contraction se fait en deux produits : un <code>einsum</code> à quatre indices sans <code>optimize</code> a pris 23 s sur une grille 257 x 513 (NOTES).</p>
+<h2 lang="en">3.3 Lofting</h2>
+<h2 lang="fr">3.3 Lofting</h2>
+<p lang="en"><code>loft_surface</code> builds \(S(s,t)\) through curves \(C_k(t)\) at parameters \(s_k\), with optional cross derivatives \(\partial_sS(0,t)=D_0(t)\), \(\partial_sS(1,t)=D_1(t)\). All curves live in one \(t\) space, so the conditions hold control point by control point and one square system in \(s\) serves every column:</p>
+<p lang="fr"><code>loft_surface</code> construit \(S(s,t)\) à travers des courbes \(C_k(t)\) aux paramètres \(s_k\), avec des dérivées transverses optionnelles \(\partial_sS(0,t)=D_0(t)\), \(\partial_sS(1,t)=D_1(t)\). Toutes les courbes vivent dans un même espace en \(t\), de sorte que les conditions portent point de contrôle par point de contrôle et qu'un seul système carré en \(s\) sert pour chaque colonne :</p>
+<div class="math" lang="en">\[ \begin{pmatrix}M_j(s_k)\\ M_j'(0)\\ M_j'(1)\end{pmatrix}\bP_{\cdot,l}=\begin{pmatrix}(C_k)_l\\ (D_0)_l\\ (D_1)_l\end{pmatrix}\qquad\text{for every control index } l \text{ in } t. \]</div>
+<div class="math" lang="fr">\[ \begin{pmatrix}M_j(s_k)\\ M_j'(0)\\ M_j'(1)\end{pmatrix}\bP_{\cdot,l}=\begin{pmatrix}(C_k)_l\\ (D_0)_l\\ (D_1)_l\end{pmatrix}\qquad\text{pour tout indice de contrôle } l \text{ dans la direction } t. \]</div>
+<p lang="en">The number of conditions must equal the dimension of the \(s\) space; a mismatch is refused, since a least-squares solve would silently move the imposed curves (Tokamesh eq. 58-65).</p>
+<p lang="fr">Le nombre de conditions doit être égal à la dimension de l'espace en \(s\) ; un écart est refusé, car une résolution aux moindres carrés déplacerait silencieusement les courbes imposées (Tokamesh éq. 58-65).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">sparse fit, thin-plate energy</span><span lang="fr">ajustement creux, énergie de plaque mince</span></td><td><code>fit_surface</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:271</code></a></td></tr><tr><td><span lang="en">separable grid fit</span><span lang="fr">ajustement séparable sur grille</span></td><td><code>fit_surface_on_grid</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:355</code></a></td></tr><tr><td><span lang="en">surface through curves</span><span lang="fr">surface à travers des courbes</span></td><td><code>loft_surface</code></td><td><a href="../bspline_fitting.py"><code>mapping/bspline_fitting.py:410</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="gluing">
+<div class="path">mapping/bspline_gluing.py</div>
+<h1 lang="en">4. \(G^1\) gluing of patches</h1>
+<h1 lang="fr">4. Recollement \(G^1\) de patchs</h1>
+<p lang="en">A multi-patch geometry is a dictionary of open <code>BSplineSurface</code>s and a list of interfaces. Edges are named <code>"u0"</code>, <code>"u1"</code> (\(u=0,1\), running along \(v\)) and <code>"v0"</code>, <code>"v1"</code>. Periodic directions are first made open by <code>clamped_surface</code> (a slit whose two edges coincide).</p>
+<p lang="fr">Une géométrie multipatch est un dictionnaire de <code>BSplineSurface</code> ouvertes et une liste d'interfaces. Les arêtes sont nommées <code>"u0"</code>, <code>"u1"</code> (\(u=0,1\), parcourues selon \(v\)) et <code>"v0"</code>, <code>"v1"</code>. Les directions périodiques sont d'abord rendues ouvertes par <code>clamped_surface</code> (une fente dont les deux bords coïncident).</p>
+<h2 lang="en">4.1 Interfaces</h2>
+<h2 lang="fr">4.1 Interfaces</h2>
+<p lang="en">An <code>Interface</code> says that edge \(b\) at parameter \(\alpha w+\beta\) is edge \(a\) at \(w\), for \(w\) in a common range. The caller declares which edges meet and which way (what the construction knows, for instance from a Reeb graph); <code>edge_interface</code> only computes \(\alpha,\beta\): each end of one edge that lies on the other (within <code>tol</code> of the control polygon length) is projected on it by Newton on the parameter,</p>
+<p lang="fr">Une <code>Interface</code> dit que l'arête \(b\) au paramètre \(\alpha w+\beta\) est l'arête \(a\) en \(w\), pour \(w\) dans un intervalle commun. L'appelant déclare quelles arêtes se rencontrent et dans quel sens (ce que la construction sait, par exemple grâce à un graphe de Reeb) ; <code>edge_interface</code> ne calcule que \(\alpha,\beta\) : chaque extrémité d'une arête qui se trouve sur l'autre (à <code>tol</code> près de la longueur du polygone de contrôle) est projetée sur elle par Newton sur le paramètre,</p>
+<div class="math">\[ w\leftarrow w-\frac{(C(w)-x)\cdot C'(w)}{\|C'(w)\|^2+(C(w)-x)\cdot C''(w)}, \]</div>
+<p lang="en">and among the pairs \((w_a,w_b)\) so found, the two farthest apart in \(w_a\) whose slope has the declared sign give the affine change of parameter. A geometric search over all edge pairs took more than 10 minutes on 8 patches and was fooled by closed edges (NOTES, "G^1 gluing"). One edge may be a sub-curve of the other; <code>split_junctions</code> then cuts the longer patch at the junction (<code>split_surface</code>), so every interface joins two whole edges and each vertex has the corners of the patches around it.</p>
+<p lang="fr">et parmi les paires \((w_a,w_b)\) ainsi trouvées, les deux plus éloignées en \(w_a\) dont la pente a le signe déclaré donnent le changement de paramètre affine. Une recherche géométrique sur toutes les paires d'arêtes a pris plus de 10 minutes sur 8 patchs et était trompée par les arêtes fermées (NOTES, « G^1 gluing »). Une arête peut être une sous-courbe de l'autre ; <code>split_junctions</code> coupe alors le patch le plus long à la jonction (<code>split_surface</code>), de sorte que chaque interface joigne deux arêtes entières et que chaque sommet ait les coins des patchs qui l'entourent.</p>
+<h2 lang="en">4.2 Conforming knots</h2>
+<h2 lang="fr">4.2 Nœuds conformes</h2>
+<p lang="en"><code>conform</code> inserts knots (exactly) until both sides of every interface have the same knots on the common part, the ends of the common part getting multiplicity \(p\), and repeats over all interfaces until nothing changes (a knot inserted on one side of a patch shows on its other interfaces). The matched edge control points (identified by their Greville abscissae, <code>matched_columns</code>) are then set to their mean, which makes the interfaces \(C^0\).</p>
+<p lang="fr"><code>conform</code> insère des nœuds (exactement) jusqu'à ce que les deux côtés de chaque interface aient les mêmes nœuds sur la partie commune, les extrémités de la partie commune recevant la multiplicité \(p\), et recommence sur toutes les interfaces jusqu'à ce que plus rien ne change (un nœud inséré d'un côté d'un patch apparaît sur ses autres interfaces). Les points de contrôle d'arête appariés (identifiés par leurs abscisses de Greville, <code>matched_columns</code>) sont alors ramenés à leur moyenne, ce qui rend les interfaces \(C^0\).</p>
+<h2 lang="en">4.3 Colinear cross derivatives</h2>
+<h2 lang="fr">4.3 Dérivées transverses colinéaires</h2>
+<p lang="en">For a clamped direction of degree \(p\), the derivative across the edge \(u=0\) is \(\partial_uS(0,v)=\frac{p}{t_{p+1}-t_1}\sum_j\big(P_{1j}-P_{0j}\big)M_j(v)\), and similarly at \(u=1\) with \(t_{n+p-1}-t_{n-1}\). Writing \(c_a=p/\text{span}\) (<code>_end_factor</code>), \(e_j\) the edge control points and \(\eta_j\) the next line inwards, the cross-boundary vectors at a matched pair \(j\) are</p>
+<p lang="fr">Pour une direction clampée de degré \(p\), la dérivée à travers l'arête \(u=0\) est \(\partial_uS(0,v)=\frac{p}{t_{p+1}-t_1}\sum_j\big(P_{1j}-P_{0j}\big)M_j(v)\), et de même en \(u=1\) avec \(t_{n+p-1}-t_{n-1}\). En écrivant \(c_a=p/\text{intervalle}\) (<code>_end_factor</code>), \(e_j\) les points de contrôle de l'arête et \(\eta_j\) la ligne suivante vers l'intérieur, les vecteurs transverses à un couple apparié \(j\) sont</p>
+<div class="math" lang="en">\[ a_j=c_a\,(e^a_j-\eta^a_j)\quad\text{(out of } a\text{)},\qquad b_j=c_b\,(\eta^b_j-e^b_j)\quad\text{(into } b\text{)} . \]</div>
+<div class="math" lang="fr">\[ a_j=c_a\,(e^a_j-\eta^a_j)\quad\text{(sortant de } a\text{)},\qquad b_j=c_b\,(\eta^b_j-e^b_j)\quad\text{(entrant dans } b\text{)} . \]</div>
+<p lang="en">Since the knots along the interface are the same on both sides, the two cross-derivative fields are splines in one space with coefficients \(a_j\), \(b_j\): they are proportional along the whole interface iff \(b_j=\rho\,a_j\) for every \(j\) with one constant \(\rho\). That is exact \(G^1\) (Tokamesh eq. 32), and \(C^1\) after a linear change of variable across. <code>glue_g1</code> replaces both by one field</p>
+<p lang="fr">Comme les nœuds le long de l'interface sont les mêmes des deux côtés, les deux champs de dérivées transverses sont des splines d'un même espace, de coefficients \(a_j\), \(b_j\) : ils sont proportionnels sur toute l'interface si et seulement si \(b_j=\rho\,a_j\) pour tout \(j\), avec une seule constante \(\rho\). C'est le \(G^1\) exact (Tokamesh éq. 32), et le \(C^1\) après un changement de variable linéaire transversal. <code>glue_g1</code> remplace les deux par un seul champ</p>
+<div class="math">\[ D_j=\sqrt{|a_j|\,|b_j|}\;\frac{\hat a_j+\hat b_j}{\|\hat a_j+\hat b_j\|},\qquad \hat a=\frac{a}{|a|}, \]</div>
+<p lang="en">(bisector direction, geometric mean length), then sets \(a_j\leftarrow\kappa_aD_j\) and \(b_j\leftarrow\kappa_bD_j\) by moving \(\eta^a_j=e^a_j-\kappa_aD_j/c_a\) and \(\eta^b_j=e^b_j+\kappa_bD_j/c_b\), with one constant per side, \(\kappa_a=\operatorname{median}_j|a_j|/|D_j|\) and \(\kappa_b\) likewise; the ratio is \(\rho=\kappa_b/\kappa_a\). One ratio per control point would not do: the cross product of the two derivative splines would not vanish between the control points (NOTES).</p>
+<p lang="fr">(direction de la bissectrice, longueur en moyenne géométrique), puis fixe \(a_j\leftarrow\kappa_aD_j\) et \(b_j\leftarrow\kappa_bD_j\) en déplaçant \(\eta^a_j=e^a_j-\kappa_aD_j/c_a\) et \(\eta^b_j=e^b_j+\kappa_bD_j/c_b\), avec une constante par côté, \(\kappa_a=\operatorname{médiane}_j|a_j|/|D_j|\) et \(\kappa_b\) de même ; le rapport est \(\rho=\kappa_b/\kappa_a\). Un rapport par point de contrôle ne conviendrait pas : le produit vectoriel des deux splines de dérivées ne s'annulerait pas entre les points de contrôle (NOTES).</p>
+<ul>
+<li lang="en"><strong>Priority and corners.</strong> Interfaces are glued in the given order. A control point moves together with every point coincident with it in other patches (union-find over matched edge points, <code>_coincident_groups</code>), so the ends of an interface are glued too and the patches stay \(C^0\). A point already placed by an earlier interface stays; its partner across is placed from it with the same ratio (\(b_j=\rho a_j\) or \(a_j=b_j/\rho\)), still exact. A periodic seam goes first.</li>
+<li lang="fr"><strong>Priorité et coins.</strong> Les interfaces sont recollées dans l'ordre donné. Un point de contrôle se déplace avec tout point qui lui est coïncident dans d'autres patchs (union-find sur les points d'arête appariés, <code>_coincident_groups</code>), de sorte que les extrémités d'une interface sont recollées aussi et que les patchs restent \(C^0\). Un point déjà placé par une interface antérieure reste en place ; son partenaire de l'autre côté est placé à partir de lui avec le même rapport (\(b_j=\rho a_j\) ou \(a_j=b_j/\rho\)), toujours exact. Une couture périodique passe en premier.</li>
+<li lang="en"><strong>Fixed edges</strong> (imposed flux surfaces) never move.</li>
+<li lang="fr"><strong>Arêtes fixes</strong> (surfaces de flux imposées) ne bougent jamais.</li>
+<li lang="en"><strong>Singular vertices</strong> (X-points, eight patch corners at one point) cannot satisfy every condition. Pairs whose edge point is within <code>radius</code> of a singular vertex are left alone; with <code>refine_corners</code> first (knots at \(\tfrac12,\tfrac14,\dots\) of the span touching the corner) that zone is a few small spans. Measured: 0.07 degrees at most beyond 1 cm on ITER and JET with the X-point alone and five levels, no fold (NOTES).</li>
+<li lang="fr"><strong>Sommets singuliers</strong> (points X, huit coins de patchs en un même point) ne peuvent pas satisfaire toutes les conditions. Les paires dont le point d'arête est à moins de <code>radius</code> d'un sommet singulier sont laissées telles quelles ; avec <code>refine_corners</code> d'abord (nœuds à \(\tfrac12,\tfrac14,\dots\) de l'intervalle touchant le coin), cette zone se réduit à quelques petits intervalles. Mesuré : 0,07 degré au plus au-delà de 1 cm sur ITER et JET avec le point X seul et cinq niveaux, sans repli (NOTES).</li>
+<li lang="en"><strong>Decoupled corners</strong> (<code>refine_corners(decouple=True)</code>, <code>glue_g1(singular_pairs=2)</code>). Along an edge of a clamped cubic, the control point next to the corner on both lines at that corner is shared by the first pairs of the two lines (the twist point): the line glued first places it and the second is kinked there. With the knot \(\kappa_1\) ending the corner's span raised to multiplicity 2 (exact insertion, the map \(C^1\) at \(\kappa_1\)), the B-splines \(N_0, N_1\) are supported on \([0,\kappa_1]\) only and \(N_2\), the first that reaches the next span, is attached to no other line. Leaving the first two pairs of every line at a singular vertex (by count, whatever the size of the span) confines the loss of \(G^1\) to the corner's own cell: every edge that does not touch the vertex is \(G^1\). Used with the cells on the knots, where each corner level was a graded row of cells across a whole patch (NOTES).</li>
+<li lang="fr"><strong>Coins découplés</strong> (<code>refine_corners(decouple=True)</code>, <code>glue_g1(singular_pairs=2)</code>). Le long d'une arête d'une cubique ouverte, le point de contrôle voisin du coin sur les deux lignes qui s'y rencontrent est partagé par leurs premières paires (le point de torsion) : la ligne recollée en premier le place, la seconde y est coudée. En portant à la multiplicité 2 le nœud \(\kappa_1\) qui termine l'intervalle du coin (insertion exacte, l'application \(C^1\) en \(\kappa_1\)), les B-splines \(N_0, N_1\) ont pour support \([0,\kappa_1]\) seulement et \(N_2\), la première qui atteint l'intervalle suivant, n'appartient à aucune autre ligne. Laisser les deux premières paires de chaque ligne en un sommet singulier (par leur nombre, quelle que soit la taille de l'intervalle) confine la perte de \(G^1\) à la cellule du coin : toute arête qui ne touche pas le sommet est \(G^1\). Employé avec les cellules sur les nœuds, où chaque niveau de raffinement au coin était une rangée graduée de cellules à travers tout un patch (NOTES).</li>
+<li lang="en"><strong>One ratio per line</strong> (<code>chained=True</code>). At a regular vertex of valence 4, the two cells on each side of a line share the derivative along it (the trace is \(C^0\)), so with \(\partial_n F_b=\lambda\,\partial_n F_a\) on each interface the two interfaces of the line need the same \(\lambda\) for the geometry to be \(C^1\) at the vertex. An interface whose pairs are already placed on both sides by earlier interfaces takes their ratio; its free pairs keep their bisector field, the two constants rescaled to that ratio with their product kept.</li>
+<li lang="fr"><strong>Un rapport par ligne</strong> (<code>chained=True</code>). En un sommet régulier de valence 4, les deux cellules de chaque côté d'une ligne partagent la dérivée le long de celle-ci (la trace est \(C^0\)) : avec \(\partial_n F_b=\lambda\,\partial_n F_a\) sur chaque interface, les deux interfaces de la ligne doivent avoir le même \(\lambda\) pour que la géométrie soit \(C^1\) au sommet. Une interface dont des paires sont déjà placées des deux côtés par des interfaces antérieures prend leur rapport ; ses paires libres gardent leur champ de bissectrice, les deux constantes ramenées à ce rapport à produit constant.</li>
+</ul>
+<p lang="en"><code>interface_defects</code> samples an interface and returns the gap \(\|S_a-S_b\|\) and the angle between the cross derivative out of \(a\) and the one into \(b\) (0 for \(G^1\)).</p>
+<p lang="fr"><code>interface_defects</code> échantillonne une interface et renvoie l'écart \(\|S_a-S_b\|\) et l'angle entre la dérivée transverse sortant de \(a\) et celle entrant dans \(b\) (0 pour \(G^1\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">periodic directions opened</span><span lang="fr">directions périodiques ouvertes</span></td><td><code>clamped_surface</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:45</code></a></td></tr><tr><td><span lang="en">the change of parameter</span><span lang="fr">le changement de paramètre</span></td><td><code>Interface / edge_interface</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:131, 179</code></a></td></tr><tr><td><span lang="en">Newton projection on a curve</span><span lang="fr">projection de Newton sur une courbe</span></td><td><code>_project</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:166</code></a></td></tr><tr><td><span lang="en">T-junctions cut</span><span lang="fr">jonctions en T coupées</span></td><td><code>split_junctions</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:704</code></a></td></tr><tr><td><span lang="en">common knots, mean edge points</span><span lang="fr">nœuds communs, points d'arête moyennés</span></td><td><code>conform / _snap</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:282, 328</code></a></td></tr><tr><td><span lang="en">matched edge control points</span><span lang="fr">points de contrôle d'arête appariés</span></td><td><code>matched_columns</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:348</code></a></td></tr><tr><td>\(c=p/\text{span}\)</td><td><code>_end_factor</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:393</code></a></td></tr><tr><td><span lang="en">bisector field, one ratio, priority</span><span lang="fr">champ de bissectrice, un rapport, priorité</span></td><td><code>glue_g1</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:443</code></a></td></tr><tr><td><span lang="en">coincident control points</span><span lang="fr">points de contrôle coïncidents</span></td><td><code>_coincident_groups</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:414</code></a></td></tr><tr><td><span lang="en">small spans at a vertex</span><span lang="fr">petits intervalles en un sommet</span></td><td><code>refine_corners</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:612</code></a></td></tr><tr><td><span lang="en">gap and angle along an interface</span><span lang="fr">écart et angle le long d'une interface</span></td><td><code>interface_defects</code></td><td><a href="../bspline_gluing.py"><code>mapping/bspline_gluing.py:772</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/mapping/doc_math</code> from the repository root).<br>
+Sources: <a href="../bspline_fitting.py">bspline_fitting.py</a>, <a href="../bspline_gluing.py">bspline_gluing.py</a>; design notes in <a href="../NOTES.md">mapping/NOTES.md</a> (Fitting, G^1 gluing); tests in <code>tests/test_jax/mapping/test_bsplines.py</code> and <code>test_bspline_gluing.py</code>. Reference: Tokamesh, Inria research report RR-9230 (equations cited in the text).</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/mapping/doc_math</code> depuis la racine du dépôt).<br>
+Sources : <a href="../bspline_fitting.py">bspline_fitting.py</a>, <a href="../bspline_gluing.py">bspline_gluing.py</a> ; notes de conception dans <a href="../NOTES.md">mapping/NOTES.md</a> (Fitting, G^1 gluing) ; tests dans <code>tests/test_jax/mapping/test_bsplines.py</code> et <code>test_bspline_gluing.py</code>. Référence : Tokamesh, rapport de recherche Inria RR-9230 (équations citées dans le texte).</span>
+</footer>
+</div>
+</html>

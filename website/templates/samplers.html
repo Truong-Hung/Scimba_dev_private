@@ -1,0 +1,252 @@
+{% extends "base.html" %} {% block title %}Samplers · Scimba{% endblock %}
+{% block header %}
+<header class="page-header">
+    <div class="container">
+        <a class="detail-back" href="code.html#jax">← Back to the code overview</a>
+        <span class="section-eyebrow" style="margin-top: 1.2rem"
+            >Module · scimba_jax</span
+        >
+        <h1>Samplers</h1>
+        <p>
+            A sampler takes a domain as input, and outputs collocation points
+            inside it. Candidates are first drawn in a bounding box,
+            and then a rejection algorithm (based on a level-set function)
+            detects whether they are inside the domain or not. In the end, the
+            samplers output a dict keyed by domain label.
+        </p>
+    </div>
+</header>
+{% endblock %} {% block content %}
+
+<section class="section">
+    <div class="container">
+        <div class="diagram-intro">
+            <div class="section-header">
+                <span class="section-eyebrow">Overview</span>
+                <h2>From a domain to collocation points</h2>
+                <p>
+                    A sampler only reads three things from a domain: its bounds,
+                    its level set and its mapping. Interior points and boundary
+                    points are drawn in two different ways, and both come back in
+                    a dict keyed by domain label, the format the residuals read.
+                </p>
+                <p class="detail-diagram-caption">
+                    Top panel: <code>VolumetricSampler</code> draws points
+                    uniformly in the domain's bounding box, keeps only those with
+                    <code>is_inside(x)</code> (the level set test), then maps the
+                    remaining points through the domain's <code>mapping</code>.
+                    Bottom panel: <code>SurfacicSampler</code> samples the
+                    boundary's parametric domain directly (no rejection needed
+                    there) and pushes the points through the <code>surface</code>
+                    mapping, computing normals from its Jacobian.
+                </p>
+            </div>
+            <img
+                class="detail-diagram"
+                src="static/img/sampler-diagram.svg"
+                alt="Top: a bounding box with uniformly scattered points, some teal (inside the domain) and some gray (outside). Bottom: a parametric interval mapped through a surface plus normals onto a boundary arc with normal ticks, labelled dict with key boundary mapping to a tuple of points and normals."
+            />
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>1. Rejection sampling against the level set</h3>
+                <p>
+                    <code>VolumetricSampler</code> is the building block: it
+                    estimates what fraction of the bounding box the domain
+                    occupies, and then loops to generate the collocation points.
+                    The loop draws a batch uniformly in
+                    <code>domain.bounds</code>, keeps the ones with
+                    <code>is_inside(x)</code>, and repeats until enough points
+                    remain. After the loop, they are mapped to physical space.
+                </p>
+            </div>
+            <div class="code-block">
+                <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="code-reject"
+                >
+                    Copy
+                </button>
+                <pre
+                    id="code-reject"
+                ><code class="hl">{{ code.reject }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>2. Sampling the interior: sample()</h3>
+                <p>
+                    <code>DomainSampler</code> wraps one
+                    <code>VolumetricSampler</code> per labelled piece: main
+                    domain and each subdomain (excluding holes).
+                    <strong>Holes have no interior sampler</strong>, as they are
+                    not part of the collocation set.
+                </p>
+                <p>
+                    Each dict key is exactly the piece's
+                    <code>get_label()</code>, which is the
+                    <code>label_str</code> given when the domain was built. A
+                    suffix is added if <code>label_idx != 0</code>. A domain
+                    built without an explicit label defaults to
+                    <code>"interior"</code>, as it corresponds to the case where
+                    only one domain is present. In practice the user will rarely
+                    call <code>DomainSampler.sample()</code> on its own, as
+                    explained in the next section.
+                </p>
+            </div>
+            <div class="code-block">
+                <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="code-interior"
+                >
+                    Copy
+                </button>
+                <pre
+                    id="code-interior"
+                ><code class="hl">{{ code.interior }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>3. TensorizedSampler, as used in scripts</h3>
+                <p>
+                    Training scripts do not call <code>sample()</code> or
+                    <code>bc_sample()</code> directly. They wrap the
+                    <code>DomainSampler</code> (and any other axis like time or
+                    parameters) in a <code>TensorizedSampler</code>. Sampling
+                    from a <code>TensorizedSampler</code> then involves only
+                    <em>one</em> <code>sample(key, n, n_bc)</code> call, which
+                    merges interior and boundary points into a single flat dict.
+                    The result is the dict that a <code>Projector</code> or a
+                    loss function uses.
+                </p>
+            </div>
+            <div class="code-block">
+                <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="code-tensorized"
+                >
+                    Copy
+                </button>
+                <pre
+                    id="code-tensorized"
+                ><code class="hl">{{ code.tensorized }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row stacked">
+            <div>
+                <h3>4. Boundary groups</h3>
+                <p>
+                    By default, every boundary piece belongs to one group,
+                    <code>"boundary"</code> (<code
+                        >domain.boundaries = {"boundary": [""]}</code
+                    >). It can be split with
+                    <code>set_boundaries_dict(...)</code> to get one key per
+                    edge or per boundary condition. For instance, a domain with
+                    Dirichlet and Neumann boundary conditions groups its
+                    boundaries into <code>"bc N"</code> and <code>"bc D"</code>.
+                    The residuals and the loss weights are then indexed by
+                    these keys.
+                </p>
+                <p>
+                    Adapted from
+                    <a
+                        href="https://gitlab.com/scimba/scimba/-/blob/main/examples/examples_jax/pinns/stationary_pdes/elliptic_pdes/laplacian_2d_square_parametric_dirichlet_neumann.py"
+                        target="_blank"
+                        rel="noopener"
+                        >view source ↗</a
+                    >.
+                </p>
+            </div>
+            <div class="code-block">
+                <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="code-groups"
+                >
+                    Copy
+                </button>
+                <pre
+                    id="code-groups"
+                ><code class="hl">{{ code.groups }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>5. Output shape and type</h3>
+                <p>
+                    <code>DomainSampler.sample()</code> and
+                    <code>.bc_sample()</code> each return
+                    <code>(key, dict)</code> with the same convention
+                    (domain/group label, tuple). However, each may have a
+                    different tuple width, since the number of collocation points
+                    on boundaries and inner domains differs. Then,
+                    <code>TensorizedSampler</code> merges both into the one flat
+                    dict that the loss function uses. Stacking more axes
+                    (time, parameters...) extends every per-label tuple in
+                    place, ordered by <code>model_type</code>, and prefixes
+                    initial-condition entries with <code>"ic "</code>.
+                </p>
+            </div>
+            <div class="code-block">
+                <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="code-shape"
+                >
+                    Copy
+                </button>
+                <pre
+                    id="code-shape"
+                ><code class="hl">{{ code.shape }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>6. Writing a new sampler</h3>
+                <p>
+                    <strong>For space domains ("x")</strong>, the simplest way
+                    is to create a new <em>domain</em> (a level set
+                    + mapping, see
+                    <a href="domains-and-meshes.html">Domains &amp; meshes</a
+                    >). The existing <code>DomainSampler</code> then wraps it
+                    without extra code. The reason is that
+                    <code>TensorizedSampler</code> requires the "x" sampler to
+                    be a <code>DomainSampler</code>, which already implements
+                    the rejection and the boundary sampling.
+                </p>
+                <p>
+                    <strong>For other domains ("t", "mu", etc.)</strong>, the
+                    user implements
+                    <code>sample(key, n) -&gt; (key, array)</code>
+                    and a JIT-friendly
+                    <code>build_sample_func(n) -&gt; Callable</code>. The time
+                    ("t") slot must be a <code>UniformTimeSampler</code>.
+                </p>
+            </div>
+            <div class="code-block">
+                <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="code-custom"
+                >
+                    Copy
+                </button>
+                <pre
+                    id="code-custom"
+                ><code class="hl">{{ code.custom }}</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

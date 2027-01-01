@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Crank-Nicolson réduit par un complément de Schur">
+<title>Crank-Nicolson reduced by a Schur complement</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · time_discrete · mathematical documentation</span><span lang="fr">scimba · time_discrete · documentation mathématique</span></div>
+<h1 lang="en" class="site">Crank-Nicolson reduced by a Schur complement</h1>
+<h1 lang="fr" class="site">Crank-Nicolson réduit par un complément de Schur</h1>
+<p lang="en">For a linear system with one unknown that has a mass and others that do not, possibly dissipative.</p>
+<p lang="fr">Pour un système linéaire dont une inconnue a une masse et les autres non, éventuellement dissipatives.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_butcher_tableaux.html"><span lang="en">1 · Butcher tableaux</span><span lang="fr">1 · Tableaux de Butcher</span></a>
+<a class="tab" href="02_stage_loop.html"><span lang="en">2 · The stage loop</span><span lang="fr">2 · La boucle sur les étages</span></a>
+<a class="tab" href="03_time_adjoint.html"><span lang="en">3 · Differentiating the loop</span><span lang="fr">3 · Différentiation de la boucle</span></a>
+<a class="tab on" href="04_schur_crank_nicolson.html" aria-current="page"><span lang="en">4 · Schur Crank-Nicolson</span><span lang="fr">4 · Crank-Nicolson de Schur</span></a>
+</nav>
+<section id="reduction">
+<h2 lang="en">The exact reduction</h2>
+<h2 lang="fr">La réduction exacte</h2>
+<div class="math">\[ M u'=\sum_iF_iw_i,\qquad w_i'=K_iu,\qquad \delta=\tfrac{\Delta t}{2},\qquad S=M-\delta^2\sum_iF_iK_i, \]</div>
+<div class="math">\[ S\,u^+=(2M-S)\,u+2\delta\sum_iF_iw_i,\qquad w_i^+=w_i+\delta K_i(u^++u). \]</div>
+<p lang="en">No mass of the \(w_i\) is inverted: their equations are exact (a strong derivative, a local projection). When \(F_i=-K_i^TD_i\), \(S\) is symmetric positive definite and \((u,Mu)+\sum_i(w_i,D_iw_i)\) is conserved to the tolerance of the solve (unit test). \(\Delta t\) is a leaf of the pytree: a new step recompiles nothing. An unknown without feedback (\(F_i\) absent) is carried along. Held unknowns: \(\mathcal FS\mathcal F+(I-\mathcal F)\).</p>
+<p lang="fr">Aucune masse des \(w_i\) n'est inversée : leurs équations sont exactes (une dérivée forte, une projection locale). Quand \(F_i=-K_i^TD_i\), \(S\) est symétrique défini positif et \((u,Mu)+\sum_i(w_i,D_iw_i)\) est conservé à la tolérance de la résolution (test unitaire). \(\Delta t\) est une feuille du pytree : un nouveau pas ne recompile rien. Une inconnue sans rétroaction (\(F_i\) absent) est transportée. Inconnues tenues : \(\mathcal FS\mathcal F+(I-\mathcal F)\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">stepper</span><span lang="fr">schéma</span></td><td><code>SchurCrankNicolson</code></td><td><a href="../schur_crank_nicolson.py"><code>schur_crank_nicolson.py:202</code></a></td></tr><tr><td><span lang="en">factored maps</span><span lang="fr">applications factorisées</span></td><td><code>LinearMap</code></td><td><a href="../../linear_approximation/basis/mode_operator.py"><code>linear_approximation/basis/mode_operator.py:25</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="dissipation">
+<h2 lang="en">Dissipative eliminated unknowns</h2>
+<h2 lang="fr">Inconnues éliminées dissipatives</h2>
+<div class="math">\[ M u'=\sum_iF_iw_i,\qquad w_i'=K_iu-D_iw_i,\qquad X_i=(I+\delta D_i)^{-1}. \]</div>
+<p lang="en">Crank-Nicolson on \(w_i\) gives \((I+\delta D_i)w_i^+=(I-\delta D_i)w_i+\delta K_i(u^++u)\), hence \(w_i^++w_i=X_i\,(2w_i+\delta K_i(u^++u))\) and</p>
+<p lang="fr">Crank-Nicolson sur \(w_i\) donne \((I+\delta D_i)w_i^+=(I-\delta D_i)w_i+\delta K_i(u^++u)\), donc \(w_i^++w_i=X_i\,(2w_i+\delta K_i(u^++u))\) et</p>
+<div class="math">\[ S_\eta u^+=Mu+\delta\sum_iF_iX_i(\delta K_iu+2w_i),\qquad S_\eta=M-\delta^2\sum_iF_iX_iK_i,\qquad w_i^+=X_i(2w_i+\delta K_i(u^++u))-w_i. \]</div>
+<p lang="en">With \(D_i=0\) this is the reduction above. \(S_\eta\) holds an inverse: it is applied, not assembled; its preconditioner is built on the sparse ideal \(S\) (<code>ideal_operator</code>), and the outer Krylov method must be flexible (FGMRES) because the inner solves are inexact. Each application of \(S_\eta\), the right-hand side and the recovery cost one inner solve per dissipative unknown.</p>
+<p lang="fr">Avec \(D_i=0\) on retrouve la réduction ci-dessus. \(S_\eta\) contient un inverse : il est appliqué, pas assemblé ; son préconditionneur se construit sur le \(S\) idéal creux (<code>ideal_operator</code>), et la méthode de Krylov externe doit être flexible (FGMRES) car les résolutions internes sont inexactes. Chaque application de \(S_\eta\), le second membre et la reconstruction coûtent une résolution interne par inconnue dissipative.</p>
+<h3 lang="en">The factored dissipation and its shifted inverse</h3>
+<h3 lang="fr">La dissipation factorisée et son inverse décalé</h3>
+<p lang="en">\(D=GA^{-1}H\) with \(A\) symmetric positive definite (resistive MHD: \(G=\eta C\), \(A=M_1\), \(H=C^TM_2\), so that \(J=M_1^{-1}C^TM_2b\) is the weak curl). By the Woodbury identity no inverse of \(A\) is needed:</p>
+<p lang="fr">\(D=GA^{-1}H\) avec \(A\) symétrique définie positive (MHD résistive : \(G=\eta C\), \(A=M_1\), \(H=C^TM_2\), si bien que \(J=M_1^{-1}C^TM_2b\) est le rotationnel faible). Par l'identité de Woodbury aucun inverse de \(A\) n'est nécessaire :</p>
+<div class="math">\[ (I+\delta GA^{-1}H)^{-1}r=r-\delta Gy,\qquad (A+\delta HG)\,y=Hr. \]</div>
+<p lang="en">This is the mixed system \(Ay=Hw\), \(w+\delta Gy=r\) with \(w\) eliminated; \(y\) is the inner unknown (\(J\) in MHD) and \(A\) enters exactly, without lumping. The inner operator \(A+\delta HG\) is sparse and, in MHD, the \(H(\mathrm{curl})\) operator \(M_1+\delta\eta C^TM_2C\); it is solved by CG with a preconditioner per mode built for the stepper's \(\delta\) (<code>with_inner</code>). Held unknowns of \(y\) (\(E\times n=0\), so \(J\times n=0\)) are given by <code>free</code>.</p>
+<p lang="fr">C'est le système mixte \(Ay=Hw\), \(w+\delta Gy=r\) dont on a éliminé \(w\) ; \(y\) est l'inconnue interne (\(J\) en MHD) et \(A\) y entre exactement, sans condensation. L'opérateur interne \(A+\delta HG\) est creux et, en MHD, c'est l'opérateur \(H(\mathrm{rot})\) \(M_1+\delta\eta C^TM_2C\) ; il est résolu par CG avec un préconditionneur par mode construit pour le \(\delta\) du schéma (<code>with_inner</code>). Les inconnues tenues de \(y\) (\(E\times n=0\), donc \(J\times n=0\)) sont données par <code>free</code>.</p>
+<h3 lang="en">Energy</h3>
+<h3 lang="fr">Énergie</h3>
+<p lang="en">When \(F_i=-K_i^TM_i\) and \(M_iD_i\) is symmetric positive semi-definite (\(H=G^TM_i\)), \(S_\eta\) is symmetric positive definite and, with \(m_i=(w_i+w_i^+)/2\),</p>
+<p lang="fr">Quand \(F_i=-K_i^TM_i\) et \(M_iD_i\) est symétrique semi-définie positive (\(H=G^TM_i\)), \(S_\eta\) est symétrique défini positif et, avec \(m_i=(w_i+w_i^+)/2\),</p>
+<div class="math">\[ \big[(u,Mu)+\textstyle\sum_i(w_i,M_iw_i)\big]^{+}-\big[\cdots\big]=-2\Delta t\sum_i(m_i,M_iD_im_i) \]</div>
+<p lang="en">to the tolerance of the solves (<code>dissipated</code>; unit test on random symmetric data, a scalar system against the exact Crank-Nicolson step, and the shifted inverse against the dense one). In MHD, \((b,M_2Db)=\eta(J,M_1J)\).</p>
+<p lang="fr">à la tolérance des résolutions (<code>dissipated</code> ; test unitaire sur des données symétriques aléatoires, un système scalaire contre le pas de Crank-Nicolson exact, et l'inverse décalé contre l'inverse dense). En MHD, \((b,M_2Db)=\eta(J,M_1J)\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">factored dissipation</span><span lang="fr">dissipation factorisée</span></td><td><code>FactoredDissipation</code></td><td><a href="../schur_crank_nicolson.py"><code>schur_crank_nicolson.py:35</code></a></td></tr><tr><td><span lang="en">dissipative Schur complement</span><span lang="fr">complément de Schur dissipatif</span></td><td><code>_DissipativeSchur</code></td><td><a href="../schur_crank_nicolson.py"><code>schur_crank_nicolson.py:388</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="coupled">
+<h2 lang="en">The coupled system as a preconditioner</h2>
+<h2 lang="fr">Le système couplé comme préconditionneur</h2>
+<p lang="en">\(S_\eta\) contains \((I+\delta D)^{-1}\): it has no sparse matrix, and a preconditioner built on the ideal \(S\) degrades when \(\delta D\) is large (measured in scimba-plasma: 9 to 277 FGMRES iterations as \(\delta\eta/h^2\) goes from \(6\cdot10^{-4}\) to 51). The system before the elimination of \(w_i\) is sparse:</p>
+<p lang="fr">\(S_\eta\) contient \((I+\delta D)^{-1}\) : il n'a pas de matrice creuse, et un préconditionneur construit sur le \(S\) idéal se dégrade quand \(\delta D\) est grand (mesuré dans scimba-plasma : de 9 à 277 itérations de FGMRES quand \(\delta\eta/h^2\) va de \(6\cdot10^{-4}\) à 51). Le système avant l'élimination de \(w_i\) est creux :</p>
+<div class="math">\[ \begin{pmatrix} S_{\neq i} & -\delta F_i\\ -\delta WK_i & W(I+\delta\tilde D_i)\end{pmatrix},\qquad \tilde D_i=G\,\mathrm{diag}(A)^{-1}H, \]</div>
+<p lang="en">with \(S_{\neq i}\) the reduced operator without the term of \(w_i\) and \(W\) the mass of \(w_i\). Its Schur complement on \(u\) is \(S_\eta\) with \(A\) replaced by its diagonal (the row sums of a high-order or vector mass may vanish: a matrix of condition \(3\cdot10^8\), measured). A multigrid cycle on it, its \(u\) part kept (<code>LeadingPart</code>), preconditions the exact \(S_\eta\); the hierarchy carries both members end to end (<code>coupled_carrier</code>, a coupled <code>SectionHierarchy</code>, block-diagonal prolongation).</p>
+<p lang="fr">avec \(S_{\neq i}\) l'opérateur réduit sans le terme de \(w_i\) et \(W\) la masse de \(w_i\). Son complément de Schur sur \(u\) est \(S_\eta\) où \(A\) est remplacée par sa diagonale (les sommes de lignes d'une masse d'ordre élevé ou vectorielle peuvent s'annuler : une matrice de conditionnement \(3\cdot10^8\), mesuré). Un cycle multigrille sur ce système, dont on garde la partie \(u\) (<code>LeadingPart</code>), préconditionne le \(S_\eta\) exact ; la hiérarchie porte les deux membres bout à bout (<code>coupled_carrier</code>, une <code>SectionHierarchy</code> couplée, prolongement diagonal par blocs).</p>
+<h2 lang="en">Growth rates by Arnoldi on the step</h2>
+<h2 lang="fr">Taux de croissance par Arnoldi sur le pas</h2>
+<div class="math">\[ x^+=(I-\delta L)^{-1}(I+\delta L)\,x,\qquad g=\frac{1+\delta\lambda}{1-\delta\lambda},\qquad \lambda=\frac{g-1}{\delta(g+1)}. \]</div>
+<p lang="en">The step is the Cayley transform of the operator \(L\) of the whole system: the largest \(|g|\) are the eigenvalues nearest \(1/\delta\) in the right half-plane, so a growth rate \(\gamma\) dominates when \(\delta\gamma\approx1\). ARPACK on the step map (one reduced solve per product, to a tight tolerance so that the map is linear) gives them directly, without a time integration over many e-foldings. Unit test: the three largest \(|g|\) of a small unstable system against a dense eigensolve, \(10^{-6}\).</p>
+<p lang="fr">Le pas est la transformée de Cayley de l'opérateur \(L\) du système entier : les plus grands \(|g|\) sont les valeurs propres les plus proches de \(1/\delta\) dans le demi-plan droit, donc un taux \(\gamma\) domine quand \(\delta\gamma\approx1\). ARPACK sur l'application du pas (une résolution réduite par produit, à tolérance serrée pour que l'application soit linéaire) les donne directement, sans intégrer en temps sur de nombreux e-folds. Test unitaire : les trois plus grands \(|g|\) d'un petit système instable contre une résolution dense, \(10^{-6}\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">coupled matrix</span><span lang="fr">matrice couplée</span></td><td><code>coupled_matrix</code></td><td><a href="../schur_crank_nicolson.py"><code>schur_crank_nicolson.py:412</code></a></td></tr><tr><td><span lang="en">Cayley Arnoldi</span><span lang="fr">Arnoldi de Cayley</span></td><td><code>cayley_eigenvalues</code></td><td><a href="../schur_crank_nicolson.py"><code>schur_crank_nicolson.py:502</code></a></td></tr></tbody></table></div></div>
+</section>
+</div>
+</html>

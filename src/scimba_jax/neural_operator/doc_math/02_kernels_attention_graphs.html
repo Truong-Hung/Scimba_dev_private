@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Noyaux et attention">
+<title>Kernels and attention</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · neural operators · mathematical documentation</span><span lang="fr">scimba · jax · opérateurs neuronaux · documentation mathématique</span></div>
+<h1 lang="en" class="site">Kernel integrals, attention and graph layers on irregular supports</h1>
+<h1 lang="fr" class="site">Intégrales à noyau, attention et couches de graphe sur supports irréguliers</h1>
+<p lang="en">How a point cloud or a mesh is turned into a support with quadrature weights, and how the layers on it are written as integral operators: kernel integrals over balls (GNO), the cloud-grid transfers of GINO, continuum attention and its patched and sliced variants, and message passing on graphs, where the choice of neighbourhood separates a network from an operator.</p>
+<p lang="fr">Comment un nuage de points ou un maillage devient un support muni de poids de quadrature, et comment les couches qui y agissent s'écrivent comme des opérateurs intégraux : intégrales à noyau sur des boules (GNO), transferts nuage-grille de GINO, attention continue et ses variantes par patchs et par tranches, et passage de messages sur graphes, où le choix du voisinage sépare un réseau d'un opérateur.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_grid_operators.html"><span lang="en">1 · Discrete operators on grids</span><span lang="fr">1 · Opérateurs discrets sur grilles</span></a>
+<a class="tab on" href="02_kernels_attention_graphs.html" aria-current="page"><span lang="en">2 · Kernel integrals, attention, graphs</span><span lang="fr">2 · Intégrales à noyau, attention, graphes</span></a>
+<a class="tab" href="03_physics_informed.html"><span lang="en">3 · Physics-informed and solver-based</span><span lang="fr">3 · Informés par la physique et fondés sur un solveur</span></a>
+</nav>
+
+<section id="support">
+<div class="path">neural_operator/data_for_no · layers/normalization.py</div>
+<h1 lang="en">1. Supports and their measures</h1>
+<h1 lang="fr">1. Supports et leurs mesures</h1>
+<p lang="en">Every layer of this page sums over a support with weights \(\mu_j\). What makes a layer an operator is that the sum is a quadrature of an integral that does not know the discretisation:</p>
+<p lang="fr">Chaque couche de cette page somme sur un support avec des poids \(\mu_j\). Ce qui fait d'une couche un opérateur, c'est que la somme est une quadrature d'une intégrale qui ne connaît pas la discrétisation :</p>
+<div class="math">\[ \sum_j \mu_j\, h(y_j) \;\approx\; \int_\Omega h(y)\,dy . \]</div>
+<ul>
+<li lang="en"><code>PointCloudData</code>: sampled points with a sampling density \(\rho\), and the importance weights \(\mu_j=1/(n\,\rho(y_j))\) unless direct quadrature weights are given; a multi-radius neighbour table padded to <code>(cloud_size, max_neighbors)</code> with \(-1\), so two geometries of the same size have the same shapes.</li>
+<li lang="fr"><code>PointCloudData</code> : des points échantillonnés avec une densité d'échantillonnage \(\rho\), et les poids d'importance \(\mu_j=1/(n\,\rho(y_j))\) sauf si des poids de quadrature directs sont donnés ; une table de voisins multi-rayons complétée à <code>(cloud_size, max_neighbors)</code> par des \(-1\), de sorte que deux géométries de même taille ont les mêmes formes.</li>
+<li lang="en"><code>MeshData</code>: one node per cell (or per geometric node), measures from the cell quadrature (cell measures, or lumped nodal masses \(\sum_K\int_K\phi_i\)), times an optional physical density; edges for message passing, and balls \(B(x_i,r)\) searched once at construction in the Euclidean or the geodesic metric (Dijkstra along the edges), then read by the layers.</li>
+<li lang="fr"><code>MeshData</code> : un nœud par cellule (ou par nœud géométrique), des mesures issues de la quadrature de cellule (mesures de cellule, ou masses nodales condensées \(\sum_K\int_K\phi_i\)), multipliées par une densité physique optionnelle ; des arêtes pour le passage de messages, et des boules \(B(x_i,r)\) cherchées une fois à la construction dans la métrique euclidienne ou géodésique (Dijkstra le long des arêtes), puis lues par les couches.</li>
+<li lang="en"><code>MacroPatchData</code>: the macro-cells of a macro-mesh, each sampled at the images of the same tensor Gauss-Legendre nodes \(\xi_q\) of \([0,1]^2\); reference weights summing to one for inner products on the reference patch \(D'\), and physical weights \(w_q|\det J_p(\xi_q)|\) for integrals on the domain.</li>
+<li lang="fr"><code>MacroPatchData</code> : les macro-cellules d'un macro-maillage, chacune échantillonnée aux images des mêmes nœuds de Gauss-Legendre tensoriels \(\xi_q\) de \([0,1]^2\) ; des poids de référence de somme un pour les produits scalaires sur le patch de référence \(D'\), et des poids physiques \(w_q|\det J_p(\xi_q)|\) pour les intégrales sur le domaine.</li>
+</ul>
+<p lang="en"><strong>Padding.</strong> A capacity pads the number of points: padded points sit on a real point (never at infinity or NaN), have weight zero and no neighbours, so they drop out of every weighted sum without a mask.</p>
+<p lang="fr"><strong>Padding.</strong> Une capacité complète le nombre de points : les points ajoutés sont placés sur un point réel (jamais à l'infini ni en NaN), ont un poids nul et aucun voisin, de sorte qu'ils disparaissent de toute somme pondérée sans masque.</p>
+<p lang="en"><strong>Two modes.</strong> The attention layers and the normalisations take a <code>mode</code>: <code>"no"</code> sums with the quadrature weights, <code>"nn"</code> with one weight per real point (the counting measure of the original papers, which follows the point density). <code>measure</code> is the single place where a mode becomes weights. <code>LayerNorm</code> normalises the channels at each point; <code>InstanceNorm</code> normalises each channel over the domain, \((v-m)/\sqrt{s^2+\epsilon}\) with \(m=\int v/\int1\) and \(s^2=\int(v-m)^2/\int1\) in the chosen measure.</p>
+<p lang="fr"><strong>Deux modes.</strong> Les couches d'attention et les normalisations prennent un <code>mode</code> : <code>"no"</code> somme avec les poids de quadrature, <code>"nn"</code> avec un poids par point réel (la mesure de comptage des articles d'origine, qui suit la densité de points). <code>measure</code> est l'unique endroit où un mode devient des poids. <code>LayerNorm</code> normalise les canaux en chaque point ; <code>InstanceNorm</code> normalise chaque canal sur le domaine, \((v-m)/\sqrt{s^2+\epsilon}\) avec \(m=\int v/\int1\) et \(s^2=\int(v-m)^2/\int1\) dans la mesure choisie.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">importance weights \(1/(n\rho)\) or given ones</span><span lang="fr">poids d'importance \(1/(n\rho)\) ou poids donnés</span></td><td><code>PointCloudData._integration_weights</code></td><td><a href="../data_for_no/point_cloud_data.py"><code>neural_operator/data_for_no/point_cloud_data.py:169</code></a></td></tr><tr><td><span lang="en">the padded neighbour table</span><span lang="fr">la table de voisins complétée</span></td><td><code>PointCloudData._build_neighbors</code></td><td><a href="../data_for_no/point_cloud_data.py"><code>neural_operator/data_for_no/point_cloud_data.py:208</code></a></td></tr><tr><td><span lang="en">cell measures or lumped nodal masses</span><span lang="fr">mesures de cellule ou masses nodales condensées</span></td><td><code>MeshData._compute_measures / MeshData._nodal_lumped_masses</code></td><td><a href="../data_for_no/mesh_data.py"><code>neural_operator/data_for_no/mesh_data.py:394, 706</code></a></td></tr><tr><td><span lang="en">the balls, searched once</span><span lang="fr">les boules, cherchées une fois</span></td><td><code>MeshData.ball_neighbors</code></td><td><a href="../data_for_no/mesh_data.py"><code>neural_operator/data_for_no/mesh_data.py:532</code></a></td></tr><tr><td>\(\sum_i \mu_i\,\mathrm{density}_i\,h_i\)</td><td><code>MeshData.integrate</code></td><td><a href="../data_for_no/mesh_data.py"><code>neural_operator/data_for_no/mesh_data.py:680</code></a></td></tr><tr><td><span lang="en">reference and physical weights of the patches</span><span lang="fr">poids de référence et physiques des patchs</span></td><td><code>MacroPatchData.from_macro_mesh</code></td><td><a href="../data_for_no/macro_patch_data.py"><code>neural_operator/data_for_no/macro_patch_data.py:79</code></a></td></tr><tr><td><span lang="en">mode to weights</span><span lang="fr">du mode aux poids</span></td><td><code>measure</code></td><td><a href="../layers/normalization.py"><code>neural_operator/layers/normalization.py:23</code></a></td></tr><tr><td><span lang="en">pointwise and over the domain</span><span lang="fr">ponctuelle et sur le domaine</span></td><td><code>LayerNorm.__call__ / InstanceNorm.__call__</code></td><td><a href="../layers/normalization.py"><code>neural_operator/layers/normalization.py:60, 107</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="kernels">
+<div class="path">neural_operator/layers/pointcloud_based</div>
+<h1 lang="en">2. Kernel integral layers</h1>
+<h1 lang="fr">2. Couches d'intégrale à noyau</h1>
+<p lang="en">The common form is a kernel integral with a matrix-valued kernel \(\kappa_\theta\), an MLP of the relative position:</p>
+<p lang="fr">La forme commune est une intégrale à noyau de noyau matriciel \(\kappa_\theta\), un MLP de la position relative :</p>
+<div class="math">\[ v(x) = \int \kappa_\theta(x,y)\,u(y)\,dy \;\approx\; \sum_j \mu_j\,\kappa_\theta(x,y_j)\,u(y_j), \qquad \kappa_\theta(x,y)\in\RR^{c_{\text{out}}\times c_{\text{in}}}. \]</div>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Layer</span><span lang="fr">Couche</span></th><th><span lang="en">Support of the sum</span><span lang="fr">Support de la somme</span></th><th><span lang="en">Kernel input</span><span lang="fr">Entrée du noyau</span></th><th><span lang="en">Cost</span><span lang="fr">Coût</span></th></tr></thead>
+<tbody>
+<tr><td><code>NonlocalKernelLayer</code></td><td><span lang="en">every pair of two fixed clouds, unit weights: \(g_j=\sum_i K(y_j,x_i)f_i\)</span><span lang="fr">toutes les paires de deux nuages fixes, poids unitaires : \(g_j=\sum_i K(y_j,x_i)f_i\)</span></td><td><span lang="en">\((y,x)\), plus optional features</span><span lang="fr">\((y,x)\), plus des caractéristiques optionnelles</span></td><td>\(N_xN_y\)</td></tr>
+<tr><td><code>CloudKernelLayer</code></td><td><span lang="en">the padded neighbour table of the cloud, \(|x_i-x_j|\le r\)</span><span lang="fr">la table de voisins complétée du nuage, \(|x_i-x_j|\le r\)</span></td><td><span lang="en">\(x_i-x_j\) (optionally \(x_i\))</span><span lang="fr">\(x_i-x_j\) (éventuellement \(x_i\))</span></td><td>\(N\,n_{\text{nb}}\)</td></tr>
+<tr><td><code>CloudGridKernelLayer</code></td><td><span lang="en">a fixed stencil of grid nodes around each cloud point, inside the ball</span><span lang="fr">un stencil fixe de nœuds de grille autour de chaque point du nuage, dans la boule</span></td><td><span lang="en">\(x_{\text{grid}}-y_{\text{cloud}}\) (optionally the point)</span><span lang="fr">\(x_{\text{grid}}-y_{\text{cloud}}\) (éventuellement le point)</span></td><td>\(N_{\text{cloud}}\,S\)</td></tr>
+</tbody></table></div>
+<p lang="en">In <code>CloudKernelLayer</code> the \(-1\) slots of a short neighbour row are clipped to a valid index and weighted zero; a smaller radius than the table's masks it. With <code>pointwise=True</code> it adds the \(Wv(x)\) of the block \(\sigma(Wv+\mathcal K v)\) of the graph neural operator (arXiv 2003.03485). With \(c_{\text{in}}=0\) the kernel is a vector and the geometry alone is the input.</p>
+<p lang="fr">Dans <code>CloudKernelLayer</code>, les emplacements \(-1\) d'une ligne de voisins trop courte sont ramenés à un indice valide et pondérés par zéro ; un rayon plus petit que celui de la table les masque. Avec <code>pointwise=True</code>, il ajoute le terme \(Wv(x)\) du bloc \(\sigma(Wv+\mathcal K v)\) de l'opérateur neuronal sur graphe (arXiv 2003.03485). Avec \(c_{\text{in}}=0\), le noyau est un vecteur et la géométrie seule constitue l'entrée.</p>
+<p lang="en"><code>NonlocalKernelLayer</code> evaluates the kernel either on all pairs flattened onto one axis (one dense matmul per layer of the MLP) or, with <code>use_scan=True</code>, by a <code>vmap</code> over the queries and a <code>lax.scan</code> over the support points (less memory).</p>
+<p lang="fr"><code>NonlocalKernelLayer</code> évalue le noyau soit sur toutes les paires aplaties sur un axe (un produit matriciel dense par couche du MLP), soit, avec <code>use_scan=True</code>, par un <code>vmap</code> sur les requêtes et un <code>lax.scan</code> sur les points du support (moins de mémoire).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">all pairs, one GEMM; or a scan</span><span lang="fr">toutes les paires, un GEMM ; ou un scan</span></td><td><code>NonlocalKernelLayer._all_pairs_gemm / NonlocalKernelLayer._sum_over_points_scan</code></td><td><a href="../layers/pointcloud_based/nonlocal_kernel_layer.py"><code>neural_operator/layers/pointcloud_based/nonlocal_kernel_layer.py:86, 116</code></a></td></tr><tr><td><span lang="en">the neighbourhood integral, masked slots</span><span lang="fr">l'intégrale de voisinage, emplacements masqués</span></td><td><code>_AbstractCloudKernel._integrate</code></td><td><a href="../layers/pointcloud_based/cloud_kernel_layer.py"><code>neural_operator/layers/pointcloud_based/cloud_kernel_layer.py:93</code></a></td></tr><tr><td><span lang="en">fixed and varying clouds</span><span lang="fr">nuages fixes et variables</span></td><td><code>CloudKernelLayer / VaryingCloudKernelLayer</code></td><td><a href="../layers/pointcloud_based/cloud_kernel_layer.py"><code>neural_operator/layers/pointcloud_based/cloud_kernel_layer.py:142, 185</code></a></td></tr></tbody></table></div></div>
+
+<h2 lang="en">2.1 The cloud-grid stencil</h2>
+<h2 lang="fr">2.1 Le stencil nuage-grille</h2>
+<p lang="en">"The cloud points within \(r\) of a grid node" is a set whose size depends on the geometry. The layer reads the neighbourhood from the regular side: a ball of radius \(r\) meets at most \(\prod_a(2\lceil r/\delta_a\rceil+1)\) grid nodes. Each cloud point \(y\) has a home node \(\mathrm{round}((y-\ell)/\delta)\) and a stencil of that fixed size around it; a candidate off the grid is clipped (to keep the gather in bounds) and weighted zero, as is one outside the ball. Since \(y\) is at most half a cell from its home node, a node inside the ball is at most \(\lfloor r/\delta+\tfrac12\rfloor\le\lceil r/\delta\rceil\) cells away, so the stencil contains the ball. Two directions of the same Riemann sum (GINO, arXiv 2309.00583, eq. (7)):</p>
+<p lang="fr">« Les points du nuage à distance au plus \(r\) d'un nœud de grille » est un ensemble dont la taille dépend de la géométrie. La couche lit le voisinage du côté régulier : une boule de rayon \(r\) rencontre au plus \(\prod_a(2\lceil r/\delta_a\rceil+1)\) nœuds de grille. Chaque point \(y\) du nuage a un nœud d'attache \(\mathrm{round}((y-\ell)/\delta)\) et un stencil de cette taille fixe autour de lui ; un candidat hors de la grille est ramené dans les bornes (pour garder le gather valide) et pondéré par zéro, de même qu'un candidat hors de la boule. Comme \(y\) est à au plus une demi-cellule de son nœud d'attache, un nœud dans la boule en est à au plus \(\lfloor r/\delta+\tfrac12\rfloor\le\lceil r/\delta\rceil\) cellules, donc le stencil contient la boule. Deux directions de la même somme de Riemann (GINO, arXiv 2309.00583, éq. (7)) :</p>
+<div class="math" lang="en">\[ \text{to\_grid:}\quad v(x_g)=\sum_{i}\mu_i\,\kappa(x_g-y_i)\,u(y_i)\ \ \text{(scatter-add from the cloud)},\qquad \text{to\_cloud:}\quad v(y_i)=|\delta|\sum_{g\in\text{stencil}(i)}\kappa(x_g-y_i)\,u(x_g), \]</div>
+<div class="math" lang="fr">\[ \text{to\_grid:}\quad v(x_g)=\sum_{i}\mu_i\,\kappa(x_g-y_i)\,u(y_i)\ \ \text{(scatter-add depuis le nuage)},\qquad \text{to\_cloud:}\quad v(y_i)=|\delta|\sum_{g\in\text{stencil}(i)}\kappa(x_g-y_i)\,u(x_g), \]</div>
+<p lang="en">with \(\mu_i\) the cloud's weights and \(|\delta|=\prod_a\delta_a\) the cell volume of the grid. The kernel takes the same offset \(x_g-y_i\) in both directions. <code>CloudGridKernelLayer</code> computes the stencil once at construction; <code>VaryingCloudGridKernelLayer</code> rebuilds it at every call from the positions (and weights, \(1/n\) by default), which is what a batch of geometries needs.</p>
+<p lang="fr">avec \(\mu_i\) les poids du nuage et \(|\delta|=\prod_a\delta_a\) le volume de cellule de la grille. Le noyau prend le même décalage \(x_g-y_i\) dans les deux directions. <code>CloudGridKernelLayer</code> calcule le stencil une fois à la construction ; <code>VaryingCloudGridKernelLayer</code> le reconstruit à chaque appel à partir des positions (et des poids, \(1/n\) par défaut), ce dont a besoin un lot de géométries.</p>
+<h2 lang="en">2.2 GINO</h2>
+<h2 lang="fr">2.2 GINO</h2>
+<p lang="en">The geometry-informed neural operator chains the encoder, an ordinary FNO on a latent grid and the decoder:</p>
+<p lang="fr">L'opérateur neuronal informé par la géométrie enchaîne l'encodeur, un FNO ordinaire sur une grille latente et le décodeur :</p>
+<div class="math">\[ v_0=\mathrm{GNO}_{\text{to\_grid}}(\text{cloud}),\qquad v=\mathrm{FNO}\big([v_0,\ \mathrm{sdf}]\big),\qquad u=Q\big(\mathrm{GNO}_{\text{to\_cloud}}(v)\big), \]</div>
+<p lang="en">the signed distance (or any grid input) concatenated as extra channels of the FNO input, \(Q\) a pointwise MLP at the query points. <code>GINO</code> owns its clouds (the stencils are frozen leaves, and the <code>PointCloudData</code> is dropped once read, its packed neighbour graph having a geometry-dependent length); <code>VaryingCloudGINO</code> takes the cloud with the call.</p>
+<p lang="fr">la distance signée (ou toute entrée de grille) est concaténée comme canaux supplémentaires de l'entrée du FNO, \(Q\) étant un MLP ponctuel aux points de requête. <code>GINO</code> possède ses nuages (les stencils sont des feuilles gelées, et le <code>PointCloudData</code> est abandonné une fois lu, son graphe de voisins compacté ayant une longueur dépendant de la géométrie) ; <code>VaryingCloudGINO</code> reçoit le nuage avec l'appel.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the fixed-size stencil</span><span lang="fr">le stencil de taille fixe</span></td><td><code>_AbstractCloudGridKernel._stencil</code></td><td><a href="../layers/pointcloud_based/cloud_grid_kernel_layer.py"><code>neural_operator/layers/pointcloud_based/cloud_grid_kernel_layer.py:117</code></a></td></tr><tr><td><span lang="en">the Riemann sum, both directions</span><span lang="fr">la somme de Riemann, dans les deux directions</span></td><td><code>_AbstractCloudGridKernel._combine</code></td><td><a href="../layers/pointcloud_based/cloud_grid_kernel_layer.py"><code>neural_operator/layers/pointcloud_based/cloud_grid_kernel_layer.py:153</code></a></td></tr><tr><td><span lang="en">fixed and varying clouds</span><span lang="fr">nuages fixes et variables</span></td><td><code>CloudGridKernelLayer / VaryingCloudGridKernelLayer</code></td><td><a href="../layers/pointcloud_based/cloud_grid_kernel_layer.py"><code>neural_operator/layers/pointcloud_based/cloud_grid_kernel_layer.py:205, 262</code></a></td></tr><tr><td><span lang="en">grid input concatenated, FNO</span><span lang="fr">entrée de grille concaténée, FNO</span></td><td><code>_AbstractGINO._middle</code></td><td><a href="../discrete_no/pointcloud_based/gino.py"><code>neural_operator/discrete_no/pointcloud_based/gino.py:138</code></a></td></tr><tr><td><span lang="en">encoder, FNO, decoder, projection</span><span lang="fr">encodeur, FNO, décodeur, projection</span></td><td><code>GINO.__call__ / VaryingCloudGINO.__call__</code></td><td><a href="../discrete_no/pointcloud_based/gino.py"><code>neural_operator/discrete_no/pointcloud_based/gino.py:224, 273</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="attention">
+<div class="path">neural_operator/layers/pointcloud_based/attention_layer.py</div>
+<h1 lang="en">3. Attention as an integral operator</h1>
+<h1 lang="fr">3. L'attention comme opérateur intégral</h1>
+<p lang="en">The continuum attention of Calvello, Kovachki, Levine and Stuart (arXiv 2406.06486, definitions 5 and 11), per head,</p>
+<p lang="fr">L'attention continue de Calvello, Kovachki, Levine et Stuart (arXiv 2406.06486, définitions 5 et 11), par tête,</p>
+<div class="math">\[ \mathcal A(u)(x) = \frac{\int e^{\langle Qu(x),Kv(y)\rangle/\sqrt{d}}\,Vv(y)\,dy}{\int e^{\langle Qu(x),Kv(y)\rangle/\sqrt{d}}\,dy} \;\approx\; \sum_j \frac{\mu_j e^{s_{ij}}}{\sum_l\mu_l e^{s_{il}}}\,Vv(y_j),\qquad s_{ij}=\frac{q_i\cdot k_j}{\sqrt d}, \]</div>
+<p lang="en">is computed as an ordinary softmax with \(\log\mu_j\) added to the logits (a zero weight becomes the logit \(-10^{30}\), whose exponential is exactly zero). The bias form lets <code>CloudAttention</code> call the backend's fused attention; <code>fused=False</code> writes it with <code>einsum</code> (differentiable to any order). With uniform weights, <code>"no"</code> coincides with <code>"nn"</code> since the constant cancels. \(Q,K,V\) have no bias and the output projection has one.</p>
+<p lang="fr">se calcule comme un softmax ordinaire auquel on ajoute \(\log\mu_j\) aux logits (un poids nul devient le logit \(-10^{30}\), dont l'exponentielle est exactement nulle). La forme à biais permet à <code>CloudAttention</code> d'appeler l'attention fusionnée du backend ; <code>fused=False</code> l'écrit avec <code>einsum</code> (dérivable à tout ordre). Avec des poids uniformes, <code>"no"</code> coïncide avec <code>"nn"</code> puisque la constante se simplifie. \(Q,K,V\) n'ont pas de biais et la projection de sortie en a un.</p>
+<p lang="en"><strong>Chunked attention.</strong> With <code>chunk_size</code> the keys are swept in blocks with an online softmax (running maximum \(m\), running sum \(\ell\), Rabe and Staats, arXiv 2112.05682): for a new block with logits \(s\), \(m'=\max(m,\max s)\), \(\ell'=\ell e^{m-m'}+\sum e^{s-m'}\), \(a'=a\,e^{m-m'}+\sum e^{s-m'}v\), and the output is \(a/\ell\). Each block is checkpointed; the largest array is \(\text{heads}\times\text{chunk}^2\).</p>
+<p lang="fr"><strong>Attention par blocs.</strong> Avec <code>chunk_size</code>, les clés sont parcourues par blocs avec un softmax en ligne (maximum courant \(m\), somme courante \(\ell\), Rabe et Staats, arXiv 2112.05682) : pour un nouveau bloc de logits \(s\), \(m'=\max(m,\max s)\), \(\ell'=\ell e^{m-m'}+\sum e^{s-m'}\), \(a'=a\,e^{m-m'}+\sum e^{s-m'}v\), et la sortie est \(a/\ell\). Chaque bloc est mis en checkpoint ; le plus grand tableau est \(\text{heads}\times\text{chunk}^2\).</p>
+<h2 lang="en">3.1 Patched attention</h2>
+<h2 lang="fr">3.1 Attention par patchs</h2>
+<p lang="en">For a field on \(P\) patches, each the image of a reference patch \(D'\) sampled at the same nodes, the score between patches \(j\) and \(k\) is their \(L^2(D')\) inner product (definitions 14 and 18):</p>
+<p lang="fr">Pour un champ sur \(P\) patchs, chacun image d'un patch de référence \(D'\) échantillonné aux mêmes nœuds, le score entre les patchs \(j\) et \(k\) est leur produit scalaire \(L^2(D')\) (définitions 14 et 18) :</p>
+<div class="math">\[ s_{jk}=\frac{1}{\sqrt{d}}\sum_q \hat\mu_q\,\langle Qu_j(\xi_q),Kv_k(\xi_q)\rangle\ \ (\texttt{"no"},\ \textstyle\sum_q\hat\mu_q=1),\qquad s_{jk}=\frac{1}{\sqrt{n d}}\sum_q\langle Qu_j(\xi_q),Kv_k(\xi_q)\rangle\ \ (\texttt{"nn"}), \]</div>
+<p lang="en">and the output on patch \(j\) is \(\sum_k p_{jk}\,Vv_k\), a function on \(D'\) read at the same nodes. Padded patches are masked.</p>
+<p lang="fr">et la sortie sur le patch \(j\) est \(\sum_k p_{jk}\,Vv_k\), une fonction sur \(D'\) lue aux mêmes nœuds. Les patchs ajoutés sont masqués.</p>
+<h2 lang="en">3.2 Physics attention (Transolver)</h2>
+<h2 lang="fr">3.2 Attention physique (Transolver)</h2>
+<p lang="en">After Wu, Luo, Wang, Wang and Long (arXiv 2402.02366, eqs. 1 to 4): slice weights \(w_{im}=\mathrm{softmax}_m(W_sx_i/\tau)\) over \(M\) slices per head (\(\tau\) learned per head), slice tokens \(z_m=\sum_i\mu_iw_{im}f_i/(\sum_i\mu_iw_{im}+\epsilon)\), attention among the \(M\) tokens, then deslice \(x'_i=\sum_mw_{im}z'_m\). In <code>"no"</code> the weights are normalised to a probability measure and \(\epsilon=10^{-12}\); in <code>"nn"</code> \(\epsilon=10^{-5}\) as in the paper's code.</p>
+<p lang="fr">D'après Wu, Luo, Wang, Wang et Long (arXiv 2402.02366, éq. 1 à 4) : poids de tranche \(w_{im}=\mathrm{softmax}_m(W_sx_i/\tau)\) sur \(M\) tranches par tête (\(\tau\) appris par tête), jetons de tranche \(z_m=\sum_i\mu_iw_{im}f_i/(\sum_i\mu_iw_{im}+\epsilon)\), attention entre les \(M\) jetons, puis dé-tranchage \(x'_i=\sum_mw_{im}z'_m\). En <code>"no"</code>, les poids sont normalisés en une mesure de probabilité et \(\epsilon=10^{-12}\) ; en <code>"nn"</code>, \(\epsilon=10^{-5}\) comme dans le code de l'article.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\log\mu\) as a logit bias</span><span lang="fr">\(\log\mu\) comme biais des logits</span></td><td><code>_log_measure</code></td><td><a href="../layers/pointcloud_based/attention_layer.py"><code>neural_operator/layers/pointcloud_based/attention_layer.py:39</code></a></td></tr><tr><td><span lang="en">fused and einsum forms</span><span lang="fr">formes fusionnée et einsum</span></td><td><code>weighted_softmax_attention / einsum_softmax_attention</code></td><td><a href="../layers/pointcloud_based/attention_layer.py"><code>neural_operator/layers/pointcloud_based/attention_layer.py:47, 74</code></a></td></tr><tr><td><span lang="en">online softmax by blocks</span><span lang="fr">softmax en ligne par blocs</span></td><td><code>chunked_softmax_attention</code></td><td><a href="../layers/pointcloud_based/attention_layer.py"><code>neural_operator/layers/pointcloud_based/attention_layer.py:102</code></a></td></tr><tr><td><span lang="en">self and cross attention on a cloud</span><span lang="fr">auto-attention et attention croisée sur un nuage</span></td><td><code>CloudAttention.__call__</code></td><td><a href="../layers/pointcloud_based/attention_layer.py"><code>neural_operator/layers/pointcloud_based/attention_layer.py:278</code></a></td></tr><tr><td><span lang="en">patched attention</span><span lang="fr">attention par patchs</span></td><td><code>PatchAttention.__call__</code></td><td><a href="../layers/pointcloud_based/attention_layer.py"><code>neural_operator/layers/pointcloud_based/attention_layer.py:351</code></a></td></tr><tr><td><span lang="en">slices, tokens, deslice</span><span lang="fr">tranches, jetons, dé-tranchage</span></td><td><code>PhysicsAttention.slice_weights / PhysicsAttention.__call__</code></td><td><a href="../layers/pointcloud_based/attention_layer.py"><code>neural_operator/layers/pointcloud_based/attention_layer.py:458, 463</code></a></td></tr></tbody></table></div></div>
+
+<h2 lang="en">3.3 The attention operators</h2>
+<h2 lang="fr">3.3 Les opérateurs d'attention</h2>
+<ul>
+<li lang="en"><code>TransformerNeuralOperator</code> (arXiv 2406.06486 sec. 4.2): a pointwise lift of \((u(x),\mathrm{enc}(x))\), post-norm layers \(v\leftarrow N_1(v+\mathcal A(v))\), \(v\leftarrow N_2(v+F(v))\), a pointwise projection; with a decoder, a cross-attention layer whose queries are a lift of the query points alone.</li>
+<li lang="fr"><code>TransformerNeuralOperator</code> (arXiv 2406.06486 sec. 4.2) : un relèvement ponctuel de \((u(x),\mathrm{enc}(x))\), des couches post-norm \(v\leftarrow N_1(v+\mathcal A(v))\), \(v\leftarrow N_2(v+F(v))\), une projection ponctuelle ; avec un décodeur, une couche d'attention croisée dont les requêtes sont un relèvement des seuls points de requête.</li>
+<li lang="en"><code>PatchTransformerNeuralOperator</code> (sec. 4.3): the same with patched attention and a pointwise lift, so the number of nodes per patch can change.</li>
+<li lang="fr"><code>PatchTransformerNeuralOperator</code> (sec. 4.3) : la même chose avec l'attention par patchs et un relèvement ponctuel, de sorte que le nombre de nœuds par patch peut changer.</li>
+<li lang="en"><code>Transolver</code> (eq. 6): pre-norm layers \(x\leftarrow x+\mathrm{PhysicsAttn}(N(x))\), \(x\leftarrow x+F(N(x))\), a final norm.</li>
+<li lang="fr"><code>Transolver</code> (éq. 6) : des couches pre-norm \(x\leftarrow x+\mathrm{PhysicsAttn}(N(x))\), \(x\leftarrow x+F(N(x))\), une norme finale.</li>
+</ul>
+<p lang="en">The position encoding is \(\hat x=(x-c)/s\), with \(c,s\) the mean and standard deviation of the training points, optionally followed by random Fourier features \(\sin,\cos(2\pi B\hat x)\); the affine map is kept for any other discretisation. The NOTES of <code>discrete_no</code> record the zero-shot errors of the three operators in both modes on the lopsided-domain example.</p>
+<p lang="fr">L'encodage de position est \(\hat x=(x-c)/s\), avec \(c,s\) la moyenne et l'écart-type des points d'entraînement, éventuellement suivi de caractéristiques de Fourier aléatoires \(\sin,\cos(2\pi B\hat x)\) ; l'application affine est conservée pour toute autre discrétisation. Les NOTES de <code>discrete_no</code> consignent les erreurs en zero-shot des trois opérateurs dans les deux modes sur l'exemple du domaine déséquilibré.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">post-norm or pre-norm layer</span><span lang="fr">couche post-norm ou pre-norm</span></td><td><code>_EncoderLayer.__call__</code></td><td><a href="../discrete_no/pointcloud_based/attention_no.py"><code>neural_operator/discrete_no/pointcloud_based/attention_no.py:85</code></a></td></tr><tr><td><span lang="en">centred position, Fourier features</span><span lang="fr">position centrée, caractéristiques de Fourier</span></td><td><code>PositionEncoding.__call__</code></td><td><a href="../discrete_no/pointcloud_based/attention_no.py"><code>neural_operator/discrete_no/pointcloud_based/attention_no.py:139</code></a></td></tr><tr><td><span lang="en">the three operators</span><span lang="fr">les trois opérateurs</span></td><td><code>TransformerNeuralOperator.__call__ / PatchTransformerNeuralOperator.__call__ / Transolver.__call__</code></td><td><a href="../discrete_no/pointcloud_based/attention_no.py"><code>neural_operator/discrete_no/pointcloud_based/attention_no.py:240, 349, 450</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="graphs">
+<div class="path">neural_operator/layers/graph_based</div>
+<h1 lang="en">4. Graph layers: network or operator by the neighbourhood</h1>
+<h1 lang="fr">4. Couches de graphe : réseau ou opérateur selon le voisinage</h1>
+<p lang="en">One layer, written once: a message from each neighbour, an aggregation, an update,</p>
+<p lang="fr">Une couche, écrite une fois : un message de chaque voisin, une agrégation, une mise à jour,</p>
+<div class="math">\[ m_i=\sum_{j\in\mathcal N(i)}\omega_{ij}\,\phi_\theta(h_i,h_j,x_j-x_i,\rho_{ij},e_{ij}),\qquad h'_i=\gamma_\theta(h_i,m_i). \]</div>
+<p lang="en">What decides between a graph neural network and a graph neural operator is \(\mathcal N(i)\) and \(\omega\):</p>
+<p lang="fr">Ce qui départage un réseau de neurones sur graphe d'un opérateur neuronal sur graphe, ce sont \(\mathcal N(i)\) et \(\omega\) :</p>
+<ul>
+<li lang="en"><code>neighborhood="graph"</code>: the mesh's edges (or their \(k\)-hop closure), \(\omega_{ij}=1/d_i\) (mean) or 1 (sum). The result exists at the nodes only and changes with the mesh.</li>
+<li lang="fr"><code>neighborhood="graph"</code> : les arêtes du maillage (ou leur fermeture à \(k\) sauts), \(\omega_{ij}=1/d_i\) (moyenne) ou 1 (somme). Le résultat n'existe qu'aux nœuds et change avec le maillage.</li>
+<li lang="en"><code>neighborhood="ball"</code>: the ball \(B(x_i,r)\) in the metric the <code>MeshData</code> was built with, the self pair included, \(\omega_{ij}=\mu_j\) the node's measure times the density: \(m_i\approx\int_{B(x_i,r)}\phi\,dy\), an integral that does not know the mesh. A ball layer can be read at any point \(x\) (<code>at</code>): the same Riemann sum over the nodes within \(r\) of \(x\), the feature at \(x\) taken from the nearest node unless given.</li>
+<li lang="fr"><code>neighborhood="ball"</code> : la boule \(B(x_i,r)\) dans la métrique avec laquelle le <code>MeshData</code> a été construit, paire propre incluse, \(\omega_{ij}=\mu_j\) la mesure du nœud multipliée par la densité : \(m_i\approx\int_{B(x_i,r)}\phi\,dy\), une intégrale qui ne connaît pas le maillage. Une couche à boule peut être lue en tout point \(x\) (<code>at</code>) : la même somme de Riemann sur les nœuds à distance au plus \(r\) de \(x\), la caractéristique en \(x\) étant prise au nœud le plus proche sauf si elle est donnée.</li>
+</ul>
+<p lang="en">The pairs are sorted by sender, so the aggregation is a sorted <code>segment_sum</code>; the self pair of a ball is merged in place by index arithmetic. The messages: <code>MLPMessage</code> \(\phi=\mathrm{MLP}([h_i,h_j,\delta,\rho,e])\); <code>SAGEMessage</code> \(Wh_j\); <code>LocalCoordinatesMessage</code> \(\sum_q g_q(u_{ij})W_qh_j\) with Gaussian bumps \(g_q(u)=\exp(-\sum((u-\mu_q)/\sigma_q)^2)\) on the pseudo-coordinates \(u=(\rho,\delta/|\delta|)\) (geodesic CNN, anisotropic CNN, MoNet by what is learned); <code>KernelMessage</code> \(\kappa_\theta(\delta)h_j\), the graph kernel network. The updates: identity, \(\sigma(m)\) (GCN, MoNet), \(\sigma(Wh+m)\) (GraphSAGE), \(\mathrm{MLP}((1+\epsilon)h+m)\) (GIN), a GRU, an MLP, a residual MLP. <code>MeshGraphNetLayer</code> also carries edge features, \(e'_{ij}=e_{ij}+\mathrm{MLP}_e([e_{ij},h_i,h_j])\), \(h'_i=h_i+\mathrm{MLP}_v([h_i,\sum_j\omega_{ij}e'_{ij}])\).</p>
+<p lang="fr">Les paires sont triées par émetteur, de sorte que l'agrégation est un <code>segment_sum</code> trié ; la paire propre d'une boule est fusionnée en place par arithmétique d'indices. Les messages : <code>MLPMessage</code> \(\phi=\mathrm{MLP}([h_i,h_j,\delta,\rho,e])\) ; <code>SAGEMessage</code> \(Wh_j\) ; <code>LocalCoordinatesMessage</code> \(\sum_q g_q(u_{ij})W_qh_j\) avec des bosses gaussiennes \(g_q(u)=\exp(-\sum((u-\mu_q)/\sigma_q)^2)\) sur les pseudo-coordonnées \(u=(\rho,\delta/|\delta|)\) (CNN géodésique, CNN anisotrope, MoNet selon ce qui est appris) ; <code>KernelMessage</code> \(\kappa_\theta(\delta)h_j\), le réseau à noyau sur graphe. Les mises à jour : identité, \(\sigma(m)\) (GCN, MoNet), \(\sigma(Wh+m)\) (GraphSAGE), \(\mathrm{MLP}((1+\epsilon)h+m)\) (GIN), une GRU, un MLP, un MLP résiduel. <code>MeshGraphNetLayer</code> porte aussi des caractéristiques d'arête, \(e'_{ij}=e_{ij}+\mathrm{MLP}_e([e_{ij},h_i,h_j])\), \(h'_i=h_i+\mathrm{MLP}_v([h_i,\sum_j\omega_{ij}e'_{ij}])\).</p>
+<p lang="en"><strong>Networks.</strong> A block of <code>GraphNetwork</code> is \(h+\mathrm{layer}(N(h))\) (pre-norm, residual), the mode <code>"gnn"</code> (edges) or <code>"gno"</code> (balls) choosing the neighbourhood. <code>GraphUNet</code> pools and unpools across the levels of a nested <code>HierarchicMeshData</code>: by parenthood in <code>"gnn"</code> (mean of the children, measure-weighted mean, a learned message), by a ball around the coarse centre in <code>"gno"</code>, all measure-weighted,</p>
+<p lang="fr"><strong>Réseaux.</strong> Un bloc de <code>GraphNetwork</code> est \(h+\mathrm{layer}(N(h))\) (pre-norm, résiduel), le mode <code>"gnn"</code> (arêtes) ou <code>"gno"</code> (boules) choisissant le voisinage. <code>GraphUNet</code> fait du pooling et du unpooling entre les niveaux d'un <code>HierarchicMeshData</code> emboîté : par filiation en <code>"gnn"</code> (moyenne des enfants, moyenne pondérée par la mesure, un message appris), par une boule autour du centre grossier en <code>"gno"</code>, tout pondéré par la mesure,</p>
+<div class="math">\[ h_P=\frac{\sum_{c}\mu_c\,\psi(h_c,x_c-x_P)}{\sum_c\mu_c}, \]</div>
+<p lang="en">with \(\psi\) the identity or an MLP. <code>GraphOperator</code> pins a network to one graph so it enters <code>DiscreteBatchedProjector</code> unchanged; the graph should be passed to <code>jit</code> as an argument, never captured.</p>
+<p lang="fr">avec \(\psi\) l'identité ou un MLP. <code>GraphOperator</code> attache un réseau à un seul graphe pour qu'il entre tel quel dans <code>DiscreteBatchedProjector</code> ; le graphe doit être passé à <code>jit</code> comme argument, jamais capturé.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">edges or ball, weights \(1/d_i\), 1 or \(\mu_j\)</span><span lang="fr">arêtes ou boule, poids \(1/d_i\), 1 ou \(\mu_j\)</span></td><td><code>gather_pairs</code></td><td><a href="../layers/graph_based/graph_layer.py"><code>neural_operator/layers/graph_based/graph_layer.py:74</code></a></td></tr><tr><td><span lang="en">\(m_i\) by a sorted segment sum</span><span lang="fr">\(m_i\) par une somme de segments triée</span></td><td><code>_AbstractGraphLayer._aggregate</code></td><td><a href="../layers/graph_based/graph_layer.py"><code>neural_operator/layers/graph_based/graph_layer.py:202</code></a></td></tr><tr><td><span lang="en">a ball layer at any point</span><span lang="fr">une couche à boule en tout point</span></td><td><code>_AbstractGraphLayer._at</code></td><td><a href="../layers/graph_based/graph_layer.py"><code>neural_operator/layers/graph_based/graph_layer.py:230</code></a></td></tr><tr><td><span lang="en">the messages</span><span lang="fr">les messages</span></td><td><code>MLPMessage / SAGEMessage / LocalCoordinatesMessage / KernelMessage</code></td><td><a href="../layers/graph_based/messages.py"><code>neural_operator/layers/graph_based/messages.py:85, 134, 182, 308</code></a></td></tr><tr><td><span lang="en">Gaussian bumps on pseudo-coordinates</span><span lang="fr">bosses gaussiennes sur pseudo-coordonnées</span></td><td><code>LocalCoordinatesMessage.bumps</code></td><td><a href="../layers/graph_based/messages.py"><code>neural_operator/layers/graph_based/messages.py:262</code></a></td></tr><tr><td><span lang="en">the updates</span><span lang="fr">les mises à jour</span></td><td><code>IdentityUpdate / ActivationUpdate / SAGEUpdate / GINUpdate / GRUUpdate / MLPUpdate / ResidualUpdate</code></td><td><a href="../layers/graph_based/updates.py"><code>neural_operator/layers/graph_based/updates.py:49, 65, 90, 124, 174, 212, 253</code></a></td></tr><tr><td><span lang="en">edge features carried and updated</span><span lang="fr">caractéristiques d'arête portées et mises à jour</span></td><td><code>MeshGraphNetLayer.__call__</code></td><td><a href="../layers/graph_based/graph_layer.py"><code>neural_operator/layers/graph_based/graph_layer.py:650</code></a></td></tr><tr><td><span lang="en">pooling and unpooling between levels</span><span lang="fr">pooling et unpooling entre niveaux</span></td><td><code>GraphPooling.__call__ / GraphUnpooling.__call__</code></td><td><a href="../layers/graph_based/pooling.py"><code>neural_operator/layers/graph_based/pooling.py:99, 204</code></a></td></tr><tr><td><span lang="en">residual block, networks, pinned operator</span><span lang="fr">bloc résiduel, réseaux, opérateur attaché</span></td><td><code>_Block.__call__ / GraphNetwork / GraphUNet / GraphOperator</code></td><td><a href="../layers/graph_based/networks.py"><code>neural_operator/layers/graph_based/networks.py:156, 191, 290, 487</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/neural_operator/doc_math</code> from the repository root).<br>
+Design notes: the <code>NOTES.md</code> of each subfolder (<code>discrete_no</code>, <code>layers</code> and its <code>grid_based</code>, <code>pointcloud_based</code>, <code>graph_based</code>, <code>continuous</code> subfolders, <code>physic_no</code>, <code>physic_no/solver_based</code>, <code>data_for_no</code>); the reduced models are documented in <a href="../../rom/doc_math/index.html">rom/doc_math</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/neural_operator/doc_math</code> depuis la racine du dépôt).<br>
+Notes de conception : le <code>NOTES.md</code> de chaque sous-dossier (<code>discrete_no</code>, <code>layers</code> et ses <code>grid_based</code>, <code>pointcloud_based</code>, <code>graph_based</code>, <code>continuous</code> sous-dossiers, <code>physic_no</code>, <code>physic_no/solver_based</code>, <code>data_for_no</code>) ; les modèles réduits sont documentés dans <a href="../../rom/doc_math/index.html">rom/doc_math</a>.</span>
+</footer>
+</div>
+</html>

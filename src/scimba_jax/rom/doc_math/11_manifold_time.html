@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Le temps sur une variété non linéaire">
+<title>Time on nonlinear manifolds</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Time on nonlinear manifolds</h1>
+<h1 lang="fr" class="site">Le temps sur une variété non linéaire</h1>
+<p lang="en">Phase M4 of <code>scimba_jax.rom</code> (plan <code>notes/rom_time_and_manifold_plan.md</code>, "M4 design"): the time models of pages 6 and 7 on the trial manifolds of pages 8 to 10. Nothing new is integrated or hyper-reduced: the time algebra of a basis runs in the feature coordinates and is pulled back by the tangent of the feature map.</p>
+<p lang="fr">Phase M4 de <code>scimba_jax.rom</code> (plan <code>notes/rom_time_and_manifold_plan.md</code>, « M4 design ») : les modèles en temps des pages 6 et 7 sur les variétés d'essai des pages 8 à 10. Rien de nouveau n'est intégré ni hyper-réduit : l'algèbre en temps d'une base tourne dans les coordonnées de caractéristiques et se ramène par la tangente de l'application de caractéristiques.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab on" href="11_manifold_time.html" aria-current="page"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+<section id="features">
+<div class="path">rom/manifold/time.py, rom/time_scheme.py</div>
+<h1 lang="en">1. The time term in feature coordinates</h1>
+<h1 lang="fr">1. Le terme en temps en coordonnées de caractéristiques</h1>
+<p lang="en">A feature manifold decodes \(\bu(\bz)=\bu_{\mathrm{lift}}+\bB\,\phi(\bz)\), \(\bc=\phi(\bz)\in\RR^m\), \(\bT=\partial\phi/\partial\bz\). The time term of the FOM residual is linear in the state, hence in \(\bc\):</p>
+<p lang="fr">Une variété à caractéristiques décode \(\bu(\bz)=\bu_{\mathrm{lift}}+\bB\,\phi(\bz)\), \(\bc=\phi(\bz)\in\RR^m\), \(\bT=\partial\phi/\partial\bz\). Le terme en temps du résidu FOM est linéaire en l'état, donc en \(\bc\) :</p>
+<div class="math">\[ \br_n(\bz)=\bX\bB\,(\bc-\bc_b)/\Delta t+\bR(\bu_{\mathrm{lift}}+\bB\bc),\qquad \bM_B=\bB^{\top}\bX\bB . \]</div>
+<p lang="en">Every system of page 6 (Galerkin, LSPG in \(\bX^{-1}\) or in a metric \(\bY\), collocation, BDF2 with \(\bc_b=(4\bc_n-\bc_{n-1})/3\) and \(\Delta t'=2\Delta t/3\)) is computed on \((\bc,\bc-\bc_b)\) with the basis \(\bB\) the hyper-reduction was fitted on (<code>time_system</code>), then pulled back (<code>pull_back</code>): Galerkin \(\bF=\bT^{\top}\bF_c\) with the exact Newton matrix \(\bT^{\top}\bK_c\bT+\sum_s F_{c,s}\,\partial^2\phi_s/\partial\bz^2\); LSPG and collocation \(\bT^{\top}\bg_c\), \(\bT^{\top}\bH_c\bT\) (Gauss-Newton). The continuous field is \(\bz'=-(\bT^{\top}\bM_B\bT)^{-1}\bT^{\top}\rho(\bc)\), \(\rho=\bB^{\top}\bR\), given to any flow of <code>ode_approx</code>.</p>
+<p lang="fr">Chaque système de la page 6 (Galerkin, LSPG en \(\bX^{-1}\) ou dans une métrique \(\bY\), collocation, BDF2 avec \(\bc_b=(4\bc_n-\bc_{n-1})/3\) et \(\Delta t'=2\Delta t/3\)) est calculé sur \((\bc,\bc-\bc_b)\) avec la base \(\bB\) sur laquelle l'hyper-réduction a été ajustée (<code>time_system</code>), puis ramené (<code>pull_back</code>) : Galerkin \(\bF=\bT^{\top}\bF_c\) avec la matrice de Newton exacte \(\bT^{\top}\bK_c\bT+\sum_s F_{c,s}\,\partial^2\phi_s/\partial\bz^2\) ; LSPG et collocation \(\bT^{\top}\bg_c\), \(\bT^{\top}\bH_c\bT\) (Gauss-Newton). Le champ continu est \(\bz'=-(\bT^{\top}\bM_B\bT)^{-1}\bT^{\top}\rho(\bc)\), \(\rho=\bB^{\top}\bR\), donné à tout flot d'<code>ode_approx</code>.</p>
+<p lang="en"><strong>Galerkin on route A: the Newton matrix on each entity's tangent columns</strong> (2026-11-20). For a Galerkin step (implicit Euler and BDF2, <code>manifold_time_system</code>) and the stationary Galerkin system (<code>manifold_system</code>), the hyper-reduction gives \((\rho(\bc),\bT^{\top}\bK_c\bT)\) directly (<code>galerkin_tangent</code>), and the step is \(\bT^{\top}\big(\bM_B(\bc-\bc_b)/\Delta t+\rho\big)\) with the matrix \(\bT^{\top}\bM_B\bT/\Delta t+\bT^{\top}\bK_c\bT\) plus the second-order term (<code>second_order</code>). An ECSW fitted in the tangent space assembles \(\bT^{\top}\bK_c\bT=\sum_{e\in E}(\bQ_e^{\top}\bT)^{\top}\bC_e(w_e\bD_e)(\bQ_e^{\top}\bT)\) from per-entity factors \(\mathbf G_e=\bQ_e\bC_e\bQ_e^{\top}\) computed offline by SVD (<code>tangent_factors</code>, rank cut at <code>TANGENT_RANK_RTOL</code> \(=10^{-10}\); page 3, section 5), never an \(m\times m\) matrix; every other hyper-reduction falls back to <code>galerkin</code> then \(\bT^{\top}\bK_c\bT\). LSPG and collocation are not concerned: they keep <code>time_system</code> and <code>pull_back</code>. Measured (CPU, Burgers 32 cells, \(r=3\) on 12 POD modes, MLP 32, ECSW 27 cells, 3 \(\mu\) x 100 steps, trained autoencoder): per Newton iteration 2.65 → 0.99 ms (POD \(r=3\): 0.50, \(r=12\): 2.61 ms), 3 iterations and the decode 9.72 → 3.39 ms (POD \(r=3\): 1.74 ms), same error (gap 4e-15); untrained network, implicit Euler / BDF2: 2.89 → 1.08 / 2.87 → 1.06 ms per iteration; 0 recompilation for a new \(\mu\) or new weights.</p>
+<p lang="fr"><strong>Galerkin sur la route A : la matrice de Newton sur les colonnes tangentes de chaque entité</strong> (2026-11-20). Pour un pas de Galerkin (Euler implicite et BDF2, <code>manifold_time_system</code>) et le système de Galerkin stationnaire (<code>manifold_system</code>), l'hyper-réduction donne directement \((\rho(\bc),\bT^{\top}\bK_c\bT)\) (<code>galerkin_tangent</code>), et le pas vaut \(\bT^{\top}\big(\bM_B(\bc-\bc_b)/\Delta t+\rho\big)\) avec la matrice \(\bT^{\top}\bM_B\bT/\Delta t+\bT^{\top}\bK_c\bT\) plus le terme du second ordre (<code>second_order</code>). Une ECSW ajustée dans l'espace tangent assemble \(\bT^{\top}\bK_c\bT=\sum_{e\in E}(\bQ_e^{\top}\bT)^{\top}\bC_e(w_e\bD_e)(\bQ_e^{\top}\bT)\) à partir de facteurs par entité \(\mathbf G_e=\bQ_e\bC_e\bQ_e^{\top}\) calculés hors ligne par SVD (<code>tangent_factors</code>, rang coupé à <code>TANGENT_RANK_RTOL</code> \(=10^{-10}\) ; page 3, section 5), jamais une matrice \(m\times m\) ; toute autre hyper-réduction se replie sur <code>galerkin</code> puis \(\bT^{\top}\bK_c\bT\). Le LSPG et la collocation ne sont pas concernés : ils gardent <code>time_system</code> et <code>pull_back</code>. Mesuré (CPU, Burgers 32 cellules, \(r=3\) sur 12 modes POD, MLP 32, ECSW 27 cellules, 3 \(\mu\) x 100 pas, autoencodeur entraîné) : par itération de Newton 2.65 → 0.99 ms (POD \(r=3\) : 0.50, \(r=12\) : 2.61 ms), 3 itérations et le décodage 9.72 → 3.39 ms (POD \(r=3\) : 1.74 ms), même erreur (écart 4e-15) ; réseau non entraîné, Euler implicite / BDF2 : 2.89 → 1.08 / 2.87 → 1.06 ms par itération ; 0 recompilation pour un nouveau \(\mu\) ou de nouveaux poids.</p>
+<p lang="en">Route A (stored modes: closure, POD + network, centred manifold): every hyper-reduction on \(\bB\), the ECSW in the tangent space. Route B (<code>modes=None</code>): the features are the decoded closure DOFs; collocation is exact (\(\bA=\bX_{P,C}\)); Galerkin needs \(\bJ^{\top}\bX\bJ\), which the closure does not give: the full decode (<code>FullDecode</code>, residual \(\bX(\bv-\bv_b)/\Delta t+\bR\), cost \(O(N)\) stated).</p>
+<p lang="fr">Route A (modes stockés : fermeture, POD + réseau, variété centrée) : toute hyper-réduction sur \(\bB\), l'ECSW dans l'espace tangent. Route B (<code>modes=None</code>) : les caractéristiques sont les DOFs décodés de la fermeture ; la collocation est exacte (\(\bA=\bX_{P,C}\)) ; Galerkin demande \(\bJ^{\top}\bX\bJ\), que la fermeture ne donne pas : le décodage complet (<code>FullDecode</code>, résidu \(\bX(\bv-\bv_b)/\Delta t+\bR\), coût \(O(N)\) annoncé).</p>
+</section>
+<section id="initial">
+<div class="path">rom/dynamics.py, rom/manifold/time.py</div>
+<h1 lang="en">2. Initial state, outputs, structures</h1>
+<h1 lang="fr">2. État initial, sorties, structures</h1>
+<p lang="en"><code>initial="encode"</code> (default) is \(E(\bu_0-\bu_{\mathrm{lift}})\); <code>"project"</code> takes 4 Gauss-Newton steps on \(\min_{\bz}\|\bB\phi(\bz)-\bv\|_{\bX}\) from the encoding (route A: \(\bw=\bB^{\top}\bX\bv\) once, then \(\bT^{\top}(\bM_B\bc-\bw)\) and \(\bT^{\top}\bM_B\bT\)); an array or a function of \(\mu\) is accepted. <code>encode</code>, <code>decode_dofs</code>, <code>decode</code> and <code>decode_states</code> (one program, vmapped over the batch and the time) go through the manifold. A gradient flow keeps its energy: with nonnegative ECSW weights \(\rho\) is a gradient in \(\bc\), so \(\bT^{\top}\rho\) is a gradient in \(\bz\), and the metric is \((\bT^{\top}\bM_B\bT)^{-1}\). Hamiltonian, non-canonical and semilinear structures on a nonlinear manifold are refused with the alternative.</p>
+<p lang="fr"><code>initial="encode"</code> (défaut) vaut \(E(\bu_0-\bu_{\mathrm{lift}})\) ; <code>"project"</code> fait 4 pas de Gauss-Newton sur \(\min_{\bz}\|\bB\phi(\bz)-\bv\|_{\bX}\) depuis l'encodage (route A : \(\bw=\bB^{\top}\bX\bv\) une fois, puis \(\bT^{\top}(\bM_B\bc-\bw)\) et \(\bT^{\top}\bM_B\bT\)) ; un tableau ou une fonction de \(\mu\) est accepté. <code>encode</code>, <code>decode_dofs</code>, <code>decode</code> et <code>decode_states</code> (un programme, vmappé sur le lot et le temps) passent par la variété. Un flot de gradient garde son énergie : avec des poids ECSW positifs \(\rho\) est un gradient en \(\bc\), donc \(\bT^{\top}\rho\) un gradient en \(\bz\), et la métrique est \((\bT^{\top}\bM_B\bT)^{-1}\). Les structures hamiltonienne, non canonique et semi-linéaire sur une variété non linéaire sont refusées en nommant l'alternative.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the system of a basis on \((\bc,\bc-\bc_b)\)</span><span lang="fr">le système d'une base sur \((\bc,\bc-\bc_b)\)</span></td><td><code>time_system</code></td><td><a href="../time_scheme.py"><code>rom/time_scheme.py:60</code></a></td></tr><tr><td><span lang="en">pulled back by \(\bT\) (LSPG, collocation)</span><span lang="fr">ramené par \(\bT\) (LSPG, collocation)</span></td><td><code>pull_back</code></td><td><a href="../manifold/elliptic.py"><code>rom/manifold/elliptic.py:192</code></a></td></tr><tr><td><span lang="en">the second-order term</span><span lang="fr">le terme du second ordre</span></td><td><code>second_order</code></td><td><a href="../manifold/elliptic.py"><code>rom/manifold/elliptic.py:217</code></a></td></tr><tr><td><span lang="en">stationary system on the manifold</span><span lang="fr">système stationnaire sur la variété</span></td><td><code>manifold_system</code></td><td><a href="../manifold/elliptic.py"><code>rom/manifold/elliptic.py:160</code></a></td></tr><tr><td><span lang="en">the continuous field</span><span lang="fr">le champ continu</span></td><td><code>ManifoldVectorField</code></td><td><a href="../manifold/time.py"><code>rom/manifold/time.py:59</code></a></td></tr><tr><td><span lang="en">one implicit step in \(\bz\)</span><span lang="fr">un pas implicite en \(\bz\)</span></td><td><code>manifold_time_system</code></td><td><a href="../manifold/time.py"><code>rom/manifold/time.py:252</code></a></td></tr><tr><td><span lang="en">\(\bT^{\top}\bK_c\bT\) on the tangent columns</span><span lang="fr">\(\bT^{\top}\bK_c\bT\) sur les colonnes tangentes</span></td><td><code>EmpiricalQuadrature.galerkin_tangent</code></td><td><a href="../hyperreduction/quadrature.py"><code>rom/hyperreduction/quadrature.py:859</code></a></td></tr><tr><td><span lang="en">offline per-entity factors</span><span lang="fr">facteurs par entité hors ligne</span></td><td><code>tangent_factors</code></td><td><a href="../hyperreduction/quadrature.py"><code>rom/hyperreduction/quadrature.py:455</code></a></td></tr><tr><td><span lang="en">initial projection</span><span lang="fr">projection initiale</span></td><td><code>project_initial</code></td><td><a href="../manifold/time.py"><code>rom/manifold/time.py:287</code></a></td></tr><tr><td><span lang="en">the fit</span><span lang="fr">l'ajustement</span></td><td><code>fit_manifold_time</code></td><td><a href="../manifold/time.py"><code>rom/manifold/time.py:359</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="acceptance">
+<div class="path">tests/test_jax/rom/test_manifold_time.py</div>
+<h1 lang="en">3. Acceptance and measured numbers</h1>
+<h1 lang="fr">3. Acceptation et chiffres mesurés</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Criterion</span><span lang="fr">Critère</span></th><th><span lang="en">Measured</span><span lang="fr">Mesuré</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">disguised linear manifold (\(\phi=\bA\bz\), \(\bB=\bPhi\)) vs POD ROM: RK4, implicit flow, Galerkin / LSPG / metric / collocation, implicit Euler and BDF2, route B</span><span lang="fr">variété linéaire déguisée (\(\phi=\bA\bz\), \(\bB=\bPhi\)) contre ROM POD : RK4, flot implicite, Galerkin / LSPG / métrique / collocation, Euler implicite et BDF2, route B</span></td><td>&le; 3e-15</td></tr>
+<tr><td><span lang="en">full decode vs unreduced Galerkin (field, implicit step)</span><span lang="fr">décodage complet contre Galerkin non réduit (champ, pas implicite)</span></td><td>7e-16 / 2e-16</td></tr>
+<tr><td><span lang="en">quadratic closure vs POD, Burgers, \(r=4\) / \(r=6\)</span><span lang="fr">fermeture quadratique contre POD, Burgers, \(r=4\) / \(r=6\)</span></td><td>2.4e-4 vs 5.5e-4 / 1.3e-5 vs 2.8e-5</td></tr>
+<tr><td><span lang="en">compilations for a new \(\mu\), \(\Delta t\), \(t_0\), \(\bz_0\), weights, hyper-reduction values</span><span lang="fr">compilations pour un nouveau \(\mu\), \(\Delta t\), \(t_0\), \(\bz_0\), poids, valeurs d'hyper-réduction</span></td><td>0</td></tr>
+<tr><td><span lang="en">warm cost, Burgers \(r=6\), 3 \(\mu\) x 100 steps, POD vs POD + tanh MLP: RK4 / Galerkin IE / collocation IE (same at N=33 and N=257)</span><span lang="fr">coût à chaud, Burgers \(r=6\), 3 \(\mu\) x 100 pas, POD contre POD + MLP tanh : RK4 / Galerkin IE / collocation IE (identique à N=33 et N=257)</span></td><td>1.2 vs 2.6 / 2.2 vs 2.9 / 2.0 vs 2.5 ms</td></tr>
+</tbody></table></div>
+<div class="warn" lang="en">Details, traps and the open items: <code>rom/notes/manifold_time_m4.md</code>.</div>
+<div class="warn" lang="fr">Détails, pièges et points ouverts : <code>rom/notes/manifold_time_m4.md</code>.</div>
+</section>
+<footer>
+<span lang="en">Line numbers refer to the sources as of 2026-11-21 (refresh with <code>python docs/scripts/update_doc_math_refs.py</code>).</span>
+<span lang="fr">Les numéros de ligne renvoient aux sources au 2026-11-21 (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>).</span>
+</footer>
+</div>
+</html>

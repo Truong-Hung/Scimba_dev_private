@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Entraînement des ROM">
+<title>Training the ROMs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Training the ROMs</h1>
+<h1 lang="fr" class="site">Entraînement des ROM</h1>
+<p lang="en">Phase L of <code>scimba_jax.rom</code> (plan <code>notes/rom_time_and_manifold_plan.md</code>, "L status"): the networks of the trial manifolds (pages 9 and 10) and of the learned propagators are fitted as data residuals of an approximation space, by the <code>Projector</code> (energy natural gradient by default). Nothing in <code>rom</code> loops over epochs.</p>
+<p lang="fr">Phase L de <code>scimba_jax.rom</code> (plan <code>notes/rom_time_and_manifold_plan.md</code>, « L status ») : les réseaux des variétés d'essai (pages 9 et 10) et des propagateurs appris sont ajustés comme résidus de données d'un espace d'approximation, par le <code>Projector</code> (gradient naturel en énergie par défaut). Rien dans <code>rom</code> ne boucle sur les époques.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab on" href="12_training.html" aria-current="page"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+<section id="coders">
+<div class="path">rom/training.py</div>
+<h1 lang="en">1. The coders as an approximation space</h1>
+<h1 lang="fr">1. Les codeurs comme espace d'approximation</h1>
+<p lang="en">A manifold with an encoder \(E\) and a decoder side \(D\) (\(\phi\) on the coefficients of \(\bB\), the DOFs without modes, \(\phi_s\) on the closure of a sample) is the model of <code>CoderSpace</code>, whose inputs are \((\bu,\bz)\). With \(\mathbf x_j\) what the encoder reads (\(\bB^{\top}\bX\bu_j\), \(\bu_j\) or \(\bP_s\bu_j\)) the losses are</p>
+<p lang="fr">Une variété munie d'un encodeur \(E\) et d'un côté décodeur \(D\) (\(\phi\) sur les coefficients de \(\bB\), les DOFs sans modes, \(\phi_s\) sur la fermeture d'un échantillon) est le modèle de <code>CoderSpace</code>, d'entrées \((\bu,\bz)\). Avec \(\mathbf x_j\) ce que lit l'encodeur (\(\bB^{\top}\bX\bu_j\), \(\bu_j\) ou \(\bP_s\bu_j\)), les pertes sont</p>
+<div class="math">\[ L_{\mathrm{rec}}=\frac1S\sum_j\big\|D\big(m(\mathbf x_j)+s(\mathbf x_j)\odot\boldsymbol\varepsilon_j\big)-\mathbf x_j\big\|^2,\qquad L_{\mathrm{dec}}=\frac1S\sum_j\|D(\bz_j)-\mathbf y_j\|^2,\qquad L_{\mathrm{KL}}=\frac{\beta}{S}\sum_j \mathrm{KL}\big(\mathcal N(m,s^2)\,\|\,\mathcal N(0,\bI)\big). \]</div>
+<p lang="en">For a deterministic encoder \(m=E\), \(\boldsymbol\varepsilon=0\). With an \(\bX\)-orthonormal POD \(\bB\), \(\|\phi(E(\mathbf c))-\mathbf c\|=\|\bB\phi(E(\mathbf c))-\bB\mathbf c\|_{\bX}\): the decoded error. The KL term is the squared norm of the residual \(\sqrt{\beta/2}\,[m;\,g(v)]\), \(v=\log s^2\), \(g(v)=\mathrm{sign}(v)\sqrt{e^v-1-v}=v\sqrt{q(v)}\) with \(q\) smooth (its series near 0), so ENG sees a least-squares problem. The noise \(\boldsymbol\varepsilon\) is data (a new draw is new data of the same size). The student of a teacher reads \(\mathbf y_j=\bP_s\,\mathrm{decode}_{\mathrm{teacher}}(\bz_j)\) (<code>teacher_targets</code>).</p>
+<p lang="fr">Pour un encodeur déterministe \(m=E\), \(\boldsymbol\varepsilon=0\). Avec une POD \(\bB\) \(\bX\)-orthonormée, \(\|\phi(E(\mathbf c))-\mathbf c\|=\|\bB\phi(E(\mathbf c))-\bB\mathbf c\|_{\bX}\) : l'erreur décodée. Le terme KL est la norme au carré du résidu \(\sqrt{\beta/2}\,[m;\,g(v)]\), \(v=\log s^2\), \(g(v)=\mathrm{sign}(v)\sqrt{e^v-1-v}=v\sqrt{q(v)}\) avec \(q\) régulière (sa série près de 0) : ENG voit un problème de moindres carrés. Le bruit \(\boldsymbol\varepsilon\) est une donnée (un nouveau tirage est une nouvelle donnée de même taille). L'élève d'un professeur lit \(\mathbf y_j=\bP_s\,\mathrm{decode}_{\mathrm{prof}}(\bz_j)\) (<code>teacher_targets</code>).</p>
+<div class="algo"><div class="title"><span lang="en">Stages</span><span lang="fr">Étapes</span></div><ol>
+<li><span lang="en">Coders: <code>coder_projector(manifold, coder_data(manifold, snapshots))</code>, then <code>project_learned</code> (one compiled scan).</span><span lang="fr">Codeurs : <code>coder_projector(manifold, coder_data(manifold, snapshots))</code>, puis <code>project_learned</code> (un scan compilé).</span></li>
+<li><span lang="en">Dynamics: the projected time model of page 11 on the trained manifold (nothing to train), or a learned slot (page 6, T3) with the coders frozen, <code>LearnedReducedModel.gated(propagator=True)</code>, losses latent, decoded and physics (the collocated residual on the manifold).</span><span lang="fr">Dynamique : le modèle en temps projeté de la page 11 sur la variété entraînée (rien à entraîner), ou un emplacement appris (T3) codeurs gelés, <code>LearnedReducedModel.gated(propagator=True)</code>, pertes latente, décodée et physique (le résidu collocaté sur la variété).</span></li>
+</ol></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">what the encoder reads</span><span lang="fr">ce que lit l'encodeur</span></td><td><code>encoder_input</code></td><td><a href="../training.py"><code>rom/training.py:61</code></a></td></tr><tr><td><span lang="en">what the decoder side gives</span><span lang="fr">ce que donne le côté décodeur</span></td><td><code>decoder_output</code></td><td><a href="../training.py"><code>rom/training.py:78</code></a></td></tr><tr><td><span lang="en">the coders as a space</span><span lang="fr">les codeurs comme espace</span></td><td><code>CoderSpace</code></td><td><a href="../training.py"><code>rom/training.py:144</code></a></td></tr><tr><td><span lang="en">the data</span><span lang="fr">les données</span></td><td><code>coder_data</code></td><td><a href="../training.py"><code>rom/training.py:252</code></a></td></tr><tr><td><span lang="en">the Projector of the coders</span><span lang="fr">le Projector des codeurs</span></td><td><code>coder_projector</code></td><td><a href="../training.py"><code>rom/training.py:313</code></a></td></tr><tr><td><span lang="en">the data residual</span><span lang="fr">le résidu aux données</span></td><td><code>data_projector</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:983</code></a></td></tr><tr><td><span lang="en">training, best epoch</span><span lang="fr">entraînement, meilleure époque</span></td><td><code>project_learned</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:1068</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="end-to-end">
+<div class="path">rom/physic_no.py · ReducedPhysicNO.discrete_operator(keep=)</div>
+<h1 lang="en">2. End-to-end training through the neural operator</h1>
+<h1 lang="fr">2. Entraînement de bout en bout par l'opérateur neuronal</h1>
+<p lang="en">Training over several simulations goes through the neural-operator form of the ROM, <code>ReducedPhysicNO</code> (page 6), and a batched projector. Its discrete operator advances one initial state: \(\bu_0\mapsto D\big(\Psi^{n}(E(\bu_0),\mu),\mu\big)\), with \(E\) the ROM encode, \(\Psi\) one step of the reduced flow (projected, closed or learned) and \(D\) the ROM decode. <code>discrete_operator(keep="all")</code> (or an int \(k\) dividing <code>n_steps</code>) returns the decoded rollout instead of the last state, \(\big(D(\bz_k,\mu)\big)_{k=1..K}\), \(\bz_k=\Psi^{k}(E(\bu_0),\mu)\), so that the loss of the <code>DiscreteBatchedProjector</code> on FOM trajectories is the error of the whole decoded trajectory:</p>
+<p lang="fr">L'entraînement sur plusieurs simulations passe par la forme opérateur neuronal du ROM, <code>ReducedPhysicNO</code> (page 6), et un projecteur par lot. Son opérateur discret avance un état initial : \(\bu_0\mapsto D\big(\Psi^{n}(E(\bu_0),\mu),\mu\big)\), avec \(E\) l'encodage ROM, \(\Psi\) un pas du flot réduit (projeté, fermé ou appris) et \(D\) le décodage ROM. <code>discrete_operator(keep="all")</code> (ou un entier \(k\) qui divise <code>n_steps</code>) rend le rollout décodé au lieu du dernier état, \(\big(D(\bz_k,\mu)\big)_{k=1..K}\), \(\bz_k=\Psi^{k}(E(\bu_0),\mu)\) : la perte du <code>DiscreteBatchedProjector</code> sur des trajectoires FOM est alors l'erreur de toute la trajectoire décodée :</p>
+<div class="math">\[ L(\theta)=\frac{1}{B\,K\,N}\sum_{b=1}^{B}\sum_{k=1}^{K}\big\|D_\theta\big(\Psi_\theta^{k}(E_\theta(\bu_b(t_0)),\mu_b),\mu_b\big)-\bu_b(t_0+k\,s\,\Delta t)\big\|^2 . \]</div>
+<p lang="en">The gradient goes through the reduced time integration (the <code>scan</code> of <code>rollout_steps</code>, the Newton iterations of an implicit flow); the batch over simulations is a <code>vmap</code> of the operator; the slots trained are the gate's (<code>trainable={"encoder", "propagator", "decoder"}</code>, page 6). The stages are then the same objects with other gates:</p>
+<p lang="fr">Le gradient traverse l'intégration en temps réduite (le <code>scan</code> de <code>rollout_steps</code>, les itérations de Newton d'un flot implicite) ; le lot sur les simulations est un <code>vmap</code> de l'opérateur ; les emplacements entraînés sont ceux de la porte (<code>trainable={"encoder", "propagator", "decoder"}</code>, page 6). Les étapes sont alors les mêmes objets avec d'autres portes :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Stage</span><span lang="fr">Étape</span></th><th><span lang="en">Loss</span><span lang="fr">Perte</span></th><th><span lang="en">Trainer, open slots</span><span lang="fr">Entraîneur, emplacements ouverts</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">closure, offline</span><span lang="fr">fermeture, hors ligne</span></td><td>\(\sum_j\|F_r(\bz_j,\mu)+c_\theta(\bz_j,\mu)-\tfrac{\partial E}{\partial\bu}F(\bu_j)\|^2\), \(\bz_j=E(\bu_j)\)</td><td><span lang="en"><code>learned_rom_projector</code>, <code>"derivative"</code> loss of a <code>LearnedClosure</code>; the projected field frozen</span><span lang="fr"><code>learned_rom_projector</code>, perte <code>"derivative"</code> d'une <code>LearnedClosure</code> ; le champ projeté gelé</span></td></tr>
+<tr><td><span lang="en">closure, end to end</span><span lang="fr">fermeture, de bout en bout</span></td><td>\(L\) <span lang="en">above</span><span lang="fr">ci-dessus</span></td><td><code>DiscreteBatchedProjector</code>, <code>propagator</code></td></tr>
+<tr><td><span lang="en">autoencoder, identity propagator</span><span lang="fr">autoencodeur, propagateur identité</span></td><td>\(\sum_j\|D(E(\bu_j))-\bu_j\|^2\), <span lang="en">states of every simulation</span><span lang="fr">états de toutes les simulations</span></td><td><code>DiscreteBatchedProjector</code> <span lang="en">on</span><span lang="fr">sur</span> <code>use_propagator=False</code>, <code>encoder</code> + <code>decoder</code></td></tr>
+<tr><td><span lang="en">latent propagator, outside</span><span lang="fr">propagateur latent, à l'extérieur</span></td><td>\(\sum_j\sum_{i=1}^{k}\|\Psi_\theta^{i}(E(\bu_j),\mu)-E(\bu_{j+i})\|^2\)</td><td><span lang="en"><code>learned_rom_projector</code>, <code>"latent"</code> loss, <code>gated(propagator=True)</code> (coders frozen)</span><span lang="fr"><code>learned_rom_projector</code>, perte <code>"latent"</code>, <code>gated(propagator=True)</code> (codeurs gelés)</span></td></tr>
+<tr><td><span lang="en">autoencoder ROM, end to end</span><span lang="fr">ROM autoencodeur, de bout en bout</span></td><td>\(L\) <span lang="en">above</span><span lang="fr">ci-dessus</span></td><td><span lang="en"><code>DiscreteBatchedProjector</code>, the stage-2 propagator plugged in, all slots</span><span lang="fr"><code>DiscreteBatchedProjector</code>, le propagateur de l'étape 2 branché, tous les emplacements</span></td></tr>
+</tbody></table></div>
+<p lang="en">Why the offline closure is not enough: the <code>"derivative"</code> loss closes the continuous reduced dynamics on the true reduced states; it sees neither the reduced time step nor the drift of the reduced states away from \(E(\bu_j)\). The trajectory loss sees both. In the example the ROM step is four times the FOM step: the offline closure leaves the error of that step, on the training parameters the end-to-end stage removes it and reaches the projection error of the basis, the floor of any model in that subspace.</p>
+<p lang="fr">Pourquoi la fermeture hors ligne ne suffit pas : la perte <code>"derivative"</code> ferme la dynamique réduite continue sur les vrais états réduits ; elle ne voit ni le pas de temps réduit ni la dérive des états réduits loin de \(E(\bu_j)\). La perte sur trajectoire voit les deux. Dans l'exemple, le pas du ROM vaut quatre fois celui du FOM : la fermeture hors ligne laisse l'erreur de ce pas, sur les paramètres d'entraînement l'étape de bout en bout la retire et atteint l'erreur de projection de la base, le plancher de tout modèle dans ce sous-espace.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Burgers, \(\nu\in[0.003,0.01]\), 10 training / 4 held-out \(\mu\), ROM step 4 FOM steps; relative \(L^2\) error over the trajectories, worst \(\mu\)</span><span lang="fr">Burgers, \(\nu\in[0.003,0.01]\), 10 \(\mu\) d'entraînement / 4 réservés, pas du ROM = 4 pas du FOM ; erreur \(L^2\) relative sur les trajectoires, pire \(\mu\)</span></th><th><span lang="en">train</span><span lang="fr">entraînement</span></th><th><span lang="en">held-out</span><span lang="fr">réservés</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">POD-Galerkin \(r=4\)</span><span lang="fr">POD-Galerkin \(r=4\)</span></td><td>3.89e-2</td><td>3.91e-2</td></tr>
+<tr><td><span lang="en">offline closure</span><span lang="fr">fermeture hors ligne</span></td><td>1.46e-2</td><td>1.70e-2</td></tr>
+<tr><td><span lang="en">closure fine-tuned end to end</span><span lang="fr">fermeture affinée de bout en bout</span></td><td>9.40e-3</td><td>1.63e-2</td></tr>
+<tr><td><span lang="en">POD projection (floor)</span><span lang="fr">projection POD (plancher)</span></td><td>1.00e-2</td><td>1.64e-2</td></tr>
+<tr><td><span lang="en">CNN autoencoder \(r=3\): reconstruction</span><span lang="fr">autoencodeur CNN \(r=3\) : reconstruction</span></td><td>1.04e-2</td><td>1.66e-2</td></tr>
+<tr><td><span lang="en">latent RK4 field, latent rollout against \(E(\bu)\)</span><span lang="fr">champ latent RK4, rollout latent contre \(E(\bu)\)</span></td><td>1.91e-5</td><td>4.16e-3</td></tr>
+<tr><td><span lang="en">its decoded rollout</span><span lang="fr">son rollout décodé</span></td><td>1.04e-2</td><td>1.70e-2</td></tr>
+<tr><td><span lang="en">decoded rollout after the end-to-end stage</span><span lang="fr">rollout décodé après l'étape de bout en bout</span></td><td>7.59e-3</td><td>1.33e-2</td></tr>
+</tbody></table></div>
+<div class="warn" lang="en">With the ROM step equal to the FOM step, the offline closure is already at the projection floor on the training \(\mu\) and the end-to-end stage gains nothing (ENG loss 3.42e-5 to 3.39e-5). For the autoencoder, a discrete learned step on 4-step windows drifted over 40 steps (decoded 1.06e-1), and ENG diverged on 10- or 20-step windows from an untrained step; the continuous field with RK4 on growing windows (\(k=4,10,20\), each from the previous fit) is the setting kept. Cost (CPU): closure stage 2, 100 ENG epochs, 65 s; autoencoder stages 110 s (8000 Adam epochs), 44 s, 38 s (3000 Adam epochs). The new operator output is tested on the heat ROM (<code>keep</code> = <code>"all"</code>, 2, <code>"last"</code> against the decoded trajectories to 1e-12, vmap = loop, 0 compilation for new \(\mu\)).</div>
+<div class="warn" lang="fr">Avec le pas du ROM égal à celui du FOM, la fermeture hors ligne est déjà au plancher de projection sur les \(\mu\) d'entraînement et l'étape de bout en bout ne gagne rien (perte ENG 3.42e-5 vers 3.39e-5). Pour l'autoencodeur, un pas appris discret sur des fenêtres de 4 pas dérivait sur 40 pas (décodé 1.06e-1), et ENG divergeait sur des fenêtres de 10 ou 20 pas depuis un pas non entraîné ; le champ continu avec RK4 sur des fenêtres croissantes (\(k=4,10,20\), chacune partant de l'ajustement précédent) est le réglage retenu. Coût (CPU) : fermeture étape 2, 100 époques ENG, 65 s ; autoencodeur 110 s (8000 époques Adam), 44 s, 38 s (3000 époques Adam). La nouvelle sortie de l'opérateur est testée sur le ROM de la chaleur (<code>keep</code> = <code>"all"</code>, 2, <code>"last"</code> contre les trajectoires décodées à 1e-12, vmap = boucle, 0 compilation pour de nouveaux \(\mu\)).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the trajectory operator</span><span lang="fr">l'opérateur trajectoire</span></td><td><code>ReducedPhysicNO.discrete_operator</code></td><td><a href="../physic_no.py"><code>rom/physic_no.py:294</code></a></td></tr><tr><td><span lang="en">the decoded rollout</span><span lang="fr">le rollout décodé</span></td><td><code>ReducedOperator</code></td><td><a href="../physic_no.py"><code>rom/physic_no.py:322</code></a></td></tr><tr><td><span lang="en">the kept states and times</span><span lang="fr">les états et temps gardés</span></td><td><code>ReducedPhysicNO.kept_times</code></td><td><a href="../physic_no.py"><code>rom/physic_no.py:196</code></a></td></tr><tr><td><span lang="en">the closure slot</span><span lang="fr">l'emplacement de fermeture</span></td><td><code>LearnedClosure</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:136</code></a></td></tr><tr><td><span lang="en">the learned latent field</span><span lang="fr">le champ latent appris</span></td><td><code>LearnedReducedField</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:100</code></a></td></tr><tr><td><span lang="en">the gate of the slots</span><span lang="fr">la porte des emplacements</span></td><td><code>LearnedReducedModel.gated</code></td><td><a href="../learned_dynamics.py"><code>rom/learned_dynamics.py:603</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="measured">
+<div class="path">tests/test_jax/rom/test_training_l.py, examples/examples_jax/rom/burgers_trained_autoencoder.py</div>
+<h1 lang="en">3. Measured</h1>
+<h1 lang="fr">3. Mesures</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Criterion</span><span lang="fr">Critère</span></th><th><span lang="en">Measured</span><span lang="fr">Mesuré</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">Burgers, \(r=3\), unseen \(\mu\), Galerkin implicit Euler + ECSW: POD vs autoencoder (12 POD modes + two MLPs of 32, trained by ENG)</span><span lang="fr">Burgers, \(r=3\), \(\mu\) non vus, Galerkin Euler implicite + ECSW : POD contre autoencodeur (12 modes POD + deux MLP de 32, entraînés par ENG)</span></td><td>3.29e-3 vs 4.93e-4</td></tr>
+<tr><td><span lang="en">training: 1039 weights, 200 ENG epochs; programs compiled first / second call</span><span lang="fr">entraînement : 1039 poids, 200 époques ENG ; programmes compilés au premier / second appel</span></td><td>10.4 s (52 ms/epoch); 3 / 0</td></tr>
+<tr><td><span lang="en">online, 3 \(\mu\) x 100 steps + decode: POD vs autoencoder</span><span lang="fr">en ligne, 3 \(\mu\) x 100 pas + décodage : POD contre autoencodeur</span></td><td><span lang="en">1.74 vs 3.39 ms (9.72 ms with the system assembled in the features)</span><span lang="fr">1.74 contre 3.39 ms (9.72 ms avec le système assemblé dans les caractéristiques)</span></td></tr>
+<tr><td><span lang="en">gradient of the Projector vs central difference, every loss (autoencoder, full autoencoder, VAE, sampled decoder, student, learned field and flow with physics)</span><span lang="fr">gradient du Projector contre différence centrée, chaque perte (autoencodeur, autoencodeur complet, VAE, décodeur échantillonné, élève, champ et flot appris avec physique)</span></td><td>2e-10 to 4e-9</td></tr>
+<tr><td><span lang="en">compilations: new starting weights on one Projector; trained model online with new weights and \(\mu\); new noise draw in the loss</span><span lang="fr">compilations : nouveaux poids de départ sur un Projector ; modèle entraîné en ligne avec nouveaux poids et \(\mu\) ; nouveau tirage du bruit dans la perte</span></td><td>0 / 0 / 0</td></tr>
+<tr><td><span lang="en">POD <code>decode_states</code> (3 x 101 states), eager vs jitted, bitwise equal</span><span lang="fr"><code>decode_states</code> POD (3 x 101 états), eager contre jitté, égal bit à bit</span></td><td>1.53 vs 0.11 ms</td></tr>
+</tbody></table></div>
+<div class="warn" lang="en">The online cost of route A was that of a POD of \(n\) modes (the hyper-reduced system assembled in the \(n\) features, then pulled back by \(\bT\)). The ECSW now assembles each entity on its own tangent columns (<code>galerkin_tangent</code>, \(\bQ_e^T\bT\), \(\bQ_e\) an orthonormal basis of the rows of \(\bB\) on the entity's DOFs): per Newton iteration 0.99 ms (2.65 ms before) against POD \(r=3\) 0.50 ms and POD \(r=12\) 2.61 ms, same error to 4e-15; the rest is the network. A new <code>Projector</code> built alike, or on new data of the same size, compiles nothing (data samplers with dynamic data, 42ea696ac). Details: <code>rom/notes/training_l.md</code>, <code>rom/notes/manifold_time_m4.md</code>.</div>
+<div class="warn" lang="fr">Le coût en ligne de la route A était celui d'une POD de \(n\) modes (système hyper-réduit assemblé dans les \(n\) caractéristiques, puis ramené par \(\bT\)). L'ECSW assemble désormais chaque entité sur ses propres colonnes tangentes (<code>galerkin_tangent</code>, \(\bQ_e^T\bT\), \(\bQ_e\) une base orthonormée des lignes de \(\bB\) sur les DDL de l'entité) : par itération de Newton 0,99 ms (2,65 ms avant) contre POD \(r=3\) 0,50 ms et POD \(r=12\) 2,61 ms, même erreur à 4e-15 ; le reste est le réseau. Un nouveau <code>Projector</code> construit à l'identique, ou sur de nouvelles données de même taille, ne compile rien (échantillonneurs à données dynamiques, 42ea696ac). Détails : <code>rom/notes/training_l.md</code>, <code>rom/notes/manifold_time_m4.md</code>.</div>
+</section>
+<footer>
+<span lang="en">Line numbers refer to the sources as of 2026-11-21 (refresh with <code>python docs/scripts/update_doc_math_refs.py</code>).</span>
+<span lang="fr">Les numéros de ligne renvoient aux sources au 2026-11-21 (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>).</span>
+</footer>
+</div>
+</html>

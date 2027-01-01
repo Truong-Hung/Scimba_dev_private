@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="EDO et données">
+<title>ODE and data</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · physical_models · mathematical documentation</span><span lang="fr">scimba · jax · physical_models · documentation mathématique</span></div>
+<h1 lang="en" class="site">ODE, data residuals and function fitting</h1>
+<h1 lang="fr" class="site">EDO, résidus de données et ajustement de fonctions</h1>
+<p lang="en">The anti-derivative ODE and its Gaussian random field data (<code>ode/anti_derivative.py</code>), the data residuals that compare the approximation with observations and where those observations live in a batch (<code>abstract_residuals.py</code>, <code>data_residuals.py</code>), the fitting model \(u=f\) (<code>function_approximator/</code>), and the sampler of mini-batches of models.</p>
+<p lang="fr">L'EDO de primitive et ses données de champ aléatoire gaussien (<code>ode/anti_derivative.py</code>), les résidus de données qui comparent l'approximation à des observations et l'endroit où vivent ces observations dans un lot (<code>abstract_residuals.py</code>, <code>data_residuals.py</code>), le modèle d'ajustement \(u=f\) (<code>function_approximator/</code>), et l'échantillonneur de mini-lots de modèles.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_framework.html"><span lang="en">1 · Models, residuals, weak forms</span><span lang="fr">1 · Modèles, résidus, formes faibles</span></a>
+<a class="tab" href="02_boundary_conditions.html"><span lang="en">2 · Boundary conditions</span><span lang="fr">2 · Conditions aux limites</span></a>
+<a class="tab" href="03_elliptic.html"><span lang="en">3 · Elliptic problems</span><span lang="fr">3 · Problèmes elliptiques</span></a>
+<a class="tab" href="04_elasticity_stokes.html"><span lang="en">4 · Elasticity, Stokes, Navier-Stokes</span><span lang="fr">4 · Élasticité, Stokes, Navier-Stokes</span></a>
+<a class="tab" href="05_waves.html"><span lang="en">5 · Waves and vector fields</span><span lang="fr">5 · Ondes et champs vectoriels</span></a>
+<a class="tab" href="06_time_conservative.html"><span lang="en">6 · Time-dependent and conservative PDEs</span><span lang="fr">6 · EDP dépendant du temps et conservatives</span></a>
+<a class="tab on" href="07_ode_data.html" aria-current="page"><span lang="en">7 · ODE, data and fitting</span><span lang="fr">7 · EDO, données et ajustement</span></a>
+<a class="tab" href="08_post_processing.html"><span lang="en">8 · Post-processing as a representation</span><span lang="fr">8 · Le post-traitement comme représentation</span></a>
+</nav>
+<section id="antiderivative">
+<div class="path">ode/anti_derivative.py</div>
+<h1 lang="en">1. The anti-derivative ODE</h1>
+<h1 lang="fr">1. L'EDO de primitive</h1>
+<p lang="en"><code>AntiDerivative1D</code> is the model of \(u'=f\) on an interval, with the boundary datum \(g\):</p>
+<p lang="fr"><code>AntiDerivative1D</code> est le modèle de \(u'=f\) sur un intervalle, avec la donnée au bord \(g\) :</p>
+<div class="math" lang="en">\[ \mathcal R(u) = \partial_xu = f \ \text{ in }(0,L), \qquad u = g \ \text{ on the boundary labels}, \]</div>
+<div class="math" lang="fr">\[ \mathcal R(u) = \partial_xu = f \ \text{ dans }(0,L), \qquad u = g \ \text{ sur les étiquettes de bord}, \]</div>
+<p lang="en">the interior residual <code>AntiDerivative1DResidual</code>, a <code>DirichletResidual</code> registered by <code>add_on_every_boundary</code>, and, when <code>data=(x, F(x))</code> is given, a <code>CollocDataResidual</code> \(u(x_k)=F_k\) under the label <code>"data"</code>. \(f\) may be a functional field, which is how a neural operator learns the map \(f\mapsto u\) over a family of sources.</p>
+<p lang="fr">le résidu intérieur <code>AntiDerivative1DResidual</code>, un <code>DirichletResidual</code> enregistré par <code>add_on_every_boundary</code> et, quand <code>data=(x, F(x))</code> est fourni, un <code>CollocDataResidual</code> \(u(x_k)=F_k\) sous l'étiquette <code>"data"</code>. \(f\) peut être un champ fonctionnel, ce qui permet à un opérateur neuronal d'apprendre l'application \(f\mapsto u\) sur une famille de sources.</p>
+<p lang="en"><code>AntiDerivative1DWithData</code> is the same problem when \(f\) is known only at points: the interior equation becomes a data residual <code>AntiDerivative1DResidualWithData</code>, \(\partial_xu(x_k)=f_k\), registered under <code>"interior"</code> in <code>data_residuals</code>.</p>
+<p lang="fr"><code>AntiDerivative1DWithData</code> est le même problème quand \(f\) n'est connu qu'en des points : l'équation intérieure devient un résidu de données <code>AntiDerivative1DResidualWithData</code>, \(\partial_xu(x_k)=f_k\), enregistré sous <code>"interior"</code> dans <code>data_residuals</code>.</p>
+<div lang="en" class="warn">Fixed (2026-10-31, docstrings). The docstrings stated \(u(0)=g(0)\); the code puts a Dirichlet residual on every boundary label of the domain, which the docstrings now say. The two residual classes ignore their <code>model_type</code> argument and always use <code>"x"</code>; the docstrings now say that too (behaviour unchanged).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, docstrings). Les docstrings énonçaient \(u(0)=g(0)\) ; le code place un résidu de Dirichlet sur chaque étiquette de bord du domaine, ce que disent maintenant les docstrings. Les deux classes de résidu ignorent leur argument <code>model_type</code> et utilisent toujours <code>"x"</code> ; les docstrings le disent aussi désormais (comportement inchangé).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">u' as a residual</span><span lang="fr">u' comme résidu</span></td><td><code>AntiDerivative1DResidual.construct_residual</code></td><td><a href="../ode/anti_derivative.py"><code>physical_models/ode/anti_derivative.py:49</code></a></td></tr><tr><td><span lang="en">model: equation, boundary and optional data</span><span lang="fr">modèle : équation, bord et données optionnelles</span></td><td><code>AntiDerivative1D</code></td><td><a href="../ode/anti_derivative.py"><code>physical_models/ode/anti_derivative.py:69</code></a></td></tr><tr><td><span lang="en">u' at sampled points</span><span lang="fr">u' en des points échantillonnés</span></td><td><code>AntiDerivative1DResidualWithData.construct_residual</code></td><td><a href="../ode/anti_derivative.py"><code>physical_models/ode/anti_derivative.py:133</code></a></td></tr><tr><td><span lang="en">model with sampled right-hand side</span><span lang="fr">modèle avec second membre échantillonné</span></td><td><code>AntiDerivative1DWithData</code></td><td><a href="../ode/anti_derivative.py"><code>physical_models/ode/anti_derivative.py:153</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="grf">
+<div class="path">ode/anti_derivative.py</div>
+<h1 lang="en">2. Random sources and their exact primitives</h1>
+<h1 lang="fr">2. Sources aléatoires et leurs primitives exactes</h1>
+<p lang="en">The sources are zero-mean Gaussian random fields with exponential covariance, written as a truncated Karhunen-Loève expansion on \([0,L]\) with \(M\) terms:</p>
+<p lang="fr">Les sources sont des champs aléatoires gaussiens centrés de covariance exponentielle, écrits comme un développement de Karhunen-Loève tronqué sur \([0,L]\) à \(M\) termes :</p>
+<div class="math">\[ f(x) = \sum_{n=0}^{M-1} c_n\,\phi_n(x), \qquad c_n = \sqrt{\lambda_n}\,\xi_n,\ \ \xi_n\sim\mathcal N(0,1), \qquad \lambda_n = \frac{2\sigma^2\ell}{1+(2\pi n\ell/L)^2}, \]</div>
+<p lang="en">\(\phi_0=1\), \(\phi_n=\sqrt2\cos(2\pi nx/L)\). The primitive with \(F(0)=0\) is exact:</p>
+<p lang="fr">\(\phi_0=1\), \(\phi_n=\sqrt2\cos(2\pi nx/L)\). La primitive avec \(F(0)=0\) est exacte :</p>
+<div class="math">\[ F(x) = c_0\,x + \sum_{n\ge1} c_n\,\frac{L\sqrt2}{2\pi n}\,\sin\frac{2\pi nx}{L}. \]</div>
+<p lang="en">Both are pure JAX and differentiable. <code>grf_field(coeff, x)</code> is one function for the whole family with the coefficients as data: a batch of PDEs takes it as <code>ParametricField(grf_field, coeff)</code>, which is cheaper to batch than one closure per field (<code>make_grf_and_antiderivative</code>).</p>
+<p lang="fr">Les deux sont en JAX pur et différentiables. <code>grf_field(coeff, x)</code> est une seule fonction pour toute la famille, les coefficients étant des données : un lot d'EDP la prend sous la forme <code>ParametricField(grf_field, coeff)</code>, ce qui est moins coûteux à mettre en lot qu'une fermeture par champ (<code>make_grf_and_antiderivative</code>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Karhunen-Loeve coefficients</span><span lang="fr">coefficients de Karhunen-Loève</span></td><td><code>grf_coefficients</code></td><td><a href="../ode/anti_derivative.py"><code>physical_models/ode/anti_derivative.py:201</code></a></td></tr><tr><td><span lang="en">the field of given coefficients</span><span lang="fr">le champ de coefficients donnés</span></td><td><code>grf_field</code></td><td><a href="../ode/anti_derivative.py"><code>physical_models/ode/anti_derivative.py:228</code></a></td></tr><tr><td><span lang="en">its exact primitive</span><span lang="fr">sa primitive exacte</span></td><td><code>grf_antiderivative</code></td><td><a href="../ode/anti_derivative.py"><code>physical_models/ode/anti_derivative.py:254</code></a></td></tr><tr><td><span lang="en">one field and its primitive as closures</span><span lang="fr">un champ et sa primitive sous forme de fermetures</span></td><td><code>make_grf_and_antiderivative</code></td><td><a href="../ode/anti_derivative.py"><code>physical_models/ode/anti_derivative.py:286</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="data">
+<div class="path">abstract_residuals.py · data_residuals.py</div>
+<h1 lang="en">3. Data residuals</h1>
+<h1 lang="fr">3. Résidus de données</h1>
+<p lang="en">A data residual compares an expression of the approximation with observations:</p>
+<p lang="fr">Un résidu de données compare une expression de l'approximation à des observations :</p>
+<div class="math">\[ \mathcal R(u)(a_k) = y_k, \qquad k = 1,\dots,N_\text{obs}, \]</div>
+<p lang="en">with <code>data = (args..., values)</code>: the arguments \(a_k\) (points, times, parameters, in the order of <code>model_type</code>) and the values \(y_k\). <code>CollocDataResidual</code> is \(\mathcal R(u)=u\), pointwise observations of the solution; <code>AntiDerivative1DResidualWithData</code> is \(\mathcal R(u)=u'\). The data residuals sit in <code>model.data_residuals[label]</code>, next to the physical ones, and are evaluated by the same evaluator.</p>
+<p lang="fr">avec <code>data = (args..., values)</code> : les arguments \(a_k\) (points, temps, paramètres, dans l'ordre de <code>model_type</code>) et les valeurs \(y_k\). <code>CollocDataResidual</code> est \(\mathcal R(u)=u\), des observations ponctuelles de la solution ; <code>AntiDerivative1DResidualWithData</code> est \(\mathcal R(u)=u'\). Les résidus de données se trouvent dans <code>model.data_residuals[label]</code>, à côté des résidus physiques, et sont évalués par le même évaluateur.</p>
+<p lang="en"><strong>Which axis the data live on.</strong> In a batch of \(B\) models (page 1), the observations are either the same for every member or one set per member, and the class says which by where it stores them:</p>
+<p lang="fr"><strong>Sur quel axe vivent les données.</strong> Dans un lot de \(B\) modèles (page 1), les observations sont soit les mêmes pour chaque membre, soit un jeu par membre, et la classe indique lequel par l'endroit où elle les stocke :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><code>batchable_args</code></th><th><span lang="en">arguments stored in</span><span lang="fr">arguments stockés dans</span></th><th><span lang="en">meaning</span><span lang="fr">signification</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><code>False</code> (default)</span><span lang="fr"><code>False</code> (défaut)</span></td><td><span lang="en"><code>data_args</code>, converted to NumPy, auxiliary data</span><span lang="fr"><code>data_args</code>, converti en NumPy, données auxiliaires</span></td><td><span lang="en">one copy shared by the whole batch, read as a constant; a tracer here raises</span><span lang="fr">une copie partagée par tout le lot, lue comme une constante ; un traceur ici lève une erreur</span></td></tr>
+<tr><td><code>True</code></td><td><span lang="en"><code>data_args_dyn</code>, kept as JAX arrays, children</span><span lang="fr"><code>data_args_dyn</code>, conservé en tableaux JAX, enfants</span></td><td><span lang="en">one set per model, stacked by <code>create_batch</code></span><span lang="fr">un jeu par modèle, empilé par <code>create_batch</code></span></td></tr>
+</tbody></table></div>
+<p lang="en">The values \(y_k\) are always children (<code>data_vals</code>). An empty <code>data</code> is accepted with a deprecation warning (data used to be attached to the sampler); a single array raises.</p>
+<p lang="fr">Les valeurs \(y_k\) sont toujours des enfants (<code>data_vals</code>). Un <code>data</code> vide est accepté avec un avertissement de dépréciation (les données étaient autrefois attachées à l'échantillonneur) ; un tableau seul lève une erreur.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">data residual and the placement of its arrays</span><span lang="fr">résidu de données et placement de ses tableaux</span></td><td><code>DataResidual</code></td><td><a href="../abstract_residuals.py"><code>physical_models/abstract_residuals.py:307</code></a></td></tr><tr><td><span lang="en">pointwise observations of u</span><span lang="fr">observations ponctuelles de u</span></td><td><code>CollocDataResidual.construct_residual</code></td><td><a href="../data_residuals.py"><code>physical_models/data_residuals.py:29</code></a></td></tr><tr><td><span lang="en">batched evaluation of a data residual</span><span lang="fr">évaluation par lots d'un résidu de données</span></td><td><code>Evaluator.evaluate_data_residual</code></td><td><a href="../../nonlinear_approximation/numerical_solvers/evaluators.py"><code>scimba_jax/nonlinear_approximation/numerical_solvers/evaluators.py:563</code></a></td></tr></tbody></table></div></div>
+<h2 lang="en">3.1 Measuring some components, synthetic slices</h2>
+<h2 lang="fr">3.1 Mesurer certaines composantes, coupes synthétiques</h2>
+<p lang="en"><code>CollocComponentsDataResidual(components, ...)</code> is \(\mathcal R(u)=(u_{c})_{c\in C}\): observations of some components of the first variable, the columns of <code>values</code> in the order of \(C\). A network \(x\mapsto(u,v,w,p)\) measured on its velocity takes \(C=(0,1,2)\); the plain <code>CollocDataResidual</code> would compare the four outputs.</p>
+<p lang="fr"><code>CollocComponentsDataResidual(components, ...)</code> est \(\mathcal R(u)=(u_{c})_{c\in C}\) : des observations de certaines composantes de la première variable, les colonnes de <code>values</code> dans l'ordre de \(C\). Un réseau \(x\mapsto(u,v,w,p)\) mesuré sur sa vitesse prend \(C=(0,1,2)\) ; le <code>CollocDataResidual</code> simple comparerait les quatre sorties.</p>
+<p lang="en"><code>synthetic_data.py</code> builds such observations from a reference solution, as an imaging device would give them. <code>plane_points(domain, positions, h)</code> puts the square grid of step \(h\) on each plane \(z=z_j\) and keeps the points with \(\phi(x)&lt;-\text{margin}\) (\(\phi\) the domain's signed distance): about \(|S_j|/h^2\) points on a section \(S_j\). <code>noisy_subset(points, values, \sigma, f)</code> keeps the share \(f\) of the points of each plane (drawn without replacement) and adds</p>
+<p lang="fr"><code>synthetic_data.py</code> construit de telles observations à partir d'une solution de référence, comme les donnerait un appareil d'imagerie. <code>plane_points(domain, positions, h)</code> pose la grille carrée de pas \(h\) sur chaque plan \(z=z_j\) et garde les points où \(\phi(x)&lt;-\text{margin}\) (\(\phi\) la distance signée du domaine) : environ \(|S_j|/h^2\) points sur une section \(S_j\). <code>noisy_subset(points, values, \sigma, f)</code> garde la part \(f\) des points de chaque plan (tirés sans remise) et ajoute</p>
+<div class="math">\[ \tilde y_k = y_k + \sigma\,\max_l \|y_l\|\;\xi_k,\qquad \xi_k\sim\mathcal N(0, I), \]</div>
+<p lang="en">one noise level for every component, relative to the peak value (for a velocity, the peak speed), like the velocity encoding of a phase-contrast MRI. The arrays are NumPy: passed with <code>batchable_args=False</code> they are shared by a batch without duplication (table above). Measured: within 1.5 % of \(|S_j|/h^2\) at \(h=0.05\), noise standard deviation 1.003 \(\sigma\max\|y\|\) on 30 000 entries (<code>test_synthetic_data.py</code>).</p>
+<p lang="fr">un seul niveau de bruit pour toutes les composantes, relatif à la valeur maximale (pour une vitesse, la vitesse de pointe), comme l'encodage de vitesse d'une IRM en contraste de phase. Les tableaux sont en NumPy : passés avec <code>batchable_args=False</code>, ils sont partagés par un lot sans duplication (tableau ci-dessus). Mesuré : à 1,5 % près de \(|S_j|/h^2\) pour \(h=0.05\), écart type du bruit 1,003 \(\sigma\max\|y\|\) sur 30 000 entrées (<code>test_synthetic_data.py</code>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">data on some components</span><span lang="fr">données sur certaines composantes</span></td><td><code>CollocComponentsDataResidual</code></td><td><a href="../data_residuals.py"><code>physical_models/data_residuals.py:42</code></a></td></tr><tr><td><span lang="en">grids on planes inside a domain</span><span lang="fr">grilles sur des plans dans un domaine</span></td><td><code>plane_points</code></td><td><a href="../synthetic_data.py"><code>physical_models/synthetic_data.py:22</code></a></td></tr><tr><td><span lang="en">share per plane, relative noise</span><span lang="fr">part par plan, bruit relatif</span></td><td><code>noisy_subset</code></td><td><a href="../synthetic_data.py"><code>physical_models/synthetic_data.py:71</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="fit">
+<div class="path">function_approximator/function_approximator.py</div>
+<h1 lang="en">4. Fitting a function</h1>
+<h1 lang="fr">4. Ajustement d'une fonction</h1>
+<p lang="en"><code>FunctionApproximator</code> is the model whose only residual is the identity, \(\mathcal R(u)=u=f\) on the domain (or on a time interval alone), with \(u\) possibly several variables concatenated. Solved by a projector, it is a least-squares fit of \(f\) by the approximation space. With <code>rhs_shift</code> \(=\varphi\) the target is \(f\circ\varphi\), where \(\varphi\) acts on the whole batch of points and may be as non-local as needed (a particle push): the trial function and the assembly stay at the unshifted points.</p>
+<p lang="fr"><code>FunctionApproximator</code> est le modèle dont l'unique résidu est l'identité, \(\mathcal R(u)=u=f\) sur le domaine (ou sur un seul intervalle de temps), avec \(u\) possiblement de plusieurs variables concaténées. Résolu par un projecteur, c'est un ajustement de \(f\) aux moindres carrés par l'espace d'approximation. Avec <code>rhs_shift</code> \(=\varphi\), la cible est \(f\circ\varphi\), où \(\varphi\) agit sur tout le lot de points et peut être aussi non locale que nécessaire (une poussée de particules) : la fonction d'essai et l'assemblage restent aux points non décalés.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">u itself, concatenated</span><span lang="fr">u lui-même, concaténé</span></td><td><code>IdentityResidual.construct_residual</code></td><td><a href="../function_approximator/function_approximator.py"><code>physical_models/function_approximator/function_approximator.py:44</code></a></td></tr><tr><td><span lang="en">the fitting model</span><span lang="fr">le modèle d'ajustement</span></td><td><code>FunctionApproximator</code></td><td><a href="../function_approximator/function_approximator.py"><code>physical_models/function_approximator/function_approximator.py:56</code></a></td></tr><tr><td><span lang="en">the shift applied to the batch</span><span lang="fr">le décalage appliqué au lot</span></td><td><code>_with_rhs_shift</code></td><td><a href="../../nonlinear_approximation/numerical_solvers/evaluators.py"><code>scimba_jax/nonlinear_approximation/numerical_solvers/evaluators.py:187</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="sampler">
+<div class="path">model_sampler.py</div>
+<h1 lang="en">5. Mini-batches of models</h1>
+<h1 lang="fr">5. Mini-lots de modèles</h1>
+<p lang="en">Training over a family of problems (a neural operator over sources, a parametric PINN over coefficients) draws random subsets of models. <code>ModelSampler</code> builds the batch of all models once, with <code>create_batch</code>, and a sample is a slice of every leaf at indices drawn without replacement, so no batch is rebuilt (and recompiled) per draw. <code>build_sample_func(batch_size)</code> returns the same draw as a function of the key alone, for a fixed batch size.</p>
+<p lang="fr">L'entraînement sur une famille de problèmes (un opérateur neuronal sur des sources, un PINN paramétrique sur des coefficients) tire des sous-ensembles aléatoires de modèles. <code>ModelSampler</code> construit une fois le lot de tous les modèles, avec <code>create_batch</code>, et un échantillon est une tranche de chaque feuille aux indices tirés sans remise, de sorte qu'aucun lot n'est reconstruit (et recompilé) à chaque tirage. <code>build_sample_func(batch_size)</code> renvoie le même tirage comme fonction de la seule clé, pour une taille de lot fixée.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">one batch of all models, sliced</span><span lang="fr">un lot de tous les modèles, tranché</span></td><td><code>ModelSampler.sample</code></td><td><a href="../model_sampler.py"><code>physical_models/model_sampler.py:67</code></a></td></tr><tr><td><span lang="en">sampling function at fixed size</span><span lang="fr">fonction d'échantillonnage à taille fixée</span></td><td><code>ModelSampler.build_sample_func</code></td><td><a href="../model_sampler.py"><code>physical_models/model_sampler.py:87</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code>; the function names are the stable reference.<br>
+Design notes: <a href="../ode/NOTES.md">ode/NOTES.md</a>, <a href="../NOTES.md">physical_models/NOTES.md</a> (PINN residuals, PINN models and samplers).</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Notes de conception : <a href="../ode/NOTES.md">ode/NOTES.md</a>, <a href="../NOTES.md">physical_models/NOTES.md</a> (résidus PINN, modèles PINN et échantillonneurs).</span>
+</footer>
+</div>
+</html>

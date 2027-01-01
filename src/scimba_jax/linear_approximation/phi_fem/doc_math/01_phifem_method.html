@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="La méthode phi-FEM">
+<title>The phi-FEM method</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · phi_fem · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · phi_fem · documentation mathématique</span></div>
+<h1 lang="en" class="site">The phi-FEM method</h1>
+<h1 lang="fr" class="site">La méthode phi-FEM</h1>
+<p lang="en">phi-FEM solves a Dirichlet problem on a domain given by a level set, with finite elements on a background mesh that does not fit the domain: the boundary condition is built into the unknown, \(u_h=\phi\,w_h\), and ghost penalties stabilise the cells cut by the boundary. This page gives the scheme, the classification of cells and faces, and its implementation <code>PhiFEMscheme</code> (page 2). Each section names the file and the function that implement it.</p>
+<p lang="fr">phi-FEM résout un problème de Dirichlet sur un domaine donné par une level-set, avec des éléments finis sur un maillage de fond qui n'épouse pas le domaine : la condition aux limites est intégrée à l'inconnue, \(u_h=\phi\,w_h\), et des pénalités fantômes stabilisent les cellules coupées par le bord. Cette page donne le schéma, la classification des cellules et des faces, et son implémentation <code>PhiFEMscheme</code> (page 2). Chaque section nomme le fichier et la fonction qui les implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab on" href="01_phifem_method.html" aria-current="page"><span lang="en">1 · The phi-FEM method</span><span lang="fr">1 · La méthode phi-FEM</span></a>
+<a class="tab" href="02_fixed_shape.html"><span lang="en">2 · Fixed shapes, learnable level sets</span><span lang="fr">2 · Formes fixes, level-sets apprenables</span></a>
+</nav>
+
+<section id="problem">
+<div class="path">phi_fem/phifem_scheme.py</div>
+<h1 lang="en">1. The problem and the ansatz</h1>
+<h1 lang="fr">1. Le problème et l'ansatz</h1>
+<p lang="en">Let \(\phi:\RR^d\to\RR\) be a level set, negative inside: \(\Omega=\{\phi&lt;0\}\), \(\Gamma=\{\phi=0\}\). The problem is</p>
+<p lang="fr">Soit \(\phi:\RR^d\to\RR\) une level-set, négative à l'intérieur : \(\Omega=\{\phi&lt;0\}\), \(\Gamma=\{\phi=0\}\). Le problème est</p>
+<div class="math" lang="en">\[ -\Delta u = f \ \text{ in }\Omega, \qquad u = 0 \ \text{ on }\Gamma . \]</div>
+<div class="math" lang="fr">\[ -\Delta u = f \ \text{ dans }\Omega, \qquad u = 0 \ \text{ sur }\Gamma . \]</div>
+<p lang="en">A Cartesian background mesh covers \(\Omega\). With \(V_h^{(k)}\) the Lagrange space of degree \(k\) on it, the unknown and the test functions are</p>
+<p lang="fr">Un maillage cartésien de fond couvre \(\Omega\). Avec \(V_h^{(k)}\) l'espace de Lagrange de degré \(k\) sur lui, l'inconnue et les fonctions test sont</p>
+<div class="math">\[ u_h = \phi\,w_h, \qquad v_h=\phi\,s_h, \qquad w_h,s_h\in V_h^{(k)} , \]</div>
+<p lang="en">so \(u_h=0\) on \(\Gamma\) exactly, whatever \(w_h\). \(\phi\) is evaluated analytically at the quadrature points, with its gradient and Laplacian by automatic differentiation; it is never interpolated in the FE space. The products are expanded with</p>
+<p lang="fr">de sorte que \(u_h=0\) sur \(\Gamma\) exactement, quel que soit \(w_h\). \(\phi\) est évaluée analytiquement aux points de quadrature, avec son gradient et son laplacien par différentiation automatique ; elle n'est jamais interpolée dans l'espace EF. Les produits sont développés avec</p>
+<div class="math">\[ \nabla(\phi\psi)=\phi\nabla\psi+\psi\nabla\phi,\qquad \partial_n(\phi\psi)=\psi\,\nabla\phi\cdot n+\phi\,\nabla\psi\cdot n,\qquad \Delta(\phi\psi)=\phi\Delta\psi+2\nabla\phi\cdot\nabla\psi+\psi\Delta\phi . \]</div>
+<p lang="en">The space is scalar, without post-processing.</p>
+<p lang="fr">L'espace est scalaire, sans post-traitement.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(u_h=\phi w_h\), \(v_h=\phi s_h\) on a cell</span><span lang="fr">\(u_h=\phi w_h\), \(v_h=\phi s_h\) sur une cellule</span></td><td><code>PhiFEMscheme.local_variables / local_test_field / local_test_basis</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:202, 229, 254</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="classification">
+<div class="path">meshes/levelset_classifier.py · LevelSetClassifier</div>
+<h1 lang="en">2. Cells and faces</h1>
+<h1 lang="fr">2. Cellules et faces</h1>
+<p lang="en">A cell is <strong>interior</strong> when \(\phi&lt;0\) at all its corners, <strong>exterior</strong> when \(\phi&gt;0\) at all of them, <strong>cut</strong> otherwise. The computational domain is the union of the active cells, \(\Omega_h=\) interior \(\cup\) cut, and \(\mathcal T_\Gamma\) is the set of cut cells. An interior face of the mesh is tagged from its two neighbours:</p>
+<p lang="fr">Une cellule est <strong>intérieure</strong> lorsque \(\phi&lt;0\) en tous ses coins, <strong>extérieure</strong> lorsque \(\phi&gt;0\) en tous, <strong>coupée</strong> sinon. Le domaine de calcul est l'union des cellules actives, \(\Omega_h=\) intérieures \(\cup\) coupées, et \(\mathcal T_\Gamma\) est l'ensemble des cellules coupées. Une face intérieure du maillage est étiquetée à partir de ses deux voisines :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Neighbours</span><span lang="fr">Voisines</span></th><th><span lang="en">Tag</span><span lang="fr">Étiquette</span></th><th><span lang="en">Role</span><span lang="fr">Rôle</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">interior, interior</span><span lang="fr">intérieure, intérieure</span></td><td><code>F_INTERIOR</code> (3)</td><td><span lang="en">none (inside \(\Omega_h\))</span><span lang="fr">aucun (à l'intérieur de \(\Omega_h\))</span></td></tr>
+<tr><td><span lang="en">exterior, exterior</span><span lang="fr">extérieure, extérieure</span></td><td><code>F_EXTERIOR</code> (4)</td><td><span lang="en">none</span><span lang="fr">aucun</span></td></tr>
+<tr><td><span lang="en">interior, cut</span><span lang="fr">intérieure, coupée</span></td><td><code>F_INTERIOR_ADJ_CUT</code> (1)</td><td><span lang="en">ghost penalty (\(\mathcal F_\Gamma\))</span><span lang="fr">pénalité fantôme (\(\mathcal F_\Gamma\))</span></td></tr>
+<tr><td><span lang="en">exterior, cut</span><span lang="fr">extérieure, coupée</span></td><td><code>F_EXTERIOR_ADJ_CUT</code> (2)</td><td><span lang="en">boundary of \(\Omega_h\)</span><span lang="fr">bord de \(\Omega_h\)</span></td></tr>
+<tr><td><span lang="en">cut, cut</span><span lang="fr">coupée, coupée</span></td><td><span lang="en">by \(\phi\) at the two endpoints of the face: both \(&lt;0\): (1); both \(&gt;0\): (2); otherwise <code>F_CUT</code> (5)</span><span lang="fr">par \(\phi\) aux deux extrémités de la face : les deux \(&lt;0\) : (1) ; les deux \(&gt;0\) : (2) ; sinon <code>F_CUT</code> (5)</span></td><td><span lang="en">(1), (5): ghost; (2): boundary</span><span lang="fr">(1), (5) : fantôme ; (2) : bord</span></td></tr>
+<tr><td><span lang="en">interior, exterior</span><span lang="fr">intérieure, extérieure</span></td><td><span lang="en"><code>F_CUT</code> with a warning (the level set skips a cell width)</span><span lang="fr"><code>F_CUT</code> avec un avertissement (la level-set saute une largeur de cellule)</span></td><td><span lang="en">ghost</span><span lang="fr">fantôme</span></td></tr>
+</tbody></table></div>
+<p lang="en">So \(\mathcal F_\Gamma\) (ghost faces) \(=\) <code>F_CUT</code> \(\cup\) <code>F_INTERIOR_ADJ_CUT</code> and \(\partial\Omega_h\) (boundary faces) \(=\) <code>F_EXTERIOR_ADJ_CUT</code>. Faces on the boundary of the background mesh are tagged too (by the sign of \(\phi\) at their endpoints when their cell is cut).</p>
+<p lang="fr">Ainsi \(\mathcal F_\Gamma\) (faces fantômes) \(=\) <code>F_CUT</code> \(\cup\) <code>F_INTERIOR_ADJ_CUT</code> et \(\partial\Omega_h\) (faces de bord) \(=\) <code>F_EXTERIOR_ADJ_CUT</code>. Les faces du bord du maillage de fond sont étiquetées aussi (par le signe de \(\phi\) à leurs extrémités lorsque leur cellule est coupée).</p>
+<div lang="en" class="warn">A face on the boundary of the background mesh, next to a cut cell and with endpoints of both signs, is tagged <code>F_CUT</code> and therefore enters the reference's ghost faces. Its missing neighbour has index \(-1\), which <code>conn_j[-1]</code> reads as the last cell of the mesh. This only happens when \(\Gamma\) reaches the background mesh boundary; the traced scheme of page 2 considers interior faces only.</div>
+<div lang="fr" class="warn">Une face du bord du maillage de fond, voisine d'une cellule coupée et dont les extrémités sont de signes opposés, est étiquetée <code>F_CUT</code> et entre donc dans les faces fantômes de la référence. Son voisin absent a l'indice \(-1\), que <code>conn_j[-1]</code> lit comme la dernière cellule du maillage. Cela n'arrive que lorsque \(\Gamma\) atteint le bord du maillage de fond ; le schéma tracé de la page 2 ne considère que les faces intérieures.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the classifier</span><span lang="fr">le classificateur</span></td><td><code>LevelSetClassifier</code></td><td><a href="../../meshes/levelset_classifier.py"><code>linear_approximation/meshes/levelset_classifier.py:27</code></a></td></tr><tr><td><span lang="en">cells by the sign at the corners</span><span lang="fr">cellules selon le signe aux coins</span></td><td><code>LevelSetClassifier._classify_cells</code></td><td><a href="../../meshes/levelset_classifier.py"><code>linear_approximation/meshes/levelset_classifier.py:71</code></a></td></tr><tr><td><span lang="en">interior faces from the neighbours, (cut, cut) by the endpoints</span><span lang="fr">faces intérieures à partir des voisines, (coupée, coupée) par les extrémités</span></td><td><code>LevelSetClassifier._classify_internal_faces / _tag_from_phi</code></td><td><a href="../../meshes/levelset_classifier.py"><code>linear_approximation/meshes/levelset_classifier.py:95, 85</code></a></td></tr><tr><td><span lang="en">faces of the background boundary</span><span lang="fr">faces du bord du fond</span></td><td><code>LevelSetClassifier._classify_boundary_faces</code></td><td><a href="../../meshes/levelset_classifier.py"><code>linear_approximation/meshes/levelset_classifier.py:130</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="scheme">
+<div class="path">phi_fem/phifem_scheme.py · scheme (1.10)</div>
+<h1 lang="en">3. The scheme</h1>
+<h1 lang="fr">3. Le schéma</h1>
+<p lang="en">Find \(w_h\in V_h^{(k)}\) such that, for all \(s_h\in V_h^{(k)}\), with \(u_h=\phi w_h\), \(v_h=\phi s_h\),</p>
+<p lang="fr">Trouver \(w_h\in V_h^{(k)}\) tel que, pour tout \(s_h\in V_h^{(k)}\), avec \(u_h=\phi w_h\), \(v_h=\phi s_h\),</p>
+<div class="math">\[ \int_{\Omega_h}\nabla u_h\cdot\nabla v_h \;-\; \int_{\partial\Omega_h}\partial_n u_h\,v_h \;+\; G_h(u_h,v_h) \;=\; \int_{\Omega_h} f\,v_h \;+\; G_h^{\text{rhs}}(v_h), \]</div>
+<p lang="en">with the ghost penalties (\(\sigma\) = <code>sigma_D</code>, default 1, \(h\) the mesh size)</p>
+<p lang="fr">avec les pénalités fantômes (\(\sigma\) = <code>sigma_D</code>, 1 par défaut, \(h\) la taille de maille)</p>
+<div class="math">\[ G_h(u,v)=\sigma h\sum_{E\in\mathcal F_\Gamma}\int_E[\partial_n u][\partial_n v] \;+\; \sigma h^2\sum_{T\in\mathcal T_\Gamma}\int_T\Delta u\,\Delta v, \qquad G_h^{\text{rhs}}(v)=-\sigma h^2\sum_{T\in\mathcal T_\Gamma}\int_T f\,\Delta v . \]</div>
+<p lang="en">The penalties are consistent: a smooth exact solution has no jump of \(\partial_n u\) across a face, and \(\Delta u+f=0\), so \(\sigma h^2\int_T(\Delta u+f)\Delta v=0\). They stabilise the cut cells: without them the conditioning degrades as a cut cell becomes small (NOTES).</p>
+<p lang="fr">Les pénalités sont cohérentes : une solution exacte régulière n'a aucun saut de \(\partial_n u\) à travers une face, et \(\Delta u+f=0\), donc \(\sigma h^2\int_T(\Delta u+f)\Delta v=0\). Elles stabilisent les cellules coupées : sans elles, le conditionnement se dégrade lorsqu'une cellule coupée devient petite (NOTES).</p>
+<p lang="en">Conventions of the code. On a boundary face the term \(-\int\partial_n u_h\,v_h\) is carried by the active neighbour, with \(n\) outward from it (the mesh normal for the left cell, its opposite for the right one). On a ghost face, with \(n\) the mesh normal from left to right, \([\partial_n u]=\partial_n u_L-\partial_n u_R\), and the local block over the DOFs of both cells is \(\sigma h\int_E \mathbf j\,\mathbf j^T\) with \(\mathbf j=(\partial_n(\phi\psi^L_i),\,-\partial_n(\phi\psi^R_i))\).</p>
+<p lang="fr">Conventions du code. Sur une face de bord, le terme \(-\int\partial_n u_h\,v_h\) est porté par le voisin actif, avec \(n\) sortant de lui (la normale du maillage pour la cellule gauche, son opposée pour la droite). Sur une face fantôme, avec \(n\) la normale du maillage de gauche à droite, \([\partial_n u]=\partial_n u_L-\partial_n u_R\), et le bloc local sur les DOFs des deux cellules est \(\sigma h\int_E \mathbf j\,\mathbf j^T\) avec \(\mathbf j=(\partial_n(\phi\psi^L_i),\,-\partial_n(\phi\psi^R_i))\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the residual: weighted volume term, faces, pinned DOFs</span><span lang="fr">le résidu : terme de volume pondéré, faces, DOFs fixés</span></td><td><code>PhiFEMscheme._assembly_scheme_pure</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:356</code></a></td></tr><tr><td><span lang="en">\(-\int_{\partial\Omega_h}\partial_n u_h\,v_h\) and \(\sigma h\int_E[\partial_n u][\partial_n v]\)</span><span lang="fr">\(-\int_{\partial\Omega_h}\partial_n u_h\,v_h\) et \(\sigma h\int_E[\partial_n u][\partial_n v]\)</span></td><td><code>PhiFEMscheme._face_rows</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:309</code></a></td></tr><tr><td><span lang="en">\(\sigma h^2\int_T\Delta u\Delta v\) and \(-\sigma h^2\int_T f\Delta v\)</span><span lang="fr">\(\sigma h^2\int_T\Delta u\Delta v\) et \(-\sigma h^2\int_T f\Delta v\)</span></td><td><code>PhiFEMscheme._ghost_volume_rows</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:279</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="solve">
+<div class="path">phi_fem/phifem_scheme.py · errors</div>
+<h1 lang="en">4. The solve and the errors</h1>
+<h1 lang="fr">4. La résolution et les erreurs</h1>
+<p lang="en">The DOFs that no active cell touches are pinned to zero, and the system is solved by a Krylov method on the linearised residual (page 2). The solution is \(u_h=\phi\,w_h\). A dense numpy assembly on the lists of active cells and tagged faces (<code>PoissonDirichletDirectPhiFEscheme</code>, deleted on 2026-11-18) could not be traced and cost \(O(n^3)\) time and \(n^2\) memory; its solution on a 6x6 Q1 mesh is frozen in the tests.</p>
+<p lang="fr">Les DOFs qu'aucune cellule active ne touche sont fixés à zéro, et le système est résolu par une méthode de Krylov sur le résidu linéarisé (page 2). La solution est \(u_h=\phi\,w_h\). Un assemblage numpy dense sur les listes de cellules actives et de faces étiquetées (<code>PoissonDirichletDirectPhiFEscheme</code>, supprimé le 2026-11-18) ne pouvait pas être tracé et coûtait \(O(n^3)\) en temps et \(n^2\) en mémoire ; sa solution sur un maillage Q1 6x6 est figée dans les tests.</p>
+<p lang="en">The errors are integrated over \(\Omega_h\) (the active cells), with \(\nabla u_h=w_h\nabla\phi+\phi\nabla w_h\):</p>
+<p lang="fr">Les erreurs sont intégrées sur \(\Omega_h\) (les cellules actives), avec \(\nabla u_h=w_h\nabla\phi+\phi\nabla w_h\) :</p>
+<div class="math">\[ \|u_h-u\|_{L^2(\Omega_h)}, \qquad \|\nabla(u_h-u)\|_{L^2(\Omega_h)}, \]</div>
+<p lang="en">optionally relative to the norm of \(u\).</p>
+<p lang="fr">éventuellement relatives à la norme de \(u\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(u_h=\phi w_h\) at points</span><span lang="fr">\(u_h=\phi w_h\) aux points</span></td><td><code>PhiFEMscheme.evaluate_u</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:409</code></a></td></tr><tr><td><span lang="en">\(L^2\) and \(H^1\) seminorm errors on \(\Omega_h\)</span><span lang="fr">erreurs \(L^2\) et semi-norme \(H^1\) sur \(\Omega_h\)</span></td><td><code>PhiFEMscheme.l2_error / h1_seminorm_error</code></td><td><a href="../phifem_scheme.py"><code>linear_approximation/phi_fem/phifem_scheme.py:448, 461</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/phi_fem/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../phifem_scheme.py">phifem_scheme.py</a>, <a href="../../meshes/levelset_classifier.py">meshes/levelset_classifier.py</a>; design notes in <a href="../NOTES.md">phi_fem/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_phifem_scheme.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/phi_fem/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../phifem_scheme.py">phifem_scheme.py</a>, <a href="../../meshes/levelset_classifier.py">meshes/levelset_classifier.py</a> ; notes de conception dans <a href="../NOTES.md">phi_fem/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_phifem_scheme.py</code>.</span>
+</footer>
+</div>
+</html>

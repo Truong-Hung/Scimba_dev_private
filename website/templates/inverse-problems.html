@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Inverse problems · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="mesh-based-solvers.html">← Back to Mesh-based solvers</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Inverse problems</h1>
+    <p>
+      All mesh-based solvers are written in JAX, so they are
+      <strong>differentiable</strong> end to end. A forward solve is a
+      function of its inputs, including the coefficients of the PDE, and JAX
+      can compute its gradient. An inverse problem uses this gradient within
+      the same <code>Projector</code> that is used to optimize a PINN.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row stacked">
+      <div>
+        <h3>1. Unknown coefficient</h3>
+        <p class="equation">\(-\Delta u + c(x)\, u = f\)</p>
+        <p>
+          The problem is posed on a disk, where <code>u</code> is
+          <strong>observed</strong> at a few points and <code>c</code> is
+          <strong>unknown</strong>. Compared to the forward problem, the only
+          change is to replace the fixed coefficient with a small network
+          wrapped in an <code>ApproximationSpace</code>. The forward FEM
+          solve, the mesh and the basis stay the same.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-inv-hello">Copy</button>
+        <pre id="code-inv-hello"><code class="hl">{{ code.hello }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>2. Data loss and natural gradient</h3>
+        <p>
+          Here, the only loss of the <code>Projector</code> compares the
+          output of the solve with the observations, and there is no PDE
+          residual. The forward solve is computed <em>inside</em> this loss,
+          so the optimization differentiates through the linear solve. The
+          map from <code>c</code> to <code>u</code> is smoothing, so plain
+          gradient descent performs poorly. The natural gradient optimizer
+          (<strong>ENG</strong>, see <a href="pinns.html">PINNs</a>) rescales
+          the gradient with the metric of the parametrization, and it is
+          needed in practice for this class of problems to converge.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-inv-projector">Copy</button>
+        <pre id="code-inv-projector"><code class="hl">{{ code.projector }}</code></pre>
+      </div>
+    </div>
+
+    <p style="color: var(--color-text-muted);">
+      The same approach applies to the other discretizations (DG, finite
+      volumes or a <a href="collocation-methods.html">collocation basis</a>),
+      and to several coefficients at once, as long as each coefficient is
+      wrapped in the same way and can be identified from the available data.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

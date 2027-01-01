@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Tableaux de Butcher">
+<title>Butcher tableaux</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · time_discrete · mathematical documentation</span><span lang="fr">scimba · jax · time_discrete · documentation mathématique</span></div>
+<h1 lang="en" class="site">Butcher tableaux and the stage bookkeeping</h1>
+<h1 lang="fr" class="site">Tableaux de Butcher et gestion des étages</h1>
+<p lang="en">How a Runge-Kutta method is stored by <code>ButcherTableau</code>, and how every time scheme of scimba reads it: which already-known stages enter a stage, with which weight and at which time node, and the diagonal coefficient of its implicit term. Each section names the file and the function that implement it.</p>
+<p lang="fr">Comment une méthode de Runge-Kutta est stockée par <code>ButcherTableau</code>, et comment chaque schéma en temps de scimba la lit : quels étages déjà connus entrent dans un étage, avec quel poids et à quel nœud en temps, et le coefficient diagonal de son terme implicite. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_butcher_tableaux.html" aria-current="page"><span lang="en">1 · Butcher tableaux</span><span lang="fr">1 · Tableaux de Butcher</span></a>
+<a class="tab" href="02_stage_loop.html"><span lang="en">2 · The stage loop</span><span lang="fr">2 · La boucle sur les étages</span></a>
+<a class="tab" href="03_time_adjoint.html"><span lang="en">3 · Differentiating the loop</span><span lang="fr">3 · Différentiation de la boucle</span></a>
+<a class="tab" href="04_schur_crank_nicolson.html"><span lang="en">4 · Schur Crank-Nicolson</span><span lang="fr">4 · Crank-Nicolson de Schur</span></a>
+</nav>
+
+<section id="rk">
+<div class="path">time_discrete/butcher_tableau.py</div>
+<h1 lang="en">1. Runge-Kutta methods</h1>
+<h1 lang="fr">1. Méthodes de Runge-Kutta</h1>
+<p lang="en">For \(\dot u = F(u,t)\), an \(s\)-stage Runge-Kutta method with matrix \(\mathbf a\), weights \(b\) and nodes \(c\) computes</p>
+<p lang="fr">Pour \(\dot u = F(u,t)\), une méthode de Runge-Kutta à \(s\) étages, de matrice \(\mathbf a\), de poids \(b\) et de nœuds \(c\), calcule</p>
+<div class="math">\[ Y_i = u_n + \Delta t\sum_{j=1}^{s} a_{ij}\,F(Y_j,\,t_n+c_j\Delta t), \qquad u_{n+1} = u_n + \Delta t\sum_{j=1}^{s} b_j\,F(Y_j,\,t_n+c_j\Delta t). \]</div>
+<p lang="en">The method is explicit when \(\mathbf a\) is strictly lower triangular, diagonally implicit (DIRK) when it is lower triangular: each stage is then one problem in its own unknown \(Y_i\),</p>
+<p lang="fr">La méthode est explicite lorsque \(\mathbf a\) est strictement triangulaire inférieure, diagonalement implicite (DIRK) lorsqu'elle est triangulaire inférieure : chaque étage est alors un problème en sa propre inconnue \(Y_i\),</p>
+<div class="math">\[ Y_i - a_{ii}\Delta t\,F(Y_i,t_i) = u_n + \Delta t\sum_{j&lt;i} a_{ij}\,F(Y_j,t_j). \]</div>
+<p lang="en">An IMEX method splits \(F=F_e+F_i\) and uses an explicit tableau for \(F_e\) and a diagonally implicit one for \(F_i\). <code>ButcherTableau</code> stores both halves (<code>A_exp, b_exp, c_exp</code> and <code>A_imp, b_imp, c_imp</code>); a missing half is set to zeros and flagged by <code>no_explicit</code> / <code>no_implicit</code>.</p>
+<p lang="fr">Une méthode IMEX scinde \(F=F_e+F_i\) et utilise un tableau explicite pour \(F_e\) et un tableau diagonalement implicite pour \(F_i\). <code>ButcherTableau</code> stocke les deux moitiés (<code>A_exp, b_exp, c_exp</code> et <code>A_imp, b_imp, c_imp</code>) ; une moitié absente est remplie de zéros et signalée par <code>no_explicit</code> / <code>no_implicit</code>.</p>
+</section>
+
+<section id="stored">
+<div class="path">time_discrete/butcher_tableau.py · ButcherTableau.__init__</div>
+<h1 lang="en">2. The stored form</h1>
+<h1 lang="fr">2. La forme stockée</h1>
+<p lang="en">Two transformations are applied at construction; every method reads the result.</p>
+<p lang="fr">Deux transformations sont appliquées à la construction ; toutes les méthodes lisent le résultat.</p>
+<p lang="en"><strong>Dropped trivial row.</strong> When the first row of \(\mathbf a\) is zero, the first stage is \(Y_1=u_n\), already known. That row is removed from <code>A_exp</code> and <code>A_imp</code> (the columns and \(c\) are kept):</p>
+<p lang="fr"><strong>Ligne triviale supprimée.</strong> Lorsque la première ligne de \(\mathbf a\) est nulle, le premier étage est \(Y_1=u_n\), déjà connu. Cette ligne est retirée de <code>A_exp</code> et <code>A_imp</code> (les colonnes et \(c\) sont conservées) :</p>
+<ul>
+<li lang="en"><code>skipped_first_imp_stage</code> when the tableau is purely implicit with a zero first row of <code>A_imp</code>;</li>
+<li lang="fr"><code>skipped_first_imp_stage</code> lorsque le tableau est purement implicite avec une première ligne de <code>A_imp</code> nulle ;</li>
+<li lang="en"><code>skipped_first_exp_stage</code> when it is purely explicit with a zero first row of <code>A_exp</code>;</li>
+<li lang="fr"><code>skipped_first_exp_stage</code> lorsqu'il est purement explicite avec une première ligne de <code>A_exp</code> nulle ;</li>
+<li lang="en">both, when both first rows are zero (IMEX).</li>
+<li lang="fr">les deux, lorsque les deux premières lignes sont nulles (IMEX).</li>
+</ul>
+<p lang="en">The row index then shifts by one and the column index does not: column \(j\) still refers to stage \(j\) of the original tableau.</p>
+<p lang="fr">L'indice de ligne est alors décalé d'une unité et l'indice de colonne ne l'est pas : la colonne \(j\) désigne toujours l'étage \(j\) du tableau d'origine.</p>
+<p lang="en"><strong>Final combination stage.</strong> If \(b\) differs from the last stored row of \(\mathbf a\) (in either half), the method is not stiffly accurate: one more stage is added, an explicit combination with the weights \(b\), and \(1\) is appended to <code>c_exp</code> and <code>c_imp</code>. Otherwise the last stage is \(u_{n+1}\) itself. In both cases the last stage of the loop is \(u_{n+1}\). The number of stages of the loop is</p>
+<p lang="fr"><strong>Étage final de combinaison.</strong> Si \(b\) diffère de la dernière ligne stockée de \(\mathbf a\) (dans l'une ou l'autre moitié), la méthode n'est pas raide-précise : un étage supplémentaire est ajouté, combinaison explicite avec les poids \(b\), et \(1\) est ajouté à <code>c_exp</code> et <code>c_imp</code>. Sinon le dernier étage est \(u_{n+1}\) lui-même. Dans les deux cas, le dernier étage de la boucle est \(u_{n+1}\). Le nombre d'étages de la boucle est</p>
+<div class="math" lang="en">\[ n_{\text{stages}} = (\text{rows of the stored }\mathbf a) + [\text{final stage}] . \]</div>
+<div class="math" lang="fr">\[ n_{\text{stages}} = (\text{lignes du tableau stocké }\mathbf a) + [\text{étage final}] . \]</div>
+<p lang="en">The tableaux of the file give the explicit methods in two forms. A tableau whose first row is zero (RK2, SSPRK3, RK4, RK4 3/8) is the standard one, its first row dropped. Explicit Euler is written <code>A_exp=[[1]]</code>, <code>c_exp=[1]</code>: a row gives the weights of the known stages, column 0 being \(u_n\), so its one stage is \(U_1=u_n+\Delta t\,F(u_n,t_n)=u_{n+1}\), and its node is \(1\). In this form (no zero first row, also IMEX Euler and ARS(2,2,2)) <code>c[k]</code> is the node of stored row \(k\), that is of slot \(k+1\); with a dropped zero row <code>c</code> keeps its full form, <code>c[k]</code> the node of slot \(k\).</p>
+<p lang="fr">Les tableaux du fichier donnent les méthodes explicites sous deux formes. Un tableau dont la première ligne est nulle (RK2, SSPRK3, RK4, RK4 3/8) est le tableau standard, sa première ligne supprimée. L'Euler explicite s'écrit <code>A_exp=[[1]]</code>, <code>c_exp=[1]</code> : une ligne donne les poids des étages connus, la colonne 0 étant \(u_n\), de sorte que son unique étage est \(U_1=u_n+\Delta t\,F(u_n,t_n)=u_{n+1}\) et que son nœud vaut \(1\). Sous cette forme (sans première ligne nulle, c'est aussi le cas d'Euler IMEX et d'ARS(2,2,2)), <code>c[k]</code> est le nœud de la ligne stockée \(k\), c'est-à-dire du slot \(k+1\) ; avec une ligne nulle supprimée, <code>c</code> garde sa forme complète, <code>c[k]</code> étant le nœud du slot \(k\).</p>
+<p lang="en">Two practical points: all per-stage quantities are computed once at construction as Python floats (a numpy scalar read inside a time step is traced as a tensor by <code>torch.compile</code>), and two tableaux compare equal by value of the stored arrays (<code>_eq_key</code>): a tableau sits unwrapped in the <code>aux_data</code> of a time scheme, and equality by identity would recompile the scheme for every new instance of the same method.</p>
+<p lang="fr">Deux points pratiques : toutes les quantités par étage sont calculées une fois pour toutes à la construction comme des flottants Python (un scalaire numpy lu dans un pas de temps est tracé comme un tenseur par <code>torch.compile</code>), et deux tableaux sont égaux par la valeur des tableaux stockés (<code>_eq_key</code>) : un tableau est placé tel quel dans les <code>aux_data</code> d'un schéma en temps, et une égalité par identité recompilerait le schéma pour chaque nouvelle instance de la même méthode.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class: halves, dropped row, final stage, per-stage cache</span><span lang="fr">la classe : moitiés, ligne supprimée, étage final, cache par étage</span></td><td><code>ButcherTableau</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:6</code></a></td></tr><tr><td><span lang="en">value equality</span><span lang="fr">égalité par la valeur</span></td><td><code>ButcherTableau._eq_key / __eq__ / __hash__</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:168, 184, 190</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="stage-terms">
+<div class="path">time_discrete/butcher_tableau.py · stage_terms · compute_a_imp_ii · compute_c_imp</div>
+<h1 lang="en">3. A stage as the code sees it</h1>
+<h1 lang="fr">3. Un étage vu par le code</h1>
+<p lang="en">Stages are numbered \(s=1,\dots,n_{\text{stages}}\). The time schemes keep a list of known stages: slot 0 is \(u_n\), slot \(k\ge1\) the \(k\)-th computed stage. Stage \(s\) is</p>
+<p lang="fr">Les étages sont numérotés \(s=1,\dots,n_{\text{stages}}\). Les schémas en temps gardent une liste d'étages connus : le slot 0 est \(u_n\), le slot \(k\ge1\) est le \(k\)-ième étage calculé. L'étage \(s\) vaut</p>
+<div class="math">\[ U_s \;=\; u_n + \Delta t\sum_{(w,\,j,\,\ell)\,\in\,\text{terms}(s)} w\;F\big(U_{[j]},\,t_n+c_\ell\Delta t\big) \;+\; a_{ss}\,\Delta t\,F\big(U_s,\,t_n+c_s\Delta t\big), \]</div>
+<p lang="en">where \(U_{[j]}\) is the known stage in slot \(j\) and \(c_\ell\) the node of slot \(\ell\) (<code>slot_node_exp</code> / <code>slot_node_imp</code>: <code>c</code> itself after a dropped row, \((0, c)\) otherwise, slot 0 being \(u_n\) at \(t_n\)). <code>stage_terms(s)</code> returns the triples \((w,j,\ell)\) of both halves with zero weights dropped; <code>compute_a_imp_ii(s)</code> returns \(a_{ss}\); <code>compute_c_exp(s)</code> / <code>compute_c_imp(s)</code> the node of the stage itself. With \(o\) the offset \(1-[\text{first implicit row dropped}]\):</p>
+<p lang="fr">où \(U_{[j]}\) est l'étage connu du slot \(j\) et \(c_\ell\) le nœud du slot \(\ell\) (<code>slot_node_exp</code> / <code>slot_node_imp</code> : <code>c</code> lui-même après une ligne supprimée, \((0, c)\) sinon, le slot 0 étant \(u_n\) en \(t_n\)). <code>stage_terms(s)</code> renvoie les triplets \((w,j,\ell)\) des deux moitiés, poids nuls écartés ; <code>compute_a_imp_ii(s)</code> renvoie \(a_{ss}\) ; <code>compute_c_exp(s)</code> / <code>compute_c_imp(s)</code> le nœud de l'étage lui-même. Avec \(o\) le décalage \(1-[\text{première ligne implicite supprimée}]\) :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Quantity</span><span lang="fr">Quantité</span></th><th><span lang="en">Regular stage \(s\)</span><span lang="fr">Étage régulier \(s\)</span></th><th><span lang="en">Final stage</span><span lang="fr">Étage final</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">explicit terms</span><span lang="fr">termes explicites</span></td><td>\(\big(A^{e}_{s-1,j},\ j,\ j\big)\), \(j=0,\dots,s-1\)</td><td>\((b^e_j,\ j,\ j)\)</td></tr>
+<tr><td><span lang="en">implicit terms</span><span lang="fr">termes implicites</span></td><td>\(\big(A^{i}_{s-1,\,j-o},\ j,\ j\big)\), \(j=o,\dots,s-1\)</td><td>\((b^i_j,\ j+o,\ j+o)\)</td></tr>
+<tr><td>\(a_{ss}\)</td><td>\(A^{i}_{s-1,\,s-o}\)</td><td>0</td></tr>
+<tr><td><span lang="en">node \(c_s\)</span><span lang="fr">nœud \(c_s\)</span></td><td><span lang="en">slot node \(s\)</span><span lang="fr">nœud du slot \(s\)</span></td><td><span lang="en">slot node \(n_{\text{stages}}\) \(=1\)</span><span lang="fr">nœud du slot \(n_{\text{stages}}\) \(=1\)</span></td></tr>
+</tbody></table></div>
+<p lang="en">(\(A\) is the stored matrix, indices from 0.) So \(\ell\) is the slot \(j\) itself; the implicit columns are shifted by \(o\) (a compressed implicit row has no \(u_n\) column). Until 2026-10-31 \(\ell\) indexed <code>c</code> directly, which for the explicit half of a compressed tableau read the node of the wrong slot (ARS(2,2,2): \(u_n\) at \(\gamma\)). A purely explicit or purely implicit tableau gets an empty list for the unused half. Every stage of every step of every time scheme goes through these three functions.</p>
+<p lang="fr">(\(A\) est la matrice stockée, indices à partir de 0.) Ainsi \(\ell\) est le slot \(j\) lui-même ; les colonnes implicites sont décalées de \(o\) (une ligne implicite comprimée n'a pas de colonne \(u_n\)). Jusqu'au 2026-10-31, \(\ell\) indexait directement <code>c</code>, ce qui, pour la moitié explicite d'un tableau comprimé, lisait le nœud d'un mauvais slot (ARS(2,2,2) : \(u_n\) en \(\gamma\)). Un tableau purement explicite ou purement implicite reçoit une liste vide pour la moitié inutilisée. Chaque étage de chaque pas de chaque schéma en temps passe par ces trois fonctions.</p>
+<p lang="en">Stage times matter as soon as the data depend on \(t\): an inline <code>c[stage - 1]</code> without the offset made Crank-Nicolson read its source at \(t_n\) instead of \(t_n+\Delta t\) and converge at order 1.00 (NOTES).</p>
+<p lang="fr">Les temps d'étage comptent dès que les données dépendent de \(t\) : un <code>c[stage - 1]</code> écrit en ligne sans le décalage faisait lire à Crank-Nicolson son terme source en \(t_n\) au lieu de \(t_n+\Delta t\), et lui faisait converger à l'ordre 1,00 (NOTES).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">known-stage triples \((w,j,\ell)\)</span><span lang="fr">triplets des étages connus \((w,j,\ell)\)</span></td><td><code>ButcherTableau.stage_terms / _compute_stage_terms</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:272, 292</code></a></td></tr><tr><td>\(a_{ss}\)</td><td><code>ButcherTableau.compute_a_imp_ii / _compute_a_imp_ii</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:194, 207</code></a></td></tr><tr><td><span lang="en">implicit and explicit nodes</span><span lang="fr">nœuds implicites et explicites</span></td><td><code>ButcherTableau.compute_c_imp / compute_c_exp</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:215, 255</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="examples">
+<h1 lang="en">4. Worked examples</h1>
+<h1 lang="fr">4. Exemples détaillés</h1>
+<p lang="en">What the functions of section 3 return (computed from <code>butcher_tableau.py</code>; terms of the half in use):</p>
+<p lang="fr">Ce que renvoient les fonctions de la section 3 (calculé à partir de <code>butcher_tableau.py</code> ; termes de la moitié utilisée) :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Tableau</span><span lang="fr">Tableau</span></th><th>\(n_{\text{stages}}\)</th><th><span lang="en">Stage \(s\): node \(c_s\), \(a_{ss}\), terms \((w,j,\ell)\)</span><span lang="fr">Étage \(s\) : nœud \(c_s\), \(a_{ss}\), termes \((w,j,\ell)\)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">explicit Euler</span><span lang="fr">Euler explicite</span></td><td>1</td><td><span lang="en">1: \(c=1\), terms \((1,0,0)\)</span><span lang="fr">1 : \(c=1\), termes \((1,0,0)\)</span></td></tr>
+<tr><td><span lang="en">RK2 (Heun)</span><span lang="fr">RK2 (Heun)</span></td><td><span lang="en">2 (final)</span><span lang="fr">2 (final)</span></td><td>1: \(c=1\), \((1,0,0)\); 2: \(c=1\), \((\tfrac12,0,0),(\tfrac12,1,1)\)</td></tr>
+<tr><td><span lang="en">RK4</span><span lang="fr">RK4</span></td><td><span lang="en">4 (final)</span><span lang="fr">4 (final)</span></td><td>1: \(c=\tfrac12\), \((\tfrac12,0,0)\); 2: \(c=\tfrac12\), \((\tfrac12,1,1)\); 3: \(c=1\), \((1,2,2)\); 4: \(c=1\), \((\tfrac16,0,0),(\tfrac13,1,1),(\tfrac13,2,2),(\tfrac16,3,3)\)</td></tr>
+<tr><td><span lang="en">implicit Euler</span><span lang="fr">Euler implicite</span></td><td>1</td><td><span lang="en">1: \(c=1\), \(a=1\), no terms</span><span lang="fr">1 : \(c=1\), \(a=1\), aucun terme</span></td></tr>
+<tr><td><span lang="en">Crank-Nicolson</span><span lang="fr">Crank-Nicolson</span></td><td><span lang="en">1 (row dropped)</span><span lang="fr">1 (ligne supprimée)</span></td><td>1: \(c=1\), \(a=\tfrac12\), \((\tfrac12,0,0)\)</td></tr>
+<tr><td><span lang="en">Pareschi-Russo (\(\gamma=1-\tfrac{\sqrt2}2\))</span><span lang="fr">Pareschi-Russo (\(\gamma=1-\tfrac{\sqrt2}2\))</span></td><td>2</td><td>1: \(c=\gamma\), \(a=\gamma\); 2: \(c=1\), \(a=\gamma\), \((1-\gamma,1,1)\)</td></tr>
+<tr><td><span lang="en">Qin-Zhang</span><span lang="fr">Qin-Zhang</span></td><td><span lang="en">3 (final)</span><span lang="fr">3 (final)</span></td><td>1: \(c=\tfrac14\), \(a=\tfrac14\); 2: \(c=\tfrac34\), \(a=\tfrac14\), \((\tfrac12,1,1)\); 3: \(c=1\), \(a=0\), \((\tfrac12,1,1),(\tfrac12,2,2)\)</td></tr>
+</tbody></table></div>
+<div lang="en" class="warn">Fixed (2026-10-31). Explicit Euler (and the explicit half of IMEX Euler) used to be written <code>c_exp=[0]</code>: the stage is \(u_{n+1}\) but its node was \(c_1=0\), so a scheme that evaluates data of the stage at its own time (the Dirichlet datum of a CG-FEM or collocation stage) read them at \(t_n\), a one-step lag. The node is now 1, and the triples carry slot indices into the slot nodes (<code>test_explicit_stage_times.py</code>: \(u=(1+x)t\) is reproduced to rounding by CG-FEM and DG, the collocation boundary value has no lag).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31). L'Euler explicite (et la moitié explicite d'Euler IMEX) s'écrivait <code>c_exp=[0]</code> : l'étage est \(u_{n+1}\) mais son nœud était \(c_1=0\), si bien qu'un schéma évaluant les données de l'étage à son propre temps (la donnée de Dirichlet d'un étage EF continus ou de collocation) les lisait en \(t_n\), avec un retard d'un pas. Le nœud vaut désormais 1, et les triplets portent des indices de slot dans les nœuds de slot (<code>test_explicit_stage_times.py</code> : \(u=(1+x)t\) est reproduit à l'arrondi près par les EF continus et le DG, la valeur au bord en collocation ne présente aucun retard).</div>
+</section>
+
+<section id="catalogue">
+<h1 lang="en">5. The tableaux of the file</h1>
+<h1 lang="fr">5. Les tableaux du fichier</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Builder</span><span lang="fr">Constructeur</span></th><th><span lang="en">Method</span><span lang="fr">Méthode</span></th><th><span lang="en">Kind</span><span lang="fr">Type</span></th></tr></thead>
+<tbody>
+<tr><td><code>build_explicit_euler_tableau</code></td><td><span lang="en">explicit Euler, order 1</span><span lang="fr">Euler explicite, ordre 1</span></td><td><span lang="en">explicit</span><span lang="fr">explicite</span></td></tr>
+<tr><td><code>build_rk2_tableau</code></td><td><span lang="en">Heun, order 2</span><span lang="fr">Heun, ordre 2</span></td><td><span lang="en">explicit</span><span lang="fr">explicite</span></td></tr>
+<tr><td><code>build_ssprk3_tableau</code></td><td><span lang="en">SSPRK3, order 3, strong stability preserving</span><span lang="fr">SSPRK3, ordre 3, préservant la stabilité forte</span></td><td><span lang="en">explicit</span><span lang="fr">explicite</span></td></tr>
+<tr><td><code>build_rk4_tableau</code>, <code>build_rk4_38_tableau</code></td><td><span lang="en">classical RK4 and the 3/8 rule, order 4</span><span lang="fr">RK4 classique et règle des 3/8, ordre 4</span></td><td><span lang="en">explicit</span><span lang="fr">explicite</span></td></tr>
+<tr><td><code>build_implicit_euler_tableau</code></td><td><span lang="en">implicit Euler, order 1</span><span lang="fr">Euler implicite, ordre 1</span></td><td><span lang="en">implicit</span><span lang="fr">implicite</span></td></tr>
+<tr><td><code>build_crank_nicolson_tableau</code></td><td><span lang="en">Crank-Nicolson, order 2</span><span lang="fr">Crank-Nicolson, ordre 2</span></td><td><span lang="en">implicit (first row zero)</span><span lang="fr">implicite (première ligne nulle)</span></td></tr>
+<tr><td><code>build_qin_zhang_tableau</code></td><td><span lang="en">Qin-Zhang, order 2, \(b\neq\) last row</span><span lang="fr">Qin-Zhang, ordre 2, \(b\neq\) dernière ligne</span></td><td><span lang="en">DIRK</span><span lang="fr">DIRK</span></td></tr>
+<tr><td><code>build_pareschi_russo_tableau</code></td><td><span lang="en">Pareschi-Russo, order 2, stiffly accurate</span><span lang="fr">Pareschi-Russo, ordre 2, raide-précise</span></td><td><span lang="en">SDIRK</span><span lang="fr">SDIRK</span></td></tr>
+<tr><td><code>build_tr_bdf2_tableau</code></td><td><span lang="en">TR-BDF2, order 2, stage order 2, stiffly accurate, L-stable</span><span lang="fr">TR-BDF2, ordre 2, ordre d'étage 2, raide-précise, L-stable</span></td><td><span lang="en">DIRK (first row zero)</span><span lang="fr">DIRK (première ligne nulle)</span></td></tr>
+<tr><td><code>build_crouzeix_tableau</code></td><td><span lang="en">Crouzeix, order 3</span><span lang="fr">Crouzeix, ordre 3</span></td><td><span lang="en">SDIRK</span><span lang="fr">SDIRK</span></td></tr>
+<tr><td><code>build_alexander_tableau</code></td><td><span lang="en">Alexander (1977), order 3, L-stable</span><span lang="fr">Alexander (1977), ordre 3, L-stable</span></td><td><span lang="en">SDIRK</span><span lang="fr">SDIRK</span></td></tr>
+<tr><td><code>build_dirk_3_4_tableau</code>, <code>build_dirk_4_5_tableau</code></td><td><span lang="en">order 3 with 4 stages, order 4 with 5 stages</span><span lang="fr">ordre 3 à 4 étages, ordre 4 à 5 étages</span></td><td><span lang="en">DIRK</span><span lang="fr">DIRK</span></td></tr>
+<tr><td><code>build_imex_euler_tableau</code>, <code>build_midpoint_tableau</code>, <code>build_ars222_tableau</code></td><td><span lang="en">IMEX Euler, IMEX midpoint, ARS(2,2,2)</span><span lang="fr">Euler IMEX, point milieu IMEX, ARS(2,2,2)</span></td><td><span lang="en">IMEX</span><span lang="fr">IMEX</span></td></tr>
+</tbody></table></div>
+<p lang="en">TR-BDF2 (Bank et al. 1985): with \(\gamma=2-\sqrt2\), a trapezoidal stage to \(t_n+\gamma\Delta t\), then BDF2, \(a_{ii}=\gamma/2\) for both. Its first stage is \(u_n\) itself, which gives the stage order 2: the algebraic variables of an index-2 system (the pressure of an incompressible flow) keep the order 2, where an SDIRK has order 1.</p>
+<p lang="fr">TR-BDF2 (Bank et al. 1985) : avec \(\gamma=2-\sqrt2\), un étage trapézoïdal jusqu'à \(t_n+\gamma\Delta t\), puis BDF2, \(a_{ii}=\gamma/2\) pour les deux. Son premier étage est \(u_n\) lui-même, ce qui donne l'ordre d'étage 2 : les variables algébriques d'un système d'indice 2 (la pression d'un écoulement incompressible) gardent l'ordre 2, là où un SDIRK est d'ordre 1.</p>
+<p lang="en">The final rate. For a stiffly accurate DIRK, \(U_i-u_n=\Delta t\sum_j a_{ij}k_j\) (column 0: the rate \(k_0\) at \(t_n\)), so with \(w^TA=e_s^T\) the rate of the last stage is</p>
+<p lang="fr">Le taux final. Pour un DIRK raide-précis, \(U_i-u_n=\Delta t\sum_j a_{ij}k_j\) (colonne 0 : le taux \(k_0\) en \(t_n\)), donc avec \(w^TA=e_s^T\) le taux du dernier étage est</p>
+<div class="math">\[ k_s=\frac1{\Delta t}\sum_{i=1}^{s}w_i\,(U_i-u_n),\qquad\text{if}\quad w^Ta_{\cdot0}=0. \]</div>
+<p lang="en"><code>final_rate_weights</code> returns \(w\). The condition is that the method forgets \(k_0\) (it is damped at infinity): true for implicit Euler, the L-stable SDIRK and TR-BDF2, false for Crank-Nicolson, which is refused.</p>
+<p lang="fr"><code>final_rate_weights</code> renvoie \(w\). La condition est que la méthode oublie \(k_0\) (elle est amortie à l'infini) : vrai pour Euler implicite, les SDIRK L-stables et TR-BDF2, faux pour Crank-Nicolson, qui est refusé.</p>
+<p lang="en">The linear time schemes (page 2) accept the explicit and the implicit ones; IMEX tableaux are used by the trained steppers (<code>DiscretePINN</code>) and rejected by the linear schemes.</p>
+<p lang="fr">Les schémas en temps linéaires (page 2) acceptent les tableaux explicites et implicites ; les tableaux IMEX sont utilisés par les intégrateurs entraînés (<code>DiscretePINN</code>) et rejetés par les schémas linéaires.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">explicit builders</span><span lang="fr">constructeurs explicites</span></td><td><code>build_explicit_euler_tableau / build_rk2_tableau / build_ssprk3_tableau / build_rk4_tableau / build_rk4_38_tableau</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:391, 406, 420, 436, 450</code></a></td></tr><tr><td><span lang="en">implicit builders</span><span lang="fr">constructeurs implicites</span></td><td><code>build_implicit_euler_tableau / build_crank_nicolson_tableau / build_qin_zhang_tableau / build_pareschi_russo_tableau / build_crouzeix_tableau / build_alexander_tableau / build_dirk_3_4_tableau / build_dirk_4_5_tableau</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:465, 479, 493, 507, 544, 559, 582, 603</code></a></td></tr><tr><td><span lang="en">IMEX builders</span><span lang="fr">constructeurs IMEX</span></td><td><code>build_imex_euler_tableau / build_midpoint_tableau / build_ars222_tableau</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:625, 642, 659</code></a></td></tr><tr><td><span lang="en">TR-BDF2</span><span lang="fr">TR-BDF2</span></td><td><code>build_tr_bdf2_tableau</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:522</code></a></td></tr><tr><td><span lang="en">the rate of the last stage</span><span lang="fr">le taux du dernier étage</span></td><td><code>ButcherTableau.final_rate_weights</code></td><td><a href="../butcher_tableau.py"><code>time_discrete/butcher_tableau.py:323</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/time_discrete/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../butcher_tableau.py">butcher_tableau.py</a>; design notes in <a href="../NOTES.md">time_discrete/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_time_discrete_fe.py</code>, <code>test_time_discrete_dg.py</code>, <code>test_time_discrete_collocation.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/time_discrete/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../butcher_tableau.py">butcher_tableau.py</a> ; notes de conception dans <a href="../NOTES.md">time_discrete/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_time_discrete_fe.py</code>, <code>test_time_discrete_dg.py</code>, <code>test_time_discrete_collocation.py</code>.</span>
+</footer>
+</div>
+</html>

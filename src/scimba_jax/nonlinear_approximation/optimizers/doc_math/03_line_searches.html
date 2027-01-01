@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Recherches linéaires">
+<title>Line searches</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · optimizers · mathematical documentation</span><span lang="fr">scimba · jax · optimiseurs · documentation mathématique</span></div>
+<h1 lang="en" class="site">Line searches</h1>
+<h1 lang="fr" class="site">Recherches linéaires</h1>
+<p lang="en">The step length of the physics-informed optimizers (ENG, matrix-free ENG, ANaGRAM, the metric-given natural gradient) is chosen by one of three searches on the approximation space; the quasi-Newton rules of page 4 use a separate strong-Wolfe search on the flat parameter vector. The two families use opposite sign conventions, stated in each section.</p>
+<p lang="fr">La longueur du pas des optimiseurs informés par la physique (ENG, ENG sans matrice, ANaGRAM, gradient naturel à métrique fournie) est choisie par l'une de trois recherches sur l'espace d'approximation ; les règles quasi-Newton de la page 4 utilisent une recherche de Wolfe forte distincte sur le vecteur plat des paramètres. Les deux familles utilisent des conventions de signe opposées, énoncées dans chaque section.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_natural_gradient.html"><span lang="en">1 · Least squares and ENG</span><span lang="fr">1 · Moindres carrés et ENG</span></a>
+<a class="tab" href="02_pseudo_inverse_and_sketching.html"><span lang="en">2 · Pseudo-inverse and sketching</span><span lang="fr">2 · Pseudo-inverse et esquisses</span></a>
+<a class="tab on" href="03_line_searches.html" aria-current="page"><span lang="en">3 · Line searches</span><span lang="fr">3 · Recherches linéaires</span></a>
+<a class="tab" href="04_first_order_and_quasi_newton.html"><span lang="en">4 · First-order and quasi-Newton</span><span lang="fr">4 · Premier ordre et quasi-Newton</span></a>
+<a class="tab" href="05_physics_neural_operators.html"><span lang="en">5 · ENG for physics operators</span><span lang="fr">5 · ENG pour opérateurs physiques</span></a>
+</nav>
+
+<section id="setting">
+<div class="path">optimizers/optimizers.py · AbstractPhysicInformedGradientDescent</div>
+<h1 lang="en">1. The physics-informed step</h1>
+<h1 lang="fr">1. Le pas informé par la physique</h1>
+<p lang="en">Every physics-informed step has the same shape: the gradient \(\bg=\nabla L(\theta_k)\) (autodiff), a direction \(\mathbf d\) from <code>preconditioned_grad</code> (page 1 and 2), then a step along \(-\mathbf d\):</p>
+<p lang="fr">Chaque pas informé par la physique a la même forme : le gradient \(\bg=\nabla L(\theta_k)\) (différentiation automatique), une direction \(\mathbf d\) issue de <code>preconditioned_grad</code> (pages 1 et 2), puis un pas le long de \(-\mathbf d\) :</p>
+<div class="math">\[ \theta_{k+1}=\theta_k-\eta_k\,\mathbf d,\qquad \varphi(\eta)=L(\theta_k-\eta\,\mathbf d),\qquad \varphi'(0)=-\bg^T\mathbf d . \]</div>
+<p lang="en"><code>linesearch</code> chooses \(\eta_k\): <code>"logarithmic_grid"</code> (default), <code>"armijo"</code> or <code>"strong-wolfe"</code>. The search returns \(\eta_k\), the losses at the new point and the new space; the loss reported for the epoch is the one at the accepted point.</p>
+<p lang="fr"><code>linesearch</code> choisit \(\eta_k\) : <code>"logarithmic_grid"</code> (par défaut), <code>"armijo"</code> ou <code>"strong-wolfe"</code>. La recherche renvoie \(\eta_k\), les pertes au nouveau point et le nouvel espace ; la perte rapportée pour l'époque est celle du point accepté.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class, options</span><span lang="fr">la classe de base, options</span></td><td><code>AbstractPhysicInformedGradientDescent</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:222</code></a></td></tr><tr><td><span lang="en">gradient, direction, search</span><span lang="fr">gradient, direction, recherche</span></td><td><code>AbstractPhysicInformedGradientDescent.update</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:454</code></a></td></tr><tr><td><span lang="en">dispatch to the chosen search</span><span lang="fr">aiguillage vers la recherche choisie</span></td><td><code>AbstractPhysicInformedGradientDescent.linesearch_fn</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:351</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="grid">
+<div class="path">optimizers/optimizers.py · _build_logarithmic_grid_linesearch</div>
+<h1 lang="en">2. Logarithmic grid</h1>
+<h1 lang="fr">2. Grille logarithmique</h1>
+<p lang="en">All the trial steps are evaluated in one batched (<code>vmap</code>) loss evaluation and the best one is kept. With the interval \([a,b]=[0,1]\), the base \(\gamma=1/\beta=2\) (\(\beta=0.5\)) and \(K\) = <code>nb_max_steps</code> (default 10):</p>
+<p lang="fr">Tous les pas d'essai sont évalués en une seule évaluation de perte par lots (<code>vmap</code>), et le meilleur est conservé. Avec l'intervalle \([a,b]=[0,1]\), la base \(\gamma=1/\beta=2\) (\(\beta=0.5\)) et \(K\) = <code>nb_max_steps</code> (par défaut 10) :</p>
+<div class="math" lang="en">\[ \eta_j = a+(b-a)\,\gamma^{\,j},\qquad j=-K+1,\dots,0,\qquad\text{so}\qquad \{\eta_j\}=\{2^{-9},2^{-8},\dots,\tfrac12,1\}\ \text{by default}, \]</div>
+<div class="math" lang="fr">\[ \eta_j = a+(b-a)\,\gamma^{\,j},\qquad j=-K+1,\dots,0,\qquad\text{donc}\qquad \{\eta_j\}=\{2^{-9},2^{-8},\dots,\tfrac12,1\}\ \text{par défaut}, \]</div>
+<div class="math" lang="en">\[ \eta_k=\eta_{j^\star},\qquad j^\star=\arg\min_j \tilde\varphi(\eta_j),\qquad \tilde\varphi(\eta)=\begin{cases}\varphi(\eta)&\varphi(\eta)\ \text{finite}\\+\infty&\text{otherwise.}\end{cases} \]</div>
+<div class="math" lang="fr">\[ \eta_k=\eta_{j^\star},\qquad j^\star=\arg\min_j \tilde\varphi(\eta_j),\qquad \tilde\varphi(\eta)=\begin{cases}\varphi(\eta)&\varphi(\eta)\ \text{fini}\\+\infty&\text{sinon.}\end{cases} \]</div>
+<ul>
+<li lang="en">A non-finite trial is never selected (a NaN would otherwise be the argmin); when no trial is finite the smallest step, index 0, is returned.</li>
+<li lang="fr">Un essai non fini n'est jamais sélectionné (un NaN serait sinon l'argmin) ; si aucun essai n'est fini, le plus petit pas, d'indice 0, est renvoyé.</li>
+<li lang="en"><code>linesearch_keep_current=True</code> puts \(\eta=0\) (the current point) first in the grid, so that the argmin cannot raise the loss and a tie keeps the current point. Off by default: without it, the best grid step is taken even when it is worse than not moving.</li>
+<li lang="fr"><code>linesearch_keep_current=True</code> place \(\eta=0\) (le point courant) en premier dans la grille, de sorte que l'argmin ne peut pas augmenter la perte et qu'une égalité conserve le point courant. Désactivé par défaut : sans cela, le meilleur pas de la grille est pris même lorsqu'il est pire que de ne pas bouger.</li>
+<li lang="en">The grid search has no sufficient-decrease test and reports no diagnostic, so it cannot drive the adaptive damping of page 1.</li>
+<li lang="fr">La recherche sur grille n'a pas de test de décroissance suffisante et ne rapporte aucun diagnostic ; elle ne peut donc pas piloter l'amortissement adaptatif de la page 1.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\eta_j\), optional \(\eta=0\)</span><span lang="fr">\(\eta_j\), \(\eta=0\) optionnel</span></td><td><code>AbstractPhysicInformedGradientDescent._build_eval_losses_on_logarithmic_grid</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:508</code></a></td></tr><tr><td><span lang="en">losses at a batch of \(\theta\)</span><span lang="fr">pertes en un lot de \(\theta\)</span></td><td><code>AbstractPhysicInformedGradientDescent.loss_batched_on_theta_fn</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:486</code></a></td></tr><tr><td><span lang="en">argmin over finite trials</span><span lang="fr">argmin sur les essais finis</span></td><td><code>AbstractPhysicInformedGradientDescent._build_logarithmic_grid_linesearch</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:534</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="armijo">
+<div class="path">optimizers/optimizers.py · _build_armijo_linesearch_with_diagnostics</div>
+<h1 lang="en">3. Armijo backtracking</h1>
+<h1 lang="fr">3. Retour arrière d'Armijo</h1>
+<p lang="en">From \(\eta^{(0)}\) (1, or the warm start of section 5), the step is halved, \(\eta^{(i+1)}=\beta\,\eta^{(i)}\), at most \(K\) times, until the sufficient-decrease condition</p>
+<p lang="fr">À partir de \(\eta^{(0)}\) (1, ou le démarrage à chaud de la section 5), le pas est divisé par deux, \(\eta^{(i+1)}=\beta\,\eta^{(i)}\), au plus \(K\) fois, jusqu'à ce que la condition de décroissance suffisante</p>
+<div class="math">\[ \varphi(\eta)\;\le\;\varphi(0)-c_1\,\eta\,\bg^T\mathbf d,\qquad c_1=0.01 , \]</div>
+<p lang="en">holds (\(c_1\) is <code>armijo_c1</code>). What happens when no trial passes is set by <code>linesearch_on_failure</code>:</p>
+<p lang="fr">soit vérifiée (\(c_1\) est <code>armijo_c1</code>). Ce qui se passe lorsqu'aucun essai ne passe est fixé par <code>linesearch_on_failure</code> :</p>
+<ul>
+<li lang="en"><code>"keep_current"</code> (default): the test is written \(\neg(\varphi(\eta)\le\cdots)\), so a NaN loss is a rejection. A step accepted at the last trial is kept; when no trial passed, the current parameters and losses are kept and \(\eta_k=0\).</li>
+<li lang="fr"><code>"keep_current"</code> (par défaut) : le test s'écrit \(\neg(\varphi(\eta)\le\cdots)\), de sorte qu'une perte NaN est un rejet. Un pas accepté au dernier essai est conservé ; lorsqu'aucun essai n'a réussi, les paramètres et pertes courants sont conservés et \(\eta_k=0\).</li>
+<li lang="en"><code>"learning_rate"</code> (the historical behaviour): if the last trial raised the loss or the iteration count reached \(K\), a fixed step \(\eta=0.02\) is taken, whatever it does to the loss.</li>
+<li lang="fr"><code>"learning_rate"</code> (le comportement historique) : si le dernier essai a fait monter la perte ou si le nombre d'itérations a atteint \(K\), un pas fixe \(\eta=0.02\) est pris, quel que soit son effet sur la perte.</li>
+</ul>
+<p lang="en">The search with diagnostics also returns the number of backtracking steps and whether the loss decreased, the two inputs of the adaptive damping.</p>
+<p lang="fr">La recherche avec diagnostics renvoie aussi le nombre de pas de retour arrière et si la perte a diminué, les deux entrées de l'amortissement adaptatif.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">backtracking, failure policy, diagnostics</span><span lang="fr">retour arrière, politique d'échec, diagnostics</span></td><td><code>AbstractPhysicInformedGradientDescent._build_armijo_linesearch_with_diagnostics</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:695</code></a></td></tr><tr><td><span lang="en">the same, 3-tuple</span><span lang="fr">la même, triplet</span></td><td><code>AbstractPhysicInformedGradientDescent._build_armijo_linesearch / _without_diagnostics</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:691, 184</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="wolfe-space">
+<div class="path">optimizers/optimizers.py · _build_strong_wolfe_linesearch_with_diagnostics</div>
+<h1 lang="en">4. Strong Wolfe on the space</h1>
+<h1 lang="fr">4. Wolfe forte sur l'espace</h1>
+<p lang="en">With \(\varphi\) as in section 1, a step is accepted when both strong Wolfe conditions hold (\(c_1=10^{-4}\), \(c_2=0.9\) by default, <code>wolfe_c1</code>, <code>wolfe_c2</code>):</p>
+<p lang="fr">Avec \(\varphi\) comme à la section 1, un pas est accepté lorsque les deux conditions de Wolfe fortes sont vérifiées (\(c_1=10^{-4}\), \(c_2=0.9\) par défaut, <code>wolfe_c1</code>, <code>wolfe_c2</code>) :</p>
+<div class="math">\[ \varphi(\eta)\le\varphi(0)+c_1\,\eta\,\varphi'(0),\qquad |\varphi'(\eta)|\le c_2\,|\varphi'(0)| . \]</div>
+<p lang="en">Each candidate costs one <code>value_and_grad</code> of \(\varphi\) (value and slope in one pass).</p>
+<p lang="fr">Chaque candidat coûte un <code>value_and_grad</code> de \(\varphi\) (valeur et pente en un seul passage).</p>
+<div class="algo"><div lang="en" class="title">Search (bisection variant of Nocedal and Wright, algorithms 3.5 and 3.6)</div>
+<div lang="fr" class="title">Recherche (variante par dichotomie de Nocedal et Wright, algorithmes 3.5 et 3.6)</div><ol>
+<li lang="en">If \(\varphi'(0)\ge0\) (\(\mathbf d\) is not a descent direction), return \(\eta=0\).</li>
+<li lang="fr">Si \(\varphi'(0)\ge0\) (\(\mathbf d\) n'est pas une direction de descente), renvoyer \(\eta=0\).</li>
+<li lang="en">Try \(\eta_1\) (1, or the warm start). Accept it if both conditions hold, or if the first one holds and \(\varphi'(\eta_1)&lt;0\) (the minimum lies beyond the cap; \(\eta_1\) is the best step in \((0,\eta_1]\)).</li>
+<li lang="fr">Essayer \(\eta_1\) (1, ou le démarrage à chaud). L'accepter si les deux conditions sont vérifiées, ou si la première l'est et \(\varphi'(\eta_1)&lt;0\) (le minimum se trouve au-delà de la limite ; \(\eta_1\) est le meilleur pas dans \((0,\eta_1]\)).</li>
+<li lang="en">Otherwise zoom on a bracket \((\eta_{lo},\eta_{hi})\): \((0,\eta_1)\) with \(\varphi_{lo}=\varphi(0)\) when the first condition failed at \(\eta_1\); \((\eta_1,0)\) when it held and \(\varphi'(\eta_1)\ge0\).</li>
+<li lang="fr">Sinon, zoomer sur un encadrement \((\eta_{lo},\eta_{hi})\) : \((0,\eta_1)\) avec \(\varphi_{lo}=\varphi(0)\) lorsque la première condition a échoué en \(\eta_1\) ; \((\eta_1,0)\) lorsqu'elle était vérifiée et que \(\varphi'(\eta_1)\ge0\).</li>
+<li lang="en">Zoom step: \(\eta_j=\tfrac12(\eta_{lo}+\eta_{hi})\). If the first condition fails or \(\varphi(\eta_j)\ge\varphi_{lo}\): \(\eta_{hi}\leftarrow\eta_j\). Otherwise, accept if the curvature condition holds; if not, \(\eta_{hi}\leftarrow\eta_{lo}\) when \(\varphi'(\eta_j)(\eta_{hi}-\eta_{lo})\ge0\), then \(\eta_{lo}\leftarrow\eta_j\).</li>
+<li lang="fr">Pas de zoom : \(\eta_j=\tfrac12(\eta_{lo}+\eta_{hi})\). Si la première condition échoue ou si \(\varphi(\eta_j)\ge\varphi_{lo}\) : \(\eta_{hi}\leftarrow\eta_j\). Sinon, accepter si la condition de courbure est vérifiée ; sinon, \(\eta_{hi}\leftarrow\eta_{lo}\) lorsque \(\varphi'(\eta_j)(\eta_{hi}-\eta_{lo})\ge0\), puis \(\eta_{lo}\leftarrow\eta_j\).</li>
+<li lang="en">At most \(K\) zoom iterations; at the cap, the lowest-loss candidate seen (or 0).</li>
+<li lang="fr">Au plus \(K\) itérations de zoom ; à la limite, le candidat de plus faible perte rencontré (ou 0).</li>
+</ol></div>
+<p lang="en">The diagnostics are the number of zoom iterations (0 means \(\eta_1\) was accepted outright) and whether the loss decreased.</p>
+<p lang="fr">Les diagnostics sont le nombre d'itérations de zoom (0 signifie que \(\eta_1\) a été accepté directement) et si la perte a diminué.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">bracket, bisection zoom, fallback, diagnostics</span><span lang="fr">encadrement, zoom par dichotomie, repli, diagnostics</span></td><td><code>AbstractPhysicInformedGradientDescent._build_strong_wolfe_linesearch_with_diagnostics</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:572</code></a></td></tr><tr><td><span lang="en">the same, 3-tuple</span><span lang="fr">la même, triplet</span></td><td><code>AbstractPhysicInformedGradientDescent._build_strong_wolfe_linesearch</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:566</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="warm">
+<div class="path">optimizers/optimizers.py · _linesearch_start, _after_linesearch</div>
+<h1 lang="en">5. Warm start</h1>
+<h1 lang="fr">5. Démarrage à chaud</h1>
+<p lang="en">With <code>linesearch_warm_start=True</code> (Armijo or strong Wolfe only; an option taken from the LC search of Bensaid, Poette and Turpault 2024), each search starts from the previous accepted step, grown and capped:</p>
+<p lang="fr">Avec <code>linesearch_warm_start=True</code> (Armijo ou Wolfe forte uniquement ; une option reprise de la recherche LC de Bensaid, Poette et Turpault 2024), chaque recherche part du pas accepté précédent, augmenté et borné :</p>
+<div class="math">\[ \eta^{(0)}_k=\min\big(\gamma_w\,\eta_{k-1},\ \eta_{\max}\big),\qquad \gamma_w=2,\quad \eta_{\max}=1 , \]</div>
+<p lang="en">\(\gamma_w\) being <code>linesearch_growth</code> and \(\eta_{\max}\) <code>linesearch_max_step</code>.</p>
+<p lang="fr">\(\gamma_w\) étant <code>linesearch_growth</code> et \(\eta_{\max}\) <code>linesearch_max_step</code>.</p>
+<p lang="en">The stored step starts at \(\eta_{\max}\), so the first search starts there. When a search did not move (\(\eta_k=0\)), the stored step is the smallest one it could have tried, \(\eta^{(0)}_k\beta^{K}\). The stored step is a traced leaf; without the option it is <code>None</code> and the searches are called with their historical arguments. \(\eta_{\max}&gt;1\) lets a step make up for a direction shortened by the Gram damping.</p>
+<p lang="fr">Le pas mémorisé part de \(\eta_{\max}\), si bien que la première recherche part de là. Lorsqu'une recherche n'a pas bougé (\(\eta_k=0\)), le pas mémorisé est le plus petit qu'elle aurait pu essayer, \(\eta^{(0)}_k\beta^{K}\). Le pas mémorisé est une feuille tracée ; sans l'option, il vaut <code>None</code> et les recherches sont appelées avec leurs arguments historiques. \(\eta_{\max}&gt;1\) permet à un pas de compenser une direction raccourcie par l'amortissement de Gram.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(\eta^{(0)}_k\)</td><td><code>AbstractPhysicInformedGradientDescent._linesearch_start</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:385</code></a></td></tr><tr><td><span lang="en">stored step</span><span lang="fr">pas mémorisé</span></td><td><code>AbstractPhysicInformedGradientDescent._after_linesearch</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:394</code></a></td></tr><tr><td><span lang="en">extra argument only when warm</span><span lang="fr">argument supplémentaire seulement en démarrage à chaud</span></td><td><code>_warm_start_args</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:193</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="wolfe-flat">
+<div class="path">optimizers/line_search.py · strong_wolfe_line_search</div>
+<h1 lang="en">6. Strong Wolfe on a flat vector (quasi-Newton rules)</h1>
+<h1 lang="fr">6. Wolfe forte sur un vecteur plat (règles quasi-Newton)</h1>
+<p lang="en">Here the step is along \(+\mathbf p\), as the quasi-Newton rules write their direction \(\mathbf p=-H\bg\):</p>
+<p lang="fr">Ici le pas est pris le long de \(+\mathbf p\), comme les règles quasi-Newton écrivent leur direction \(\mathbf p=-H\bg\) :</p>
+<div class="math">\[ \phi(\alpha)=f(\theta+\alpha\,\mathbf p),\qquad \phi'(\alpha)=\nabla f(\theta+\alpha\mathbf p)^T\mathbf p , \]</div>
+<p lang="en">with the same two conditions as section 4 (\(c_1=10^{-4}\), \(c_2=0.9\), first trial \(\alpha_0=1\), at most <code>max_steps</code> evaluations in each phase, \(\alpha\le\alpha_{\max}=10^3\) in the bracketing). The result carries the gradient at the accepted point (the quasi-Newton update needs it) and, when the evaluation returns one, an auxiliary output (the warm starts of the solves inside the loss).</p>
+<p lang="fr">avec les deux mêmes conditions que la section 4 (\(c_1=10^{-4}\), \(c_2=0.9\), premier essai \(\alpha_0=1\), au plus <code>max_steps</code> évaluations dans chaque phase, \(\alpha\le\alpha_{\max}=10^3\) dans l'encadrement). Le résultat porte le gradient au point accepté (la mise à jour quasi-Newton en a besoin) et, lorsque l'évaluation en renvoie une, une sortie auxiliaire (les démarrages à chaud des résolutions dans la perte).</p>
+<h2 lang="en">6.1 Sufficient decrease, with the approximate test of Hager and Zhang</h2>
+<h2 lang="fr">6.1 Décroissance suffisante, avec le test approché de Hager et Zhang</h2>
+<p lang="en">Near a minimum, \(\phi(\alpha)\) and \(\phi(0)+c_1\alpha\phi'(0)\) agree to round-off and the classical test only resolves differences down to \(\sqrt{\epsilon_{\text{mach}}}\). With <code>approx_dec_rtol</code> \(=10^{-6}\), the decrease is accepted when the classical test holds or when both</p>
+<p lang="fr">Au voisinage d'un minimum, \(\phi(\alpha)\) et \(\phi(0)+c_1\alpha\phi'(0)\) coïncident à l'arrondi près, et le test classique ne résout les différences que jusqu'à \(\sqrt{\epsilon_{\text{mach}}}\). Avec <code>approx_dec_rtol</code> \(=10^{-6}\), la décroissance est acceptée lorsque le test classique est vérifié, ou lorsque les deux</p>
+<div class="math" lang="en">\[ \phi'(\alpha)\le(2c_1-1)\,\phi'(0)\qquad\text{and}\qquad \phi(\alpha)\le\phi(0)+\epsilon_r\,|\phi(0)| \]</div>
+<div class="math" lang="fr">\[ \phi'(\alpha)\le(2c_1-1)\,\phi'(0)\qquad\text{et}\qquad \phi(\alpha)\le\phi(0)+\epsilon_r\,|\phi(0)| \]</div>
+<p lang="en">hold, \(\epsilon_r\) = <code>approx_dec_rtol</code> (Hager and Zhang 2006, eq. 23). <code>approx_dec_rtol=None</code> gives the classical test only.</p>
+<p lang="fr">sont vérifiées, \(\epsilon_r\) = <code>approx_dec_rtol</code> (Hager et Zhang 2006, éq. 23). <code>approx_dec_rtol=None</code> ne donne que le test classique.</p>
+<h2 lang="en">6.2 Bracketing and zoom</h2>
+<h2 lang="fr">6.2 Encadrement et zoom</h2>
+<ol>
+<li lang="en"><strong>Bracketing.</strong> Evaluate \(\alpha\); stop if both conditions hold. The minimiser lies between the previous point and this one when the decrease test fails or \(\phi(\alpha)\ge\phi(\alpha_{\text{prev}})\) (after the first trial); between this one and the previous when \(\phi'(\alpha)\ge0\). Otherwise \(\alpha\leftarrow2\alpha\). Both ends of a bracket are evaluated points.</li>
+<li lang="fr"><strong>Encadrement.</strong> Évaluer \(\alpha\) ; s'arrêter si les deux conditions sont vérifiées. Le minimiseur se trouve entre le point précédent et celui-ci lorsque le test de décroissance échoue ou que \(\phi(\alpha)\ge\phi(\alpha_{\text{prev}})\) (après le premier essai) ; entre celui-ci et le précédent lorsque \(\phi'(\alpha)\ge0\). Sinon, \(\alpha\leftarrow2\alpha\). Les deux extrémités d'un encadrement sont des points évalués.</li>
+<li><strong>Zoom.</strong> On \([\alpha_{lo},\alpha_{hi}]\), \(\alpha_{lo}\) the better end, try the minimiser of the cubic through both ends and both slopes (the formula of scipy's <code>_cubicmin</code>):
+<div class="math">\[ d_1=\phi'_{lo}+\phi'_{hi}+3\,\frac{\phi_{lo}-\phi_{hi}}{\alpha_{hi}-\alpha_{lo}},\quad d_2=\operatorname{sign}(\alpha_{hi}-\alpha_{lo})\sqrt{d_1^2-\phi'_{lo}\phi'_{hi}},\quad \alpha=\alpha_{hi}-(\alpha_{hi}-\alpha_{lo})\frac{\phi'_{hi}+d_2-d_1}{\phi'_{hi}-\phi'_{lo}+2d_2}, \]</div>
+used when finite, with a nonnegative discriminant, a denominator above \(10^{-30}\) in absolute value, and at least \(10^{-3}\) of the width away from both ends; bisection otherwise. A point that fails the decrease test or does not improve on \(\phi_{lo}\) becomes \(\alpha_{hi}\); otherwise it becomes \(\alpha_{lo}\), the old \(\alpha_{lo}\) becoming \(\alpha_{hi}\) when \(\phi'(\alpha)(\alpha_{hi}-\alpha_{lo})\ge0\).</li>
+</ol>
+<p lang="en">When the zoom runs out, its last trial is returned with <code>done=False</code>; the callers take that step (page 4 says what each one does with its curvature pair).</p>
+<p lang="fr">Lorsque le zoom s'épuise, son dernier essai est renvoyé avec <code>done=False</code> ; les appelants prennent ce pas (la page 4 indique ce que chacun fait de sa paire de courbure).</p>
+<div lang="en" class="warn">Fixed (2026-10-31). If the bracketing phase stops without a bracket (count or \(\alpha_{\max}\) reached), the zoom does not run and the result is the bracketing state. Its \(\alpha\) used to be doubled right after each evaluation, so the returned \(\alpha\) and step had never been evaluated while the value and gradient were those of the previous point, and SS-BFGS / L-BFGS took that step. The state now holds the last evaluated \(\alpha\) (0, with the caller's value and gradient, before the first evaluation) and the next trial is derived from it (<code>test_line_search_without_bracket_returns_an_evaluated_point</code>).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31). Si la phase d'encadrement s'arrête sans encadrement (compteur ou \(\alpha_{\max}\) atteint), le zoom ne s'exécute pas et le résultat est l'état d'encadrement. Son \(\alpha\) était doublé juste après chaque évaluation, si bien que l'\(\alpha\) renvoyé et le pas n'avaient jamais été évalués alors que la valeur et le gradient étaient ceux du point précédent, et que SS-BFGS / L-BFGS prenaient ce pas. L'état contient maintenant le dernier \(\alpha\) évalué (0, avec la valeur et le gradient de l'appelant, avant la première évaluation), et l'essai suivant en est dérivé (<code>test_line_search_without_bracket_returns_an_evaluated_point</code>).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the search</span><span lang="fr">la recherche</span></td><td><code>strong_wolfe_line_search</code></td><td><a href="../line_search.py"><code>optimizers/line_search.py:55</code></a></td></tr><tr><td><span lang="en">its result</span><span lang="fr">son résultat</span></td><td><code>LineSearchResult</code></td><td><a href="../line_search.py"><code>optimizers/line_search.py:16</code></a></td></tr><tr><td><span lang="en">loop state (bracket, best point)</span><span lang="fr">état de boucle (encadrement, meilleur point)</span></td><td><code>_ZoomState</code></td><td><a href="../line_search.py"><code>optimizers/line_search.py:37</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/optimizers/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../optimizers.py">optimizers.py</a>, <a href="../line_search.py">line_search.py</a>; design notes in <a href="../NOTES.md">optimizers/NOTES.md</a>; tests in <code>tests/test_jax/nonlinear_approximation/optimizers/test_optimizers.py</code>, <code>test_linesearch_non_finite.py</code>, <code>test_native_optimizers.py</code>. References: Nocedal and Wright, <em>Numerical Optimization</em>, 2nd ed., algorithms 3.5 and 3.6; Hager and Zhang, SIAM J. Optim. 16 (2006); Bensaid, Poette and Turpault (2024) for the LC/LCD options.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/optimizers/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../optimizers.py">optimizers.py</a>, <a href="../line_search.py">line_search.py</a> ; notes de conception dans <a href="../NOTES.md">optimizers/NOTES.md</a> ; tests dans <code>tests/test_jax/nonlinear_approximation/optimizers/test_optimizers.py</code>, <code>test_linesearch_non_finite.py</code>, <code>test_native_optimizers.py</code>. Références : Nocedal et Wright, <em>Numerical Optimization</em>, 2e éd., algorithmes 3.5 et 3.6 ; Hager et Zhang, SIAM J. Optim. 16 (2006) ; Bensaid, Poette et Turpault (2024) pour les options LC/LCD.</span>
+</footer>
+</div>
+</html>

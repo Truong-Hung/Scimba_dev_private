@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Noms de fichiers et de classes, anciens alias">
+<title>File names and class names, old aliases</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared/doc_dev.css">
+<script src="shared/doc_dev.js"></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow">scimba · jax · developer documentation · decision trees</div>
+<h1 lang="en" class="site">File names and class names, old aliases</h1>
+<h1 lang="fr" class="site">Noms de fichiers et de classes, anciens alias</h1>
+<p lang="en">Where a file name and its main class name differ, where a name is importable from a module that does not define it, and which old names are kept as aliases. No public module is renamed.</p>
+<p lang="fr">Les cas où le nom d'un fichier et celui de sa classe principale diffèrent, où un nom s'importe d'un module qui ne le définit pas, et les anciens noms conservés comme alias. Aucun module public n'est renommé.</p>
+
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="map_linear_approximation.html"><span lang="en">Linear approximation</span><span lang="fr">Approximation linéaire</span></a>
+<a class="tab" href="map_nonlinear_approximation.html"><span lang="en">Nonlinear approximation</span><span lang="fr">Approximation non linéaire</span></a>
+<a class="tab" href="map_physical_models.html"><span lang="en">Physical models</span><span lang="fr">Modèles physiques</span></a>
+<a class="tab" href="map_time_discrete.html"><span lang="en">Time discretisation</span><span lang="fr">Discrétisation en temps</span></a>
+<a class="tab" href="map_mapping.html"><span lang="en">Geometry and mappings</span><span lang="fr">Géométrie et applications</span></a>
+<a class="tab" href="map_rom.html"><span lang="en">Reduced-order models</span><span lang="fr">Modèles réduits</span></a>
+<a class="tab" href="decision_trees.html"><span lang="en">Decision trees</span><span lang="fr">Arbres de décision</span></a>
+<a class="tab on" href="file_class_names.html" aria-current="page"><span lang="en">File and class names</span><span lang="fr">Fichiers et classes</span></a>
+<a class="tab" href="graphs/index.html"><span lang="en">Import graphs</span><span lang="fr">Graphes d'imports</span></a>
+</nav>
+<section>
+<h2 lang="en">Name differs from the file</h2><h2 lang="fr">Le nom diffère du fichier</h2>
+<table><thead><tr><th><span lang="en">File</span><span lang="fr">Fichier</span></th><th><span lang="en">Name</span><span lang="fr">Nom</span></th><th><span lang="en">Note</span><span lang="fr">Remarque</span></th></tr></thead><tbody><tr><td><code>physical_models/classical_weakform/diffusion_advection_reaction_weak_form.py</code></td><td><code>EllipticWeakForm</code></td><td><span lang="en">The elliptic weak form (diffusion, advection, reaction) lives under this longer file name.</span><span lang="fr">La forme faible elliptique (diffusion, advection, réaction) vit sous ce nom de fichier plus long.</span></td></tr><tr><td><code>physical_models/classical_weakform/helmholtz_weak_form.py</code></td><td><code>PerfectlyMatchedLayer, HelmholtzWeakForm</code></td><td><span lang="en">The PML is defined in the Helmholtz file; there is no pml.py.</span><span lang="fr">La PML est définie dans le fichier de Helmholtz ; il n'y a pas de pml.py.</span></td></tr><tr><td><code>linear_approximation/solvers/schwarz/schwarz.py</code></td><td><code>Schwarz</code></td><td><span lang="en">Defined in the schwarz sub-package.</span><span lang="fr">Défini dans le sous-paquet schwarz.</span></td></tr><tr><td><code>linear_approximation/galerkin/dg/preconditioner.py</code></td><td><code>(re-export only)</code></td><td><span lang="en">Re-exports the classes of <code>solvers/preconditioners.py</code> (AbstractPreconditioner, BlockJacobiPreconditioner, BlockGaussSeidelPreconditioner). Nothing is defined here.</span><span lang="fr">Réexporte les classes de <code>solvers/preconditioners.py</code>. Rien n'y est défini.</span></td></tr></tbody></table>
+<h2 lang="en">Old aliases</h2><h2 lang="fr">Anciens alias</h2>
+<p lang="en">No DeprecationWarning is raised: nothing in the package, tests or examples uses these names, so a warning would only fire on external code. They stay importable; new code uses the new names. Remove them together with a major release.</p>
+<p lang="fr">Aucun DeprecationWarning n'est émis : rien dans le paquet, les tests ou les exemples n'utilise ces noms, un avertissement ne toucherait que du code externe. Ils restent importables ; le nouveau code utilise les nouveaux noms. À retirer avec une version majeure.</p>
+<table><thead><tr><th><span lang="en">File</span><span lang="fr">Fichier</span></th><th><span lang="en">Name</span><span lang="fr">Nom</span></th><th><span lang="en">Note</span><span lang="fr">Remarque</span></th></tr></thead><tbody><tr><td><code>numerical_solvers/no_projectors.py</code></td><td><code>NOProjector = DiscreteBatchedProjector</code></td><td><span lang="en">Same class (alias in a shim module). Not used inside the package, kept for old imports; the "NO" was misleading.</span><span lang="fr">Même classe (alias dans un module de compatibilité). Inutilisé dans le paquet, conservé pour les anciens imports ; le « NO » était trompeur.</span></td></tr><tr><td><code>numerical_solvers/physic_no_projectors.py</code></td><td><code>PhysicNOProjector = ContinuousBatchedProjector</code></td><td><span lang="en">Same class. Not used inside the package, kept for old imports.</span><span lang="fr">Même classe. Inutilisé dans le paquet, conservé pour les anciens imports.</span></td></tr></tbody></table>
+</section>
+</div>
+</html>

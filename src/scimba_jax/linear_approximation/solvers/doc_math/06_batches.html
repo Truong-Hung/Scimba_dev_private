@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Lots de résolutions">
+<title>Batches of solves</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Batches of solves and per-solve preconditioners</h1>
+<h1 lang="fr" class="site">Lots de résolutions et préconditionneurs par résolution</h1>
+<p lang="en">A batch of \(B\) problems (a coefficient, a boundary condition, a geometry of the same topology, PDE data given as functional fields) is one compiled program under <code>vmap</code>. This page states the batch rule of the repository for solvers, then how each preconditioner is set up on the scheme of each member (<code>per_solve</code>, <code>PerSolve</code>, <code>on_scheme</code>), what is refused and why, and what was measured.</p>
+<p lang="fr">Un lot de \(B\) problèmes (un coefficient, une condition aux limites, une géométrie de même topologie, des données d'EDP données comme champs fonctionnels) est un seul programme compilé sous <code>vmap</code>. Cette page énonce la règle de lot du dépôt pour les solveurs, puis comment chaque préconditionneur est initialisé sur le schéma de chaque membre (<code>per_solve</code>, <code>PerSolve</code>, <code>on_scheme</code>), ce qui est refusé et pourquoi, et ce qui a été mesuré.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_nonlinear_solves.html"><span lang="en">1 · Nonlinear solves</span><span lang="fr">1 · Résolutions non linéaires</span></a>
+<a class="tab" href="02_krylov_and_adjoints.html"><span lang="en">2 · Krylov methods, adjoints</span><span lang="fr">2 · Méthodes de Krylov, adjoints</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners, smoothers</span><span lang="fr">3 · Préconditionneurs, lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab" href="05_block_schur.html"><span lang="en">5 · Coupled systems, Schur</span><span lang="fr">5 · Systèmes couplés, Schur</span></a>
+<a class="tab on" href="06_batches.html" aria-current="page"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab" href="../schwarz/doc_math/index.html"><span lang="en">Schwarz →</span><span lang="fr">Schwarz →</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+<section id="rule">
+<div class="path">CLAUDE.md, "Solveurs : tout se batche"</div>
+<h1 lang="en">1. The rule</h1>
+<h1 lang="fr">1. La règle</h1>
+<p lang="en">Consider \(B\) problems \(\bF(\theta_b,\bu_b)=0\), \(b=1,\dots,B\), sharing their structure (mesh hierarchy, connectivities, sizes) and differing by values \(\theta_b\). The repository's rule:</p>
+<p lang="fr">Soit \(B\) problèmes \(\bF(\theta_b,\bu_b)=0\), \(b=1,\dots,B\), de même structure (hiérarchie de maillages, connectivités, tailles) et différant par des valeurs \(\theta_b\). La règle du dépôt :</p>
+<ul>
+<li lang="en"><strong>Every solver can be vmapped</strong>: linear and nonlinear (Newton, Krylov, direct), the preconditioners (Jacobi, blocks, multigrid, Schwarz, Schur), the time solvers, the ROM.</li>
+<li lang="fr"><strong>Tout solveur peut être vmappé</strong> : linéaire et non linéaire (Newton, Krylov, direct), les préconditionneurs (Jacobi, blocs, multigrille, Schwarz, Schur), les solveurs en temps, la ROM.</li>
+<li lang="en"><strong>The preconditioner is built on the scheme being solved</strong>, inside the solve, one per member: \(\bM_b^{-1}\approx\bJ(\theta_b,\bu_b)^{-1}\), a multigrid with the coarse operators of \(\theta_b\), a Schur sweep with the viscosity of \(\theta_b\); not the preconditioner \(\bM_1^{-1}\) of a reference member applied to all.</li>
+<li lang="fr"><strong>Le préconditionneur est construit sur le schéma résolu</strong>, dans la résolution, un par membre : \(\bM_b^{-1}\approx\bJ(\theta_b,\bu_b)^{-1}\), un multigrille avec les opérateurs grossiers de \(\theta_b\), un balayage de Schur avec la viscosité de \(\theta_b\) ; et non le préconditionneur \(\bM_1^{-1}\) d'un membre de référence appliqué à tous.</li>
+<li lang="en">Hence the setup is array computation on traced values (no Python loop over members, no numpy or host synchronisation on values, no branch on a value), the structure is static and shared by the batch (integer tables in <code>aux_data</code>, equal by value), the values are children.</li>
+<li lang="fr">Donc l'initialisation est un calcul sur tableaux de valeurs tracées (pas de boucle Python sur les membres, pas de numpy ni de synchronisation hôte sur les valeurs, pas de branchement sur une valeur), la structure est statique et partagée par le lot (tables d'entiers dans <code>aux_data</code>, égales par valeur), les valeurs sont des enfants.</li>
+<li lang="en">The iteration count may differ from one member to another: under <code>vmap</code> a <code>while_loop</code> runs until every member satisfies its test, and the report is per member.</li>
+<li lang="fr">Le nombre d'itérations peut différer d'un membre à l'autre : sous <code>vmap</code> une <code>while_loop</code> tourne jusqu'à ce que chaque membre satisfasse son test, et le rapport est par membre.</li>
+<li lang="en">Minimal test of a solver: <code>vmap</code> over at least two parameter values equal to the loop, and no recompilation for new values. A solver that cannot batch says so and refuses loudly under <code>vmap</code>.</li>
+<li lang="fr">Test minimal d'un solveur : <code>vmap</code> sur au moins deux valeurs de paramètres égal à la boucle, et aucune recompilation pour de nouvelles valeurs. Un solveur qui ne peut pas se mettre en lot le dit et refuse bruyamment sous <code>vmap</code>.</li>
+</ul>
+<p lang="en">Why the preconditioner of each member matters, in the NOTES' measurement on the ROM thermal block (Q2 20x20, nine conductivities in \([0.1,10]\)): CG takes 669 iterations on average with the diagonal of one scheme, 239 with each scheme's own; a batch of 20 solves goes from 0.22 s to 0.07 s.</p>
+<p lang="fr">Pourquoi le préconditionneur de chaque membre compte, d'après la mesure des NOTES sur le bloc thermique de la ROM (Q2 20x20, neuf conductivités dans \([0.1,10]\)) : le GC prend 669 itérations en moyenne avec la diagonale d'un seul schéma, 239 avec celle de chaque schéma ; un lot de 20 résolutions passe de 0.22 s à 0.07 s.</p>
+</section>
+
+<section id="two-kinds">
+<div class="path">solvers/preconditioners.py</div>
+<h1 lang="en">2. Two kinds of preconditioners</h1>
+<h1 lang="fr">2. Deux sortes de préconditionneurs</h1>
+<p lang="en">Every Krylov strategy calls <code>preconditioner.build(scheme, dofsl, residual_fn, jvp_fn[, operator])</code> inside the solve, with the traced scheme of the member and its linearised operator. A preconditioner either</p>
+<p lang="fr">Chaque stratégie de Krylov appelle <code>preconditioner.build(scheme, dofsl, residual_fn, jvp_fn[, operator])</code> dans la résolution, avec le schéma tracé du membre et son opérateur linéarisé. Un préconditionneur</p>
+<ul>
+<li lang="en"><strong>sets itself up there</strong> (<code>sets_up_on_solved_scheme = True</code>): its <code>build</code> reads the scheme and operator it is handed. Block Jacobi (DG), <code>SolveColouredJacobi</code>, the block Schur sweep (page 5), and a <code>Schwarz</code> without a fixed <code>model</code>; or</li>
+<li lang="fr"><strong>s'initialise là</strong> (<code>sets_up_on_solved_scheme = True</code>) : son <code>build</code> lit le schéma et l'opérateur qu'on lui remet. Jacobi par blocs (DG), <code>SolveColouredJacobi</code>, le balayage de Schur par blocs (page 5), et un <code>Schwarz</code> sans <code>model</code> fixe ; ou</li>
+<li lang="en"><strong>was set up once</strong>, eagerly, on a reference scheme (a multigrid, a coloured Jacobi or Gauss-Seidel) and has a traceable <code>on_scheme(scheme, dofsl, operator, jvp_fn)</code>: the setup redone on the solved scheme's values, reusing from the template what does not depend on them (colourings, hierarchy, transfers, sizes).</li>
+<li lang="fr"><strong>a été initialisé une fois</strong>, de façon eager, sur un schéma de référence (un multigrille, un Jacobi ou un Gauss-Seidel coloré) et possède un <code>on_scheme(scheme, dofsl, operator, jvp_fn)</code> traçable : l'initialisation refaite sur les valeurs du schéma résolu, en réutilisant du modèle ce qui n'en dépend pas (colorations, hiérarchie, transferts, tailles).</li>
+</ul>
+<p lang="en"><code>per_solve(pc)</code> turns either into the preconditioner of each solve:</p>
+<p lang="fr"><code>per_solve(pc)</code> transforme l'un ou l'autre en préconditionneur de chaque résolution :</p>
+<div class="algo"><div lang="en" class="title">per_solve(pc)</div>
+<div lang="fr" class="title">per_solve(pc)</div><ol>
+<li lang="en">If <code>pc</code> has a <code>per_solve_version</code> (a block Schur), take it: frozen components become cycles on the solved block.</li>
+<li lang="fr">Si <code>pc</code> a une <code>per_solve_version</code> (un Schur par blocs), la prendre : les composantes gelées deviennent des cycles sur le bloc résolu.</li>
+<li lang="en">If <code>pc.per_solve_refusal()</code> gives a reason: raise <code>ValueError</code> with it.</li>
+<li lang="fr">Si <code>pc.per_solve_refusal()</code> donne une raison : lever <code>ValueError</code> avec elle.</li>
+<li lang="en">If <code>pc.sets_up_on_solved_scheme</code>: return <code>pc</code> unchanged.</li>
+<li lang="fr">Si <code>pc.sets_up_on_solved_scheme</code> : renvoyer <code>pc</code> inchangé.</li>
+<li lang="en">If its class defines <code>on_scheme</code>: return <code>PerSolve(pc)</code>; otherwise raise <code>TypeError</code>.</li>
+<li lang="fr">Si sa classe définit <code>on_scheme</code> : renvoyer <code>PerSolve(pc)</code> ; sinon lever <code>TypeError</code>.</li>
+</ol></div>
+<p lang="en"><code>PerSolve</code> is a pytree whose template is a child, so the template's arrays (a multigrid's transfers) are arguments of the compiled solve and new parameter values recompile nothing (tested: 0 compilations). Its <code>build</code> is <code>template.on_scheme(...)</code> followed by the result's <code>build</code>. It declares <code>wants_operator</code>, so the solver's linearised operator (a <code>BlockMatvec</code> carrying the member's blocks) reaches <code>on_scheme</code>.</p>
+<p lang="fr"><code>PerSolve</code> est un pytree dont le modèle est un enfant, de sorte que les tableaux du modèle (les transferts d'un multigrille) sont des arguments de la résolution compilée et que de nouvelles valeurs de paramètres ne recompilent rien (testé : 0 compilation). Son <code>build</code> est <code>template.on_scheme(...)</code> suivi du <code>build</code> du résultat. Il déclare <code>wants_operator</code>, de sorte que l'opérateur linéarisé du solveur (un <code>BlockMatvec</code> portant les blocs du membre) parvient à <code>on_scheme</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the conversion</span><span lang="fr">la conversion</span></td><td><code>per_solve</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:1277</code></a></td></tr><tr><td><span lang="en">the wrapper</span><span lang="fr">l'enveloppe</span></td><td><code>PerSolve.build / PerSolve.on_scheme</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:1251, 1231</code></a></td></tr><tr><td><span lang="en">the protocol</span><span lang="fr">le protocole</span></td><td><code>AbstractPreconditioner.on_scheme</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:305</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="who">
+<div class="path">solvers/</div>
+<h1 lang="en">3. Who implements what</h1>
+<h1 lang="fr">3. Qui implémente quoi</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Preconditioner</span><span lang="fr">Préconditionneur</span></th><th><span lang="en">In a batch</span><span lang="fr">Dans un lot</span></th><th><span lang="en">How</span><span lang="fr">Comment</span></th></tr></thead>
+<tbody>
+<tr><td><code>BlockJacobiPreconditioner</code></td><td><span lang="en">native</span><span lang="fr">natif</span></td><td><span lang="en">blocks of the solved scheme; one block per cell (no replication) when a functional field is present or the assembled cell blocks are batched; the size-keyed block caches are bypassed when traced</span><span lang="fr">blocs du schéma résolu ; un bloc par cellule (sans réplication) quand un champ fonctionnel est présent ou que les blocs de cellule assemblés sont en lot ; les caches de blocs indexés par taille sont contournés lorsqu'on trace</span></td></tr>
+<tr><td><code>SolveColouredJacobi</code> (<code>coloured_jacobi(per_solve=True)</code>)</td><td><span lang="en">native</span><span lang="fr">natif</span></td><td><span lang="en">the member's diagonal (below)</span><span lang="fr">la diagonale du membre (ci-dessous)</span></td></tr>
+<tr><td><code>ColouredJacobi</code></td><td><code>on_scheme</code></td><td><span lang="en">the member's diagonal, the template's colours</span><span lang="fr">la diagonale du membre, les couleurs du modèle</span></td></tr>
+<tr><td><span lang="en"><code>MG</code> (linear)</span><span lang="fr"><code>MG</code> (linéaire)</span></td><td><code>on_scheme</code></td><td><span lang="en"><code>relinearise</code>: finest level from the member's blocks, Galerkin levels projected, rediscretised levels on the member's model, smoothers and coarse LU redone</span><span lang="fr"><code>relinearise</code> : niveau le plus fin à partir des blocs du membre, niveaux de Galerkin projetés, niveaux rediscrétisés sur le modèle du membre, lisseurs et LU grossière refaits</span></td></tr>
+<tr><td><span lang="en"><code>MG(own_operator=True)</code> (shifted Laplacian)</span><span lang="fr"><code>MG(own_operator=True)</code> (laplacien décalé)</span></td><td><span lang="en"><code>on_scheme</code> with <code>operator_of</code></span><span lang="fr"><code>on_scheme</code> avec <code>operator_of</code></span></td><td><span lang="en">the cycle set up on <code>operator_of(scheme)</code>; refused without it</span><span lang="fr">le cycle initialisé sur <code>operator_of(scheme)</code> ; refusé sans</span></td></tr>
+<tr><td><code>MG(fas=True)</code></td><td><span lang="en">refused by <code>per_solve</code></span><span lang="fr">refusé par <code>per_solve</code></span></td><td><span lang="en">a FAS cycle is a nonlinear solver: <code>FASSolver</code></span><span lang="fr">un cycle FAS est un solveur non linéaire : <code>FASSolver</code></span></td></tr>
+<tr><td><code>BlockSchurPreconditioner</code></td><td><span lang="en">native</span><span lang="fr">natif</span></td><td><span lang="en">its inverses relinearised on the solved blocks; frozen ones rebuilt or refused (page 5)</span><span lang="fr">ses inverses relinéarisés sur les blocs résolus ; les gelés reconstruits ou refusés (page 5)</span></td></tr>
+<tr><td><code>Schwarz</code></td><td><span lang="en">native (no <code>model</code>)</span><span lang="fr">natif (sans <code>model</code>)</span></td><td><span lang="en">patches, local factors and coarse space set up on the member's operator (Schwarz page 4)</span><span lang="fr">patchs, facteurs locaux et espace grossier initialisés sur l'opérateur du membre (Schwarz page 4)</span></td></tr>
+<tr><td><code>FrozenSchwarz</code></td><td><span lang="en">refused</span><span lang="fr">refusé</span></td><td><span lang="en">its rule was dropped at freezing; give the <code>Schwarz</code></span><span lang="fr">sa règle a été perdue au gel ; fournir le <code>Schwarz</code></span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="diagonal">
+<div class="path">solvers/preconditioners.py</div>
+<h1 lang="en">4. The diagonal of each solve</h1>
+<h1 lang="fr">4. La diagonale de chaque résolution</h1>
+<p lang="en"><code>solved_inverse_diagonal(colours, dofsl, operator, jvp_fn)</code> returns \(1/\operatorname{diag}(\bJ_b)\) of the operator a solve hands over. When the operator gives its inverted diagonal (<code>BlockMatvec.inverse_diagonal</code>), it is read; otherwise it is probed with the solver's JVP, one colour per <code>scan</code> step, the probe \(\bo_c\) rebuilt in the loop body from a <code>(n_dofs,)</code> colour array:</p>
+<p lang="fr"><code>solved_inverse_diagonal(colours, dofsl, operator, jvp_fn)</code> renvoie \(1/\operatorname{diag}(\bJ_b)\) de l'opérateur qu'une résolution remet. Quand l'opérateur donne sa diagonale inversée (<code>BlockMatvec.inverse_diagonal</code>), elle est lue ; sinon elle est sondée avec le JVP du solveur, une couleur par pas de <code>scan</code>, la sonde \(\bo_c\) reconstruite dans le corps de la boucle à partir d'un tableau de couleurs <code>(n_dofs,)</code> :</p>
+<div class="math">\[ \bd \leftarrow \bd + \bo_c\odot\bJ_b\,\bo_c,\qquad c=1,\dots,n_c . \]</div>
+<p lang="en">The probe matrix \((n_c,n_{\mathrm{dofs}})\) is never a constant of the compiled solve (the trap of <code>ColouredJacobi</code> built inside a <code>jit</code>, NOTES).</p>
+<p lang="fr">La matrice de sondes \((n_c,n_{\mathrm{dofs}})\) n'est jamais une constante de la résolution compilée (le piège de <code>ColouredJacobi</code> construit dans un <code>jit</code>, NOTES).</p>
+<div lang="en" class="warn">Fixed (2026-10-31). (1) <code>BlockMatvec.inverse_diagonal</code> returned <code>None</code> as soon as the scheme or the blocks were traced, which is the case inside a solve, so in a solve the diagonal was always probed with the JVP. It now reads the traced blocks: <code>diagonal_from_blocks</code> when the scheme has it (CG-FEM), else the triplets when their pattern is concrete; only a scheme whose triplets cannot be read under the trace (a container) is still probed. (2) <code>ColouredJacobi.on_scheme</code> fell back to a single colour when the template held no colours, which happened for a container (no <code>variables.mesh</code>): probing with one colour returned the row sums of \(\bJ\) in place of its diagonal. <code>coloured_jacobi</code> now keeps the container's colouring, and a template without colours probes each DOF on its own (<code>test_coloured_jacobi_container.py</code>).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31). (1) <code>BlockMatvec.inverse_diagonal</code> renvoyait <code>None</code> dès que le schéma ou les blocs étaient tracés, ce qui est le cas dans une résolution, de sorte que dans une résolution la diagonale était toujours sondée avec le JVP. Elle lit maintenant les blocs tracés : <code>diagonal_from_blocks</code> quand le schéma l'a (CG-FEM), sinon les triplets quand leur motif est concret ; seul un schéma dont les triplets ne peuvent pas être lus sous la trace (un conteneur) est encore sondé. (2) <code>ColouredJacobi.on_scheme</code> se rabattait sur une seule couleur quand le modèle ne contenait pas de couleurs, ce qui arrivait pour un conteneur (pas de <code>variables.mesh</code>) : sonder avec une couleur renvoyait les sommes de lignes de \(\bJ\) au lieu de sa diagonale. <code>coloured_jacobi</code> conserve désormais la coloration du conteneur, et un modèle sans couleurs sonde chaque DOF séparément (<code>test_coloured_jacobi_container.py</code>).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">diagonal of the solved operator</span><span lang="fr">diagonale de l'opérateur résolu</span></td><td><code>solved_inverse_diagonal</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:1325</code></a></td></tr><tr><td><span lang="en">per-solve Jacobi</span><span lang="fr">Jacobi par résolution</span></td><td><code>SolveColouredJacobi.build</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:1179</code></a></td></tr><tr><td><span lang="en">Jacobi template set up on a member</span><span lang="fr">modèle de Jacobi initialisé sur un membre</span></td><td><code>ColouredJacobi.on_scheme</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:1081</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="mg">
+<div class="path">solvers/multigrid.py</div>
+<h1 lang="en">5. A multigrid per member</h1>
+<h1 lang="fr">5. Un multigrille par membre</h1>
+<p lang="en"><code>MG.on_scheme(scheme, dofsl, operator)</code>, for a template built with <code>setup=False</code> (its states and factors are not computed: 0.54 s of 1.3 s on the ROM thermal block, NOTES):</p>
+<p lang="fr"><code>MG.on_scheme(scheme, dofsl, operator)</code>, pour un modèle construit avec <code>setup=False</code> (ses états et facteurs ne sont pas calculés : 0.54 s sur 1.3 s sur le bloc thermique de la ROM, NOTES) :</p>
+<ul>
+<li lang="en">linear cycle on the solver's operator: <code>relinearise(point, fine_blocks=operator.blocks, scheme=scheme, coarse_model=scheme)</code>, the blocks taken when the operator is a <code>BlockMatvec</code> of the same scheme class; Galerkin levels project them, rediscretised levels take the solved model (<code>with_model_of</code>, which checks the same weak forms and boundary keys and refuses a coarse scheme with a stored operator);</li>
+<li lang="fr">cycle linéaire sur l'opérateur du solveur : <code>relinearise(point, fine_blocks=operator.blocks, scheme=scheme, coarse_model=scheme)</code>, les blocs étant pris quand l'opérateur est un <code>BlockMatvec</code> de la même classe de schéma ; les niveaux de Galerkin les projettent, les niveaux rediscrétisés prennent le modèle résolu (<code>with_model_of</code>, qui vérifie les mêmes formes faibles et clés de bord et refuse un schéma grossier avec un opérateur stocké) ;</li>
+<li lang="en">cycle on its own operator: set up on <code>operator_of(scheme)</code> (<code>WithShift(shift)</code> for the shifted Laplacian);</li>
+<li lang="fr">cycle sur son propre opérateur : initialisé sur <code>operator_of(scheme)</code> (<code>WithShift(shift)</code> pour le laplacien décalé) ;</li>
+<li lang="en">FAS: set up on the solved scheme at <code>dofsl</code>, for <code>FASSolver</code>.</li>
+<li lang="fr">FAS : initialisé sur le schéma résolu en <code>dofsl</code>, pour <code>FASSolver</code>.</li>
+</ul>
+<p lang="en">Measured at test size in the NOTES (8x8, three parameters with contrasts up to \(10^4\)): CG iterations per member equal to the multigrid built on each parameter alone (Q1 Galerkin 5/6/6, Q2 6/10/10), against 5/136/351 and 6/800/800 with the multigrid of the first parameter (its Chebyshev bounds belong to another operator); with a <code>ParametricField</code> conductivity 5/7/7 against 5/800/89.</p>
+<p lang="fr">Mesuré à la taille des tests dans les NOTES (8x8, trois paramètres avec des contrastes jusqu'à \(10^4\)) : itérations de GC par membre égales à celles du multigrille construit sur chaque paramètre seul (Q1 Galerkin 5/6/6, Q2 6/10/10), contre 5/136/351 et 6/800/800 avec le multigrille du premier paramètre (ses bornes de Chebyshev appartiennent à un autre opérateur) ; avec une conductivité <code>ParametricField</code> 5/7/7 contre 5/800/89.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">setup on the solved scheme</span><span lang="fr">initialisation sur le schéma résolu</span></td><td><code>MG.on_scheme</code></td><td><a href="../multigrid.py"><code>solvers/multigrid.py:672</code></a></td></tr><tr><td><span lang="en">refusals</span><span lang="fr">refus</span></td><td><code>MG.per_solve_refusal</code></td><td><a href="../multigrid.py"><code>solvers/multigrid.py:649</code></a></td></tr><tr><td><span lang="en">FAS per member</span><span lang="fr">FAS par membre</span></td><td><code>FASSolver.forward</code></td><td><a href="../multigrid.py"><code>solvers/multigrid.py:1815</code></a></td></tr><tr><td><span lang="en">the shift of a member</span><span lang="fr">le décalage d'un membre</span></td><td><code>WithShift</code></td><td><a href="../helmholtz.py"><code>solvers/helmholtz.py:26</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="refuse">
+<div class="path">solvers/preconditioners.py</div>
+<h1 lang="en">6. Refusing a preconditioner set up on another member</h1>
+<h1 lang="fr">6. Refuser un préconditionneur initialisé sur un autre membre</h1>
+<p lang="en">A preconditioner set up once and applied in a batch whose operators vary would precondition every member with the operator it was set up on: the solution stays right, but the Krylov may not converge. <code>refuse_frozen_in_batch(frozen, operator, name)</code> detects it structurally: the operator's blocks carry a batch axis of the <code>vmap</code> being traced (<code>scimba.is_batched</code>) and the preconditioner's leaves do not. Only an operator carrying its blocks is checked (a JVP says nothing); a grouped batch (one preconditioner per group, batched itself) passes. <code>MG.build</code> and <code>FrozenSchwarz.build</code> call it; <code>MG(..., shared_in_batch=True)</code> and <code>Schwarz.freeze(..., shared_in_batch=True)</code> declare a deliberate reference preconditioner.</p>
+<p lang="fr">Un préconditionneur initialisé une fois et appliqué dans un lot dont les opérateurs varient préconditionnerait chaque membre avec l'opérateur sur lequel il a été initialisé : la solution reste juste, mais le Krylov peut ne pas converger. <code>refuse_frozen_in_batch(frozen, operator, name)</code> le détecte structurellement : les blocs de l'opérateur portent un axe de lot du <code>vmap</code> en cours de traçage (<code>scimba.is_batched</code>) et les feuilles du préconditionneur n'en portent pas. Seul un opérateur portant ses blocs est vérifié (un JVP ne dit rien) ; un lot groupé (un préconditionneur par groupe, lui-même en lot) passe. <code>MG.build</code> et <code>FrozenSchwarz.build</code> l'appellent ; <code>MG(..., shared_in_batch=True)</code> et <code>Schwarz.freeze(..., shared_in_batch=True)</code> déclarent un préconditionneur de référence délibéré.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the structural test</span><span lang="fr">le test structurel</span></td><td><code>refuse_frozen_in_batch</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:141</code></a></td></tr><tr><td><span lang="en">batch axis of a tree</span><span lang="fr">axe de lot d'un arbre</span></td><td><code>_batched</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:132</code></a></td></tr><tr><td><span lang="en">values of a solve</span><span lang="fr">valeurs d'une résolution</span></td><td><code>_traced</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:123</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="shared">
+<div class="path">solvers/base.py</div>
+<h1 lang="en">7. Gradients of a batch</h1>
+<h1 lang="fr">7. Gradients d'un lot</h1>
+<p lang="en">Gradients through a batch follow page 2: <code>solve_batch_with_implicit_diff</code> runs the adjoints batched and pulls the shared data back once through \(\sum_b\boldsymbol\lambda_b^T\bF(\mathrm{build}(\mathrm{shared},\mathrm{item}_b),\bu_b)\) (<a href="02_krylov_and_adjoints.html#batch">page 2, section 10</a>). The preconditioner of each member is the one of the rule above, in the adjoint as in the forward.</p>
+<p lang="fr">Les gradients à travers un lot suivent la page 2 : <code>solve_batch_with_implicit_diff</code> exécute les adjoints en lot et ramène les données partagées une seule fois par \(\sum_b\boldsymbol\lambda_b^T\bF(\mathrm{build}(\mathrm{shared},\mathrm{item}_b),\bu_b)\) (<a href="02_krylov_and_adjoints.html#batch">page 2, section 10</a>). Le préconditionneur de chaque membre est celui de la règle ci-dessus, dans l'adjoint comme dans la résolution directe.</p>
+<p lang="en">Tests: <code>tests/test_jax/linear_approximation/test_per_solve_preconditioners.py</code> and <code>test_per_solve_compliance.py</code> (vmap equal to the loop, no compilation for new values, iterations against the preconditioner of the first member).</p>
+<p lang="fr">Tests : <code>tests/test_jax/linear_approximation/test_per_solve_preconditioners.py</code> et <code>test_per_solve_compliance.py</code> (vmap égal à la boucle, aucune compilation pour de nouvelles valeurs, itérations comparées au préconditionneur du premier membre).</p>
+</section>
+
+<section id="stats">
+<div class="path">solvers/base.py</div>
+<h1 lang="en">8. What each solve of a batch did</h1>
+<h1 lang="fr">8. Ce qu'a fait chaque résolution d'un lot</h1>
+<p lang="en">The warm starts of a batch already travel as cotangents: with \(L\) the loss, \(\partial L/\partial \bu^{(0)}_b\) is returned as the solution \(\bu_b\) and \(\partial L/\partial \boldsymbol\lambda^{(0)}_b\) as the adjoint \(\boldsymbol\lambda_b\) (page 2). The statistics use the same channel: given <code>stats_init</code> \(=\mathbf 0\in\mathbb R^{B	imes 6}\), its cotangent is, per member \(b\),</p>
+<p lang="fr">Les démarrages à chaud d'un lot voyagent déjà comme cotangentes : avec \(L\) la perte, \(\partial L/\partial \bu^{(0)}_b\) est rendu comme la solution \(\bu_b\) et \(\partial L/\partial \boldsymbol\lambda^{(0)}_b\) comme l'adjoint \(\boldsymbol\lambda_b\) (page 2). Les statistiques empruntent le même canal : avec <code>stats_init</code> \(=\mathbf 0\in\mathbb R^{B	imes 6}\), sa cotangente est, pour chaque membre \(b\),</p>
+<div class="math">\[ \big(n_b,\ \|\bF_b(\bu^{(0)}_b)\|,\ \|\bF_b(\bu_b)\|,\ m_b,\ \|\br_b-\bJ_b^T\boldsymbol\lambda^{(0)}_b\|,\ \|\br_b-\bJ_b^T\boldsymbol\lambda_b\|\big), \]</div>
+<p lang="en">\(n_b\), \(m_b\) the forward and adjoint Krylov iterations, \(\br_b\) the adjoint right-hand side (<code>SOLVE_STATS</code>). A <code>Projector.project_persistent_state</code> reads them in the state it already returns, per member, without a host callback inside the solves (a <code>jax.debug.callback</code> under the vmap of the members is unrolled and its calls are not ordered). Cost when asked: one residual per forward solve, one product per adjoint solve (<code>adjoint_solve_report</code>).</p>
+<p lang="fr">\(n_b\), \(m_b\) les itérations de Krylov directes et adjointes, \(\br_b\) le second membre adjoint (<code>SOLVE_STATS</code>). Un <code>Projector.project_persistent_state</code> les lit dans l'état qu'il rend déjà, par membre, sans rappel vers l'hôte dans les résolutions (un <code>jax.debug.callback</code> sous le vmap des membres est déroulé et ses appels ne sont pas ordonnés). Coût quand on le demande : un résidu par résolution directe, un produit par résolution adjointe (<code>adjoint_solve_report</code>).</p>
+<p lang="en">Tests: <code>tests/test_jax/linear_approximation/test_solve_stats.py</code> (the forward count is the report's, an initial residual linear in the source, an adjoint started at its own solution does nothing).</p>
+<p lang="fr">Tests : <code>tests/test_jax/linear_approximation/test_solve_stats.py</code> (le compte direct est celui du rapport, un résidu initial linéaire en la source, un adjoint démarré à sa propre solution ne fait rien).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">forward statistics</span><span lang="fr">statistiques directes</span></td><td><code>_solve_batch_fwd</code></td><td><a href="../base.py"><code>solvers/base.py:563</code></a></td></tr><tr><td><span lang="en">adjoint statistics</span><span lang="fr">statistiques adjointes</span></td><td><code>_solve_batch_bwd</code></td><td><a href="../base.py"><code>solvers/base.py:622</code></a></td></tr><tr><td><span lang="en">adjoint with its report</span><span lang="fr">adjoint avec son rapport</span></td><td><code>NewtonKrylov.adjoint_solve_report</code></td><td><a href="../newton.py"><code>solvers/newton.py:984</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Sources: <a href="../preconditioners.py">preconditioners.py</a>, <a href="../multigrid.py">multigrid.py</a>, <a href="../schur.py">schur.py</a>, <a href="../base.py">base.py</a>; design notes in <a href="../NOTES.md">solvers/NOTES.md</a> (sections "The diagonal of each solve", "A preconditioner per equation", "Batch compliance of the remaining pieces").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Sources : <a href="../preconditioners.py">preconditioners.py</a>, <a href="../multigrid.py">multigrid.py</a>, <a href="../schur.py">schur.py</a>, <a href="../base.py">base.py</a> ; notes de conception dans <a href="../NOTES.md">solvers/NOTES.md</a> (sections "The diagonal of each solve", "A preconditioner per equation", "Batch compliance of the remaining pieces").</span>
+</footer>
+</div>
+</html>

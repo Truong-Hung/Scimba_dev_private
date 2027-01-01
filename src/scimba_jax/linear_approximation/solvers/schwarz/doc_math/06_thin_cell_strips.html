@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Bandes de mailles minces">
+<title>Strips of thin cells</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · schwarz · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · schwarz · documentation mathématique</span></div>
+<h1 lang="en" class="site">Strips of thin cells: the overlap counted in length</h1>
+<h1 lang="fr" class="site">Bandes de mailles minces : le recouvrement compté en longueur</h1>
+<p lang="en">On a quadrilateral cell list whose cells can be far longer than wide, the multiplicative Schwarz smoother solves strips of cells along their short sides, cut in pieces. Where a band of very thin cells crosses the mesh, an overlap of one cell between pieces transmits nothing and the multigrid loses its mesh independence. The pieces then go on past their cuts until the overlap is long enough compared to the cells' width. The rule reads the cells' geometry only.</p>
+<p lang="fr">Sur une liste de cellules quadrilatérales dont les mailles peuvent être bien plus longues que larges, le lisseur de Schwarz multiplicatif résout des bandes de mailles le long de leurs petits côtés, coupées en morceaux. Là où une bande de mailles très minces traverse le maillage, un recouvrement d'une maille entre morceaux ne transmet rien et le multigrille perd son indépendance au maillage. Les morceaux continuent alors au-delà de leurs coupures jusqu'à ce que le recouvrement soit assez long devant la largeur des mailles. La règle ne lit que la géométrie des mailles.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="../../doc_math/index.html"><span lang="en">← Solvers</span><span lang="fr">← Solveurs</span></a>
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_schwarz_methods.html"><span lang="en">1 · Patches and combinations</span><span lang="fr">1 · Patchs et combinaisons</span></a>
+<a class="tab" href="02_transmission.html"><span lang="en">2 · Transmission, ORAS</span><span lang="fr">2 · Transmission, ORAS</span></a>
+<a class="tab" href="03_coarse_spaces.html"><span lang="en">3 · Coarse spaces</span><span lang="fr">3 · Espaces grossiers</span></a>
+<a class="tab" href="04_modes_and_batches.html"><span lang="en">4 · Mode blocks, batches</span><span lang="fr">4 · Blocs de modes, lots</span></a>
+<a class="tab" href="05_singular_point_stars.html"><span lang="en">5 · Singular-point stars</span><span lang="fr">5 · Étoiles des points singuliers</span></a>
+<a class="tab" href="06_thin_cell_strips.html"><span lang="en">6 · Strips of thin cells</span><span lang="fr">6 · Bandes de mailles minces</span></a>
+<a class="tab on" href="06_thin_cell_strips.html" aria-current="page"><span lang="en">6 · Strips of thin cells</span><span lang="fr">6 · Bandes de mailles minces</span></a>
+<a class="tab" href="07_frequency_blocks.html"><span lang="en">7 · Frequency blocks</span><span lang="fr">7 · Blocs de fréquences</span></a>
+</nav>
+<section id="strips">
+<div class="path">schwarz/strips.py</div>
+<h1 lang="en">1. Strips along the short sides</h1>
+<h1 lang="fr">1. Bandes le long des petits côtés</h1>
+<p lang="en">For a cell \(K\) with reference axes 0 and 1, let \(\ell_a(K)\) be the sum of its two corner-to-corner sides along axis \(a\) (<code>cell_sides</code>). Its thin axis is the one with the smaller \(\ell_a\): for the Laplacian the coupling across a long face (length \(L\), distance \(s\) between the neighbours' centres) is of order \(L/s\), across a short face \(s/L\), so the strongly coupled neighbours are those met by walking along the short side. A strip starts from a cell and walks through opposite faces, going on into a neighbour whose own thin axis is the one it is entered by (<code>strips</code>). Each strip is cut in pieces of <code>max_cells</code> cells (by default <code>BLOCK_DOFS</code> over \(3q^2\), at most 8), each piece grown by <code>halo</code> layers of face neighbours; a block is the DOFs of its cells. The DOFs read by more than <code>APART_CELLS</code> cells (a pole) leave the strips and come back as stars (<a href="05_singular_point_stars.html">page 5</a>, section 5).</p>
+<p lang="fr">Pour une maille \(K\) d'axes de référence 0 et 1, soit \(\ell_a(K)\) la somme de ses deux côtés de coin à coin selon l'axe \(a\) (<code>cell_sides</code>). Son axe mince est celui de plus petit \(\ell_a\) : pour le laplacien le couplage à travers une longue face (longueur \(L\), distance \(s\) entre les centres des voisines) est d'ordre \(L/s\), à travers une petite face \(s/L\), donc les voisines fortement couplées sont celles qu'on rencontre en marchant le long du petit côté. Une bande part d'une maille et traverse des faces opposées, en continuant dans une voisine dont l'axe mince est celui par lequel on y entre (<code>strips</code>). Chaque bande est coupée en morceaux de <code>max_cells</code> mailles (par défaut <code>BLOCK_DOFS</code> divisé par \(3q^2\), au plus 8), chaque morceau agrandi de <code>halo</code> couches de voisines par faces ; un bloc est l'ensemble des DOFs de ses mailles. Les DOFs lus par plus de <code>APART_CELLS</code> mailles (un pôle) sortent des bandes et reviennent comme étoiles (<a href="05_singular_point_stars.html">page 5</a>, section 5).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the block rule</span><span lang="fr">la règle de blocs</span></td><td><code>CellStrips</code></td><td><a href="../strips.py"><code>schwarz/strips.py:38</code></a></td></tr><tr><td><span lang="en">strips and their pieces</span><span lang="fr">les bandes et leurs morceaux</span></td><td><code>strips</code></td><td><a href="../strips.py"><code>schwarz/strips.py:344</code></a></td></tr><tr><td><span lang="en">side lengths, cached per cell table</span><span lang="fr">longueurs des côtés, en cache par table de mailles</span></td><td><code>cell_sides</code></td><td><a href="../strips.py"><code>schwarz/strips.py:286</code></a></td></tr><tr><td><span lang="en">thin axis</span><span lang="fr">axe mince</span></td><td><code>thin_axes</code></td><td><a href="../strips.py"><code>schwarz/strips.py:328</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="why">
+<div class="path">schwarz/strips.py</div>
+<h1 lang="en">2. Why one cell of overlap fails in thin cells</h1>
+<h1 lang="fr">2. Pourquoi une maille de recouvrement échoue dans des mailles minces</h1>
+<p lang="en">Take a strip of cells of aspect ratio \(a=L/s\) and an error smooth along the strip and oscillating across it, with a wavelength of the order of \(L\): this is the error a coarser level cannot represent and the smoother must damp. Inside a piece the local solve sees \(-a^2\partial_{tt}e+k^2e\) along the strip (\(t\) counted in cells, \(k\sim\pi\)), with the piece's ends held: its correction is pinned over about \(a/\pi\) cells from each end. With \(a\) of 30 to 1500 and an overlap of one or two cells, the corrections of two consecutive pieces do not meet, and the error near every cut survives the sweep. A longer piece does not help (its ends are still cuts); a larger overlap does.</p>
+<p lang="fr">Prenons une bande de mailles d'allongement \(a=L/s\) et une erreur lisse le long de la bande et oscillante en travers, de longueur d'onde de l'ordre de \(L\) : c'est l'erreur qu'un niveau plus grossier ne représente pas et que le lisseur doit amortir. Dans un morceau, le solve local voit \(-a^2\partial_{tt}e+k^2e\) le long de la bande (\(t\) compté en mailles, \(k\sim\pi\)), les extrémités du morceau fixées : sa correction est bloquée sur environ \(a/\pi\) mailles depuis chaque extrémité. Avec \(a\) de 30 à 1500 et un recouvrement d'une ou deux mailles, les corrections de deux morceaux consécutifs ne se rejoignent pas, et l'erreur près de chaque coupure survit au balayage. Un morceau plus long n'y fait rien (ses extrémités sont toujours des coupures) ; un recouvrement plus grand, si.</p>
+<p lang="en">Measured on flux-aligned c0 meshes without transition rings (a band of thin cells from an X-point down to the magnetic axis; scimba-plasma-dev), Lagrange \(Q_2\), Galerkin chain \(1\to2\to4\) under a \(Q_1\) level, V(2, 2): the stationary V-cycle contracts by 0.216 and 0.457 per cycle at refinements 2 and 4 on JET (0.274 and 0.620 on MAST-U), and after ten cycles from a random error 95 to 99.8 % of the error's energy sits in the band's cells around the pole, outside the pole's star. Pieces of 16 or 32 cells: 0.18; one more halo layer along the strip only: 0.086, across only: 0.076; two halo layers everywhere: 0.026, at four times the smoother's memory.</p>
+<p lang="fr">Mesuré sur des maillages c0 alignés sur les surfaces de flux sans anneaux de transition (une bande de mailles minces d'un point X jusqu'à l'axe magnétique ; scimba-plasma-dev), Lagrange \(Q_2\), chaîne de Galerkin \(1\to2\to4\) sous un niveau \(Q_1\), V(2, 2) : le V-cycle stationnaire contracte de 0,216 et 0,457 par cycle aux raffinements 2 et 4 sur JET (0,274 et 0,620 sur MAST-U), et après dix cycles depuis une erreur aléatoire 95 à 99,8 % de l'énergie de l'erreur est dans les mailles de la bande autour du pôle, hors de l'étoile du pôle. Morceaux de 16 ou 32 mailles : 0,18 ; une couche de halo de plus le long de la bande seulement : 0,086, en travers seulement : 0,076 ; deux couches de halo partout : 0,026, pour quatre fois la mémoire du lisseur.</p>
+</section>
+<section id="length">
+<div class="path">schwarz/strips.py</div>
+<h1 lang="en">3. The overlap counted in length</h1>
+<h1 lang="fr">3. Le recouvrement compté en longueur</h1>
+<p lang="en">Let a piece end at a cut, and let \(c_1,c_2,\dots\) be the cells of the strip past the cut (\(c_1\) is added by the halo anyway). The piece takes \(c_2,\dots,c_{k}\) with the smallest \(k\) such that</p>
+<p lang="fr">Soit un morceau qui se termine à une coupure, et \(c_1,c_2,\dots\) les mailles de la bande au-delà de la coupure (\(c_1\) est de toute façon ajoutée par le halo). Le morceau prend \(c_2,\dots,c_{k}\) avec le plus petit \(k\) tel que</p>
+<div class="math">\[ \sum_{i=1}^{k}\ell_{\parallel}(c_i)\;\ge\;\theta\,\max_{i\le k}\ell_{\perp}(c_i),\qquad k-1\le K, \]</div>
+<p lang="en">with \(\ell_\parallel\) the side along the strip, \(\ell_\perp\) across it, \(\theta\) = <code>overlap_length</code> (default 0.05) and \(K\) = <code>overlap_cells</code> (default 4); the same on the other side of the cut. Where the cells are not thin (\(a<1/\theta\)) nothing is added and the blocks are the cut pieces; with \(\theta=0\) they are exactly the blocks of the rule without this option (checked bit for bit on every level of two meshes). A closed strip (a ring) is then cut like an open one, its seam overlapped the same way. Without a halo (<code>halo=0</code>, consecutive pieces sharing a cell) the cell next to the cut is taken too.</p>
+<p lang="fr">avec \(\ell_\parallel\) le côté le long de la bande, \(\ell_\perp\) en travers, \(\theta\) = <code>overlap_length</code> (0,05 par défaut) et \(K\) = <code>overlap_cells</code> (4 par défaut) ; de même de l'autre côté de la coupure. Là où les mailles ne sont pas minces (\(a<1/\theta\)) rien n'est ajouté et les blocs sont les morceaux coupés ; avec \(\theta=0\) ce sont exactement les blocs de la règle sans cette option (vérifié bit à bit à chaque niveau de deux maillages). Une bande fermée (un anneau) est alors coupée comme une ouverte, sa couture recouverte de la même façon. Sans halo (<code>halo=0</code>, des morceaux consécutifs partageant une maille) la maille voisine de la coupure est prise aussi.</p>
+<p lang="en">The choice of \(\theta\) and \(K\) (JET, contraction at refinement 2, and the finest level's dense inverses at refinement 4 with the width classes of section 4): \(\theta=0.1,K=4\): 0.032, 1475 MB; \(0.1,3\): 0.037, 1382 MB; \(0.1,2\): 0.078, 1226 MB; \(0.05,4\): 0.065, 1059 MB; \(0.05,3\): 0.063, 1019 MB; \(0.03,4\): 0.137, 940 MB; without the overlap in length 0.216, 860 MB. With \(0.05,4\) the contraction at refinement 4 goes from 0.457 to 0.19; what remains is in the pole's wedge cells (aspect about 1500), beyond the reach of four cells.</p>
+<p lang="fr">Le choix de \(\theta\) et \(K\) (JET, contraction au raffinement 2, et inverses denses du niveau fin au raffinement 4 avec les classes de largeur de la section 4) : \(\theta=0,1,K=4\) : 0,032, 1475 Mo ; \(0,1,3\) : 0,037, 1382 Mo ; \(0,1,2\) : 0,078, 1226 Mo ; \(0,05,4\) : 0,065, 1059 Mo ; \(0,05,3\) : 0,063, 1019 Mo ; \(0,03,4\) : 0,137, 940 Mo ; sans recouvrement en longueur 0,216, 860 Mo. Avec \(0,05,4\) la contraction au raffinement 4 passe de 0,457 à 0,19 ; ce qui reste est dans les mailles en coin du pôle (allongement d'environ 1500), hors de portée de quatre mailles.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">pieces past their cuts</span><span lang="fr">morceaux au-delà de leurs coupures</span></td><td><code>strips</code></td><td><a href="../strips.py"><code>schwarz/strips.py:344</code></a></td></tr><tr><td><span lang="en">blocks, halo and apart DOFs at once</span><span lang="fr">blocs, halo et DOFs à part d'un coup</span></td><td><code>CellStrips.__call__</code></td><td><a href="../strips.py"><code>schwarz/strips.py:95</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="classes">
+<div class="path">schwarz/schwarz.py · schwarz/refresh.py</div>
+<h1 lang="en">4. Width classes in a colour</h1>
+<h1 lang="fr">4. Classes de largeur dans une couleur</h1>
+<p lang="en">The sweep stores each colour's dense inverses padded to the colour's widest patch. With pieces of different lengths the wide ones sit in every colour, and the padding dominates (JET refinement 4, finest level: 990 MB of inverses, 2874 MB padded). A colour of patches with widths \(w_1\ge w_2\ge\dots\ge w_n\) is cut once, at the \(k\) that minimises</p>
+<p lang="fr">Le balayage stocke les inverses denses de chaque couleur complétées jusqu'au patch le plus large de la couleur. Avec des morceaux de longueurs différentes, les larges sont dans toutes les couleurs et le remplissage domine (JET raffinement 4, niveau fin : 990 Mo d'inverses, 2874 Mo complétées). Une couleur de patchs de largeurs \(w_1\ge w_2\ge\dots\ge w_n\) est coupée une fois, au \(k\) qui minimise</p>
+<div class="math">\[ k\,w_1^2+(n-k)\,w_{k+1}^2, \]</div>
+<p lang="en">when this is at most <code>WIDTH_SPLIT_SHARE</code> = 0.75 of \(n\,w_1^2\): at most two groups per colour, whatever the mesh size, so the compiled sweep does not grow with refinement (2874 to 1059 MB on that level). The two groups of a colour form one step of the sweep: both read their residual from the iterate at the colour's start and add their corrections after it, so the sweep is the same as with one padded group (the patches of a colour share no DOF but may be coupled through the operator: within a colour the sweep is a block Jacobi). Only where the residuals are read locally from the operator's rows; there the cost of those rows is counted on the groups as stored.</p>
+<p lang="fr">quand cela fait au plus <code>WIDTH_SPLIT_SHARE</code> = 0,75 de \(n\,w_1^2\) : au plus deux groupes par couleur, quelle que soit la taille du maillage, donc le balayage compilé ne grandit pas avec le raffinement (2874 à 1059 Mo sur ce niveau). Les deux groupes d'une couleur forment une seule étape du balayage : tous deux lisent leur résidu sur l'itéré du début de la couleur et ajoutent leurs corrections ensuite, de sorte que le balayage est le même qu'avec un seul groupe complété (les patchs d'une couleur ne partagent aucun DOF mais peuvent être couplés par l'opérateur : dans une couleur le balayage est un Jacobi par blocs). Seulement là où les résidus sont lus localement sur les lignes de l'opérateur ; le coût de ces lignes y est compté sur les groupes tels qu'ils sont stockés.</p>
+<p lang="en">Each group's blocks are extracted and inverted at the group's own width, so a narrow group costs \(w^3\) per patch, not \(w_{\max}^3\) (padding with the identity does not change the inverse of the real block).</p>
+<p lang="fr">Les blocs de chaque groupe sont extraits et inversés à la largeur propre du groupe, si bien qu'un groupe étroit coûte \(w^3\) par patch, et non \(w_{\max}^3\) (compléter par l'identité ne change pas l'inverse du vrai bloc).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the classes</span><span lang="fr">les classes</span></td><td><code>_width_classes</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:278</code></a></td></tr><tr><td><span lang="en">one step per colour</span><span lang="fr">une étape par couleur</span></td><td><code>Schwarz._group_sweep</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:1710</code></a></td></tr><tr><td><span lang="en">inverses at each group's width</span><span lang="fr">inverses à la largeur de chaque groupe</span></td><td><code>Schwarz._factor_groups</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:1315</code></a></td></tr><tr><td><span lang="en">the refresh rebuilds the groups</span><span lang="fr">le rafraîchissement refait les groupes</span></td><td><code>layout_plan</code></td><td><a href="../refresh.py"><code>schwarz/refresh.py:151</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="compile">
+<div class="path">schwarz/local.py · utils/indexing.py</div>
+<h1 lang="en">4b. The compiled sweep</h1>
+<h1 lang="fr">4b. Le balayage compilé</h1>
+<p lang="en">Each group step of the sweep gathers the right-hand side and the iterate at its patches' slots and scatters its corrections back. An indexed read or update wraps negative indices (a compare, a select and an add per index array); the patches' indices are in bounds by construction, so the sweep, the block apply of the FE operator and the nested transfers use bare gathers and scatters (<code>gather_in_bounds</code>, <code>scatter_add_in_bounds</code>, <code>rows_in_bounds</code>). One V-cycle of the JET \(Q_2\) chain at refinement 4 goes from 10.9k to 7.1k operations, its compilation from 2.8 to about 2 s and its run from 202 to 151 ms, with the same arithmetic. The groups' operator rows and the star block are made in a thread while the dense blocks are factored.</p>
+<p lang="fr">Chaque étape de groupe du balayage lit le second membre et l'itéré aux emplacements de ses patchs et y ajoute ses corrections. Une lecture ou une mise à jour indexée replie les indices négatifs (une comparaison, une sélection et une addition par tableau d'indices) ; les indices des patchs sont dans les bornes par construction, donc le balayage, l'application par blocs de l'opérateur FE et les transferts emboîtés utilisent des lectures et des écritures nues (<code>gather_in_bounds</code>, <code>scatter_add_in_bounds</code>, <code>rows_in_bounds</code>). Un V-cycle de la chaîne \(Q_2\) de JET au raffinement 4 passe de 10,9k à 7,1k opérations, sa compilation de 2,8 à environ 2 s et son exécution de 202 à 151 ms, avec la même arithmétique. Les lignes de l'opérateur des groupes et le bloc étoile sont construits dans un thread pendant la factorisation des blocs denses.</p>
+</section>
+<section id="measures">
+<div class="path">tests/test_jax/linear_approximation/test_schwarz_strips.py</div>
+<h1 lang="en">5. Measured</h1>
+<h1 lang="fr">5. Mesures</h1>
+<p lang="en">Flux-aligned c0 meshes of JET, ITER and MAST-U (scimba-plasma-dev, gmsh fill), with and without the transition rings that coarsen the core towards the axis; Lagrange \(Q_2\), Galerkin chain \(1\to2\to4\) under a \(Q_1\) level, V(2, 2), CG to \(10^{-10}\). Before: the committed rule (one cell of overlap, no width classes); after: the defaults. Warm solve: the third solve; cold: from the mesh to the solution; peak: the process tree's footprint; one run each (the timings move by about 1 s between runs on a shared machine). The errors agree to rounding and the compile counts are the same.</p>
+<p lang="fr">Maillages c0 alignés sur les surfaces de flux de JET, ITER et MAST-U (scimba-plasma-dev, remplissage gmsh), avec et sans les anneaux de transition qui grossissent le cœur vers l'axe ; Lagrange \(Q_2\), chaîne de Galerkin \(1\to2\to4\) sous un niveau \(Q_1\), V(2, 2), CG à \(10^{-10}\). Avant : la règle commitée (une maille de recouvrement, sans classes de largeur) ; après : les valeurs par défaut. Solve à chaud : le troisième solve ; à froid : du maillage à la solution ; pic : l'empreinte de l'arbre de processus ; une exécution chacun (les temps varient d'environ 1 s d'une exécution à l'autre sur une machine partagée). Les erreurs coïncident aux arrondis et les nombres de compilations sont les mêmes.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">case</span><span lang="fr">cas</span></th><th><span lang="en">rings</span><span lang="fr">anneaux</span></th><th>r</th><th>its</th><th><span lang="en">warm solve (s)</span><span lang="fr">solve à chaud (s)</span></th><th><span lang="en">cold (s)</span><span lang="fr">à froid (s)</span></th><th><span lang="en">peak (MB)</span><span lang="fr">pic (Mo)</span></th><th><span lang="en">compiles</span><span lang="fr">compilations</span></th><th><span lang="en">L2 rel. diff.</span><span lang="fr">écart L2 rel.</span></th></tr></thead><tbody><tr><td>jet</td><td>off</td><td>1</td><td>6 → 6</td><td>0.08 → 0.07</td><td>6.8 → 6.8</td><td>455 → 476</td><td>39 → 39</td><td>6e-10</td></tr>
+<tr><td>jet</td><td>off</td><td>2</td><td>7 → 6</td><td>0.27 → 0.24</td><td>8.9 → 9.5</td><td>779 → 857</td><td>64 → 64</td><td>5e-09</td></tr>
+<tr><td>jet</td><td>off</td><td>4</td><td>11 → 7</td><td>1.25 → 0.89</td><td>15.3 → 16.2</td><td>2241 → 2433</td><td>74 → 74</td><td>1e-09</td></tr>
+<tr><td>iter</td><td>off</td><td>1</td><td>7 → 6</td><td>0.10 → 0.09</td><td>3.6 → 3.7</td><td>452 → 546</td><td>39 → 39</td><td>5e-11</td></tr>
+<tr><td>iter</td><td>off</td><td>2</td><td>7 → 6</td><td>0.28 → 0.26</td><td>6.9 → 6.7</td><td>923 → 934</td><td>64 → 64</td><td>3e-10</td></tr>
+<tr><td>iter</td><td>off</td><td>4</td><td>10 → 7</td><td>1.18 → 0.93</td><td>11.9 → 12.8</td><td>2672 → 2651</td><td>74 → 74</td><td>6e-10</td></tr>
+<tr><td>mastu</td><td>off</td><td>1</td><td>7 → 6</td><td>0.10 → 0.10</td><td>8.7 → 8.9</td><td>488 → 489</td><td>39 → 39</td><td>8e-11</td></tr>
+<tr><td>mastu</td><td>off</td><td>2</td><td>9 → 6</td><td>0.38 → 0.29</td><td>11.4 → 11.8</td><td>820 → 913</td><td>64 → 64</td><td>6e-10</td></tr>
+<tr><td>mastu</td><td>off</td><td>4</td><td>14 → 8</td><td>1.79 → 1.26</td><td>18.6 → 19.7</td><td>2659 → 3180</td><td>74 → 74</td><td>7e-10</td></tr>
+<tr><td>jet</td><td>on</td><td>1</td><td>6 → 6</td><td>0.08 → 0.08</td><td>6.9 → 7.2</td><td>440 → 511</td><td>39 → 39</td><td>2e-12</td></tr>
+<tr><td>jet</td><td>on</td><td>2</td><td>6 → 6</td><td>0.23 → 0.23</td><td>9.0 → 9.5</td><td>749 → 873</td><td>64 → 64</td><td>2e-10</td></tr>
+<tr><td>jet</td><td>on</td><td>4</td><td>8 → 7</td><td>0.89 → 0.85</td><td>15.0 → 15.4</td><td>2322 → 2307</td><td>74 → 74</td><td>8e-10</td></tr>
+<tr><td>iter</td><td>on</td><td>1</td><td>6 → 6</td><td>0.09 → 0.10</td><td>3.7 → 3.7</td><td>463 → 486</td><td>39 → 39</td><td>2e-12</td></tr>
+<tr><td>iter</td><td>on</td><td>2</td><td>7 → 6</td><td>0.29 → 0.26</td><td>5.8 → 6.1</td><td>826 → 870</td><td>64 → 64</td><td>1e-10</td></tr>
+<tr><td>iter</td><td>on</td><td>4</td><td>8 → 7</td><td>0.93 → 0.85</td><td>11.8 → 12.2</td><td>2510 → 2445</td><td>74 → 74</td><td>9e-11</td></tr>
+<tr><td>mastu</td><td>on</td><td>1</td><td>6 → 6</td><td>0.10 → 0.10</td><td>9.0 → 9.1</td><td>452 → 414</td><td>39 → 39</td><td>1e-09</td></tr>
+<tr><td>mastu</td><td>on</td><td>2</td><td>7 → 7</td><td>0.31 → 0.36</td><td>11.1 → 11.7</td><td>930 → 971</td><td>64 → 64</td><td>6e-12</td></tr>
+<tr><td>mastu</td><td>on</td><td>4</td><td>8 → 7</td><td>1.05 → 0.99</td><td>17.9 → 18.3</td><td>2952 → 2521</td><td>74 → 74</td><td>2e-09</td></tr></tbody></table></div>
+<p lang="en">Hermite-Bezier cells (bicubic, \(G^1\) where the mesh is), the same strips without halo; solve includes the first compilation.</p>
+<p lang="fr">Cellules de Hermite-Bézier (bicubiques, \(G^1\) là où le maillage l'est), les mêmes bandes sans halo ; le solve inclut la première compilation.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">case</span><span lang="fr">cas</span></th><th><span lang="en">rings</span><span lang="fr">anneaux</span></th><th>r</th><th>its</th><th><span lang="en">solve (s)</span><span lang="fr">solve (s)</span></th><th><span lang="en">peak (MB)</span><span lang="fr">pic (Mo)</span></th><th><span lang="en">L2 rel. diff.</span><span lang="fr">écart L2 rel.</span></th></tr></thead><tbody><tr><td>jet</td><td>off</td><td>1</td><td>10 → 9</td><td>1.09 → 1.19</td><td>449 → 503</td><td>4e-10</td></tr>
+<tr><td>jet</td><td>off</td><td>2</td><td>10 → 8</td><td>1.83 → 2.20</td><td>1332 → 902</td><td>2e-09</td></tr>
+<tr><td>iter</td><td>off</td><td>1</td><td>9 → 8</td><td>1.02 → 1.11</td><td>437 → 450</td><td>3e-11</td></tr>
+<tr><td>iter</td><td>off</td><td>2</td><td>10 → 8</td><td>1.89 → 2.19</td><td>1426 → 1432</td><td>4e-11</td></tr>
+<tr><td>mastu</td><td>off</td><td>1</td><td>9 → 8</td><td>1.07 → 1.24</td><td>495 → 495</td><td>1e-09</td></tr>
+<tr><td>mastu</td><td>off</td><td>2</td><td>10 → 8</td><td>1.96 → 2.44</td><td>1506 → 1500</td><td>1e-08</td></tr>
+<tr><td>jet</td><td>on</td><td>1</td><td>9 → 9</td><td>1.02 → 1.13</td><td>417 → 535</td><td>1e-10</td></tr>
+<tr><td>jet</td><td>on</td><td>2</td><td>8 → 8</td><td>1.84 → 2.27</td><td>1326 → 1287</td><td>4e-10</td></tr>
+<tr><td>iter</td><td>on</td><td>1</td><td>9 → 8</td><td>1.05 → 1.07</td><td>441 → 472</td><td>4e-11</td></tr>
+<tr><td>iter</td><td>on</td><td>2</td><td>9 → 8</td><td>1.82 → 2.18</td><td>993 → 1406</td><td>2e-10</td></tr>
+<tr><td>mastu</td><td>on</td><td>1</td><td>9 → 8</td><td>1.05 → 1.25</td><td>504 → 476</td><td>1e-09</td></tr>
+<tr><td>mastu</td><td>on</td><td>2</td><td>8 → 8</td><td>1.88 → 2.47</td><td>1042 → 1498</td><td>5e-09</td></tr></tbody></table></div>
+<p lang="en">On the meshes without rings the count at refinement 4 drops from 10 to 14 iterations to 7 or 8, the level of the ringed meshes, and the warm solve by 20 to 30 %; with rings the counts were already flat and stay so. The cold time is up to a second longer (more sweep groups to compile, wider blocks to factor) and the peak memory up to 20 % higher at refinement 4 on MAST-U. The annulus of the unit test (cells up to 140 times longer than wide, no pole): 4 / 5 / 7 iterations at refinements 1 / 2 / 4 against 5 / 9 / 13 with the cut pieces only.</p>
+<p lang="fr">Sur les maillages sans anneaux, le nombre d'itérations au raffinement 4 passe de 10 à 14 à 7 ou 8, le niveau des maillages avec anneaux, et le solve à chaud baisse de 20 à 30 % ; avec anneaux les nombres étaient déjà plats et le restent. Le temps à froid augmente d'au plus une seconde (plus de groupes de balayage à compiler, des blocs plus larges à factoriser) et le pic mémoire d'au plus 20 % au raffinement 4 sur MAST-U. L'anneau du test unitaire (mailles jusqu'à 140 fois plus longues que larges, sans pôle) : 4 / 5 / 7 itérations aux raffinements 1 / 2 / 4 contre 5 / 9 / 13 avec les seuls morceaux coupés.</p>
+
+</section>
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources: <a href="../strips.py">strips.py</a>, <a href="../schwarz.py">schwarz.py</a>; design notes in <a href="../NOTES.md">schwarz/NOTES.md</a> (sections "Strips of thin cells", "Width classes"); tests <code>test_schwarz_strips.py</code>, <code>test_schwarz.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources : <a href="../strips.py">strips.py</a>, <a href="../schwarz.py">schwarz.py</a> ; notes de conception dans <a href="../NOTES.md">schwarz/NOTES.md</a> (sections "Strips of thin cells", "Width classes") ; tests <code>test_schwarz_strips.py</code>, <code>test_schwarz.py</code>.</span>
+</footer>
+</div>
+</html>

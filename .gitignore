@@ -1,0 +1,92 @@
+# MacOS crap
+.DS_Store
+
+# Python temporary files
+*.egg-info/
+__pycache__/
+jax_cache/
+.ipynb_checkpoints/
+*.pyc
+.coverage*
+.tox/
+build/
+networks/
+!src/**/networks/
+!tests/**/networks/
+public/
+_autosummary/
+*.prof
+
+# generated examples indexes (docs/scripts/gen_examples_index.py)
+docs/_examples*index.md
+
+# Vlasov files
+src/applications/**/data/*
+
+# virtual environments
+*venv_*
+.venv
+
+# networks in examples
+examples/networks
+
+# result files
+*.Result
+examples/**/*.pdf
+examples/**/*.png
+
+# benchmark data files
+benchmark_data/
+
+# profiling files
+*.prof
+
+# temporary files in root folder
+temp/*
+
+# networks
+*.pth
+*.pt
+
+# numpy arrays
+*.npy
+*.npz
+
+# vscode: exclude all except settings.json
+.vscode/*
+!.vscode/extensions.json
+
+# local environment configuration
+.env
+
+# solution files
+*.csv
+fig
+examples/time_discrete/sol/
+examples/time_discrete/*.txt
+examples/advection_diffusion_nD_results.txt
+
+# images
+*.png
+
+# videos
+*.mp4
+
+# saved projectors
+src/scimba_torch/saved_projectors/
+
+# saved scimba_jax checkpoints (orbax, saved next to the script)
+examples/**/*.orbax/
+
+# cached RK4 reference solves (anisotropic diffusion disk examples)
+examples/**/.rk4_reference_cache/
+
+# slurm files
+slurm*.out
+run_*.sh
+
+# data files
+src/applications/navier_stokes/data
+
+# coverage html report
+htmlcov/

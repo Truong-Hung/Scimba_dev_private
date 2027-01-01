@@ -1,0 +1,598 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba neural operator examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · neural operator examples</div>
+<h1 class="site">Neural operator examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#operators_1d" data-key="operators_1d">operators 1d<span class="count">6</span></a>
+<a class="tab" href="#physic_no" data-key="physic_no">physic no<span class="count">6</span></a>
+<a class="tab" href="#discrete_no" data-key="discrete_no">discrete no<span class="count">8</span></a>
+<a class="tab" href="#graph_based" data-key="graph_based">graph based<span class="count">5</span></a>
+</nav>
+<main>
+<section id="operators_1d" class="folder"><div class="path">examples/examples_jax/neural_operators/</div><h1>Operators in 1D: DeepONet, DG and FD encoders</h1><p>One-dimensional operator learning with <code>PhysicNO</code>: a DeepONet for the antiderivative, trained from data, physics or both, and two operators whose encoder is a classical solver (DG, finite differences) with a few trainable parameters.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>operator</th>
+<th>trained on</th>
+<th>optimizer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="anti_derivative_data_informed.py"><code>anti_derivative_data_informed.py</code></a></td>
+<td>DeepONet, \(f\mapsto\int_0^xf\)</td>
+<td>data \(F(x_k)\)</td>
+<td>Adam, SS-BFGS</td>
+</tr>
+<tr>
+<td><a href="anti_derivative_physics_informed.py"><code>anti_derivative_physics_informed.py</code></a></td>
+<td>DeepONet, \(f\mapsto\int_0^xf\)</td>
+<td>residual \(u&#x27;-f\), \(u(0)=0\)</td>
+<td>Adam, SS-BFGS</td>
+</tr>
+<tr>
+<td><a href="anti_derivative_physics_and_data_informed.py"><code>anti_derivative_physics_and_data_informed.py</code></a></td>
+<td>DeepONet, \(f\mapsto\int_0^xf\)</td>
+<td>residual and data</td>
+<td>Adam, SS-BFGS</td>
+</tr>
+<tr>
+<td><a href="anti_derivative_physics_and_data_informed_heterogeneous_data.py"><code>anti_derivative_physics_and_data_informed_heterogeneous_data.py</code></a></td>
+<td>DeepONet, \(f\mapsto\int_0^xf\)</td>
+<td>residual and scattered data</td>
+<td>Adam, SS-BFGS</td>
+</tr>
+<tr>
+<td><a href="laplacian_1d_dg_patchwise_bases.py"><code>laplacian_1d_dg_patchwise_bases.py</code></a></td>
+<td>DG solve with a learned basis</td>
+<td>PDE residual</td>
+<td>SS-BFGS</td>
+</tr>
+<tr>
+<td><a href="reaction_diffusion_fd.py"><code>reaction_diffusion_fd.py</code></a></td>
+<td>FD solve and Gaussian decoder</td>
+<td>PDE residual</td>
+<td>Adam, SS-BFGS</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><strong>PhysicNO</strong> (<code>AbstractPhysicNO</code>, <code>PhysicNOApproximationSpace</code>). An operator maps a physical model (its PDE data) to a function, in three steps:</p>
+<div class="math">\[
+\text{model}\ \xrightarrow{\ \text{encoder}\ }\ \alpha\ \xrightarrow{\ \text{propagator}\ }\ \beta\ \xrightarrow{\ \text{decoder}(\beta,\,x)\ }\ u(x).
+\]</div>
+<p><strong>Training</strong> (<code>PhysicNOProjector</code>). The projector holds a batch of physical models; at each epoch it draws a sub-batch of them and collocation points, and minimises the weighted residuals of every model (PDE, boundary, data) evaluated on the operator's output. The default optimizer is Adam.</p>
+<hr />
+<h2>1. Antiderivative with a DeepONet</h2>
+<p><a href="anti_derivative_data_informed.py"><code>anti_derivative_data_informed.py</code></a>, <a href="anti_derivative_physics_informed.py"><code>anti_derivative_physics_informed.py</code></a>, <a href="anti_derivative_physics_and_data_informed.py"><code>anti_derivative_physics_and_data_informed.py</code></a>, <a href="anti_derivative_physics_and_data_informed_heterogeneous_data.py"><code>anti_derivative_physics_and_data_informed_heterogeneous_data.py</code></a></p>
+<p><span class="label">Problem</span> Learn \(f\mapsto u\) with \(u&#x27;=f\) on \((0,1)\), \(u(0)=0\), for \(f\) a Gaussian random field (exponential covariance, correlation length 0.2, 50 Karhunen-Loève modes); after example 4.1.1 of Lu et al., <em>DeepONet</em> (arXiv:1910.03193).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>DeepONet: the encoder reads \(f\) on a grid of 100 points, an MLP \([40,40,40]\) maps it to 5 coefficients, and an MLP \([40,40]\) in \(x\) decodes them.</li>
+<li>100 training and 100 test fields; sub-batches of 50; Adam then, from scratch, SS-BFGS, 2000 epochs each.</li>
+<li>The four files differ by what the loss sees:</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>\(f\) given as</th>
+<th>loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>data informed</td>
+<td>values on the grid</td>
+<td>\(u(x_k)=F(x_k)\) on the grid</td>
+</tr>
+<tr>
+<td>physics informed</td>
+<td>a callable</td>
+<td>\(u&#x27;-f\) at 1000 points, \(u(0)=0\) (weight 10)</td>
+</tr>
+<tr>
+<td>physics and data</td>
+<td>values on the grid</td>
+<td>\(u&#x27;-f\) and \(u=F\) on the grid, \(u(0)=0\)</td>
+</tr>
+<tr>
+<td>heterogeneous</td>
+<td>a callable, plus 1000 random values of \(F\)</td>
+<td>\(u&#x27;-f\), \(u(0)=0\), \(u=F\)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>TRAIN_MODE_*=&quot;load&quot;</code> reloads a previous training if one was saved next to the script, and trains (then saves) otherwise.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the mean relative \(L^2\) errors on the training and test fields are printed after each optimizer, and one field of each set is plotted.</p>
+<hr />
+<h2>2. DG solve with a learned patchwise basis</h2>
+<p><a href="laplacian_1d_dg_patchwise_bases.py"><code>laplacian_1d_dg_patchwise_bases.py</code></a></p>
+<p><span class="label">Problem</span> \(-u&#x27;&#x27;=f\) on \((0,1)\), \(u=0\) at both ends, for two sources: \(f=4\pi^2\sin(2\pi x)\) and <span class="mdisp">\[f=(2.1\pi)^2\sin(2.1\pi x)\,.\]</span></p>
+<p><span class="label">Method</span> The encoder is a full DG solve (SIPG, 10 cells, degree 4); its basis is the Taylor basis of each cell multiplied by \(2+0.1\,N_\theta\), \(N_\theta\) an MLP \([12,12]\) (<code>PatchwiseParametricBasis</code>). The propagator is the identity and the decoder evaluates the DG expansion. \(\theta\) is trained so that the DG solutions satisfy the strong residual, with SS-BFGS, 1000 epochs, 6000 points.</p>
+<p><span class="label">Results</span> None recorded; the solution for each source is plotted against the exact one.</p>
+<hr />
+<h2>3. Finite-difference encoder and Gaussian decoder</h2>
+<p><a href="reaction_diffusion_fd.py"><code>reaction_diffusion_fd.py</code></a></p>
+<p><span class="label">Problem</span> A family of 100 problems on \((0,1)\), \(u=0\) at both ends:</p>
+<div class="math">\[
+-D(x)\,u&#x27;&#x27;+a(x)\,u=f(x),\qquad D_i=e^{-ix}+0.1,\quad a_i=1+0.5\cos(ix),\quad f_i=\sin((i+1)\pi x).
+\]</div>
+<p><span class="label">Method</span> The encoder solves the problem by centred finite differences on 64 interior nodes, with the reaction term scaled by a parameter \(\tau\); the decoder is <span class="mdisp">\[u(x)=\sum_i\alpha_i\exp(-|x-x_i|^2/2\sigma^2)\,.\]</span> Only \(\tau\) and \(\sigma\) are trainable (<code>trainable(True)</code>), the grid is frozen. Adam (1000 epochs), then SS-BFGS from scratch (100 epochs), on sub-batches of 50 problems.</p>
+<p><span class="label">Results</span> None recorded; the best loss is printed and two solutions are plotted.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>physic_no/</code>: physics-informed operators in 2D (U-Net, FNO, Geo-FNO).</li>
+<li><code>discrete_no/</code>, <code>graph_based/</code>: operators trained on input/output pairs.</li>
+</ul>
+</section>
+<section id="physic_no" class="folder"><div class="path">examples/examples_jax/neural_operators/physic_no/</div><h1>Physics-informed operators in 2D</h1><p><code>PhysicNO</code> operators on the 2D Laplacian whose propagator is a grid network (U-Net or FNO) and whose decoder makes the output a function of \(\mathbf x\). Since the output is differentiable in \(\mathbf x\), the loss can include the PDE itself, not only data.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>propagator</th>
+<th>decoder</th>
+<th>loss</th>
+<th>domain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="physic_no/laplacian_2d_deep_ritz_unet.py"><code>laplacian_2d_deep_ritz_unet.py</code></a></td>
+<td>U-Net</td>
+<td>Q1 expansion</td>
+<td>data + Deep Ritz energy</td>
+<td>\((0,1)^2\)</td>
+</tr>
+<tr>
+<td><a href="physic_no/laplacian_2d_strong_residual_fno.py"><code>laplacian_2d_strong_residual_fno.py</code></a></td>
+<td>FNO</td>
+<td>sine series</td>
+<td>data + strong residual</td>
+<td>\((0,1)^2\)</td>
+</tr>
+<tr>
+<td><a href="physic_no/laplacian_2d_disk_geofno.py"><code>laplacian_2d_disk_geofno.py</code></a></td>
+<td>FNO on a latent square</td>
+<td>sine series through a map</td>
+<td>data</td>
+<td>unit disk</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><span class="label">Problem</span> \(-\Delta u=f\), \(u=0\) on the boundary. On the square, the family is manufactured: <span class="mdisp">\[u=\sum_{k,l\le3}a_{kl}\sin(k\pi x)\sin(l\pi y)\]</span> with random \(a_{kl}\), and \(f\) is computed from it.</p>
+<p><strong>Operator.</strong> The encoder evaluates \(f\) on a \(32\times32\) grid, the propagator maps that grid to a grid of coefficients, and the decoder expands them in a basis of functions of \(\mathbf x\). The data term compares the operator's output with the solution at fixed sensor points. Training is <code>PhysicNOProjector</code> on sub-batches of PDEs (Adam unless stated otherwise).</p>
+<hr />
+<h2>1. U-Net with a Deep Ritz energy</h2>
+<p><a href="physic_no/laplacian_2d_deep_ritz_unet.py"><code>laplacian_2d_deep_ritz_unet.py</code></a></p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Decoder: the Q1 expansion on the grid. Q1 is only \(C^0\): its second derivatives vanish in every cell, so a strong residual \(-\Delta u-f\) would see nothing. The physical term is the Deep Ritz energy, which needs first derivatives only:</li>
+</ul>
+<div class="math">\[
+E(u)=\int_\Omega\Big(\tfrac12|\nabla u|^2-f\,u\Big).
+\]</div>
+<ul>
+<li>The energy is integrated with its sign (<code>ScimbaMean</code>), not squared: its minimum is negative, and a mean squared value would push it towards 0.</li>
+<li>Loss weights: data 1 (200 sensors), energy \(10^{-2}\) (600 points), boundary 1 (100 points). 64 training and 16 test PDEs; Adam (1000 epochs), then SS-Broyden (200 epochs).</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the test errors after each phase and their ratio are printed.</p>
+<hr />
+<h2>2. FNO with a strong residual</h2>
+<p><a href="physic_no/laplacian_2d_strong_residual_fno.py"><code>laplacian_2d_strong_residual_fno.py</code></a></p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Decoder: a truncated sine series, smooth, so the strong residual \(-\Delta u-f\) can be differentiated at any point (4000 collocation points, weight \(10^{-2}\); data weight 1).</li>
+<li>Every sine mode vanishes on the boundary, so \(u=0\) holds exactly, provided the final projection has no bias; no boundary residual is needed. <code>BASIS</code> switches to cosine or Fourier modes.</li>
+<li>256 training and 64 test PDEs; data only (1200 epochs), then data and residual (600 more epochs).</li>
+</ul>
+<p><span class="label">Results</span> None recorded; train and test errors, the unweighted loss terms and the test error with and without the residual are printed.</p>
+<p class="warn">The manufactured solutions are sums of sine modes, so they lie exactly in the decoder's basis: this flatters the case.</p>
+<hr />
+<h2>3. Geo-FNO on the disk</h2>
+<p><a href="physic_no/laplacian_2d_disk_geofno.py"><code>laplacian_2d_disk_geofno.py</code></a></p>
+<p><span class="label">Problem</span> Unit disk, \(f\) a Gaussian whose centre and width are drawn at random (\(\mu\): centre in \((-0.45,0.45)^2\), width in \((0.15,0.35)\)). The reference is a Q2 finite-element solve on a mesh mapped onto the disk, all PDEs in one compiled program.</p>
+<p><span class="label">Method</span> The FNO works on a latent square, and a map sends the disk onto it (Geo-FNO, Li et al. 2022). Three runs with the same data, seed and budget, differing only by the map:</p>
+<ul>
+<li>analytic: the elliptical grid map, in closed form;</li>
+<li>learned: an <code>InvertibleNet</code>, trained with the operator;</li>
+<li>pre-trained: the same network fitted to the analytic map first, then frozen.</li>
+</ul>
+<p>The sine decoder vanishes on the edge of the latent square, and the analytic map sends the circle exactly onto that edge, so \(u=0\) on the circle exactly; a learned map has no such guarantee. 256 training and 64 test PDEs, 1200 epochs, data loss only.</p>
+<p><span class="label">Results</span> None recorded; a table gives, for each map, the number of trained parameters, the train and test errors to the FEM reference, \(|u|\) on the circle and the training time.</p>
+<hr />
+<h2>4. Second-order training of a physics FNO</h2>
+<ul>
+<li><a href="../fine_tuning/fno_pretrain_then_physics.py"><code>../../fine_tuning/fno_pretrain_then_physics.py</code></a> (moved to the fine-tuning examples): a pre-trained FNO fine-tuned on one new input with the physics loss only, adapters only (<code>fine_tune</code>), SS-BFGS against ENG.</li>
+<li><a href="physic_no/fno_physics_eng_pretraining.py"><code>fno_physics_eng_pretraining.py</code></a>: an FNO (32x32 grid, about 4000 weights) trained from scratch on the physics loss of 128 inputs whose solutions are not finite sine sums; Adam against ENG with a few inputs per step, on all the step's points or on <code>points_per_model</code> of them per input. Same wall-clock budget per row, no plots.</li>
+</ul>
+<p>The rows of ENG are pairs (input, point) weighted as the loss weighs them: see <code>optimizers/doc_math/05_physics_neural_operators.html</code>.</p>
+<h2>See also</h2>
+<ul>
+<li><code>../discrete_no/</code>: the same U-Net and FNO trained on input/output pairs only.</li>
+<li><code>../</code>: physics-informed operators in 1D (DeepONet).</li>
+</ul>
+</section>
+<section id="discrete_no" class="folder"><div class="path">examples/examples_jax/neural_operators/discrete_no/</div><h1>Discrete neural operators</h1><p>Operators that map the values of input fields on a support (grid or point cloud) to the values of output fields on the same support, trained on input/output pairs. They have no decoder: they answer at the support's points only, which is what allows a real FFT (FNO) or grid convolutions (U-Net).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>operator</th>
+<th>problem</th>
+<th>data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="discrete_no/pointwise_operator_1d.py"><code>pointwise_operator_1d.py</code></a></td>
+<td>pointwise linear / pointwise MLP</td>
+<td>\(v=W^Tu\), exact then perturbed</td>
+<td>synthetic</td>
+</tr>
+<tr>
+<td><a href="discrete_no/unet_source_to_solution.py"><code>unet_source_to_solution.py</code></a></td>
+<td>U-Net, <code>UNetModulated</code></td>
+<td>\(f\mapsto u\): Laplacian 2D; advection-diffusion 1D in \(\varepsilon\)</td>
+<td>manufactured</td>
+</tr>
+<tr>
+<td><a href="discrete_no/fno_source_to_solution.py"><code>fno_source_to_solution.py</code></a></td>
+<td>FNO, <code>FNOModulated</code></td>
+<td>the same two cases</td>
+<td>manufactured</td>
+</tr>
+<tr>
+<td><a href="discrete_no/unet_time_stepper_from_fem.py"><code>unet_time_stepper_from_fem.py</code></a></td>
+<td>U-Net</td>
+<td>\((u^n,f)\mapsto u^{n+1}\), heat 2D</td>
+<td>CG-FEM, SDIRK2</td>
+</tr>
+<tr>
+<td><a href="discrete_no/fno_rk4_time_stepper.py"><code>fno_rk4_time_stepper.py</code></a></td>
+<td>FNO as the field of <code>Rk4Flow</code></td>
+<td>\(u^n\mapsto u^{n+1}\), periodic advection-diffusion 2D</td>
+<td>P0 DG, SSP-RK3</td>
+</tr>
+<tr>
+<td><a href="discrete_no/phifem_fno_variable_geometry.py"><code>phifem_fno_variable_geometry.py</code></a></td>
+<td>FNO on \((f,\phi)\), \(u=\phi w\)</td>
+<td>Poisson on a varying domain</td>
+<td>\(\phi\)-FEM</td>
+</tr>
+<tr>
+<td><a href="discrete_no/gino_lopsided_laplacian.py"><code>gino_lopsided_laplacian.py</code></a></td>
+<td>GINO</td>
+<td>\(f\mapsto u\), Poisson on the lopsided domain</td>
+<td>CG-FEM</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><strong>Training</strong> (<code>NOProjector</code>). Given input arrays and target arrays (one per sample, channels last) and possibly a parameter \(\mu\), minimise the mean squared error between the operator's output and the targets, with Adam on mini-batches. The scripts print the relative \(L^2\) errors on the training AND test sets: their gap separates a network short of capacity from one that memorises its training set.</p>
+<hr />
+<h2>1. Pointwise operators: validating the API</h2>
+<p><a href="discrete_no/pointwise_operator_1d.py"><code>pointwise_operator_1d.py</code></a></p>
+<p><span class="label">Problem</span> \(p=3\) input functions and \(q=2\) output functions on 64 points, 256 samples drawn from 8 Fourier modes.</p>
+<p><span class="label">Method</span></p>
+<ol>
+<li>Exact case: \(v(x)=W^Tu(x)\) with one matrix \(W\) for all points. <code>PointwiseLinearOperator</code> can represent it exactly: \(W\) must be recovered and the loss must fall to machine precision.</li>
+<li>Nearly local case: <span class="mdisp">\[v=W^Tu+\varepsilon\,G_\sigma*(W^Tu)\,,\]</span> a Gaussian smoothing with \(\varepsilon=0.05\). \(W\) must be recovered up to \(O(\varepsilon)\).</li>
+<li>Control: case 2 with <code>PointwiseMLPOperator</code>, richer but still local. If it does no better, what remains is non-local, out of reach of any pointwise operator.</li>
+</ol>
+<p>4000 epochs each.</p>
+<p><span class="label">Results</span> None recorded; the recovered \(W\) and the relative errors are printed.</p>
+<hr />
+<h2>2. Source to solution, U-Net and FNO</h2>
+<p><a href="discrete_no/unet_source_to_solution.py"><code>unet_source_to_solution.py</code></a>, <a href="discrete_no/fno_source_to_solution.py"><code>fno_source_to_solution.py</code></a></p>
+<p><span class="label">Problem</span> Two manufactured families: \(u\) is drawn, \(f\) is computed from it, and the operator learns \(f\mapsto u\), with no discretisation error in the data.</p>
+<ul>
+<li>Laplacian on \((0,1)^2\), \(64\times64\) grid: <span class="mdisp">\[u=\sum_{k,l\le4}a_{kl}\sin(k\pi x)\sin(l\pi y)\,.\]</span></li>
+<li>\(-\varepsilon u&#x27;&#x27;+u&#x27;=f\) on \((0,1)\), 64 points, <span class="mdisp">\[u=\sum_{k\le4}a_k\sin(k\pi x)\,,\]</span> \(\varepsilon\in[10^{-2},1]\): the operator to invert changes with \(\varepsilon\).</li>
+</ul>
+<p><span class="label">Method</span> 256 training and 64 test samples, Adam.</p>
+<ul>
+<li>Laplacian: a plain <code>UNet</code> or <code>FNO</code>. For the FNO this is the most favourable case: the inverse is diagonal in the Fourier basis.</li>
+<li>Advection-diffusion: <code>UNetModulated</code> or <code>FNOModulated</code> receive \(\mu=\log_{10}\varepsilon\) and modulate their weights by it. The same data is learned by a plain network that does not see \(\varepsilon\), widened to a comparable parameter count, as a control.</li>
+<li>FNO only: the trained 1D operator is also evaluated on a grid twice as fine (128 points) without retraining, since its weights are indexed by mode, not by grid point.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; train and test errors are printed for each network.</p>
+<hr />
+<h2>3. A learned time stepper from FEM data</h2>
+<p><a href="discrete_no/unet_time_stepper_from_fem.py"><code>unet_time_stepper_from_fem.py</code></a></p>
+<p><span class="label">Problem</span> On \((0,1)^2\), \(D=0.05\), \(u=0\) on the boundary, \(u(0)=0\), \(f\) a mixture of 3 Gaussians with random centres, amplitudes and widths, fixed in time:</p>
+<div class="math">\[
+\partial_tu-\nabla\cdot(D\nabla u)=f .
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Data: Q1 CG-FEM on a \(32\times32\) node grid, Pareschi-Russo SDIRK2; the whole batch of trajectories in one <code>jax.vmap</code> over the sources. Q1 nodal DOFs are the grid, so no interpolation is needed.</li>
+<li>The U-Net learns the increment: <span class="mdisp">\[u^{n+1}=u^n+s\,N_\theta(u^n,f)\,.\]</span> One step barely moves the solution, and a network asked for \(u^{n+1}\) directly did worse than copying \(u^n\).</li>
+<li>400 epochs; the identity predictor \(u^{n+1}=u^n\) is reported as a control, and the network is also rolled out from \(u^0=0\) over the whole horizon.</li>
+</ul>
+<p><span class="label">Results</span> (recorded in the file).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>train</th>
+<th>test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one step, U-Net</td>
+<td>2.48e-03</td>
+<td>2.79e-03</td>
+</tr>
+<tr>
+<td>one step, identity</td>
+<td>9.96e-02</td>
+<td>9.94e-02</td>
+</tr>
+<tr>
+<td>one step, on the increment</td>
+<td>2.49e-02</td>
+<td>2.81e-02</td>
+</tr>
+<tr>
+<td>rollout, after 1 / 4 / 8 / 16 steps</td>
+<td></td>
+<td>4.09e-02, 2.28e-02, 2.02e-02, 1.98e-02</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rollout error falls then flattens instead of compounding.</p>
+<hr />
+<h2>4. Variable geometry with \(\phi\)-FEM</h2>
+<p><a href="discrete_no/phifem_fno_variable_geometry.py"><code>phifem_fno_variable_geometry.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=f\) on a domain that changes with each sample, \(u=0\) on its boundary. The domain is \(\{\phi&lt;0\}\), \(\phi\) a pinched ellipse with random centre, half-axes and pinch; <span class="mdisp">\[f=a+b\sin(\pi x)\sin(\pi y)\,.\]</span> After Duprez et al., <em>\(\phi\)-FEM-FNO</em> (arXiv:2502.10033).</p>
+<p><span class="label">Method</span> The FNO receives \((f,\phi)\) on the \(33\times33\) node grid and predicts \(w\); the solution is \(u=\phi\,w\), which vanishes on the boundary whatever the network learned. The data comes from a \(\phi\)-FEM solver (Q1 on a \(32\times32\) background mesh) that solves all geometries in one compiled program. 384 training and 96 test geometries, 800 epochs.</p>
+<p><span class="label">Results</span> None recorded; train and test errors on \(w\) are printed.</p>
+<p class="warn">The \(\phi\)-FEM solver has no ghost penalty yet, so the reference itself carries about 2% error: the operator is measured against that reference, not the exact solution.</p>
+<hr />
+<h2>5. GINO on the lopsided domain</h2>
+<p><a href="discrete_no/gino_lopsided_laplacian.py"><code>gino_lopsided_laplacian.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=f\) in the lopsided domain of <a href="../mesh/irregular_domains.py"><code>../../mesh/irregular_domains.py</code></a> (non-convex, with a notch), \(u=0\) on the wall, \(f\) a mixture of 3 Gaussians; \(u\) from a batched Q1 finite-element solve.</p>
+<p><span class="label">Method</span> GINO: a graph kernel integral from the point cloud to a \(32\times32\) latent grid, an FNO on that grid (with the signed distance as a channel), and a kernel integral back to the cloud. The encoder is a quadrature over the domain, so the cloud carries points and weights.</p>
+<ul>
+<li>Case 1, fixed cloud (<code>GINO</code>): the mesh's cell midpoints, weighted by the cell areas.</li>
+<li>Case 2, a cloud per sample (<code>VaryingCloudGINO</code>): 400 uniform points weighted \(|\Omega|/n\), drawn afresh for each sample. The trained operator is then evaluated on clouds of other sizes.</li>
+</ul>
+<p>1000 epochs each.</p>
+<p><span class="label">Results</span> None recorded; test errors are printed for both cases. <code>graph_based/gnn_unet_lopsided_laplacian.py</code> quotes 2.3e-02 for case 1, measured on an earlier domain of similar size and shape.</p>
+<hr />
+<h2>6. A learned vector field in an RK4 flow, from DG data</h2>
+<p><a href="discrete_no/fno_rk4_time_stepper.py"><code>fno_rk4_time_stepper.py</code></a></p>
+<p><span class="label">Problem</span> On the unit torus, \(b=(1,1/2)\), \(D=5\cdot10^{-3}\), random smooth periodic initial conditions:</p>
+<div class="math">\[
+\partial_tu+b\cdot\nabla u-D\Delta u=0 .
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Data: P0 DG (upwind plus SIPG fluxes, <code>PeriodicEllipticDGscheme</code>) on a \(32\times32\) mesh, SSP-RK3 at \(\Delta t=0.005\), every 4th state kept; the batch is one <code>vmap</code> of the solver. P0 DOFs are the cell grid.</li>
+<li>Model: <code>Rk4Flow(vector_field=GridStateField(fno, (32, 32)))</code>, a discrete flow whose stages are RK4 and whose right-hand side is an FNO; <code>GridStateField</code> reshapes the flat state to the grid and holds the FNO as a pytree field (its weights are trained).</li>
+<li>Training: one step through <code>DiscreteBatchedProjector</code>, the model being a pytree whose call is the rollout engine (<code>utils.rollout.rollout_steps</code>, 1 step); the trained flow is iterated by the same engine (<code>keep=&quot;all&quot;</code>) over the horizon.</li>
+</ul>
+<p><span class="label">Results</span> Train / test one-step error \(1.9\cdot10^{-3}\) / \(4.3\cdot10^{-3}\) (identity: \(1.2\cdot10^{-1}\)); rollout from the test initial states: \(5.8\cdot10^{-3}\) after 1 step, \(3.1\cdot10^{-2}\) after 12. Training 56 s on CPU.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../physic_no/</code>: U-Net and FNO with a decoder, trained with the PDE.</li>
+<li><code>../graph_based/</code>: graph operators on the same data.</li>
+</ul>
+</section>
+<section id="graph_based" class="folder"><div class="path">examples/examples_jax/neural_operators/graph_based/</div><h1>Graph-based operators on the lopsided domain</h1><p>Graph networks on cell graphs of the lopsided domain of <a href="../mesh/irregular_domains.py"><code>../../mesh/irregular_domains.py</code></a>, in two modes: message passing along the mesh edges (GNN) or kernel integrals over physical balls with quadrature weights (GNO). The question each example asks is whether the trained network still works on a finer or a different mesh.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>operator</th>
+<th>problem</th>
+<th>read on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="graph_based/gnn_lopsided_advection_diffusion.py"><code>gnn_lopsided_advection_diffusion.py</code></a></td>
+<td><code>GraphNetwork</code>, GNN and GNO</td>
+<td>\(u_0\mapsto u(T)\), advected and diffused Gaussian</td>
+<td>level 0, then level 1</td>
+</tr>
+<tr>
+<td><a href="graph_based/gnn_unet_lopsided_laplacian.py"><code>gnn_unet_lopsided_laplacian.py</code></a></td>
+<td><code>GraphUNet</code>, GNN and GNO</td>
+<td>\(f\mapsto u\), Poisson</td>
+<td>levels 0-3, then 1-4</td>
+</tr>
+<tr>
+<td><a href="graph_based/gno_unet_lopsided_perturbed_meshes.py"><code>gno_unet_lopsided_perturbed_meshes.py</code></a></td>
+<td><code>GraphUNet</code>, GNO</td>
+<td>\(f\mapsto u\), Poisson</td>
+<td>jittered copies of the mesh</td>
+</tr>
+<tr>
+<td><a href="graph_based/lopsided_hierarchy.py"><code>lopsided_hierarchy.py</code></a></td>
+<td>helper</td>
+<td>nested hierarchy of meshes of the lopsided domain</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="graph_based/lopsided_laplacian_data.py"><code>lopsided_laplacian_data.py</code></a></td>
+<td>helper</td>
+<td>sources, batched P1 solve, error</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><strong>Meshes</strong> (<a href="graph_based/lopsided_hierarchy.py"><code>lopsided_hierarchy.py</code></a>). Gmsh meshes the lopsided domain once, at the coarsest level; every finer level is an exact 1-to-4 split, so parent maps between levels are exact. The meshes are cached next to the file. Fields live at cell centres.</p>
+<p><strong>Two modes.</strong> A layer aggregates a message \(\varphi\) over a neighbourhood, then applies a pointwise update \(\gamma\) (residual MLP):</p>
+<ul>
+<li><code>&quot;gnn&quot;</code>: the neighbourhood is the mesh edges. Its reach is a number of edges, so it shrinks when the mesh is refined: nothing makes it survive a change of mesh.</li>
+<li><code>&quot;gno&quot;</code>: the neighbourhood is the ball \(B(\mathbf x_i,r)\), and the sum is weighted by the cells' measures, a quadrature of <span class="mdisp">\[\int_{B}\kappa\,u\,.\]</span> The radius is physical, so the same weights apply on a finer mesh.</li>
+</ul>
+<p><strong>Training.</strong> Adam on 128 training and 32 test samples; relative \(L^2\) errors are printed.</p>
+<hr />
+<h2>1. Advection-diffusion of a Gaussian</h2>
+<p><a href="graph_based/gnn_lopsided_advection_diffusion.py"><code>gnn_lopsided_advection_diffusion.py</code></a></p>
+<p><span class="label">Problem</span> A Gaussian of random centre, amplitude (\([0.5,1.5]\)) and width (\(\sigma_0\in[0.10,0.18]\)), advected at \(\mathbf v=(0.15,0.10)\) and diffused with \(D=0.005\) for \(T=1\), stays a Gaussian as long as it does not reach the wall (guaranteed by the draw of the centre):</p>
+<div class="math">\[
+u(\mathbf x,T)=\frac{A\,\sigma_0^2}{\sigma_0^2+2DT}\exp\Big(-\frac{|\mathbf x-\mathbf x_0-\mathbf vT|^2}{2(\sigma_0^2+2DT)}\Big).
+\]</div>
+<p>The map \(u_0\mapsto u(T)\) is a convolution with a shifted Gaussian: an exact, cheap first test of the graph layers.</p>
+<p><span class="label">Method</span> Every message type in both modes, width 16, 4 blocks, ball radius 0.13 (about as many neighbours as the edges on level 0), 1000 epochs; trained on level 0, then read on level 1 (four times finer). A wider GNO (\(r=0.2\), 2000 epochs) is trained last.</p>
+<p><span class="label">Results</span> None recorded; a table gives, for each mode and message, the parameter count, the training time and the errors on levels 0 and 1, next to the identity predictor \(u(T)=u_0\).</p>
+<hr />
+<h2>2. A four-level graph U-Net for the Laplacian</h2>
+<p><a href="graph_based/gnn_unet_lopsided_laplacian.py"><code>gnn_unet_lopsided_laplacian.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=f\) in the lopsided domain, \(u=0\) on the wall, \(f\) a mixture of 3 Gaussians, \(u\) from a batched P1 finite-element solve; the data of <a href="discrete_no/gino_lopsided_laplacian.py"><code>../discrete_no/gino_lopsided_laplacian.py</code></a>.</p>
+<p><span class="label">Method</span> <code>GraphUNet</code>: residual layers at every level, pooling down, unpooling up with skips. The inverse of \(-\Delta\) is global, and the coarse levels give it a reach a chain of local layers would need a large depth for.</p>
+<ul>
+<li><code>&quot;gnn&quot;</code>: edges in the layers, parenthood in the pooling.</li>
+<li><code>&quot;gno&quot;</code>: balls in the layers, a spatial ball in the pooling, the radius doubling at each coarser level.</li>
+</ul>
+<p>Trained on levels (0, 1, 2, 3), 400 epochs with cosine decay, then the same weights are read on levels (1, 2, 3, 4), each four times finer and never seen; the reference there is a finite-element solve on the finest mesh.</p>
+<p><span class="label">Results</span> (recorded in the file; relative \(L^2\) on the 32 test sources). ⚠ Measured on an earlier domain of similar size and shape, before the switch to the lopsided domain: to be rerun.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>levels</th>
+<th>mode</th>
+<th>training time</th>
+<th>trained levels</th>
+<th>one level finer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>gnn</td>
+<td>93 s</td>
+<td>4.15e-01</td>
+<td>4.28e-01</td>
+</tr>
+<tr>
+<td>4</td>
+<td>gno</td>
+<td>333 s</td>
+<td>7.11e-02</td>
+<td>9.95e-02</td>
+</tr>
+<tr>
+<td>3</td>
+<td>gnn</td>
+<td>78 s</td>
+<td>2.56e-01</td>
+<td>5.45e-01</td>
+</tr>
+<tr>
+<td>3</td>
+<td>gno</td>
+<td>279 s</td>
+<td>1.99e-01</td>
+<td>2.86e-01</td>
+</tr>
+</tbody>
+</table></div>
+<p>The mean predictor is at 4.4e-01. The GNO holds under the change of mesh; the GNN stays at the level of the mean predictor. For comparison, the GINO of <code>gino_lopsided_laplacian.py</code> reached 2.3e-02 with 2.3M parameters, against 143k here.</p>
+<hr />
+<h2>3. One training mesh, a batch of perturbed meshes</h2>
+<p><a href="graph_based/gno_unet_lopsided_perturbed_meshes.py"><code>gno_unet_lopsided_perturbed_meshes.py</code></a></p>
+<p><span class="label">Problem</span> The Poisson problem of section 2.</p>
+<p><span class="label">Method</span> The GNO U-Net of section 2 (levels 0-3) is trained on one mesh, then read on 4 copies whose interior nodes are jittered by up to 0.15 times the cell size (the wall does not move). Same topology, different geometry: <code>MeshData(capacity=...)</code> pads every mesh to the same sizes (padded nodes have zero measure), so all meshes and test sources are evaluated in one jitted <code>vmap</code>. The reference on each jittered mesh is its own P1 solve.</p>
+<p><span class="label">Results</span> None recorded; the error on each mesh is printed, and the padded and unpadded training meshes are checked to give the same output.</p>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

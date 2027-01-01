@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Ajouter un préconditionneur">
+<title>Adding a preconditioner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Style shared by the doc_dev pages: the doc_math style (see the doc_math folders under src/scimba_jax) plus the chain, tree and card blocks. */
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+/* doc_dev additions */
+.wrap{max-width:1000px}
+.chain{display:flex;flex-direction:column;align-items:stretch;margin:18px 0}
+.chain .box{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;min-width:0}
+.chain .box h3{margin:0 0 6px;font-size:16.5px}
+.chain .box h3 .n{display:inline-block;min-width:22px;color:var(--accent);font-family:"IBM Plex Mono",monospace;font-size:13px}
+.chain .arrow{text-align:center;color:var(--ink-3);font-size:20px;line-height:1.2;padding:2px 0}
+.chain .arrow small{display:block;font-size:11.5px;letter-spacing:.04em}
+.box dl{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:3px 14px;margin:6px 0 0;font-size:14px}
+.box dt{color:var(--ink-3);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;padding-top:3px}
+.box dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.box .file{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-3)}
+@media (max-width:560px){.box dl{grid-template-columns:1fr}.box dt{padding-top:6px}}
+.tree,.tree ul{list-style:none;margin:0;padding-left:0;max-width:none}
+.tree ul{margin-left:12px;padding-left:18px;border-left:2px solid var(--line)}
+.tree li{margin:7px 0;position:relative}
+.tree li li::before{content:"";position:absolute;left:-18px;top:14px;width:14px;border-top:2px solid var(--line)}
+.tree .q{display:inline-block;background:var(--accent-soft);border-radius:6px;padding:3px 10px;font-weight:500}
+.tree .a{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;display:block;max-width:76ch}
+.tree .a .lim{display:block;color:var(--ink-3);font-size:13.5px;margin-top:3px}
+.tree .a.d{border-color:var(--accent);border-width:2px}
+.def{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--bg);background:var(--accent);padding:0 7px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;margin:12px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.card h3{margin:0 0 3px;font-size:15.5px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.card p{margin:4px 0;font-size:14px;color:var(--ink-2)}
+.card .soon{font-size:11.5px;color:var(--warn)}
+.sub{color:var(--ink-3);font-size:13px}
+.crumbs{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}"}}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · developer guide · Krylov preconditioners</span><span lang="fr">scimba · guide du développeur · préconditionneurs de Krylov</span></div>
+<h1 lang="en" class="site">Adding a preconditioner</h1>
+<h1 lang="fr" class="site">Ajouter un préconditionneur</h1>
+<p lang="en">How to add a preconditioner to scimba: the mathematics (preconditioned Krylov, symmetry, adjoint for implicit differentiation, structure and values), the contract used by <code>LinearKrylov</code>, <code>NewtonKrylov</code> and <code>krylov_solve</code>, a block-Jacobi example in its in-solve, frozen and refreshed forms, where it plugs, a checklist and the traps met.</p>
+<p lang="fr">Comment ajouter un préconditionneur à scimba : les mathématiques (Krylov préconditionné, symétrie, adjoint pour la différentiation implicite, structure et valeurs), le contrat utilisé par <code>LinearKrylov</code>, <code>NewtonKrylov</code> et <code>krylov_solve</code>, un exemple de Jacobi par blocs sous ses formes dans la résolution, figée et rafraîchie, les points de branchement, une liste de vérification et les pièges rencontrés.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="#maths"><span lang="en">1 · Maths</span><span lang="fr">1 · Maths</span></a><a class="tab" href="#contract"><span lang="en">2 · Contract</span><span lang="fr">2 · Contrat</span></a><a class="tab" href="#example"><span lang="en">3 · Example</span><span lang="fr">3 · Exemple</span></a><a class="tab" href="#plug"><span lang="en">4 · Plug-in points</span><span lang="fr">4 · Points de branchement</span></a><a class="tab" href="#checklist"><span lang="en">5 · Checklist</span><span lang="fr">5 · Vérifications</span></a><a class="tab" href="#pitfalls"><span lang="en">6 · Pitfalls</span><span lang="fr">6 · Pièges</span></a>
+</nav>
+<section id="maths">
+<div class="path">solvers/krylov.py · solvers/preconditioners.py · solvers/base.py</div>
+<h1 lang="en">1. The maths</h1>
+<h1 lang="fr">1. Les mathématiques</h1>
+<h2 lang="en">1.1 What a preconditioner is</h2>
+<h2 lang="fr">1.1 Ce qu'est un préconditionneur</h2>
+<p lang="en">A Krylov method solves \(A x=b\) using only products \(v\mapsto Av\). A preconditioner is an operator \(M^{-1}\approx A^{-1}\), available as a product \(r\mapsto M^{-1}r\) (never as a matrix). Preconditioned CG iterates on \(M^{-1}A\):</p>
+<p lang="fr">Une méthode de Krylov résout \(A x=b\) avec les seuls produits \(v\mapsto Av\). Un préconditionneur est un opérateur \(M^{-1}\approx A^{-1}\), disponible comme produit \(r\mapsto M^{-1}r\) (jamais comme matrice). Le CG préconditionné itère sur \(M^{-1}A\) :</p>
+<div class="math">\[ z_k=M^{-1}r_k,\quad \beta_k=\frac{r_k\cdot z_k}{r_{k-1}\cdot z_{k-1}},\quad p_k=z_k+\beta_kp_{k-1},\quad \alpha_k=\frac{r_k\cdot z_k}{p_k\cdot Ap_k},\quad x_{k+1}=x_k+\alpha_kp_k . \]</div>
+<p lang="en">CG needs \(A\) and \(M^{-1}\) symmetric positive definite, MINRES needs \(M^{-1}\) symmetric positive definite, BiCGStab and GMRES accept any \(M^{-1}\), FCG and FGMRES accept an \(M^{-1}\) that changes between applications. A <em>multiplicative</em> sweep \(M^{-1}\) (forward Gauss-Seidel, a multigrid with different pre- and post-smoothers) is not symmetric: CG loses conjugacy and stalls. Its symmetrised form, a forward sweep followed by the adjoint sweep, is</p>
+<p lang="fr">Le CG exige \(A\) et \(M^{-1}\) symétriques définies positives, MINRES exige \(M^{-1}\) symétrique définie positive, BiCGStab et GMRES acceptent tout \(M^{-1}\), FCG et FGMRES acceptent un \(M^{-1}\) qui change d'une application à l'autre. Un balayage <em>multiplicatif</em> \(M^{-1}\) (Gauss-Seidel avant, multigrille avec pré- et post-lisseurs différents) n'est pas symétrique : le CG perd la conjugaison et stagne. Sa forme symétrisée, un balayage avant suivi du balayage adjoint, est</p>
+<div class="math">\[ M_{\mathrm{sym}}^{-1}=M^{-1}+M^{-T}-M^{-T}A\,M^{-1},\qquad I-M_{\mathrm{sym}}^{-1}A=(I-M^{-T}A)(I-M^{-1}A). \]</div>
+<h2 lang="en">1.2 Block Jacobi, the example of this guide</h2>
+<h2 lang="fr">1.2 Jacobi par blocs, l'exemple de ce guide</h2>
+<p lang="en">Partition the DOFs into index blocks \(\mathcal I_1,\dots,\mathcal I_B\) (here, consecutive runs of \(b\) DOFs), with restrictions \(R_i\). Then</p>
+<p lang="fr">On partitionne les DOFs en blocs d'indices \(\mathcal I_1,\dots,\mathcal I_B\) (ici, des suites consécutives de \(b\) DOFs), avec les restrictions \(R_i\). Alors</p>
+<div class="math">\[ M^{-1}=\sum_{i=1}^{B}R_i^{T}\,(R_iAR_i^{T})^{-1}R_i,\qquad M^{-T}=\sum_{i}R_i^{T}\,(R_iAR_i^{T})^{-T}R_i . \]</div>
+<p lang="en">It is symmetric when \(A\) is. If the last block is short, it is padded with the identity so that all blocks have the same size \(b\times b\) and are inverted in one batched call. Blocks that contain a strongly coupled direction (here a grid line when the coefficient is anisotropic) are what make it a good preconditioner for a Laplacian.</p>
+<p lang="fr">Il est symétrique quand \(A\) l'est. Si le dernier bloc est court, on le complète par l'identité pour que tous les blocs aient la même taille \(b\times b\) et soient inversés en un seul appel groupé. Les blocs qui contiennent une direction fortement couplée (ici une ligne de la grille quand le coefficient est anisotrope) en font un bon préconditionneur pour un laplacien.</p>
+<h2 lang="en">1.3 Why the adjoint matters: implicit differentiation</h2>
+<h2 lang="fr">1.3 Pourquoi l'adjoint compte : différentiation implicite</h2>
+<p lang="en">A solve \(F(u,\theta)=0\) is differentiated by the implicit function theorem, \(\mathrm d u/\mathrm d\theta=-J^{-1}\partial_\theta F\) with \(J=\partial_uF\). The backward pass solves the <em>adjoint</em> system \(J^{T}\lambda=g\) with the same Krylov method, and needs \(M^{-T}\) as its preconditioner: the preconditioner is not part of the differentiated function (its cotangent is a symbolic zero), but a preconditioner applied untransposed to \(J^T\) left the adjoint unconverged (solvers NOTES, Schwarz). So the action exposes <code>transpose</code>: \(r\mapsto M^{-T}r\).</p>
+<p lang="fr">Une résolution \(F(u,\theta)=0\) se dérive par le théorème des fonctions implicites, \(\mathrm d u/\mathrm d\theta=-J^{-1}\partial_\theta F\) avec \(J=\partial_uF\). La passe arrière résout le système <em>adjoint</em> \(J^{T}\lambda=g\) avec la même méthode de Krylov, et a besoin de \(M^{-T}\) comme préconditionneur : le préconditionneur ne fait pas partie de la fonction dérivée (sa cotangente est un zéro symbolique), mais un préconditionneur appliqué non transposé à \(J^T\) laissait l'adjoint non convergé (NOTES des solveurs, Schwarz). L'action expose donc <code>transpose</code> : \(r\mapsto M^{-T}r\).</p>
+<h2 lang="en">1.4 Structure and values</h2>
+<h2 lang="fr">1.4 Structure et valeurs</h2>
+<p lang="en">An operator \(A(\theta)\) of a time loop, a Newton iteration or a parametric batch changes its <em>values</em> and never its sparsity pattern \(\sigma\). A preconditioner is therefore \(M^{-1}=\mathcal B(\sigma_{\mathrm{host}},\,v(\theta))\): the structure \(\sigma\) (which triplets fall in which block and where, colourings, patch lists) is read once on the host from concrete integers; the values \(v\) (the numbers) enter an array computation that can be traced, vmapped and jitted once. The target is: set-up cost proportional to the values, 0 compilations for new values.</p>
+<p lang="fr">Un opérateur \(A(\theta)\) d'une boucle en temps, d'une itération de Newton ou d'un lot paramétrique change ses <em>valeurs</em> et jamais son motif de creux \(\sigma\). Un préconditionneur est donc \(M^{-1}=\mathcal B(\sigma_{\mathrm{hôte}},\,v(\theta))\) : la structure \(\sigma\) (quels triplets tombent dans quel bloc et où, colorations, listes de patchs) est lue une fois sur l'hôte à partir d'entiers concrets ; les valeurs \(v\) (les nombres) entrent dans un calcul sur tableaux traçable, vmappable et jitté une seule fois. L'objectif : un coût de mise en place proportionnel aux valeurs, 0 compilation pour de nouvelles valeurs.</p>
+</section>
+<section id="contract">
+<div class="path">solvers/preconditioners.py · solvers/newton.py · solvers/krylov.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+<h2 lang="en">2.1 The consumers</h2>
+<h2 lang="fr">2.1 Les consommateurs</h2>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">linear solves: <code>linear_solve(solver, matvec, b, tol, precond, ...)</code></span><span lang="fr">résolutions linéaires : <code>linear_solve(...)</code></span></td><td><code>linear_solve</code></td><td><code>linear_approximation/solvers/krylov.py:519</code></td></tr>
+<tr><td><span lang="en">CG: <code>precond</code> applied at the top of the loop body</span><span lang="fr">CG : <code>precond</code> appliqué en tête du corps de boucle</span></td><td><code>cg_lax</code></td><td><code>linear_approximation/solvers/krylov.py:24</code></td></tr>
+<tr><td><span lang="en">which form CG/MINRES receive (<code>.symmetric</code>)</span><span lang="fr">quelle forme reçoivent CG/MINRES (<code>.symmetric</code>)</span></td><td><code>preconditioner_for</code></td><td><code>linear_approximation/solvers/krylov.py:497</code></td></tr>
+<tr><td><span lang="en">Krylov step of a Newton iteration, one compile site on torch</span><span lang="fr">pas de Krylov d'un Newton, un site de compilation sous torch</span></td><td><code>krylov_solve</code></td><td><code>linear_approximation/solvers/newton.py:69</code></td></tr>
+<tr><td><span lang="en">one linear solve: <code>LinearKrylov(preconditioner=...)</code></span><span lang="fr">une résolution linéaire : <code>LinearKrylov(preconditioner=...)</code></span></td><td><code>LinearKrylov</code></td><td><code>linear_approximation/solvers/newton.py:178</code></td></tr>
+<tr><td><span lang="en">where <code>build</code> is called (stop-gradient state)</span><span lang="fr">où <code>build</code> est appelé (état stop-gradient)</span></td><td><code>NewtonKrylov._precond</code></td><td><code>linear_approximation/solvers/newton.py:310</code></td></tr>
+<tr><td><span lang="en">adjoint: <code>M^T</code> through <code>transpose</code></span><span lang="fr">adjoint : <code>M^T</code> par <code>transpose</code></span></td><td><code>NewtonKrylov.adjoint_solve</code></td><td><code>linear_approximation/solvers/newton.py:323</code></td></tr>
+<tr><td><span lang="en">preconditioner as an argument of the custom_vjp</span><span lang="fr">préconditionneur comme argument du custom_vjp</span></td><td><code>solve_with_implicit_diff</code></td><td><code>linear_approximation/solvers/base.py:131</code></td></tr>
+<tr><td><span lang="en"><code>prepare(scheme)</code> before any trace</span><span lang="fr"><code>prepare(scheme)</code> avant toute trace</span></td><td><code>_prepare_preconditioner</code></td><td><code>linear_approximation/galerkin/galerkin.py:324</code></td></tr>
+<tr><td><span lang="en">pytree preconditioners travel as arguments</span><span lang="fr">les préconditionneurs pytree voyagent comme arguments</span></td><td><code>jitted_solve</code></td><td><code>linear_approximation/galerkin/galerkin.py:291</code></td></tr>
+</tbody></table></div></div>
+<h2 lang="en">2.2 The abstract class and its attributes</h2>
+<h2 lang="fr">2.2 La classe abstraite et ses attributs</h2>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the base class</span><span lang="fr">la classe de base</span></td><td><code>AbstractPreconditioner</code></td><td><code>linear_approximation/solvers/preconditioners.py:228</code></td></tr>
+<tr><td><span lang="en">set up again in each solve: <code>per_solve</code></span><span lang="fr">remis en place à chaque résolution : <code>per_solve</code></span></td><td><code>per_solve</code></td><td><code>linear_approximation/solvers/preconditioners.py:1865</code></td></tr>
+<tr><td><span lang="en">its wrapper, a pytree</span><span lang="fr">son enveloppe, un pytree</span></td><td><code>PerSolve</code></td><td><code>linear_approximation/solvers/preconditioners.py:1793</code></td></tr>
+<tr><td><span lang="en">refusal in a batch whose operators vary</span><span lang="fr">refus dans un lot dont les opérateurs varient</span></td><td><code>refuse_frozen_in_batch</code></td><td><code>linear_approximation/solvers/preconditioners.py:161</code></td></tr>
+</tbody></table></div></div>
+<p lang="en">The base class is a plain abstract class. A preconditioner that must travel as an argument of the compiled solve (arrays as pytree children, new values without recompiling) also inherits <code>ScimbaPytree</code> (<code>MG</code>, <code>PerSolve</code>, <code>FrozenSchwarz</code>); one that holds only configuration does not need to (<code>BlockJacobiPreconditioner</code>) and is captured as a static object.</p>
+<p lang="fr">La classe de base est une classe abstraite simple. Un préconditionneur qui doit voyager comme argument de la résolution compilée (tableaux comme enfants de pytree, nouvelles valeurs sans recompiler) hérite aussi de <code>ScimbaPytree</code> (<code>MG</code>, <code>PerSolve</code>, <code>FrozenSchwarz</code>) ; un préconditionneur qui ne porte que de la configuration n'en a pas besoin (<code>BlockJacobiPreconditioner</code>) et est capturé comme objet statique.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Signature / value</span><span lang="fr">Signature / valeur</span></th><th><span lang="en">Meaning</span><span lang="fr">Sens</span></th></tr></thead><tbody>
+<tr><td><code>build</code> (abstract)</td><td><code>build(scheme_pytree, dofsl, residual_fn, jvp_fn=None[, operator]) -&gt; (r -&gt; M^-1 r)</code></td><td><span lang="en">Returns the action on a flat vector <code>(n_dofs,)</code>. Called <em>inside</em> the solve's trace with the scheme being solved (a gradient-free copy), the linearisation point <code>dofsl</code> (scheme shape), <code>residual_fn(dofsl)</code> and <code>jvp_fn(dofsl, v)</code>. Anything it computes from them is traced.</span><span lang="fr">Renvoie l'action sur un vecteur plat <code>(n_dofs,)</code>. Appelé <em>dans</em> la trace de la résolution avec le schéma résolu (copie sans gradient), le point de linéarisation <code>dofsl</code> (forme du schéma), <code>residual_fn(dofsl)</code> et <code>jvp_fn(dofsl, v)</code>. Tout ce qu'il calcule à partir d'eux est tracé.</span></td></tr>
+<tr><td><code>wants_operator</code></td><td><code>False</code> (default)</td><td><span lang="en">If true, <code>build</code> gets the solver's linearised operator as 5th argument: a <code>BlockMatvec</code> with the assembled element blocks and <code>.coo() -&gt; (values, rows, cols)</code>. Saves a second trace of the residual and gives the pattern for free. Note the two JVP conventions: <code>jvp_fn(dofsl, v)</code> here, <code>(scheme, dofsl, v)</code> on the solver side.</span><span lang="fr">Si vrai, <code>build</code> reçoit l'opérateur linéarisé du solveur en 5e argument : un <code>BlockMatvec</code> avec les blocs élémentaires assemblés et <code>.coo() -&gt; (values, rows, cols)</code>. Épargne une seconde trace du résidu et donne le motif gratuitement. Attention aux deux conventions de JVP : <code>jvp_fn(dofsl, v)</code> ici, <code>(scheme, dofsl, v)</code> côté solveur.</span></td></tr>
+<tr><td><code>sets_up_on_solved_scheme</code></td><td><code>False</code> (default)</td><td><span lang="en"><code>build</code> reads the scheme and operator it is handed, so in a batch each member gets its own preconditioner. <code>per_solve</code> returns such an object unchanged. If false, the object was set up once on a reference scheme, and <code>on_scheme</code> must exist for <code>per_solve</code> to work.</span><span lang="fr"><code>build</code> lit le schéma et l'opérateur qu'on lui donne, donc dans un lot chaque membre a son préconditionneur. <code>per_solve</code> renvoie un tel objet inchangé. Si faux, l'objet a été mis en place une fois sur un schéma de référence, et <code>on_scheme</code> doit exister pour que <code>per_solve</code> marche.</span></td></tr>
+<tr><td><code>on_scheme(scheme, dofsl, operator, jvp_fn)</code></td><td>-&gt; set-up copy</td><td><span lang="en">The traceable set-up on the solved scheme, reusing from <code>self</code> what does not depend on values (colourings, hierarchy, sizes). Default: <code>self</code> if <code>sets_up_on_solved_scheme</code>, else <code>NotImplementedError</code>.</span><span lang="fr">La mise en place traçable sur le schéma résolu, réutilisant de <code>self</code> ce qui ne dépend pas des valeurs (colorations, hiérarchie, tailles). Défaut : <code>self</code> si <code>sets_up_on_solved_scheme</code>, sinon <code>NotImplementedError</code>.</span></td></tr>
+<tr><td><code>prepare(scheme)</code></td><td>optional</td><td><span lang="en">Eager hook called by <code>solve</code> before any trace, for what cannot be read inside it (a graph bisection reads mesh nodes, traced inside).</span><span lang="fr">Crochet optionnel appelé par <code>solve</code> avant toute trace, pour ce qui ne peut être lu dedans (une bissection de graphe lit les nœuds du maillage, tracés dedans).</span></td></tr>
+<tr><td><code>builds_from_operator</code></td><td><code>False</code> (default)</td><td><span lang="en"><code>build(None, None, operator=op)</code> is enough, so on torch the Krylov loop and the preconditioner compile as one site (<code>krylov_solve</code>). Set it only if <code>build</code> reads <code>self</code> and the operator and nothing else.</span><span lang="fr"><code>build(None, None, operator=op)</code> suffit, donc sous torch la boucle de Krylov et le préconditionneur se compilent en un seul site (<code>krylov_solve</code>). À activer seulement si <code>build</code> ne lit que <code>self</code> et l'opérateur.</span></td></tr>
+<tr><td><code>per_solve_refusal()</code></td><td>-&gt; <code>str | None</code></td><td><span lang="en">Say loudly why the object cannot follow a batch (a frozen inverse that cannot be rebuilt).</span><span lang="fr">Dire bruyamment pourquoi l'objet ne peut pas suivre un lot (un inverse figé qu'on ne sait pas reconstruire).</span></td></tr>
+<tr><td><code>finest_linearisation()</code>, <code>linearisation_point</code></td><td>optional</td><td><span lang="en">A multigrid hands the blocks and residual it already computed to <code>LinearKrylov(operator_source="preconditioner")</code>. Valid at one point only.</span><span lang="fr">Une multigrille remet les blocs et le résidu déjà calculés à <code>LinearKrylov(operator_source="preconditioner")</code>. Valable en un seul point.</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">2.3 The returned action</h2>
+<h2 lang="fr">2.3 L'action renvoyée</h2>
+<ul lang="en">
+<li>A callable <code>r -&gt; M^-1 r</code>, flat in, flat out, same dtype as <code>r</code> (a float32 cycle under a float64 Krylov casts at its borders). It is applied once per iteration at the top of the CG body: do not hoist an application out of a loop, a second copy of the preconditioner doubles the compile time of a multigrid (measured: 14 s of XLA where 7 s does).</li>
+<li>An optional attribute <code>transpose(r) -&gt; M^-T r</code>: used by <code>NewtonKrylov.adjoint_solve</code> for the \(J^T\) solve (<code>SchwarzOperator</code>, <code>BlockJacobiAction</code> of the example). Without it the adjoint uses \(M^{-1}\), exact only for a symmetric preconditioner.</li>
+<li>An optional attribute <code>symmetric</code>: when \(M^{-1}\) is not symmetric, its symmetrised action (another operator with the same interface). <code>preconditioner_for</code> hands it to CG and MINRES (<code>SYMMETRIC_KRYLOV</code>), and keeps \(M^{-1}\) for BiCGStab, GMRES, FCG, FGMRES.</li>
+</ul>
+<ul lang="fr">
+<li>Un appelable <code>r -&gt; M^-1 r</code>, vecteur plat en entrée et en sortie, même dtype que <code>r</code> (un cycle float32 sous un Krylov float64 convertit à ses bords). Il est appliqué une fois par itération en tête du corps du CG : ne pas sortir une application d'une boucle, une seconde copie du préconditionneur double le temps de compilation d'une multigrille (mesuré : 14 s de XLA là où 7 s suffisent).</li>
+<li>Un attribut optionnel <code>transpose(r) -&gt; M^-T r</code> : utilisé par <code>NewtonKrylov.adjoint_solve</code> pour la résolution en \(J^T\) (<code>SchwarzOperator</code>, <code>BlockJacobiAction</code> de l'exemple). Sans lui l'adjoint utilise \(M^{-1}\), exact seulement pour un préconditionneur symétrique.</li>
+<li>Un attribut optionnel <code>symmetric</code> : quand \(M^{-1}\) n'est pas symétrique, son action symétrisée (un autre opérateur de même interface). <code>preconditioner_for</code> le donne à CG et MINRES (<code>SYMMETRIC_KRYLOV</code>) et garde \(M^{-1}\) pour BiCGStab, GMRES, FCG, FGMRES.</li>
+</ul>
+<h2 lang="en">2.4 Pytree rules, traced or host</h2>
+<h2 lang="fr">2.4 Règles de pytree, tracé ou hôte</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Where</span><span lang="fr">Où</span></th><th><span lang="en">Why</span><span lang="fr">Pourquoi</span></th></tr></thead><tbody>
+<tr><td><span lang="en">float values (inverses, diagonals, bounds)</span><span lang="fr">valeurs flottantes (inverses, diagonales, bornes)</span></td><td><span lang="en">pytree children (<code>scimba.xp</code> arrays)</span><span lang="fr">enfants du pytree (tableaux <code>scimba.xp</code>)</span></td><td><span lang="en">arguments of the solve: new values, no recompile. A Python float in the <code>aux_data</code> makes every re-set-up a new program (Chebyshev bounds, solvers NOTES)</span><span lang="fr">arguments de la résolution : nouvelles valeurs, pas de recompilation. Un flottant Python dans l'<code>aux_data</code> fait de chaque remise en place un nouveau programme (bornes de Chebyshev, NOTES des solveurs)</span></td></tr>
+<tr><td><span lang="en">integer sizes, block counts, block size</span><span lang="fr">tailles entières, nombres de blocs, taille de bloc</span></td><td><span lang="en">static (Python int in the aux_data)</span><span lang="fr">statiques (int Python dans l'aux_data)</span></td><td><span lang="en">a traced size breaks <code>scatter</code> and <code>reshape</code></span><span lang="fr">une taille tracée casse <code>scatter</code> et <code>reshape</code></span></td></tr>
+<tr><td><span lang="en">index tables of the plan (slots, colours)</span><span lang="fr">tables d'indices du plan (emplacements, couleurs)</span></td><td><span lang="en">device arrays as children, not numpy</span><span lang="fr">tableaux device comme enfants, pas numpy</span></td><td><span lang="en">a numpy table is static: a constant of every compiled program (71 constants, 248 MB of HLO text on a JET refresh, solvers NOTES)</span><span lang="fr">une table numpy est statique : une constante de chaque programme compilé (71 constantes, 248 Mo de texte HLO sur un rafraîchissement JET, NOTES des solveurs)</span></td></tr>
+<tr><td><span lang="en">pattern read from <code>rows, cols</code></span><span lang="fr">motif lu dans <code>rows, cols</code></span></td><td><span lang="en">numpy, on the host, concrete even under a trace</span><span lang="fr">numpy, sur l'hôte, concret même sous trace</span></td><td><span lang="en"><code>BlockMatvec.coo()</code> returns traced values and numpy indices</span><span lang="fr"><code>BlockMatvec.coo()</code> renvoie des valeurs tracées et des indices numpy</span></td></tr>
+<tr><td><span lang="en">action factories</span><span lang="fr">fabriques d'action</span></td><td><span lang="en">module-level functions, not closures made at set-up from concrete data</span><span lang="fr">fonctions de niveau module, pas des fermetures faites à la mise en place à partir de données concrètes</span></td><td><span lang="en">a closure over concrete arrays turns them into compile-time constants (97 MB of dense inverses per level for a Schwarz smoother)</span><span lang="fr">une fermeture sur des tableaux concrets les transforme en constantes de compilation (97 Mo d'inverses denses par niveau pour un lisseur de Schwarz)</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">2.5 The three patterns that exist</h2>
+<h2 lang="fr">2.5 Les trois motifs qui existent</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Pattern</span><span lang="fr">Motif</span></th><th><span lang="en">Examples</span><span lang="fr">Exemples</span></th><th><span lang="en">Use when</span><span lang="fr">À utiliser quand</span></th></tr></thead><tbody>
+<tr><td><span lang="en"><strong>Set up inside the solve</strong> (<code>sets_up_on_solved_scheme</code>)</span><span lang="fr"><strong>Mise en place dans la résolution</strong> (<code>sets_up_on_solved_scheme</code>)</span></td><td><code>BlockJacobiPreconditioner</code>, <code>SolveColouredJacobi</code>, <code>Schwarz.build</code></td><td><span lang="en">the set-up is cheap array work; each member of a batch needs its own</span><span lang="fr">la mise en place est un travail de tableaux bon marché ; chaque membre d'un lot a besoin du sien</span></td></tr>
+<tr><td><span lang="en"><strong>Frozen</strong> (<code>freeze</code>): set up once, outside any solve</span><span lang="fr"><strong>Figé</strong> (<code>freeze</code>) : mis en place une fois, hors de toute résolution</span></td><td><code>Schwarz.freeze -&gt; FrozenSchwarz</code>, the example's <code>FrozenBlockJacobi</code></td><td><span lang="en">the operator does not change (linear problem, time-loop stages); data enter the solve as arguments</span><span lang="fr">l'opérateur ne change pas (problème linéaire, étages d'une boucle en temps) ; les données entrent dans la résolution comme arguments</span></td></tr>
+<tr><td><span lang="en"><strong>Structure once, values refreshed</strong> (<code>on_scheme</code>, <code>refresh_plan</code>/<code>refreshed</code>)</span><span lang="fr"><strong>Structure une fois, valeurs rafraîchies</strong> (<code>on_scheme</code>, <code>refresh_plan</code>/<code>refreshed</code>)</span></td><td><code>MG</code> (<code>relinearise</code>, <code>refreshed</code>), <code>ColouredJacobi</code>, the example's <code>FrozenBlockJacobi.refreshed</code></td><td><span lang="en">the operator changes at each step with a fixed pattern and the set-up is expensive (factorisations, hierarchies)</span><span lang="fr">l'opérateur change à chaque pas avec un motif fixe et la mise en place est coûteuse (factorisations, hiérarchies)</span></td></tr>
+</tbody></table></div>
+<p lang="en"><strong>How MG and Schwarz are written.</strong> <code>MG.setup</code> builds the smoother states and the coarse LU once, in threads; <code>MG.build</code> returns <code>r -&gt; cycle(0, r)</code> and swaps only the finest operator for the solver's (<code>wants_operator</code>); it refuses a batch whose operators vary unless <code>shared_in_batch</code>. <code>MG.refresh_plan()</code> reads the structure once (per level, <code>smoother.refresh_plan</code>) and <code>MG.refreshed(plan, scheme)</code> is one module-level jit of the new values (Galerkin projections, smoother states, coarse LU) whose result has the same treedef as the old cycle, checked at trace time: a solve compiled with the old cycle runs the new one with 0 compilations. <code>Schwarz.build</code> returns a <code>SchwarzOperator(forward, backward, symmetric)</code>, so the three optional attributes above are all used.</p>
+<p lang="fr"><strong>Comment MG et Schwarz sont écrits.</strong> <code>MG.setup</code> construit les états des lisseurs et le LU grossier une fois, en threads ; <code>MG.build</code> renvoie <code>r -&gt; cycle(0, r)</code> et ne remplace que l'opérateur le plus fin par celui du solveur (<code>wants_operator</code>) ; il refuse un lot dont les opérateurs varient sauf <code>shared_in_batch</code>. <code>MG.refresh_plan()</code> lit la structure une fois (par niveau, <code>smoother.refresh_plan</code>) et <code>MG.refreshed(plan, scheme)</code> est un jit de niveau module des nouvelles valeurs (projections de Galerkin, états des lisseurs, LU grossier) dont le résultat a le même treedef que l'ancien cycle, vérifié à la trace : une résolution compilée avec l'ancien cycle exécute le nouveau avec 0 compilation. <code>Schwarz.build</code> renvoie un <code>SchwarzOperator(forward, backward, symmetric)</code>, qui utilise donc les trois attributs optionnels ci-dessus.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">multigrid as preconditioner: <code>build</code></span><span lang="fr">multigrille comme préconditionneur : <code>build</code></span></td><td><code>MG.build</code></td><td><code>linear_approximation/solvers/multigrid.py:891</code></td></tr>
+<tr><td><span lang="en">structure read once</span><span lang="fr">structure lue une fois</span></td><td><code>MG.refresh_plan</code></td><td><code>linear_approximation/solvers/multigrid.py:384</code></td></tr>
+<tr><td><span lang="en">values in one jit</span><span lang="fr">valeurs en un jit</span></td><td><code>MG.refreshed</code></td><td><code>linear_approximation/solvers/multigrid.py:421</code></td></tr>
+<tr><td><span lang="en">set up on the solved scheme</span><span lang="fr">mise en place sur le schéma résolu</span></td><td><code>MG.on_scheme</code></td><td><code>linear_approximation/solvers/multigrid.py:536</code></td></tr>
+<tr><td><span lang="en">operator with its transpose and symmetric form</span><span lang="fr">opérateur avec sa transposée et sa forme symétrique</span></td><td><code>SchwarzOperator</code></td><td><code>linear_approximation/solvers/schwarz/schwarz.py:714</code></td></tr>
+<tr><td><span lang="en">frozen Schwarz, a pytree</span><span lang="fr">Schwarz figé, un pytree</span></td><td><code>FrozenSchwarz</code></td><td><code>linear_approximation/solvers/schwarz/schwarz.py:2315</code></td></tr>
+<tr><td><span lang="en">simplest in-solve example</span><span lang="fr">plus simple exemple dans la résolution</span></td><td><code>BlockJacobiPreconditioner</code></td><td><code>linear_approximation/solvers/preconditioners.py:309</code></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_preconditioner.py</div>
+<h1 lang="en">3. A worked example that runs</h1>
+<h1 lang="fr">3. Un exemple complet qui s'exécute</h1>
+<p lang="en">A block Jacobi on consecutive DOFs, with the three patterns: in-solve (<code>BlockJacobi</code>), frozen (<code>freeze</code> and <code>FrozenBlockJacobi</code>), refreshed (<code>refreshed</code>). It reads the operator through <code>operator.coo()</code>. Code of <code>tests/test_jax/dev_guides/test_guide_preconditioner.py</code>:</p>
+<p lang="fr">Un Jacobi par blocs sur des DOFs consécutifs, avec les trois motifs : dans la résolution (<code>BlockJacobi</code>), figé (<code>freeze</code> et <code>FrozenBlockJacobi</code>), rafraîchi (<code>refreshed</code>). Il lit l'opérateur par <code>operator.coo()</code>. Code de <code>tests/test_jax/dev_guides/test_guide_preconditioner.py</code> :</p>
+<pre><code>import logging
+from typing import Any, Callable
+
+import jax
+import numpy as np
+
+import scimba
+from scimba_jax.linear_approximation.basis.analytic_bases import (
+    LocalBasis,
+    local_lagrange_basis,
+)
+from scimba_jax.linear_approximation.basis.general_bases import AnalyticBasis
+from scimba_jax.linear_approximation.galerkin.fem.elliptic_fe_scheme import (
+    EllipticFEscheme,
+)
+from scimba_jax.linear_approximation.meshes.cartesian_mesh import cartesian_mesh
+from scimba_jax.linear_approximation.solvers.newton import LinearKrylov
+from scimba_jax.linear_approximation.solvers.preconditioners import (
+    AbstractPreconditioner,
+    per_solve,
+)
+from scimba_jax.linear_approximation.transfer.hierarchy import level_from_scheme
+from scimba_jax.linear_approximation.variables.variables_fe import VariablesFE
+from scimba_jax.physical_models.abstract_physical_weak_model import (
+    AbstractPhysicalWeakModel,
+)
+from scimba_jax.physical_models.classical_weakform.diffusion_advection_reaction_weak_form import (  # noqa: E501
+    EllipticWeakForm,
+)
+from scimba_jax.utils.functional_fields import ParametricField
+from scimba_jax.utils.scimba_pytree import ScimbaPytree</code></pre>
+<pre><code>class BlockPlan(ScimbaPytree):
+    """The STRUCTURE of a block-Jacobi: where each triplet goes. Host, once.
+
+    Index tables are device arrays (children): numpy tables would be constants
+    of every compiled program that reads them. Sizes are Python ints (static).
+    """
+
+    def __init__(self, keep, slot, pad, n_blocks: int, block: int, n_dofs: int):
+        self.keep = scimba.xp.asarray(keep)  # triplets inside a diagonal block
+        self.slot = scimba.xp.asarray(slot)  # their flat place in (n_blocks, b, b)
+        self.pad = scimba.xp.asarray(pad)  # diagonal places of the padded tail
+        self.n_blocks, self.block, self.n_dofs = n_blocks, block, n_dofs
+
+
+def block_plan(rows, cols, n_dofs: int, block: int) -&gt; BlockPlan:
+    """Read the pattern of the operator (numpy, concrete even under a trace)."""
+    rows, cols = np.asarray(rows), np.asarray(cols)
+    inside = rows // block == cols // block
+    r, c = rows[inside], cols[inside]
+    slot = (r // block) * block * block + (r % block) * block + c % block
+    n_blocks = -(-n_dofs // block)
+    tail = np.arange(n_dofs, n_blocks * block)  # a last, partial block
+    pad = (tail // block) * block * block + (tail % block) * (block + 1)
+    return BlockPlan(np.flatnonzero(inside), slot, pad, n_blocks, block, n_dofs)
+
+
+def block_inverses(plan: BlockPlan, values):
+    """VALUES: scatter the triplets into blocks, invert. Array work, traceable."""
+    flat = scimba.xp.zeros(plan.n_blocks * plan.block**2, dtype=values.dtype)
+    flat = scimba.at(flat)[plan.slot].add(values[plan.keep])  # duplicates add
+    flat = scimba.at(flat)[plan.pad].add(1.0)  # identity on the padded tail
+    return scimba.xp.linalg.inv(flat.reshape(plan.n_blocks, plan.block, plan.block))
+
+
+class BlockJacobiAction:
+    """``M^-1`` as a Krylov solver receives it, with its transpose (the adjoint)."""
+
+    def __init__(self, inverses, n_dofs: int):
+        self.inverses, self.n_dofs = inverses, n_dofs
+
+    def _apply(self, r, spec: str):
+        n_blocks, block, _ = self.inverses.shape
+        padded = scimba.xp.concatenate(
+            [r, scimba.xp.zeros(n_blocks * block - self.n_dofs, dtype=r.dtype)]
+        )
+        out = scimba.xp.einsum(spec, self.inverses, padded.reshape(n_blocks, block))
+        return out.reshape(-1)[: self.n_dofs]
+
+    def __call__(self, r):
+        """``M^-1 r``."""
+        return self._apply(r, "cij,cj-&gt;ci")
+
+    def transpose(self, r):
+        """``M^-T r``: what the adjoint solve ``J^T lam = rhs`` applies."""
+        return self._apply(r, "cji,cj-&gt;ci")
+
+
+class BlockJacobi(AbstractPreconditioner):
+    """Block Jacobi on consecutive DOFs, set up in each solve on the solved operator.
+
+    Configuration only (a Python int): nothing to store, nothing to refresh.
+    ``sets_up_on_solved_scheme``: ``build`` reads the operator it is given, so a
+    batch of solves gets one preconditioner per member (``per_solve`` returns
+    it unchanged).
+    """
+
+    wants_operator = True  # NewtonKrylov._precond hands the operator as 5th arg
+    sets_up_on_solved_scheme = True
+
+    def __init__(self, block: int):
+        self.block = int(block)
+
+    def build(self, scheme_pytree, dofsl, residual_fn=None, jvp_fn=None, operator=None):
+        triplets = None if operator is None else operator.coo()
+        if triplets is None:
+            raise ValueError("BlockJacobi needs an operator with assembled blocks.")
+        values, rows, cols = triplets
+        plan = block_plan(rows, cols, int(np.prod(operator.shape)), self.block)
+        return BlockJacobiAction(block_inverses(plan, values), plan.n_dofs)
+
+    def freeze(self, operator) -&gt; "FrozenBlockJacobi":
+        """Set up once, outside any solve; the result is a pytree preconditioner."""
+        values, rows, cols = operator.coo()
+        plan = block_plan(rows, cols, int(np.prod(operator.shape)), self.block)
+        return FrozenBlockJacobi(plan, block_inverses(plan, values))
+
+
+@scimba.jit
+def _refreshed_inverses(plan: BlockPlan, values):
+    """One compiled program per STRUCTURE (the plan's treedef), any new values."""
+    return block_inverses(plan, values)
+
+
+class FrozenBlockJacobi(ScimbaPytree):
+    """The same preconditioner with its arrays as children: an argument of the solve.
+
+    New values on the same structure do not recompile the solve
+    (``refreshed``), and the plan is kept for that refresh.
+    """
+
+    wants_operator = True
+    builds_from_operator = True  # build reads self (and an operator) only
+
+    def __init__(self, plan: BlockPlan, inverses):
+        self.plan, self.inverses = plan, inverses
+
+    def build(self, scheme_pytree=None, dofsl=None, residual_fn=None, jvp_fn=None,
+              operator=None):  # fmt: skip
+        return BlockJacobiAction(self.inverses, self.plan.n_dofs)
+
+    def refreshed(self, operator) -&gt; "FrozenBlockJacobi":
+        """New operator values, same pattern: one jit, no recompilation."""
+        return FrozenBlockJacobi(
+            self.plan, _refreshed_inverses(self.plan, operator.coo()[0])
+        )</code></pre>
+<ul lang="en">
+<li><code>block_plan</code> is the <em>structure</em>: numpy on <code>rows, cols</code>, once. <code>block_inverses</code> is the <em>values</em>: a scatter-add of the triplets (duplicates add, as in the assembly) and a batched inverse, pure array code, so it traces, vmaps and runs inside a jit. The same function serves the in-solve build, the freeze and the refresh.</li>
+<li>The plan's index tables are device arrays (children) and its sizes are Python ints (static): a numpy table would be a constant of every program.</li>
+<li><code>BlockJacobiAction.transpose</code> swaps the indices of the einsum, \(M^{-T}\): checked on a non-symmetric operator. The padded tail is the identity, so the blocks are all \(b\times b\).</li>
+<li><code>BlockJacobi</code> carries only an int, so it is not a pytree: the solve captures it. <code>FrozenBlockJacobi</code> is a <code>ScimbaPytree</code> with arrays, so the solve takes it as an argument, and <code>builds_from_operator</code> lets torch compile Krylov and preconditioner as one site.</li>
+</ul>
+<ul lang="fr">
+<li><code>block_plan</code> est la <em>structure</em> : numpy sur <code>rows, cols</code>, une fois. <code>block_inverses</code> est l'ensemble des <em>valeurs</em> : un scatter-add des triplets (les doublons s'ajoutent, comme dans l'assemblage) et une inversion groupée, pur code de tableaux, donc elle se trace, se vmappe et tourne dans un jit. La même fonction sert à la construction dans la résolution, au figeage et au rafraîchissement.</li>
+<li>Les tables d'indices du plan sont des tableaux device (enfants) et ses tailles des ints Python (statiques) : une table numpy serait une constante de chaque programme.</li>
+<li><code>BlockJacobiAction.transpose</code> échange les indices de l'einsum, \(M^{-T}\) : vérifié sur un opérateur non symétrique. La queue complétée vaut l'identité, donc tous les blocs sont \(b\times b\).</li>
+<li><code>BlockJacobi</code> ne porte qu'un int, donc n'est pas un pytree : la résolution le capture. <code>FrozenBlockJacobi</code> est un <code>ScimbaPytree</code> avec des tableaux, donc la résolution le prend en argument, et <code>builds_from_operator</code> laisse torch compiler Krylov et préconditionneur en un seul site.</li>
+</ul>
+<pre><code>def _solve(scheme, preconditioner):
+    solver = LinearKrylov(tol=1e-10, cg_solver="lax", preconditioner=preconditioner)
+    return EllipticFEscheme.solve_pure(scheme, solver=solver)
+
+
+def test_block_jacobi_helps_cg_and_does_not_change_the_solution():
+    # strong coupling along the last axis: a block of one grid line (13 DOFs)
+    scheme = _scheme(100.0)
+    plain, report_plain = _solve(scheme, None)
+    precond, report_block = _solve(scheme, BlockJacobi(13))
+    np.testing.assert_allclose(precond, plain, atol=1e-8)
+    assert int(report_block.n_linear) &lt; int(report_plain.n_linear)
+    assert per_solve(BlockJacobi(13)).__class__ is BlockJacobi  # set up per member
+
+
+def test_the_transpose_is_the_adjoint_of_the_action():
+    # a NON symmetric operator: M^-T must differ from M^-1 and be its transpose
+    rng = np.random.default_rng(0)
+    a = rng.normal(size=(10, 10)) + 4 * np.eye(10)
+    rows, cols = np.nonzero(np.ones_like(a))
+    plan = block_plan(rows, cols, 10, 4)  # blocks 4 + 4 + 2 (padded tail)
+    action = BlockJacobiAction(
+        block_inverses(plan, scimba.xp.asarray(a[rows, cols])), 10
+    )
+    x, y = rng.normal(size=10), rng.normal(size=10)
+    forward = float(scimba.xp.dot(scimba.xp.asarray(y), action(scimba.xp.asarray(x))))
+    backward = float(
+        scimba.xp.dot(action.transpose(scimba.xp.asarray(y)), scimba.xp.asarray(x))
+    )
+    assert abs(forward - backward) &lt; 1e-12
+    assert (
+        float(
+            scimba.xp.linalg.norm(
+                action(scimba.xp.asarray(x)) - action.transpose(scimba.xp.asarray(x))
+            )
+        )
+        &gt; 1e-3
+    )
+
+
+def test_refresh_is_a_fresh_set_up_and_compiles_once_for_all_values():
+    first, second, third = _scheme(1.0), _scheme(5.0), _scheme(0.2)
+    frozen = BlockJacobi(13).freeze(level_from_scheme(first).matvec)
+    refreshed, n_first = _compilations(
+        lambda: frozen.refreshed(level_from_scheme(second).matvec)
+    )
+    fresh = BlockJacobi(13).freeze(level_from_scheme(second).matvec)
+    np.testing.assert_allclose(refreshed.inverses, fresh.inverses, rtol=1e-12)
+    assert n_first &lt;= 1
+    _, n_later = _compilations(
+        lambda: frozen.refreshed(level_from_scheme(third).matvec)
+    )
+    assert n_later == 0  # new values, same structure
+    # the frozen object is an argument of the solve: new values, no recompilation
+    _solve(second, frozen)
+    _, n_solve = _compilations(
+        lambda: _solve(third, refreshed.refreshed(level_from_scheme(third).matvec))
+    )
+    assert n_solve == 0
+
+
+def test_the_set_up_batches_under_vmap():
+    first, second = _scheme(1.0), _scheme(3.0)
+    plan = block_plan(*level_from_scheme(first).matvec.coo()[1:], 169, 13)
+    stacked = scimba.xp.stack(
+        [level_from_scheme(s).matvec.coo()[0] for s in (first, second)]
+    )
+    batched = scimba.vmap(lambda v: block_inverses(plan, v))(stacked)
+    for k in range(2):
+        np.testing.assert_allclose(
+            batched[k], block_inverses(plan, stacked[k]), rtol=1e-12
+        )</code></pre>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Test</span><span lang="fr">Test</span></th><th><span lang="en">What it proves</span><span lang="fr">Ce qu'il prouve</span></th></tr></thead><tbody>
+<tr><td><code>test_block_jacobi_helps_cg_and_does_not_change_the_solution</code></td><td><span lang="en">anisotropic \(\mathrm{diag}(1,100)\) Q1 12x12, blocks of one grid line (13 DOFs): CG 39 iterations alone, 13 preconditioned; same solution</span><span lang="fr">Q1 12x12 anisotrope \(\mathrm{diag}(1,100)\), blocs d'une ligne de grille (13 DOFs) : CG 39 itérations seul, 13 préconditionné ; même solution</span></td></tr>
+<tr><td><code>test_the_transpose_is_the_adjoint_of_the_action</code></td><td><span lang="en"><code>transpose</code> is \(M^{-T}\) for a non-symmetric operator, including a padded last block</span><span lang="fr"><code>transpose</code> vaut \(M^{-T}\) pour un opérateur non symétrique, y compris un dernier bloc complété</span></td></tr>
+<tr><td><code>test_refresh_is_a_fresh_set_up_and_compiles_once_for_all_values</code></td><td><span lang="en">a refreshed object equals a fresh one; at most 1 compilation for the first refresh, 0 for new values, 0 for the solve with new values (JAX only; the count is skipped on torch)</span><span lang="fr">un objet rafraîchi égale un objet neuf ; au plus 1 compilation au premier rafraîchissement, 0 pour de nouvelles valeurs, 0 pour la résolution avec de nouvelles valeurs (JAX seulement ; le comptage est ignoré sous torch)</span></td></tr>
+<tr><td><code>test_the_set_up_batches_under_vmap</code></td><td><span lang="en">set-up under <code>vmap</code> over two operators equals the loop</span><span lang="fr">mise en place sous <code>vmap</code> sur deux opérateurs égale la boucle</span></td></tr>
+</tbody></table></div>
+<p lang="en">Run: <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_preconditioner.py</code> (4 passed, about 3 s), also under <code>SCIMBA_BACKEND=torch</code>. The test does not differentiate through the solve; the adjoint contract is checked on the action itself.</p>
+<p lang="fr">Lancer : <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_preconditioner.py</code> (4 passés, environ 3 s), aussi sous <code>SCIMBA_BACKEND=torch</code>. Le test ne dérive pas à travers la résolution ; le contrat de l'adjoint est vérifié sur l'action elle-même.</p>
+</section>
+<section id="plug">
+<div class="path">solvers/newton.py · solvers/krylov.py · galerkin/galerkin.py</div>
+<h1 lang="en">4. Where it plugs</h1>
+<h1 lang="fr">4. Où ça se branche</h1>
+<p lang="en">A preconditioner is not registered: it is passed to the solver. There are four entry points and a few factories.</p>
+<p lang="fr">Un préconditionneur n'est pas enregistré : il est passé au solveur. Il y a quatre points d'entrée et quelques fabriques.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Entry point</span><span lang="fr">Point d'entrée</span></th><th><span lang="en">How it is used</span><span lang="fr">Comment il est utilisé</span></th></tr></thead><tbody>
+<tr><td><code>LinearKrylov(preconditioner=pc, cg_solver="lax"|"minres"|"bicgstab"|"gmres"|"fcg"|"fgmres")</code></td><td><span lang="en">one linear solve (the example; most time steps)</span><span lang="fr">une résolution linéaire (l'exemple ; la plupart des pas de temps)</span></td></tr>
+<tr><td><code>NewtonKrylov(preconditioner=pc, rebuild_preconditioner=False)</code></td><td><span lang="en">Newton: <code>build</code> at the initial state, or at each iterate when <code>rebuild_preconditioner</code> (traceable ones only)</span><span lang="fr">Newton : <code>build</code> à l'état initial, ou à chaque itéré avec <code>rebuild_preconditioner</code> (traçables seulement)</span></td></tr>
+<tr><td><code>Scheme.solve(scheme, solver=...)</code>, <code>solve_pure</code>, <code>solve_pure_batch</code></td><td><span lang="en">the solve's jit takes a pytree preconditioner as an argument; <code>prepare(scheme)</code> runs first; in a batch use <code>per_solve(pc)</code></span><span lang="fr">le jit de la résolution prend un préconditionneur pytree en argument ; <code>prepare(scheme)</code> s'exécute d'abord ; dans un lot utiliser <code>per_solve(pc)</code></span></td></tr>
+<tr><td><code>PreconditionerSmoother(pc)</code></td><td><span lang="en">any preconditioner exposing <code>build(scheme, dofsl, residual_fn, jvp_fn)</code> becomes a multigrid smoother (<code>build_data</code> first, <code>reads_blocks</code>, <code>sweeps</code>)</span><span lang="fr">tout préconditionneur exposant <code>build(scheme, dofsl, residual_fn, jvp_fn)</code> devient un lisseur de multigrille (<code>build_data</code> d'abord, <code>reads_blocks</code>, <code>sweeps</code>)</span></td></tr>
+</tbody></table></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">Krylov dispatch table: names accepted by <code>cg_solver</code></span><span lang="fr">table de dispatch de Krylov : noms acceptés par <code>cg_solver</code></span></td><td><code>SYMMETRIC_KRYLOV</code></td><td><code>linear_approximation/solvers/krylov.py:494</code></td></tr>
+<tr><td><span lang="en">factories that build a ready preconditioner</span><span lang="fr">fabriques qui construisent un préconditionneur prêt</span></td><td><code>coloured_jacobi</code></td><td><code>linear_approximation/solvers/preconditioners.py:2113</code></td></tr>
+<tr><td><span lang="en">same, Gauss-Seidel</span><span lang="fr">idem, Gauss-Seidel</span></td><td><code>coloured_gauss_seidel</code></td><td><code>linear_approximation/solvers/preconditioners.py:2073</code></td></tr>
+<tr><td><span lang="en">preconditioner to smoother adapter</span><span lang="fr">adaptateur préconditionneur vers lisseur</span></td><td><code>PreconditionerSmoother</code></td><td><code>linear_approximation/solvers/smoothers.py:341</code></td></tr>
+<tr><td><span lang="en">block Schur for saddle points</span><span lang="fr">Schur par blocs pour les points selle</span></td><td><code>BlockSchurPreconditioner</code></td><td><code>linear_approximation/solvers/schur.py:1617</code></td></tr>
+</tbody></table></div></div>
+<p lang="en">A new preconditioner is exported from <code>solvers/__init__.py</code> if it is public. No dispatcher needs an edit: the Krylov code reads the attributes of §2 by duck typing (<code>getattr(pc, "wants_operator", False)</code>, <code>getattr(pc, "transpose", None)</code>, <code>getattr(pc, "symmetric", None)</code>), which is also why a typo in an attribute name is silent (§6).</p>
+<p lang="fr">Un nouveau préconditionneur est exporté depuis <code>solvers/__init__.py</code> s'il est public. Aucun aiguilleur n'est à modifier : le code de Krylov lit les attributs du §2 par duck typing (<code>getattr(pc, "wants_operator", False)</code>, <code>getattr(pc, "transpose", None)</code>, <code>getattr(pc, "symmetric", None)</code>), ce qui explique aussi qu'une faute de frappe dans un nom d'attribut soit silencieuse (§6).</p>
+</section>
+<section id="checklist">
+<div class="path">CLAUDE.md · solvers/NOTES.md</div>
+<h1 lang="en">5. Checklist</h1>
+<h1 lang="fr">5. Liste de vérification</h1>
+<ul lang="en">
+<li><strong>Correctness against a dense reference.</strong> On a small operator, form \(M^{-1}\) by applying it to the identity and compare with the formula (here \(\sum R_i^T(R_iAR_i^T)^{-1}R_i\)); check symmetry for CG, and \(\langle y,M^{-1}x\rangle=\langle M^{-T}y,x\rangle\) for <code>transpose</code>.</li>
+<li><strong>It preconditions.</strong> CG iteration count lower than without, same solution, on a problem where the preconditioner is expected to help (the example uses anisotropy for that: on an isotropic 6x6 problem plain CG already converges in 6 iterations and a block Jacobi gives 7).</li>
+<li><strong>Batching</strong> (CLAUDE.md, "Solveurs : tout se batche"): <code>vmap</code> over at least two parameter values equals the loop, and no recompilation for new values. If it cannot (a host sparse direct), say it in the docstring and NOTES and refuse loudly under <code>vmap</code> (<code>per_solve_refusal</code>, <code>refuse_frozen_in_batch</code>).</li>
+<li><strong>Compile count.</strong> Count XLA compilations around a refresh and a second solve (<code>jax_log_compiles</code>, as in the test, or <code>JAX_LOG_COMPILES=1</code>). The count must not grow with the number of cells, patches or levels; a regression is guarded by the compile counts of <code>tests/test_jax/test_perf_regression.py</code>.</li>
+<li><strong>No host synchronisation in the traced path</strong>: no <code>float()</code>, <code>int()</code>, <code>np.asarray</code> on traced values, no branch on a value, no Python loop over members, cells or patches. Host work belongs in <code>prepare</code>, <code>freeze</code> or the plan.</li>
+<li><strong>Double backend</strong>: run the test file with <code>SCIMBA_BACKEND=torch</code>. Use <code>scimba.xp</code>, <code>scimba.at</code>, <code>scimba.vmap</code>, <code>scimba.lax</code>. The compilation counter is JAX-only.</li>
+<li><strong>Perf rules</strong> (CLAUDE.md, 1 to 10): cost independent of the number of cells except through array sizes; set-up measured cold and warm; no tuning for one case; no cost moved out of the timed window.</li>
+<li><strong>Bilingual doc_math page</strong> in <code>solvers/doc_math/</code> (EN and FR in one page), and a <strong>NOTES.md</strong> entry in <code>solvers/NOTES.md</code>: the measured choice, the trap met. Then <code>pre-commit run ruff</code> and <code>pydoclint</code>.</li>
+</ul>
+<ul lang="fr">
+<li><strong>Exactitude contre une référence dense.</strong> Sur un petit opérateur, former \(M^{-1}\) en l'appliquant à l'identité et comparer à la formule (ici \(\sum R_i^T(R_iAR_i^T)^{-1}R_i\)) ; vérifier la symétrie pour CG, et \(\langle y,M^{-1}x\rangle=\langle M^{-T}y,x\rangle\) pour <code>transpose</code>.</li>
+<li><strong>Il préconditionne.</strong> Nombre d'itérations de CG inférieur à celui sans préconditionneur, même solution, sur un problème où il doit aider (l'exemple utilise l'anisotropie pour cela : sur un problème isotrope 6x6 le CG seul converge déjà en 6 itérations et un Jacobi par blocs donne 7).</li>
+<li><strong>Batching</strong> (CLAUDE.md, « Solveurs : tout se batche ») : <code>vmap</code> sur au moins deux valeurs de paramètre égal à la boucle, et pas de recompilation pour de nouvelles valeurs. Si c'est impossible (un direct creux sur l'hôte), le dire dans la docstring et les NOTES et refuser bruyamment sous <code>vmap</code> (<code>per_solve_refusal</code>, <code>refuse_frozen_in_batch</code>).</li>
+<li><strong>Nombre de compilations.</strong> Compter les compilations XLA autour d'un rafraîchissement et d'une seconde résolution (<code>jax_log_compiles</code>, comme dans le test, ou <code>JAX_LOG_COMPILES=1</code>). Le compte ne doit pas croître avec le nombre de cellules, de patchs ou de niveaux ; une régression est gardée par les comptes de compilation de <code>tests/test_jax/test_perf_regression.py</code>.</li>
+<li><strong>Aucune synchronisation avec l'hôte dans le chemin tracé</strong> : pas de <code>float()</code>, <code>int()</code>, <code>np.asarray</code> sur des valeurs tracées, pas de branchement sur une valeur, pas de boucle Python sur les membres, cellules ou patchs. Le travail d'hôte va dans <code>prepare</code>, <code>freeze</code> ou le plan.</li>
+<li><strong>Double backend</strong> : lancer le fichier de test avec <code>SCIMBA_BACKEND=torch</code>. Utiliser <code>scimba.xp</code>, <code>scimba.at</code>, <code>scimba.vmap</code>, <code>scimba.lax</code>. Le compteur de compilations est propre à JAX.</li>
+<li><strong>Règles de perf</strong> (CLAUDE.md, 1 à 10) : coût indépendant du nombre de cellules sauf par la taille des tableaux ; mise en place mesurée à froid et à chaud ; pas de réglage pour un seul cas ; aucun coût déplacé hors de la fenêtre chronométrée.</li>
+<li><strong>Page doc_math bilingue</strong> dans <code>solvers/doc_math/</code> (EN et FR dans une page), et une entrée <strong>NOTES.md</strong> dans <code>solvers/NOTES.md</code> : le choix mesuré, le piège rencontré. Puis <code>pre-commit run ruff</code> et <code>pydoclint</code>.</li>
+</ul>
+</section>
+<section id="pitfalls">
+<div class="path">solvers/NOTES.md</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<ul lang="en">
+<li><strong>A preconditioner set up once on a reference scheme and applied in a batch.</strong> Every member is preconditioned by the operator it was set up on. Not a wrong solution but a Krylov that may not survive (a multigrid whose Chebyshev bounds belong to another operator: 5/136/351 iterations against 5/6/6). Hence <code>refuse_frozen_in_batch</code>, <code>per_solve</code>, <code>shared_in_batch</code>.</li>
+<li><strong>A cache keyed on sizes.</strong> A block built eagerly on a reference scheme and cached by size was reused for every solved scheme, and one cache stored a <em>traced</em> block, which leaked into the next trace. Caches are bypassed when the scheme or the point is traced (solvers NOTES). Cache only on concrete values, key on the values or the structure, not the shape.</li>
+<li><strong>Rebuilt every step.</strong> A set-up that redoes host work (COO lookup, dense blocks, factorisation, a power iteration with <code>float()</code>) at every Newton iterate or time step: <code>MG.relinearise</code> redid everything (about 1 s at 52k DOFs) where <code>refreshed</code> takes 0.46 s with 0 compilations. Split structure from values (plan then refresh). Under a trace a host <code>float()</code> raises <code>ConcretizationTypeError</code>.</li>
+<li><strong>Floats in the <code>aux_data</code>.</strong> Spectral bounds kept as Python floats in a smoother state made every relinearised cycle a new program. Arrays as children, structural integers as statics.</li>
+<li><strong>A non-symmetric preconditioner inside CG.</strong> CG loses conjugacy and stalls. A multiplicative sweep needs a <code>symmetric</code> form (forward then adjoint sweep); a V-cycle needs a post-smoother that is the adjoint of the pre-smoother (dense check: 0.72 and 0.27 of \(|M^{-1}|\) off symmetry before the fix; RT0 vertex stars rate 0.041 symmetric against 0.007 non-symmetric, which contracts faster as a stationary iteration and is still not a CG preconditioner).</li>
+<li><strong>Untransposed preconditioner in the adjoint.</strong> Without <code>transpose</code> the \(J^T\) solve applies \(M^{-1}\); for a non-symmetric \(M\) the untransposed sweep left the adjoint unconverged, and the gradient is wrong with no error.</li>
+<li><strong>Hoisting the first application out of the CG loop.</strong> The textbook form puts <code>precond</code> in the graph twice: free for a diagonal, double compilation for a V-cycle (14 s of XLA against 7 s on a Schwarz V(2,2)). <code>cg_lax</code> and <code>fcg_lax</code> apply it at the top of the body with <code>beta=0</code> at the first pass; keep that shape in a new Krylov.</li>
+<li><strong>Passing flat functions where shaped ones are expected.</strong> Two JVP conventions circulate: <code>(dofsl, v)</code> on the preconditioner side, <code>(scheme, dofsl, v)</code> on the solver side, and <code>build</code> gets <code>dofsl</code> in the scheme's shape while a smoother's <code>matvec</code> is flat. A block preconditioner that gets the flat ones does not raise: it reshapes whatever it gets, computes blocks from nonsense and diverges (a DG V-cycle at rate 512, <code>PreconditionerSmoother</code> rebuilds the shaped functions for that reason). <code>newton.preconditioner_jvp</code> binds the scheme for the preconditioner and raises a <code>TypeError</code> naming both conventions when a call or a function uses the wrong one (2026-11-13).</li>
+<li><strong>Uniform-block shortcuts.</strong> <code>BlockJacobiPreconditioner(uniform_mesh=True)</code> inverts one interior cell's block and replicates it: exact only on a uniform Cartesian mesh with constant coefficients. A functional field (<code>ParametricField</code>, <code>AbstractFunctionalField</code>) varies in space by construction; the class then takes one block per cell by itself, but a plain callable coefficient that varies is the caller's promise. Do not assume a mesh is uniform: read the blocks.</li>
+<li><strong>Silent attribute typos.</strong> <code>wants_operator</code>, <code>sets_up_on_solved_scheme</code>, <code>builds_from_operator</code>, <code>transpose</code>, <code>symmetric</code> are read by <code>getattr</code> with a default, so a duck-typed class that misspells one gets the default. Inherit <code>AbstractPreconditioner</code> (its base <code>PreconditionerProtocol</code> spells the defaults out) and the class is checked when defined (2026-11-13): a name close to one of <code>PRECONDITIONER_ATTRIBUTES</code> raises <code>TypeError</code>, and so does a <code>build</code> with an <code>operator</code> parameter while <code>wants_operator</code> is False (it would receive <code>operator=None</code>), or the reverse. <code>transpose</code> and <code>symmetric</code> belong to the built action and stay unchecked.</li>
+<li><strong>A stale operator.</strong> <code>operator_source="preconditioner"</code> reads the preconditioner's blocks and residual: valid at its own linearisation point only. <code>solve</code> checks the point eagerly and raises; a refreshed object must have been refreshed at the point you solve at.</li>
+<li><strong>Mixed precision.</strong> A float32 cycle under a float64 Krylov must cast <code>r</code> in and the result out, and a refresh must round again (<code>_round_to_precision</code>); a transpose of a float64-weights <code>prolong</code> refuses a float32 cotangent.</li>
+</ul>
+<ul lang="fr">
+<li><strong>Un préconditionneur mis en place une fois sur un schéma de référence et appliqué dans un lot.</strong> Chaque membre est préconditionné par l'opérateur sur lequel il a été construit. Pas une solution fausse mais un Krylov qui peut ne pas survivre (une multigrille dont les bornes de Chebyshev appartiennent à un autre opérateur : 5/136/351 itérations contre 5/6/6). D'où <code>refuse_frozen_in_batch</code>, <code>per_solve</code>, <code>shared_in_batch</code>.</li>
+<li><strong>Un cache indexé sur les tailles.</strong> Un bloc construit à l'avance sur un schéma de référence et mis en cache par taille a été réutilisé pour chaque schéma résolu, et un cache a stocké un bloc <em>tracé</em>, qui a fui dans la trace suivante. Les caches sont contournés quand le schéma ou le point est tracé (NOTES des solveurs). Ne mettre en cache que des valeurs concrètes, indexer sur les valeurs ou la structure, pas sur la forme.</li>
+<li><strong>Reconstruit à chaque pas.</strong> Une mise en place qui refait du travail d'hôte (recherche COO, blocs denses, factorisation, itération de puissance avec <code>float()</code>) à chaque itéré de Newton ou pas de temps : <code>MG.relinearise</code> refaisait tout (environ 1 s à 52k DOFs) là où <code>refreshed</code> prend 0,46 s avec 0 compilation. Séparer structure et valeurs (plan puis rafraîchissement). Sous trace un <code>float()</code> d'hôte lève <code>ConcretizationTypeError</code>.</li>
+<li><strong>Flottants dans l'<code>aux_data</code>.</strong> Des bornes spectrales gardées comme flottants Python dans un état de lisseur faisaient de chaque cycle relinéarisé un nouveau programme. Tableaux comme enfants, entiers structurels comme statiques.</li>
+<li><strong>Un préconditionneur non symétrique dans un CG.</strong> Le CG perd la conjugaison et stagne. Un balayage multiplicatif exige une forme <code>symmetric</code> (balayage avant puis adjoint) ; un cycle en V exige un post-lisseur adjoint du pré-lisseur (contrôle dense : 0,72 et 0,27 de \(|M^{-1}|\) hors symétrie avant la correction ; étoiles de sommets RT0 taux 0,041 symétrique contre 0,007 non symétrique, qui contracte plus vite comme itération stationnaire et n'est pourtant pas un préconditionneur de CG).</li>
+<li><strong>Préconditionneur non transposé dans l'adjoint.</strong> Sans <code>transpose</code> la résolution en \(J^T\) applique \(M^{-1}\) ; pour un \(M\) non symétrique le balayage non transposé laissait l'adjoint non convergé, et le gradient est faux sans erreur.</li>
+<li><strong>Sortir la première application de la boucle du CG.</strong> La forme du manuel met <code>precond</code> deux fois dans le graphe : gratuit pour une diagonale, double compilation pour un cycle en V (14 s de XLA contre 7 s sur un Schwarz V(2,2)). <code>cg_lax</code> et <code>fcg_lax</code> l'appliquent en tête du corps avec <code>beta=0</code> à la première passe ; garder cette forme dans un nouveau Krylov.</li>
+<li><strong>Passer des fonctions plates là où l'on attend des fonctions formées.</strong> Deux conventions de JVP circulent : <code>(dofsl, v)</code> côté préconditionneur, <code>(scheme, dofsl, v)</code> côté solveur, et <code>build</code> reçoit <code>dofsl</code> à la forme du schéma alors que le <code>matvec</code> d'un lisseur est plat. Un préconditionneur par blocs qui reçoit les plates ne lève pas d'erreur : il remodèle ce qu'il reçoit, calcule des blocs à partir de n'importe quoi et diverge (un cycle en V DG au taux 512, <code>PreconditionerSmoother</code> reconstruit les fonctions formées pour cette raison). <code>newton.preconditioner_jvp</code> lie le schéma côté préconditionneur et lève une <code>TypeError</code> qui nomme les deux conventions quand un appel ou une fonction utilise la mauvaise (2026-11-13).</li>
+<li><strong>Raccourcis à blocs uniformes.</strong> <code>BlockJacobiPreconditioner(uniform_mesh=True)</code> inverse le bloc d'une cellule intérieure et le réplique : exact seulement sur un maillage cartésien uniforme à coefficients constants. Un champ fonctionnel (<code>ParametricField</code>, <code>AbstractFunctionalField</code>) varie en espace par construction ; la classe prend alors un bloc par cellule d'elle-même, mais un coefficient appelable simple qui varie reste la promesse de l'appelant. Ne pas supposer un maillage uniforme : lire les blocs.</li>
+<li><strong>Fautes de frappe d'attributs silencieuses.</strong> <code>wants_operator</code>, <code>sets_up_on_solved_scheme</code>, <code>builds_from_operator</code>, <code>transpose</code>, <code>symmetric</code> sont lus par <code>getattr</code> avec un défaut : une classe à duck typing qui en mal orthographie un reçoit le défaut. Hériter de <code>AbstractPreconditioner</code> (sa base <code>PreconditionerProtocol</code> écrit les défauts) fait vérifier la classe à sa définition (2026-11-13) : un nom proche d'un des <code>PRECONDITIONER_ATTRIBUTES</code> lève <code>TypeError</code>, de même qu'un <code>build</code> avec un paramètre <code>operator</code> alors que <code>wants_operator</code> est False (il recevrait <code>operator=None</code>), ou l'inverse. <code>transpose</code> et <code>symmetric</code> appartiennent à l'action construite et restent non vérifiés.</li>
+<li><strong>Un opérateur périmé.</strong> <code>operator_source="preconditioner"</code> lit les blocs et le résidu du préconditionneur : valable en son seul point de linéarisation. <code>solve</code> vérifie le point en mode eager et lève une erreur ; un objet rafraîchi doit l'avoir été au point où l'on résout.</li>
+<li><strong>Précision mixte.</strong> Un cycle float32 sous un Krylov float64 doit convertir <code>r</code> en entrée et le résultat en sortie, et un rafraîchissement doit arrondir de nouveau (<code>_round_to_precision</code>) ; la transposée d'un <code>prolong</code> à poids float64 refuse une cotangente float32.</li>
+</ul>
+</section>
+<hr>
+<footer><span lang="en">Code of the worked example: <code>tests/test_jax/dev_guides/</code>. The page shows the very code the test runs.</span><span lang="fr">Code de l'exemple : <code>tests/test_jax/dev_guides/</code>. La page montre le code même que le test exécute.</span></footer>
+</div>

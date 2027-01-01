@@ -1,0 +1,22 @@
+version = 1
+
+# Scimba keeps its licensing information here instead of in a header in every
+# file: one annotation per path pattern. Read the REUSE specification
+# (https://reuse.software/spec-3.3/) before adding an entry.
+#
+# The catch-all below covers every file the repository tracks, including the
+# sources, the notebooks, the benchmark results and the generated pages of
+# doc_math. A more specific path wins over it.
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2023-2026 INRIA"
+SPDX-License-Identifier = "MIT"
+
+# Third-party code vendored with the website, under the same licence but a
+# different copyright holder.
+[[annotations]]
+path = "website/static/vendor/katex/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Khan Academy and other KaTeX contributors"
+SPDX-License-Identifier = "MIT"

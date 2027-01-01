@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Assemblage conservatif">
+<title>Conservative assembly</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · finite_volume · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · finite_volume · documentation mathématique</span></div>
+<h1 lang="en" class="site">Conservative cell-centred assembly</h1>
+<h1 lang="fr" class="site">Assemblage conservatif centré sur les cellules</h1>
+<p lang="en">How <code>FiniteVolumeScheme</code> turns a conservative PDE into one balance per cell: face quadrature on possibly curved faces, a numerical flux density at each face point, a conservative scatter to the two neighbouring cells, volume terms, boundary ghost states, the two-point diffusion flux, and the block-structured container. Each section names the file and the function that implement it.</p>
+<p lang="fr">Comment <code>FiniteVolumeScheme</code> transforme une EDP conservative en un bilan par cellule : quadrature sur des faces éventuellement courbes, densité de flux numérique en chaque point de face, répartition conservative vers les deux cellules voisines, termes volumiques, états fantômes de bord, flux de diffusion à deux points, et conteneur multi-blocs. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_conservative_assembly.html" aria-current="page"><span lang="en">1 · Conservative assembly</span><span lang="fr">1 · Assemblage conservatif</span></a>
+<a class="tab" href="02_numerical_fluxes.html"><span lang="en">2 · Numerical fluxes</span><span lang="fr">2 · Flux numériques</span></a>
+<a class="tab" href="03_time_and_steady.html"><span lang="en">3 · Time, steady state, Jacobi</span><span lang="fr">3 · Temps, état stationnaire, Jacobi</span></a>
+<a class="tab" href="04_muscl_and_sources.html"><span lang="en">4 · MUSCL, sources</span><span lang="fr">4 · MUSCL, sources</span></a>
+</nav>
+
+<section id="pde">
+<div class="path">physical_models/abstract_conservative_pde.py · finite_volume/finite_volume_scheme.py</div>
+<h1 lang="en">1. The PDE and the cell balance</h1>
+<h1 lang="fr">1. L'EDP et le bilan par cellule</h1>
+<p lang="en">The physical model is a conservative PDE for a state \(u:\Omega\to\RR^k\),</p>
+<p lang="fr">Le modèle physique est une EDP conservative pour un état \(u:\Omega\to\RR^k\),</p>
+<div class="math">\[ \operatorname{div}\mathbf F(u) - \operatorname{div}\big(\mathbf A(u)\nabla u\big) + R(u) = S , \]</div>
+<p lang="en">with a first-order physical flux \(\mathbf F\) (<code>construct_F</code>), a diffusion coefficient \(\mathbf A\) (<code>construct_A</code>), a reaction \(R\) and a source \(S\) independent of the state, plus boundary conditions keyed by boundary name. The unknowns are the cell values \(u_K\in\RR^k\), stored as <code>dofsl</code> of shape \((n_{\text{cells}},k)\). Integrating over a cell \(K\) and applying the divergence theorem gives the balance</p>
+<p lang="fr">avec un flux physique du premier ordre \(\mathbf F\) (<code>construct_F</code>), un coefficient de diffusion \(\mathbf A\) (<code>construct_A</code>), une réaction \(R\) et une source \(S\) indépendante de l'état, ainsi que des conditions aux limites indexées par le nom du bord. Les inconnues sont les valeurs par cellule \(u_K\in\RR^k\), stockées dans <code>dofsl</code> de forme \((n_{\text{cells}},k)\). L'intégration sur une cellule \(K\) et le théorème de la divergence donnent le bilan</p>
+<div class="math">\[ \sum_{f\subset\partial K}\int_f \big(\mathbf F(u)\cdot n_K - \mathbf A\nabla u\cdot n_K\big)\,ds + \int_K \big(R(u)-S\big)\,dx = 0 , \]</div>
+<p lang="en">\(n_K\) outward from \(K\). The scheme replaces the normal fluxes by a numerical flux density \(\Phi(u_K,u_{K'};x,n)\) that depends on the two cell values (page 2 for \(\mathbf F\), section 4 for \(\mathbf A\)), and the integrals by quadrature. The residual of cell \(K\) is</p>
+<p lang="fr">\(n_K\) étant la normale sortante de \(K\). Le schéma remplace les flux normaux par une densité de flux numérique \(\Phi(u_K,u_{K'};x,n)\) qui dépend des valeurs des deux cellules (page 2 pour \(\mathbf F\), section 4 pour \(\mathbf A\)), et les intégrales par une quadrature. Le résidu de la cellule \(K\) est</p>
+<div class="math">\[ \mathcal R_K(u) \;=\; \sum_{f\subset\partial K}\ \sum_{q} \omega_{f,q}\ \Phi\big(u_K,u_{K'};x_{f,q},n_{f,q}\big) \;+\; \sum_{q}\omega_{K,q}\,\big(R(u_K)(x_{K,q}) - S(x_{K,q})\big), \]</div>
+<p lang="en">with \(\Phi=\Phi^{(1)}+\Phi^{(2)}\), the first-order (hyperbolic) and second-order (diffusive) parts. In the volume term the state is the constant \(u_K\). The four terms are selected by the static flags <code>assemble_first_order</code>, <code>assemble_second_order</code>, <code>assemble_reaction</code>, <code>assemble_source</code>; a disabled term disappears from the trace (with no volume term the cell quadrature is not even evaluated). A time discretisation selects its terms through these flags and reads <code>spatial_rhs</code> (page 3). <code>EllipticFVScheme</code> is a naming alias for the stationary use: second order, source and reaction, with the two-point flux of section 4.</p>
+<p lang="fr">avec \(\Phi=\Phi^{(1)}+\Phi^{(2)}\), les parties du premier ordre (hyperbolique) et du second ordre (diffusive). Dans le terme volumique, l'état est la constante \(u_K\). Les quatre termes sont choisis par les drapeaux statiques <code>assemble_first_order</code>, <code>assemble_second_order</code>, <code>assemble_reaction</code>, <code>assemble_source</code> ; un terme désactivé disparaît de la trace (sans terme volumique, la quadrature sur la cellule n'est même pas évaluée). Une discrétisation en temps choisit ses termes par ces drapeaux et lit <code>spatial_rhs</code> (page 3). <code>EllipticFVScheme</code> est un alias de nommage pour l'usage stationnaire : second ordre, source et réaction, avec le flux à deux points de la section 4.</p>
+<p lang="en">The stationary problem \(\mathcal R(u)=0\) is solved by the Galerkin machinery (<code>FiniteVolumeScheme</code> derives from <code>Galerkin</code>), with a dense reference Jacobian by <code>jacrev</code> for small verification problems and a matrix-free product \(\bJ\bv\) by one JVP of the residual.</p>
+<p lang="fr">Le problème stationnaire \(\mathcal R(u)=0\) est résolu par la machinerie de Galerkin (<code>FiniteVolumeScheme</code> dérive de <code>Galerkin</code>), avec un jacobien dense de référence par <code>jacrev</code> pour de petits problèmes de vérification et un produit sans matrice \(\bJ\bv\) par un JVP du résidu.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class (flags, boundary scale, storage request)</span><span lang="fr">la classe (drapeaux, échelle de bord, demande de stockage)</span></td><td><code>FiniteVolumeScheme</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:34</code></a></td></tr><tr><td><span lang="en">\(\mathcal R(u)\) over every cell</span><span lang="fr">\(\mathcal R(u)\) sur toutes les cellules</span></td><td><code>FiniteVolumeScheme._assembly_scheme_pure</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:496</code></a></td></tr><tr><td>\(\int_K R(u_K)-S\)</td><td><code>FiniteVolumeScheme._volume_term</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:434</code></a></td></tr><tr><td><span lang="en">a cell value as a constant ParamFunction</span><span lang="fr">une valeur de cellule comme ParamFunction constante</span></td><td><code>FiniteVolumeScheme._state_function</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:150</code></a></td></tr><tr><td><span lang="en">dense reference \(\bJ\) by <code>jacrev</code></span><span lang="fr">\(\bJ\) dense de référence par <code>jacrev</code></span></td><td><code>FiniteVolumeScheme._DENSE_JACOBIAN</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:74</code></a></td></tr><tr><td><span lang="en">dense \(\bJ\) (default <code>jacfwd</code>, here overridden), \(\bJ\bv\)</span><span lang="fr">\(\bJ\) dense (<code>jacfwd</code> par défaut, remplacé ici), \(\bJ\bv\)</span></td><td><code>Galerkin._jacobian_scheme / _jacobian_vector_product</code></td><td><a href="../../galerkin/galerkin.py"><code>linear_approximation/galerkin/galerkin.py:727, 715</code></a></td></tr><tr><td><span lang="en">the naming alias</span><span lang="fr">l'alias de nommage</span></td><td><code>EllipticFVScheme</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:713</code></a></td></tr><tr><td>\(\mathbf F\), \(\mathbf A\), \(R\), \(S\)</td><td><code>AbstractConservativePDE</code></td><td><a href="../../../physical_models/abstract_conservative_pde.py"><code>physical_models/abstract_conservative_pde.py:52</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="faces">
+<div class="path">finite_volume/finite_volume_scheme.py · _interior_face_rows · _context</div>
+<h1 lang="en">2. Interior faces and the conservative scatter</h1>
+<h1 lang="fr">2. Faces intérieures et répartition conservative</h1>
+<p lang="en">An interior face \(f\) has a left cell \(L\) and a right cell \(R\); the mesh normal \(n\) points from \(L\) to \(R\). The scheme integrates the density leaving \(L\),</p>
+<p lang="fr">Une face intérieure \(f\) a une cellule gauche \(L\) et une cellule droite \(R\) ; la normale \(n\) du maillage pointe de \(L\) vers \(R\). Le schéma intègre la densité sortant de \(L\),</p>
+<div class="math">\[ \Phi_f = \sum_q \omega_{f,q}\ \Phi\big(u_L,u_R;x_{f,q},n_{f,q}\big), \qquad \mathcal R_L \mathrel{+}= \Phi_f, \qquad \mathcal R_R \mathrel{-}= \Phi_f . \]</div>
+<p lang="en">What leaves \(L\) enters \(R\) exactly, whatever the flux: conservation is a property of the scatter, independent of \(\Phi\). Fluxes return a density per unit face measure and the scheme owns the physical quadrature (weights \(\omega_{f,q}\) include the face length element, normals are evaluated point by point).</p>
+<p lang="fr">Ce qui sort de \(L\) entre exactement dans \(R\), quel que soit le flux : la conservation est une propriété de la répartition, indépendante de \(\Phi\). Les flux renvoient une densité par unité de mesure de face et le schéma possède la quadrature physique (les poids \(\omega_{f,q}\) incluent l'élément de longueur de la face, les normales sont évaluées point par point).</p>
+<p lang="en">The quadrature is driven by the geometry of the mesh. On a curved mesh (NOTES: a degree-8 Lagrange mapping on an O-grid) the normal turns along a face, \(|K|=\int_{\hat K}\det DT\) is a high-degree polynomial, and \(\int_f \mathbf b\cdot n\) is a real integral even for a constant state; one point per face would be wrong.</p>
+<p lang="fr">La quadrature est pilotée par la géométrie du maillage. Sur un maillage courbe (NOTES : une application de Lagrange de degré 8 sur une grille en O), la normale tourne le long d'une face, \(|K|=\int_{\hat K}\det DT\) est un polynôme de degré élevé, et \(\int_f \mathbf b\cdot n\) est une véritable intégrale même pour un état constant ; un seul point par face serait faux.</p>
+<p lang="en">At each face point the flux receives a <strong>face context</strong> with what a flux may need:</p>
+<p lang="fr">En chaque point de face, le flux reçoit un <strong>contexte de face</strong> contenant ce dont un flux peut avoir besoin :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Field</span><span lang="fr">Champ</span></th><th><span lang="en">Value</span><span lang="fr">Valeur</span></th></tr></thead>
+<tbody>
+<tr><td><code>point</code>, <code>normal</code></td><td><span lang="en">\(x_q\), \(n_q\) (outward from the left cell)</span><span lang="fr">\(x_q\), \(n_q\) (sortante de la cellule gauche)</span></td></tr>
+<tr><td><code>center_left</code>, <code>center_right</code></td><td><span lang="en">the cell centroids \(c_L\), \(c_R\)</span><span lang="fr">les centres de gravité des cellules \(c_L\), \(c_R\)</span></td></tr>
+<tr><td><code>distance_left</code>, <code>distance_right</code></td><td>\(d_L=|(x_q-c_L)\cdot n_q|\), \(d_R=|(c_R-x_q)\cdot n_q|\)</td></tr>
+<tr><td><code>diffusion_left</code>, <code>diffusion_right</code></td><td><span lang="en">\(\mathbf A(u_L)(x_q)\), \(\mathbf A(u_R)(x_q)\), if second order is assembled</span><span lang="fr">\(\mathbf A(u_L)(x_q)\), \(\mathbf A(u_R)(x_q)\), si le second ordre est assemblé</span></td></tr>
+<tr><td><code>physical_flux_left</code>, <code>physical_flux_right</code></td><td><span lang="en">\(\mathbf F(u_L)(x_q)\), \(\mathbf F(u_R)(x_q)\), if first order is assembled</span><span lang="fr">\(\mathbf F(u_L)(x_q)\), \(\mathbf F(u_R)(x_q)\), si le premier ordre est assemblé</span></td></tr>
+</tbody></table></div>
+<p lang="en">A Riemann solver ignores the distances; a two-point diffusion flux needs them. The scheme exposes the full geometry so that a later multi-point flux can use the same interface.</p>
+<p lang="fr">Un solveur de Riemann ignore les distances ; un flux de diffusion à deux points en a besoin. Le schéma expose toute la géométrie afin qu'un futur flux multipoints puisse utiliser la même interface.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\Phi_f\) of one face, geometry given</span><span lang="fr">\(\Phi_f\) d'une face, géométrie donnée</span></td><td><code>FiniteVolumeScheme._interior_face_rows</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:262</code></a></td></tr><tr><td><span lang="en">the face context</span><span lang="fr">le contexte de face</span></td><td><code>FiniteVolumeScheme._context</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:189</code></a></td></tr><tr><td><span lang="en">the context record</span><span lang="fr">l'enregistrement de contexte</span></td><td><code>FVFaceContext</code></td><td><a href="../flux.py"><code>linear_approximation/finite_volume/flux.py:16</code></a></td></tr><tr><td><span lang="en">the flux interface</span><span lang="fr">l'interface de flux</span></td><td><code>AbstractFVFlux.first_order / second_order</code></td><td><a href="../flux.py"><code>linear_approximation/finite_volume/flux.py:73, 93</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="boundary">
+<div class="path">finite_volume/finite_volume_scheme.py · _boundary_face_rows</div>
+<h1 lang="en">3. Boundary faces</h1>
+<h1 lang="fr">3. Faces de bord</h1>
+<p lang="en">A boundary face has one cell, the neighbour with a valid index; the normal is flipped if needed so that it points out of that cell. Its density is the boundary flux of the condition registered under the face's boundary name:</p>
+<p lang="fr">Une face de bord n'a qu'une cellule, le voisin d'indice valide ; la normale est retournée si nécessaire pour qu'elle sorte de cette cellule. Sa densité est le flux de bord de la condition enregistrée sous le nom de bord de la face :</p>
+<div class="math">\[ \mathcal R_K \mathrel{+}= s_b \sum_q \omega_{f,q}\,\Phi^B\big(u_K, \text{condition};x_q,n_q\big), \]</div>
+<p lang="en">where \(s_b\) is the <code>boundary_scale</code> of boundary \(b\) (default 1). It is keyed by boundary name: <code>model.boundary_conditions</code> is a pytree child, reordered by key at every jit boundary. For the first-order part the assembly prepares a <strong>ghost state</strong> \(u^e\) and puts \(\mathbf F(u^e)\) in the context, so that the flux sees an ordinary two-state Riemann problem:</p>
+<p lang="fr">où \(s_b\) est le <code>boundary_scale</code> du bord \(b\) (1 par défaut). Il est indexé par le nom du bord : <code>model.boundary_conditions</code> est un enfant de pytree, réordonné par clé à chaque frontière de jit. Pour la partie du premier ordre, l'assemblage prépare un <strong>état fantôme</strong> \(u^e\) et place \(\mathbf F(u^e)\) dans le contexte, de sorte que le flux voit un problème de Riemann ordinaire à deux états :</p>
+<ul>
+<li><code>Dirichlet</code>: \(u^e=g(x_q)\).</li>
+<li lang="en"><code>Wall</code>: \(u^e=\) <code>reflect</code>\((u_K,n_q)\), the mirror state the physics defines (for Euler, the normal velocity reversed).</li>
+<li lang="fr"><code>Wall</code> : \(u^e=\) <code>reflect</code>\((u_K,n_q)\), l'état miroir défini par la physique (pour Euler, la vitesse normale inversée).</li>
+</ul>
+<p lang="en">The second-order part of a boundary face is the boundary flux of the diffusion flux (section 4).</p>
+<p lang="fr">La partie du second ordre d'une face de bord est le flux de bord du flux de diffusion (section 4).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">one boundary face: inside cell, normal, ghost state, density</span><span lang="fr">une face de bord : cellule intérieure, normale, état fantôme, densité</span></td><td><code>FiniteVolumeScheme._boundary_face_rows</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:377</code></a></td></tr><tr><td><span lang="en">a prescribed face state as a ParamFunction</span><span lang="fr">un état de face prescrit comme ParamFunction</span></td><td><code>FiniteVolumeScheme._constant_state_function</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:164</code></a></td></tr><tr><td><span lang="en">the boundary flux interface</span><span lang="fr">l'interface de flux de bord</span></td><td><code>AbstractFVFlux.boundary_first_order / boundary_second_order</code></td><td><a href="../flux.py"><code>linear_approximation/finite_volume/flux.py:113, 133</code></a></td></tr><tr><td><span lang="en">the mirror state</span><span lang="fr">l'état miroir</span></td><td><code>AbstractConservativePDE.reflect</code></td><td><a href="../../../physical_models/abstract_conservative_pde.py"><code>physical_models/abstract_conservative_pde.py:100</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="tpfa">
+<div class="path">finite_volume/flux.py · TPFADiffusionFlux</div>
+<h1 lang="en">4. The two-point diffusion flux</h1>
+<h1 lang="fr">4. Le flux de diffusion à deux points</h1>
+<p lang="en">For \(-\operatorname{div}(\mathbf A\nabla u)\) the normal flux leaving \(L\) is \(-\mathbf A\nabla u\cdot n\). With the normal diffusivities \(a_L=n^T\mathbf A(u_L)n\), \(a_R=n^T\mathbf A(u_R)n\) and the distances of the context, the two-point flux approximation is</p>
+<p lang="fr">Pour \(-\operatorname{div}(\mathbf A\nabla u)\), le flux normal sortant de \(L\) est \(-\mathbf A\nabla u\cdot n\). Avec les diffusivités normales \(a_L=n^T\mathbf A(u_L)n\), \(a_R=n^T\mathbf A(u_R)n\) et les distances du contexte, l'approximation du flux à deux points est</p>
+<div class="math">\[ \Phi^{(2)}(u_L,u_R) \;=\; \frac{u_L-u_R}{\,d_L/a_L + d_R/a_R\,} , \]</div>
+<p lang="en">the flux of a piecewise linear profile across the face with continuity of the value and of the flux at the face: a harmonic average of the diffusivity weighted by the distances (a series resistance). It is consistent on orthogonal meshes (\(\mathbf A\)-orthogonal for a tensor coefficient: \(c_R-c_L\) parallel to \(\mathbf A n\)). \(\mathbf A\) may be a scalar, a spatial diagonal \((d,)\), a tensor \((d,d)\) or one tensor per component \((k,d,d)\) for uncoupled components; a coupled component diffusion is refused (it needs a block transmissibility).</p>
+<p lang="fr">le flux d'un profil affine par morceaux à travers la face avec continuité de la valeur et du flux à la face : une moyenne harmonique de la diffusivité pondérée par les distances (une résistance en série). Il est consistant sur les maillages orthogonaux (\(\mathbf A\)-orthogonaux pour un coefficient tensoriel : \(c_R-c_L\) parallèle à \(\mathbf A n\)). \(\mathbf A\) peut être un scalaire, une diagonale spatiale \((d,)\), un tenseur \((d,d)\) ou un tenseur par composante \((k,d,d)\) pour des composantes découplées ; une diffusion couplée entre composantes est refusée (elle nécessite une transmissivité par blocs).</p>
+<p lang="en">Boundary conditions, with \(a_K=n^T\mathbf A(u_K)n\) and \(d_K\) the centre-to-face distance:</p>
+<p lang="fr">Conditions aux limites, avec \(a_K=n^T\mathbf A(u_K)n\) et \(d_K\) la distance du centre à la face :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Condition</span><span lang="fr">Condition</span></th><th><span lang="en">Data</span><span lang="fr">Donnée</span></th><th>\(\Phi^{B,(2)}\)</th></tr></thead>
+<tbody>
+<tr><td><code>Dirichlet</code></td><td>\(u=g\)</td><td>\(a_K\,(u_K-g(x_q))/d_K\)</td></tr>
+<tr><td><code>Neumann</code></td><td>\(\mathbf A\nabla u\cdot n=g\)</td><td>\(-g(x_q)\)</td></tr>
+<tr><td><code>Robin</code></td><td>\(\mathbf A\nabla u\cdot n+\alpha u=g\)</td><td><span lang="en">\(\alpha\,u_K - g(x_q)\) (the face value taken as \(u_K\))</span><span lang="fr">\(\alpha\,u_K - g(x_q)\) (la valeur de face prise égale à \(u_K\))</span></td></tr>
+</tbody></table></div>
+<p lang="en">The interface flux of a block-structured mesh carries the same distances: with zero distances the transmissibility was infinite (NOTES).</p>
+<p lang="fr">Le flux d'interface d'un maillage multi-blocs porte les mêmes distances : avec des distances nulles, la transmissivité était infinie (NOTES).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(\Phi^{(2)}\)</td><td><code>TPFADiffusionFlux.second_order</code></td><td><a href="../flux.py"><code>linear_approximation/finite_volume/flux.py:251</code></a></td></tr><tr><td><span lang="en">Dirichlet, Neumann, Robin</span><span lang="fr">Dirichlet, Neumann, Robin</span></td><td><code>TPFADiffusionFlux.boundary_second_order</code></td><td><a href="../flux.py"><code>linear_approximation/finite_volume/flux.py:274</code></a></td></tr><tr><td><span lang="en">\(n^T\mathbf A n\) for every shape of \(\mathbf A\)</span><span lang="fr">\(n^T\mathbf A n\) pour toutes les formes de \(\mathbf A\)</span></td><td><code>_normal_diffusivity</code></td><td><a href="../flux.py"><code>linear_approximation/finite_volume/flux.py:223</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="rhs">
+<div class="path">finite_volume/finite_volume_scheme.py · spatial_rhs</div>
+<h1 lang="en">5. The semi-discrete right-hand side</h1>
+<h1 lang="fr">5. Le second membre semi-discret</h1>
+<p lang="en">For a time-dependent problem \(\partial_t u + \operatorname{div}\mathbf F(u) - \dots = S\), integrating over \(K\) gives the evolution of the cell average:</p>
+<p lang="fr">Pour un problème dépendant du temps \(\partial_t u + \operatorname{div}\mathbf F(u) - \dots = S\), l'intégration sur \(K\) donne l'évolution de la moyenne par cellule :</p>
+<div class="math">\[ \frac{d u_K}{dt} \;=\; -\frac{\mathcal R_K(u)}{|K|} , \]</div>
+<p lang="en">with \(|K|\) the cell measure of the mesh. This is <code>spatial_rhs</code>, the common conversion every time stepper of the folder reads (page 3).</p>
+<p lang="fr">avec \(|K|\) la mesure de la cellule du maillage. C'est <code>spatial_rhs</code>, la conversion commune que lit tout intégrateur en temps du dossier (page 3).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(-\mathcal R/|K|\)</td><td><code>FiniteVolumeScheme.spatial_rhs</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:696</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="storage">
+<div class="path">finite_volume/finite_volume_scheme.py · _interior_geometry · STORAGE_NEEDS</div>
+<h1 lang="en">6. When the geometry is paid</h1>
+<h1 lang="fr">6. Quand la géométrie est payée</h1>
+<p lang="en">The face weights, points and normals and the cell quadrature do not depend on the unknown. The scheme declares <code>STORAGE_NEEDS = "all"</code> (face and volume geometry, as <code>EllipticDGscheme</code>) and asks the mesh to precompute its tables; the mesh decides (a mesh explicitly switched off, or a surface mesh, recomputes). <code>wants_face_expansion</code> is set to False before the request: a finite volume has no basis and reads no expansion of \(DT^{-1}\) (NOTES: filling it cost 1.61 s of the 4.00 s compilation of a five-patch container). Both paths give the same residual to the last digit.</p>
+<p lang="fr">Les poids, points et normales des faces et la quadrature des cellules ne dépendent pas de l'inconnue. Le schéma déclare <code>STORAGE_NEEDS = "all"</code> (géométrie des faces et du volume, comme <code>EllipticDGscheme</code>) et demande au maillage de précalculer ses tables ; le maillage décide (un maillage explicitement désactivé, ou un maillage de surface, recalcule). <code>wants_face_expansion</code> est mis à False avant la demande : un volume fini n'a pas de base et ne lit aucun développement de \(DT^{-1}\) (NOTES : le remplir coûtait 1,61 s des 4,00 s de compilation d'un conteneur à cinq patchs). Les deux chemins donnent le même résidu au dernier chiffre.</p>
+<p lang="en">Inside a time loop, <code>lax.scan</code> hoists the geometry out of the body anyway (NOTES, O-grid: 22 µs/cell for an isolated <code>spatial_rhs</code>, 0.14 µs/cell/step inside the scan). Storage pays for everything called outside a scan (Newton, Jacobian, implicit step), where an isolated <code>spatial_rhs</code> went from 22 to 0.13 µs/cell. On the O-grid with a degree-8 mapping the precomputation (4 to 5.5 s) loses on 5 120 and 20 480 cells and wins on 46 080 (NOTES table).</p>
+<p lang="fr">Dans une boucle en temps, <code>lax.scan</code> sort de toute façon la géométrie du corps de la boucle (NOTES, grille en O : 22 µs/cellule pour un <code>spatial_rhs</code> isolé, 0,14 µs/cellule/pas dans le scan). Le stockage profite à tout ce qui est appelé hors d'un scan (Newton, jacobien, pas implicite), où un <code>spatial_rhs</code> isolé est passé de 22 à 0,13 µs/cellule. Sur la grille en O avec une application de degré 8, le précalcul (4 à 5,5 s) est perdant sur 5 120 et 20 480 cellules et gagnant sur 46 080 (tableau des NOTES).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">stored or batched interior geometry</span><span lang="fr">géométrie intérieure stockée ou calculée par lots</span></td><td><code>FiniteVolumeScheme._interior_geometry</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:312</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="layout">
+<div class="path">finite_volume/face_layout.py · FVFaceLayout</div>
+<h1 lang="en">7. Face tables: Cartesian shifts or indexed faces</h1>
+<h1 lang="fr">7. Tables de faces : décalages cartésiens ou faces indexées</h1>
+<p lang="en">The topology enters the residual twice: the two states \(u_L,u_R\) of every interior face, and the sum \(\mathcal R_K\mathrel{+}=\sum_{f\ni K}\pm\Phi_f\) of section 2. <code>FVFaceLayout</code> holds the tables, numpy integers built once on the host per mesh and compared by value (a digest), so the scheme keeps them in its <code>aux_data</code> and two identical builds share their programs. It has two forms, chosen from the mesh and checked against its own face tables:</p>
+<p lang="fr">La topologie intervient deux fois dans le résidu : les deux états \(u_L,u_R\) de chaque face intérieure, et la somme \(\mathcal R_K\mathrel{+}=\sum_{f\ni K}\pm\Phi_f\) de la section 2. <code>FVFaceLayout</code> porte les tables, des entiers numpy construits une fois sur l'hôte par maillage et comparés par valeur (une empreinte), de sorte que le schéma les garde dans son <code>aux_data</code> et que deux constructions identiques partagent leurs programmes. Elle a deux formes, choisies d'après le maillage et vérifiées sur ses propres tables de faces :</p>
+<ul>
+<li lang="en"><strong>structured</strong> (a Cartesian <code>Mesh</code>, cells numbered in C order on the grid \((n_0,\dots,n_{d-1})\)): the interior faces normal to axis \(a\) are the pairs \((K, K+e_a)\), so \(u_L\) and \(u_R\) are the slices \([:-1]\) and \([1:]\) of the cell array along \(a\), and the accumulation is \(\mathrm{pad}(\Phi_a,(0,1))-\mathrm{pad}(\Phi_a,(1,0))\) along \(a\); no indexed gather or scatter;</li>
+<li lang="fr"><strong>structurée</strong> (un <code>Mesh</code> cartésien, cellules numérotées dans l'ordre C sur la grille \((n_0,\dots,n_{d-1})\)) : les faces intérieures normales à l'axe \(a\) sont les paires \((K, K+e_a)\), donc \(u_L\) et \(u_R\) sont les tranches \([:-1]\) et \([1:]\) du tableau des cellules selon \(a\), et l'accumulation est \(\mathrm{pad}(\Phi_a,(0,1))-\mathrm{pad}(\Phi_a,(1,0))\) selon \(a\) ; aucun gather ni scatter indexé ;</li>
+<li lang="en"><strong>faces</strong> (any other mesh: unstructured, the patches of a block container, a surface): gathers of the two cell tables, and the accumulation as one gather per cell from a padded table of its faces with a sign, \(\mathcal R_K=\sum_{k}\sigma_{Kk}\,\Phi_{f_{Kk}}\) (\(\sigma=+1\) on the left cell, \(-1\) on the right one, 0 on a padded entry that points to a zero row): a segment sum, deterministic since no two writes meet.</li>
+<li lang="fr"><strong>faces</strong> (tout autre maillage : non structuré, les patchs d'un conteneur par blocs, une surface) : des gathers des deux tables de cellules, et l'accumulation par un gather par cellule depuis une table complétée de ses faces avec un signe, \(\mathcal R_K=\sum_{k}\sigma_{Kk}\,\Phi_{f_{Kk}}\) (\(\sigma=+1\) sur la cellule gauche, \(-1\) sur la droite, 0 sur une entrée de bourrage qui pointe vers une ligne nulle) : une somme par segments, déterministe puisqu'aucune écriture n'en rencontre une autre.</li>
+</ul>
+<p lang="en">The layout also numbers the face sides of each cell, its <em>slots</em>, used by the cell-by-cell MUSCL reconstruction (page 4): slot \(2a+1\) is the upper face along \(a\) and \(2a\) the lower one on a Cartesian mesh, the order of appearance elsewhere. Both forms give the same residual to rounding (tested on 1D and 2D meshes, first order and MUSCL, measured below \(3\cdot10^{-16}\) relative). What they cost (NOTES, performance pass): at first order the topology was about 20 % of a step (gathers 0.25 ms, scatters 0.26 ms of 2.2 ms on 40 000 cells), the rest the physical flux arithmetic, so the shifts save a few percent; the two accumulations cost the same on CPU (0.09 ms gather table, 0.08 ms two scatters on the NACA mesh).</p>
+<p lang="fr">La table numérote aussi les côtés de face de chaque cellule, ses <em>cases</em>, utilisées par la reconstruction MUSCL cellule par cellule (page 4) : la case \(2a+1\) est la face supérieure selon \(a\) et \(2a\) l'inférieure sur un maillage cartésien, l'ordre d'apparition ailleurs. Les deux formes donnent le même résidu à l'arrondi près (testé sur des maillages 1D et 2D, ordre un et MUSCL, mesuré sous \(3\cdot10^{-16}\) en relatif). Ce qu'elles coûtent (NOTES, passe de performance) : au premier ordre la topologie faisait environ 20 % d'un pas (gathers 0,25 ms, scatters 0,26 ms sur 2,2 ms pour 40 000 cellules), le reste étant l'arithmétique du flux physique, de sorte que les décalages font gagner quelques pour cent ; les deux accumulations coûtent la même chose sur CPU (0,09 ms la table de gathers, 0,08 ms les deux scatters sur le maillage du NACA).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the face tables</span><span lang="fr">les tables de faces</span></td><td><code>FVFaceLayout</code></td><td><a href="../face_layout.py"><code>linear_approximation/finite_volume/face_layout.py:95</code></a></td></tr><tr><td><span lang="en">the Cartesian check</span><span lang="fr">la vérification cartésienne</span></td><td><code>cartesian_grid</code></td><td><a href="../face_layout.py"><code>linear_approximation/finite_volume/face_layout.py:41</code></a></td></tr><tr><td>\(u_L, u_R\)</td><td><code>FVFaceLayout.interior_pairs</code></td><td><a href="../face_layout.py"><code>linear_approximation/finite_volume/face_layout.py:196</code></a></td></tr><tr><td>\(\sum_f\pm\Phi_f\)</td><td><code>FVFaceLayout.accumulate</code></td><td><a href="../face_layout.py"><code>linear_approximation/finite_volume/face_layout.py:218</code></a></td></tr><tr><td><span lang="en">the faces in the assembly</span><span lang="fr">les faces dans l'assemblage</span></td><td><code>FiniteVolumeScheme._interior_faces</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:464</code></a></td></tr><tr><td><span lang="en">stored boundary geometry</span><span lang="fr">géométrie de bord stockée</span></td><td><code>FiniteVolumeScheme._boundary_part_geometry</code></td><td><a href="../finite_volume_scheme.py"><code>linear_approximation/finite_volume/finite_volume_scheme.py:350</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="blocks">
+<div class="path">finite_volume/block_finite_volume_scheme.py · BlockFiniteVolumeScheme</div>
+<h1 lang="en">8. Block-structured meshes</h1>
+<h1 lang="fr">8. Maillages multi-blocs</h1>
+<p lang="en">On a block-structured mesh each patch is an ordinary <code>FiniteVolumeScheme</code> that assembles its own interior and physical boundary faces. The container adds the macro-interface faces from <code>BlockStructuredMesh.interface_traces</code>, with the convention of an interior face: for a trace face between cell \(L\) of patch \(P\) and cell \(R\) of patch \(P'\),</p>
+<p lang="fr">Sur un maillage multi-blocs, chaque patch est un <code>FiniteVolumeScheme</code> ordinaire qui assemble ses propres faces intérieures et faces de bord physiques. Le conteneur ajoute les faces de macro-interface issues de <code>BlockStructuredMesh.interface_traces</code>, avec la convention d'une face intérieure : pour une face de trace entre la cellule \(L\) du patch \(P\) et la cellule \(R\) du patch \(P'\),</p>
+<div class="math">\[ \Phi_f=\sum_q\omega_q\,\Phi\big(u^{P}_L,u^{P'}_R;x_q,n_q\big),\qquad \mathcal R^{P}_L\mathrel{+}=\Phi_f,\qquad \mathcal R^{P'}_R\mathrel{-}=\Phi_f , \]</div>
+<p lang="en">first and second order, with the centre-to-face distances in the context, and each patch returns \(-\mathcal R^P/|K|\). Measured against the equivalent single mesh (NOTES): transport agrees to 2e-11; before the second-order interface term existed, the blocks of a diffusion problem were isolated (a 73 % discrepancy). Choices shared with the Galerkin container <code>BlockStructuredScheme</code>:</p>
+<p lang="fr">au premier et au second ordre, avec les distances du centre à la face dans le contexte, et chaque patch renvoie \(-\mathcal R^P/|K|\). Mesuré contre le maillage unique équivalent (NOTES) : le transport concorde à 2e-11 ; avant l'existence du terme d'interface du second ordre, les blocs d'un problème de diffusion étaient isolés (un écart de 73 %). Choix partagés avec le conteneur de Galerkin <code>BlockStructuredScheme</code> :</p>
+<ul>
+<li lang="en">The flags must agree between patches (the interface term is assembled once); the interface flux must be a separate object from the patches' own (it would otherwise sit twice in the pytree).</li>
+<li lang="fr">Les drapeaux doivent concorder entre les patchs (le terme d'interface est assemblé une seule fois) ; le flux d'interface doit être un objet distinct de ceux des patchs (sinon il figurerait deux fois dans le pytree).</li>
+<li lang="en">When all patches share one model, the container owns it (<code>shared_model</code>) and each patch holds it out of the pytree: given five times, it would be flattened five times, and five identical parameter blocks make the Gram matrix of the natural gradient exactly singular.</li>
+<li lang="fr">Lorsque tous les patchs partagent un même modèle, le conteneur le possède (<code>shared_model</code>) et chaque patch le garde hors du pytree : donné cinq fois, il serait aplati cinq fois, et cinq blocs de paramètres identiques rendent la matrice de Gram du gradient naturel exactement singulière.</li>
+<li lang="en">Interface faces are grouped by patch pair once, outside JIT, so the residual has one <code>vmap</code> per macro interface. The trace geometry is a JAX array (a function of the patch mappings, visible to a derivative through a learned mapping); the grouping is numpy topology.</li>
+<li lang="fr">Les faces d'interface sont regroupées par paire de patchs une fois, hors JIT, de sorte que le résidu comporte un <code>vmap</code> par macro-interface. La géométrie de trace est un tableau JAX (fonction des applications des patchs, visible d'une dérivée à travers une application apprise) ; le regroupement est une topologie numpy.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the container</span><span lang="fr">le conteneur</span></td><td><code>BlockFiniteVolumeScheme</code></td><td><a href="../block_finite_volume_scheme.py"><code>linear_approximation/finite_volume/block_finite_volume_scheme.py:55</code></a></td></tr><tr><td><span lang="en">interface densities over one patch pair</span><span lang="fr">densités d'interface sur une paire de patchs</span></td><td><code>BlockFiniteVolumeScheme._interface_flux</code></td><td><a href="../block_finite_volume_scheme.py"><code>linear_approximation/finite_volume/block_finite_volume_scheme.py:148</code></a></td></tr><tr><td><span lang="en">\(-\mathcal R^P/|K|\) on every patch</span><span lang="fr">\(-\mathcal R^P/|K|\) sur chaque patch</span></td><td><code>BlockFiniteVolumeScheme.spatial_rhs</code></td><td><a href="../block_finite_volume_scheme.py"><code>linear_approximation/finite_volume/block_finite_volume_scheme.py:246</code></a></td></tr><tr><td><span lang="en">a patch seeing the shared model</span><span lang="fr">un patch voyant le modèle partagé</span></td><td><code>_with_model</code></td><td><a href="../block_finite_volume_scheme.py"><code>linear_approximation/finite_volume/block_finite_volume_scheme.py:46</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="manifold">
+<h1 lang="en">9. On a surface mesh</h1>
+<h1 lang="fr">9. Sur un maillage de surface</h1>
+<p lang="en">The scheme runs unchanged on a <code>ManifoldMesh</code> (cubed sphere): points are ambient (the model's dimension is 3), the edge length element and the co-normal come from the mesh, and nothing is stored. The two cells of an edge do not share a co-normal on the Q2 cubed sphere (2.8e-2 at C4, NOTES); the scheme uses the left one for both sides, which keeps the scatter conservative (mass to 1e-16). Along the cube edges the face values are \(O(h)\) off and the local truncation error is \(O(1)\) there (NOTES: rms 5.0e-3 / 7.2e-3 / 8.4e-3 at C6 / C12 / C24 against 1.9e-4 / 9.0e-5 / 3.0e-5 inside the panels); a first-order scheme still converges at first order. The shallow-water use lives in scimba-climate-dev.</p>
+<p lang="fr">Le schéma s'exécute sans changement sur un <code>ManifoldMesh</code> (sphère cubique) : les points sont ambiants (la dimension du modèle est 3), l'élément de longueur d'arête et la co-normale proviennent du maillage, et rien n'est stocké. Les deux cellules d'une arête ne partagent pas de co-normale sur la sphère cubique Q2 (2,8e-2 à C4, NOTES) ; le schéma utilise la gauche pour les deux côtés, ce qui garde la répartition conservative (masse à 1e-16). Le long des arêtes du cube, les valeurs de face sont décalées de \(O(h)\) et l'erreur de troncature locale y est \(O(1)\) (NOTES : rms 5,0e-3 / 7,2e-3 / 8,4e-3 à C6 / C12 / C24 contre 1,9e-4 / 9,0e-5 / 3,0e-5 à l'intérieur des panneaux) ; un schéma du premier ordre converge tout de même au premier ordre. L'usage en eaux peu profondes se trouve dans scimba-climate-dev.</p>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/finite_volume/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../finite_volume_scheme.py">finite_volume_scheme.py</a>, <a href="../flux.py">flux.py</a>, <a href="../block_finite_volume_scheme.py">block_finite_volume_scheme.py</a>; design notes in <a href="../NOTES.md">finite_volume/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_finite_volume.py</code> and <code>test_transport_fv_disk.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/finite_volume/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../finite_volume_scheme.py">finite_volume_scheme.py</a>, <a href="../flux.py">flux.py</a>, <a href="../block_finite_volume_scheme.py">block_finite_volume_scheme.py</a> ; notes de conception dans <a href="../NOTES.md">finite_volume/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_finite_volume.py</code> et <code>test_transport_fv_disk.py</code>.</span>
+</footer>
+</div>
+</html>

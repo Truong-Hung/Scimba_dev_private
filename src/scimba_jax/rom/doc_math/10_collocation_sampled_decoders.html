@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Collocation et décodeurs échantillonnés">
+<title>Collocation and sampled decoders</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Collocation and sampled decoders</h1>
+<h1 lang="fr" class="site">Collocation et décodeurs échantillonnés</h1>
+<p lang="en">Phase HR1 of <code>scimba_jax.rom</code> (plan <code>notes/rom_hyperreduction_autoencoders_plan.md</code>), after Romor, Stabile and Rozza (JCP 524, 2025) and Cocola et al. (arXiv 2303.09630): the residual is minimised on a few of its rows (reduced over-collocation), the rows are chosen by DEIM, Q-DEIM or S-OPT on residual or solution modes, a decoder may be known on the sample only (the full field is then a gappy POD reconstruction, stated as approximate), BDF2 joins the discrete time scheme, and three small pieces (multi-field scaling of the POD product, change of coefficients between local manifolds, a Gaussian encoder) prepare the training of phase L. Nothing is trained here.</p>
+<p lang="fr">Phase HR1 de <code>scimba_jax.rom</code> (plan <code>notes/rom_hyperreduction_autoencoders_plan.md</code>), d'après Romor, Stabile et Rozza (JCP 524, 2025) et Cocola et al. (arXiv 2303.09630) : le résidu est minimisé sur quelques-unes de ses lignes (sur-collocation réduite), les lignes sont choisies par DEIM, Q-DEIM ou S-OPT sur des modes du résidu ou des solutions, un décodeur peut n'être connu que sur l'échantillon (le champ complet est alors une reconstruction gappy POD, annoncée comme approchée), BDF2 rejoint le schéma en temps discret, et trois petites pièces (mise à l'échelle multi-champs du produit de la POD, changement de coefficients entre variétés locales, encodeur gaussien) préparent l'entraînement de la phase L. Rien n'est entraîné ici.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab on" href="10_collocation_sampled_decoders.html" aria-current="page"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+<section id="collocation">
+<div class="path">rom/hyperreduction/collocation.py</div>
+<h1 lang="en">1. Reduced over-collocation</h1>
+<h1 lang="fr">1. Sur-collocation réduite</h1>
+<p lang="en">With \(\bS_P\) the selection of \(m\) free rows of the weak residual (magic DOFs) and \(\bW\) a diagonal weight, the reduced problem is</p>
+<p lang="fr">Avec \(\bS_P\) la sélection de \(m\) lignes libres du résidu faible (DOFs magiques) et \(\bW\) un poids diagonal, le problème réduit est</p>
+<div class="math">\[ \min_{\bz}\ \tfrac12\,\bR_P(\bz)^{\top}\bW\,\bR_P(\bz),\qquad \bR_P=\bS_P^{\top}\bR\big(\bu_{\mathrm{lift}}+D(\bz)\big),\quad m\ge r, \]</div>
+<p lang="en">solved by Gauss-Newton with gradient \(\bJ_P^{\top}\bW\bR_P\) and matrix \(\bJ_P^{\top}\bW\bJ_P\). There is no collateral basis and no \((\bP\bU)^{+}\): this is the residual DEIM of page 5 with the interpolation and the weight replaced by the identity. \(\bR_P\) and \(\bJ_P\) are exact, read from the entities reaching the rows (their sample, maps and online sums are those of <code>ResidualDEIM</code>, reused). <code>row_weights="diagonal_mass"</code> takes \(W_{ii}=1/\sum_j X_{ij}\) (the inverse lumped mass at the rows). In time (implicit Euler, page 6) the collocated residual is \(\bS_P^{\top}(\bX\bPhi\,\bd/\Delta t+\bR)\), \(\bd=\bz-\bz_n\); with \(\bA=\bS_P^{\top}\bX\bPhi\) (\(m\times n\), offline) the system is \((\bA/\Delta t+\bJ_P)^{\top}\bW(\bA\bd/\Delta t+\bR_P)\) and <code>ReducedTimeScheme</code> reaches it through the existing <code>lspg_time</code> dispatch.</p>
+<p lang="fr">résolu par Gauss-Newton de gradient \(\bJ_P^{\top}\bW\bR_P\) et de matrice \(\bJ_P^{\top}\bW\bJ_P\). Il n'y a ni base collatérale ni \((\bP\bU)^{+}\) : c'est le DEIM du résidu de la page 5 dont l'interpolation et le poids sont remplacés par l'identité. \(\bR_P\) et \(\bJ_P\) sont exacts, lus sur les entités qui atteignent les lignes (leur échantillon, leurs applications et leurs sommes en ligne sont celles de <code>ResidualDEIM</code>, réutilisées). <code>row_weights="diagonal_mass"</code> prend \(W_{ii}=1/\sum_j X_{ij}\) (l'inverse de la masse condensée aux lignes). En temps (Euler implicite, page 6) le résidu collocaté est \(\bS_P^{\top}(\bX\bPhi\,\bd/\Delta t+\bR)\), \(\bd=\bz-\bz_n\) ; avec \(\bA=\bS_P^{\top}\bX\bPhi\) (\(m\times n\), hors ligne) le système est \((\bA/\Delta t+\bJ_P)^{\top}\bW(\bA\bd/\Delta t+\bR_P)\) et <code>ReducedTimeScheme</code> l'atteint par l'aiguillage <code>lspg_time</code> existant.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Use</span><span lang="fr">Usage</span></th><th><span lang="en">Status</span><span lang="fr">Statut</span></th></tr></thead>
+<tbody>
+<tr><td><code>NonlinearROM.build(projection="lspg", hyper_reduction=CollocatedResidual(...))</code>, <span lang="en">basis or manifold with modes (chain rule of page 8), <code>modes=None</code> (closure route of page 9)</span><span lang="fr">base ou variété à modes (règle en chaîne de la page 8), <code>modes=None</code> (route fermeture de la page 9)</span></td><td><span lang="en">supported</span><span lang="fr">supporté</span></td></tr>
+<tr><td><code>ReducedModel.build(projection="lspg", ...)</code> + <code>ReducedTimeScheme("lspg")</code></td><td><span lang="en">supported (basis)</span><span lang="fr">supporté (base)</span></td></tr>
+<tr><td><span lang="en">Galerkin; a <code>residual_metric</code>; <code>LinearROM</code></span><span lang="fr">Galerkin ; une <code>residual_metric</code> ; <code>LinearROM</code></span></td><td><span lang="en">refused (<code>ValueError</code> naming <code>ResidualDEIM</code> / ECSW, or <code>NonlinearROM(projection="lspg")</code>)</span><span lang="fr">refusé (<code>ValueError</code> qui nomme <code>ResidualDEIM</code> / ECSW, ou <code>NonlinearROM(projection="lspg")</code>)</span></td></tr>
+</tbody></table></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>CollocatedResidual</code></td><td><a href="../hyperreduction/collocation.py"><code>rom/hyperreduction/collocation.py:41</code></a></td></tr><tr><td><span lang="en">the fit</span><span lang="fr">l'ajustement</span></td><td><code>CollocatedResidual.fit</code></td><td><a href="../hyperreduction/collocation.py"><code>rom/hyperreduction/collocation.py:99</code></a></td></tr><tr><td><span lang="en">Gauss-Newton system</span><span lang="fr">système de Gauss-Newton</span></td><td><code>CollocatedResidual.lspg</code></td><td><a href="../hyperreduction/collocation.py"><code>rom/hyperreduction/collocation.py:182</code></a></td></tr><tr><td><span lang="en">time system</span><span lang="fr">système en temps</span></td><td><code>CollocatedResidual.lspg_time</code></td><td><a href="../hyperreduction/collocation.py"><code>rom/hyperreduction/collocation.py:197</code></a></td></tr><tr><td><span lang="en">shared sample</span><span lang="fr">échantillon partagé</span></td><td><code>ResidualDEIM._fit_sample</code></td><td><a href="../hyperreduction/residual_deim.py"><code>rom/hyperreduction/residual_deim.py:335</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="points">
+<div class="path">rom/hyperreduction/points.py</div>
+<h1 lang="en">2. Choosing the rows</h1>
+<h1 lang="fr">2. Choisir les lignes</h1>
+<p lang="en">A selector reads modes \(\bU\in\RR^{N\times k}\) (free rows) and returns \(m\) rows. <code>source="residual"</code> is the POD of the residual at the training states (the Newton states of page 5); <code>source="state"</code> is the POD of the FOM solutions and needs no residual snapshot (Cocola et al.: Q-DEIM on the solution modes). The default of <code>CollocatedResidual</code> is <code>QDEIMPoints(source="state")</code>. DEIM and Q-DEIM pick one row per mode: \(m>k\) reads the first \(m\) modes of a longer POD (the rule of <code>ResidualDEIM(n_points=)</code>), and \(m\) above the rank is refused with a message naming S-OPT. S-OPT (Shin and Xiu, 2016) maximises the normalised determinant</p>
+<p lang="fr">Un sélecteur lit des modes \(\bU\in\RR^{N\times k}\) (lignes libres) et rend \(m\) lignes. <code>source="residual"</code> est la POD du résidu aux états d'entraînement (les états de Newton de la page 5) ; <code>source="state"</code> est la POD des solutions FOM et n'a besoin d'aucun snapshot de résidu (Cocola et al. : Q-DEIM sur les modes des solutions). Le défaut de <code>CollocatedResidual</code> est <code>QDEIMPoints(source="state")</code>. DEIM et Q-DEIM prennent une ligne par mode : \(m>k\) lit les \(m\) premiers modes d'une POD plus longue (la règle de <code>ResidualDEIM(n_points=)</code>), et \(m\) au-delà du rang est refusé par un message qui nomme S-OPT. S-OPT (Shin et Xiu, 2016) maximise le déterminant normalisé</p>
+<div class="math">\[ S(P)=\Big(\frac{\sqrt{\det(\bU_P^{\top}\bU_P)}}{\prod_j\|\bU_P[:,j]\|}\Big)^{1/c}, \]</div>
+<p lang="en">one row at a time, on the leading \(c=\min(|P|+1,k)\) columns, and continues past \(k\) natively (over-collocation). Every candidate Gram matrix \(\bU_P^{\top}\bU_P+\bx\bx^{\top}\) is evaluated (\(N c^2\) floats per step). With one column every row has \(S=1\): ties go to the largest determinant, which keeps the selection invariant to a positive scaling of the columns (DEIM is not). <code>GivenPoints</code> holds fixed rows (a sample). <code>ResidualDEIM(points=...)</code> takes the same selectors (<code>None</code> keeps <code>method=</code>, bitwise).</p>
+<p lang="fr">une ligne à la fois, sur les \(c=\min(|P|+1,k)\) premières colonnes, et continue au-delà de \(k\) nativement (sur-collocation). Chaque matrice de Gram candidate \(\bU_P^{\top}\bU_P+\bx\bx^{\top}\) est évaluée (\(N c^2\) réels par pas). Avec une colonne toute ligne a \(S=1\) : les égalités vont au plus grand déterminant, ce qui garde la sélection invariante par mise à l'échelle positive des colonnes (DEIM ne l'est pas). <code>GivenPoints</code> porte des lignes fixées (un échantillon). <code>ResidualDEIM(points=...)</code> prend les mêmes sélecteurs (<code>None</code> garde <code>method=</code>, au bit près).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>S-OPT</td><td><code>sopt_indices</code></td><td><a href="../hyperreduction/points.py"><code>rom/hyperreduction/points.py:57</code></a></td></tr><tr><td><span lang="en">the selectors</span><span lang="fr">les sélecteurs</span></td><td><code>PointSelector</code></td><td><a href="../hyperreduction/points.py"><code>rom/hyperreduction/points.py:108</code></a></td></tr><tr><td><span lang="en">source modes</span><span lang="fr">modes sources</span></td><td><code>source_modes</code></td><td><a href="../hyperreduction/points.py"><code>rom/hyperreduction/points.py:264</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="sampled">
+<div class="path">rom/manifold/sampled.py, rom/hyperreduction/points.py</div>
+<h1 lang="en">3. A decoder known on the sample only</h1>
+<h1 lang="fr">3. Un décodeur connu sur l'échantillon seulement</h1>
+<p lang="en">A <code>CollocationSample</code> fixes the rows \(P\), the plan of the entities reaching them and the closure \(C\) (the \(n_s\) DOFs of the plan's cells). A <code>SampledManifold</code> is \(\phi_s:\RR^r\to\RR^{n_s}\), the homogeneous field on \(C\) (the hyper-decoder of Cocola et al., or the student of Romor et al.); it is the model, so the collocated solve on its own sample is exact. The full field is a reconstruction, gappy POD of rank \(r_g\):</p>
+<p lang="fr">Un <code>CollocationSample</code> fixe les lignes \(P\), le plan des entités qui les atteignent et la fermeture \(C\) (les \(n_s\) DOFs des mailles du plan). Une <code>SampledManifold</code> est \(\phi_s:\RR^r\to\RR^{n_s}\), le champ homogène sur \(C\) (l'hyper-décodeur de Cocola et al., ou l'élève de Romor et al.) ; c'est le modèle, donc la résolution collocatée sur son propre échantillon est exacte. Le champ complet est une reconstruction, gappy POD de rang \(r_g\) :</p>
+<div class="math">\[ \bu\approx\bPhi_r\,(\bP_C\bPhi_r)^{+}\,\phi_s(\bz),\qquad \text{cost } O(N r_g), \]</div>
+<p lang="en">exact for a field of \(\mathrm{span}(\bPhi_r)\) (when \(\bP_C\bPhi_r\) has full column rank), the least-squares fit on \(C\) otherwise. The API says it twice: <code>TrialManifold.decode_is_exact</code> (False here, True for every other manifold) lets the builder refuse the routes that would solve with the reconstruction (<code>FullDecode</code>, ECSW, other points, Galerkin), and the model report gains <code>decode</code> and <code>output_cost</code>. The online program reads \(\phi_s\) through the closure route of page 9 (<code>SampledFeatures.at</code>), which never sees \(N\).</p>
+<p lang="fr">exacte pour un champ de \(\mathrm{span}(\bPhi_r)\) (quand \(\bP_C\bPhi_r\) est de rang colonne plein), l'ajustement aux moindres carrés sur \(C\) sinon. L'API le dit deux fois : <code>TrialManifold.decode_is_exact</code> (False ici, True pour toute autre variété) permet au constructeur de refuser les routes qui résoudraient avec la reconstruction (<code>FullDecode</code>, ECSW, d'autres points, Galerkin), et le rapport du modèle gagne <code>decode</code> et <code>output_cost</code>. Le programme en ligne lit \(\phi_s\) par la route fermeture de la page 9 (<code>SampledFeatures.at</code>), qui ne voit jamais \(N\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the sample</span><span lang="fr">l'échantillon</span></td><td><code>CollocationSample</code></td><td><a href="../hyperreduction/points.py"><code>rom/hyperreduction/points.py:340</code></a></td></tr><tr><td>gappy POD</td><td><code>GappyPOD</code></td><td><a href="../hyperreduction/points.py"><code>rom/hyperreduction/points.py:437</code></a></td></tr><tr><td><span lang="en">the manifold</span><span lang="fr">la variété</span></td><td><code>SampledManifold</code></td><td><a href="../manifold/sampled.py"><code>rom/manifold/sampled.py:100</code></a></td></tr><tr><td><span lang="en">student targets</span><span lang="fr">cibles de l'élève</span></td><td><code>teacher_targets</code></td><td><a href="../manifold/sampled.py"><code>rom/manifold/sampled.py:257</code></a></td></tr><tr><td><span lang="en">build refusals</span><span lang="fr">refus à la construction</span></td><td><code>_check_sampled_manifold</code></td><td><a href="../nonlinear.py"><code>rom/nonlinear.py:850</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="bdf2">
+<div class="path">rom/time_scheme.py</div>
+<h1 lang="en">4. BDF2 in the discrete time scheme</h1>
+<h1 lang="fr">4. BDF2 dans le schéma en temps discret</h1>
+<p lang="en">\(3\bv_{n+1}-4\bv_n+\bv_{n-1}=2\Delta t\,\bF(\bv_{n+1})\) is the implicit Euler step of length \(\Delta t'=2\Delta t/3\) from the base point \(\bv_b=(4\bv_n-\bv_{n-1})/3\). <code>ReducedTimeScheme(..., scheme="bdf2")</code> therefore runs the Galerkin, LSPG and <code>lspg_time</code> algebra of page 6 unchanged with \(\bd=\bz-\bz_b\) and \(\Delta t'\); its state is the window \((\bz_n,\bz_{n-1})\), started by one implicit Euler step, the newest slot kept by <code>rollout_steps(observe=)</code> (the AB2 / DVI idiom). <code>scheme="implicit_euler"</code> is the default and the previous code path (same values, checked by hash).</p>
+<p lang="fr">\(3\bv_{n+1}-4\bv_n+\bv_{n-1}=2\Delta t\,\bF(\bv_{n+1})\) est le pas d'Euler implicite de longueur \(\Delta t'=2\Delta t/3\) depuis le point de base \(\bv_b=(4\bv_n-\bv_{n-1})/3\). <code>ReducedTimeScheme(..., scheme="bdf2")</code> exécute donc l'algèbre Galerkin, LSPG et <code>lspg_time</code> de la page 6 inchangée avec \(\bd=\bz-\bz_b\) et \(\Delta t'\) ; son état est la fenêtre \((\bz_n,\bz_{n-1})\), démarrée par un pas d'Euler implicite, la case la plus récente gardée par <code>rollout_steps(observe=)</code> (l'idiome AB2 / DVI). <code>scheme="implicit_euler"</code> est le défaut et l'ancien chemin (mêmes valeurs, vérifié par hash).</p>
+</section>
+<section id="pieces">
+<div class="path">rom/inner_product.py, rom/manifold/local.py, rom/manifold/stochastic.py, rom/manifold/conv_autoencoder.py</div>
+<h1 lang="en">5. Field scaling, local manifolds, Gaussian encoder, CNN on coefficients</h1>
+<h1 lang="fr">5. Mise à l'échelle des champs, variétés locales, encodeur gaussien, CNN sur les coefficients</h1>
+<p lang="en"><b>Field scaling.</b> Romor et al. stack all fields in one POD after dividing each by its scale \(V_f\). With \(\bD\) diagonal (\(1/V_f\) on the DOFs of field \(f\)), a POD in \(\bX_W=\bD\bX\bD\) has modes orthonormal in \(\bX_W\) and already in physical units: they are \(\bD^{-1}\) times the modes of the rescaled snapshots \(\bD\bU\) in \(\bX\) (same correlation matrix \(\bU^{\top}\bX_W\bU\)). <code>InnerProduct.field_scaled(spaces, snapshots, scale="max"|"rms"|array, measure="mass"|"lumped")</code> builds \(\bX_W\) by scaling the cell masses (\(\bD\) is never stored); a field is one component of one space, and two components of one consistent mass with different scales are refused (use the lumped measure).</p>
+<p lang="fr"><b>Mise à l'échelle.</b> Romor et al. empilent tous les champs dans une POD après avoir divisé chacun par son échelle \(V_f\). Avec \(\bD\) diagonale (\(1/V_f\) sur les DOFs du champ \(f\)), une POD dans \(\bX_W=\bD\bX\bD\) a des modes orthonormés dans \(\bX_W\) et déjà en unités physiques : ce sont \(\bD^{-1}\) fois les modes des snapshots remis à l'échelle \(\bD\bU\) dans \(\bX\) (même matrice de corrélation \(\bU^{\top}\bX_W\bU\)). <code>InnerProduct.field_scaled(spaces, snapshots, scale="max"|"rms"|array, measure="mass"|"lumped")</code> construit \(\bX_W\) en mettant à l'échelle les masses de maille (\(\bD\) n'est jamais stockée) ; un champ est une composante d'un espace, et deux composantes d'une même masse consistante d'échelles différentes sont refusées (prendre la mesure condensée).</p>
+<p lang="en"><b>Local manifolds.</b> <code>transition_map(m1, m2)</code> \(=(\bB_2^{\top}\bX\bB_2)^{-1}\bB_2^{\top}\bX\bB_1\) (\(p_2\times p_1\)): the coefficients in \(\bB_2\) of the \(\bX\)-projection of \(\mathrm{span}(\bB_1)\). The container that switches members in time is phase M4.</p>
+<p lang="fr"><b>Variétés locales.</b> <code>transition_map(m1, m2)</code> \(=(\bB_2^{\top}\bX\bB_2)^{-1}\bB_2^{\top}\bX\bB_1\) (\(p_2\times p_1\)) : les coefficients dans \(\bB_2\) de la projection \(\bX\) de \(\mathrm{span}(\bB_1)\). Le conteneur qui change de membre en temps est la phase M4.</p>
+<p lang="en"><b>Gaussian encoder.</b> <code>GaussianEncoder(mean, log_var="learned_constant"|network)</code> in the <code>encoder=</code> slot: called, it is the mean (every existing path unchanged); <code>sample(u, key)</code> \(=m(u)+e^{\ell(u)/2}\varepsilon\) (reparametrised) and <code>kl(u)</code> \(=\tfrac12\sum(m^2+e^{\ell}-1-\ell)\) are the loss pieces for phase L. The learned constant is a declared trainable field.</p>
+<p lang="fr"><b>Encodeur gaussien.</b> <code>GaussianEncoder(mean, log_var="learned_constant"|réseau)</code> dans l'emplacement <code>encoder=</code> : appelé, il rend la moyenne (tous les chemins existants inchangés) ; <code>sample(u, key)</code> \(=m(u)+e^{\ell(u)/2}\varepsilon\) (reparamétrisé) et <code>kl(u)</code> \(=\tfrac12\sum(m^2+e^{\ell}-1-\ell)\) sont les morceaux de la perte de la phase L. La constante apprise est un champ entraînable déclaré.</p>
+<p lang="en"><b>CNN on the POD coefficients.</b> <code>CoefficientConvDecoder(p, r, key)</code> is the convolutional decoder of page 9 on the 1D grid \((p,)\), one channel; <code>FeatureManifold(NetworkFeatures(dec, n_in=r), modes=POD, r=r)</code> is the decoder \((\bW\odot\bU)\,\tilde\phi(\bz)\) of Romor et al. and takes the modes route (rows of \(\bB\)).</p>
+<p lang="fr"><b>CNN sur les coefficients POD.</b> <code>CoefficientConvDecoder(p, r, key)</code> est le décodeur convolutif de la page 9 sur la grille 1D \((p,)\), un canal ; <code>FeatureManifold(NetworkFeatures(dec, n_in=r), modes=POD, r=r)</code> est le décodeur \((\bW\odot\bU)\,\tilde\phi(\bz)\) de Romor et al. et suit la route des modes (lignes de \(\bB\)).</p>
+</section>
+<section id="acceptance">
+<div class="path">tests/test_jax/rom/test_points.py, test_collocation.py, test_hr1_time_and_maps.py</div>
+<h1 lang="en">6. Acceptance and measured numbers</h1>
+<h1 lang="fr">6. Acceptation et chiffres mesurés</h1>
+<p lang="en">Oracles only, no training (the networks are set to known maps). Nonlinear pulse of page 8 (P1, 40 cells, 8 training parameters, \(r=4\)); Burgers of page 6 (32 cells, \(r=5\)).</p>
+<p lang="fr">Uniquement des oracles, aucun entraînement (les réseaux sont fixés à des applications connues). Impulsion non linéaire de la page 8 (P1, 40 mailles, 8 paramètres d'entraînement, \(r=4\)) ; Burgers de la page 6 (32 mailles, \(r=5\)).</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Criterion</span><span lang="fr">Critère</span></th><th><span lang="en">Measured</span><span lang="fr">Mesuré</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">collocation on all 39 free rows vs full-decode LSPG in the identity metric (closure manifold)</span><span lang="fr">collocation sur les 39 lignes libres contre LSPG à décodage complet en métrique identité (variété à fermeture)</span></td><td>2.7e-15</td></tr>
+<tr><td><span lang="en">linear pulse, 7 rows: solve vs dense lstsq of the sampled rows</span><span lang="fr">impulsion linéaire, 7 lignes : résolution contre lstsq dense des lignes échantillonnées</span></td><td>2.7e-15</td></tr>
+<tr><td><span lang="en">SampledManifold (\(\phi_s\) = closure of a fixed MLP decoder) vs the full decoder's collocated solve, same sample</span><span lang="fr">SampledManifold (\(\phi_s\) = fermeture d'un décodeur MLP fixé) contre la résolution collocatée du décodeur complet, même échantillon</span></td><td><span lang="en">bitwise</span><span lang="fr">au bit près</span></td></tr>
+<tr><td><span lang="en">gappy POD: field in the span / outside</span><span lang="fr">gappy POD : champ dans l'espace / hors</span></td><td><span lang="en">exact to 1e-12 / equal to the lstsq oracle</span><span lang="fr">exact à 1e-12 / égal à l'oracle lstsq</span></td></tr>
+<tr><td><span lang="en">S-OPT: planted rows, column-scaling invariance, greedy / exhaustive optimum (N=8, k=2, m=3)</span><span lang="fr">S-OPT : lignes plantées, invariance par échelle des colonnes, glouton / optimum exhaustif (N=8, k=2, m=3)</span></td><td>found, exact, 0.999</td></tr>
+<tr><td><span lang="en">online system, N=41 / N=161: largest intermediate dimension</span><span lang="fr">système en ligne, N=41 / N=161 : plus grande dimension intermédiaire</span></td><td>32 / 32 (16 entities)</td></tr>
+<tr><td><span lang="en">error ratio \(\Delta t\to\Delta t/2\) (Galerkin ECSW, LSPG residual DEIM, collocated LSPG)</span><span lang="fr">rapport d'erreur \(\Delta t\to\Delta t/2\) (Galerkin ECSW, LSPG DEIM du résidu, LSPG collocaté)</span></td><td><span lang="en">implicit Euler 2.14, BDF2 4.04 / 4.05 / 4.04</span><span lang="fr">Euler implicite 2.14, BDF2 4.04 / 4.05 / 4.04</span></td></tr>
+<tr><td><span lang="en">field_scaled POD (scales 1 and 1e4) vs POD of the rescaled snapshots multiplied back</span><span lang="fr">POD field_scaled (échelles 1 et 1e4) contre POD des snapshots remis à l'échelle puis multipliés</span></td><td><span lang="en">2.6e-16 (unscaled: the second field holds the whole of each mode)</span><span lang="fr">2.6e-16 (sans mise à l'échelle : le second champ porte tout chaque mode)</span></td></tr>
+<tr><td><span lang="en">default paths (residual DEIM, ECSW time scheme, metric time maps, \(L^2\) product)</span><span lang="fr">chemins par défaut (DEIM du résidu, schéma en temps ECSW, applications de métrique, produit \(L^2\))</span></td><td><span lang="en">bitwise against HEAD (hash of 8 outputs)</span><span lang="fr">au bit près contre HEAD (hash de 8 sorties)</span></td></tr>
+</tbody></table></div>
+<div class="warn"><span lang="en">Limits. The sample plan is static NumPy: a new selection of the same size compiles again (time-adaptive points need a traced plan, phase HR2). A SampledManifold is solved in the stationary model only; in time it waits for nonlinear manifolds in time (M4). The collocated LSPG errors on the pulse at \(r=4\) (about 0.30) are those of the POD, not of the collocation.</span><span lang="fr">Limites. Le plan d'échantillon est du NumPy statique : une nouvelle sélection de même taille recompile (les points adaptatifs en temps exigent un plan tracé, phase HR2). Une SampledManifold ne se résout que dans le modèle stationnaire ; en temps elle attend les variétés non linéaires en temps (M4). Les erreurs du LSPG collocaté sur l'impulsion à \(r=4\) (environ 0.30) sont celles de la POD, pas de la collocation.</span></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-11-21; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code>).<br>Sources: <a href="../hyperreduction/collocation.py">hyperreduction/collocation.py</a>, <a href="../hyperreduction/points.py">hyperreduction/points.py</a>, <a href="../manifold/sampled.py">manifold/sampled.py</a>, <a href="../time_scheme.py">time_scheme.py</a>, <a href="../inner_product.py">inner_product.py</a>; design: <code>notes/rom_hyperreduction_autoencoders_plan.md</code> (HR1).</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-11-21 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>).<br>Sources : <a href="../hyperreduction/collocation.py">hyperreduction/collocation.py</a>, <a href="../hyperreduction/points.py">hyperreduction/points.py</a>, <a href="../manifold/sampled.py">manifold/sampled.py</a>, <a href="../time_scheme.py">time_scheme.py</a>, <a href="../inner_product.py">inner_product.py</a> ; conception : <code>notes/rom_hyperreduction_autoencoders_plan.md</code> (HR1).</span>
+</footer>
+</div>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Temps, état stationnaire, Jacobi">
+<title>Time, steady state, Jacobi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · finite_volume · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · finite_volume · documentation mathématique</span></div>
+<h1 lang="en" class="site">Time stepping, steady states and the Jacobi preconditioner</h1>
+<h1 lang="fr" class="site">Avancement en temps, états stationnaires et préconditionneur de Jacobi</h1>
+<p lang="en">What is built on the semi-discrete right-hand side \(du_K/dt=-\mathcal R_K/|K|\) of page 1: explicit Runge-Kutta stepping, pseudo-time marching to a steady state with one time step per cell, and the point-Jacobi preconditioner of the stationary Newton-Krylov solve. Each section names the file and the function that implement it.</p>
+<p lang="fr">Ce qui est construit sur le second membre semi-discret \(du_K/dt=-\mathcal R_K/|K|\) de la page 1 : l'avancement de Runge-Kutta explicite, la marche en pseudo-temps vers un état stationnaire avec un pas de temps par cellule, et le préconditionneur de Jacobi par point de la résolution stationnaire de Newton-Krylov. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_conservative_assembly.html"><span lang="en">1 · Conservative assembly</span><span lang="fr">1 · Assemblage conservatif</span></a>
+<a class="tab" href="02_numerical_fluxes.html"><span lang="en">2 · Numerical fluxes</span><span lang="fr">2 · Flux numériques</span></a>
+<a class="tab on" href="03_time_and_steady.html" aria-current="page"><span lang="en">3 · Time, steady state, Jacobi</span><span lang="fr">3 · Temps, état stationnaire, Jacobi</span></a>
+<a class="tab" href="04_muscl_and_sources.html"><span lang="en">4 · MUSCL, sources</span><span lang="fr">4 · MUSCL, sources</span></a>
+</nav>
+
+<section id="rk">
+<div class="path">finite_volume/time_discrete_fv_scheme.py · TimeDiscreteFVscheme</div>
+<h1 lang="en">1. Explicit Runge-Kutta stepping</h1>
+<h1 lang="fr">1. Avancement de Runge-Kutta explicite</h1>
+<p lang="en">With \(L(u)=-\mathcal R(u)/|K|\) the cell-average rate of <code>spatial_rhs</code>, an explicit Runge-Kutta stage is</p>
+<p lang="fr">Avec \(L(u)=-\mathcal R(u)/|K|\) le taux de variation des moyennes par cellule donné par <code>spatial_rhs</code>, un étage de Runge-Kutta explicite s'écrit</p>
+<div class="math" lang="en">\[ U_i = u_n + \Delta t\sum_{j\ \text{known}} w_j\,L(U_j), \]</div>
+<div class="math" lang="fr">\[ U_i = u_n + \Delta t\sum_{j\ \text{connu}} w_j\,L(U_j), \]</div>
+<p lang="en">the weights \(w_j\) and the list of known stages (\(U_0=u_n\) included, the last stage being \(u_{n+1}\)) coming from <code>ButcherTableau.stage_terms</code> through the shared stage loop (<a href="../../../time_discrete/doc_math/02_stage_loop.html">time_discrete, page 2</a>). There is no solve: the stage is one evaluation of \(L\) per known stage and an axpy. The state may be a tuple of arrays (one per patch of a block-structured mesh), handled leafwise.</p>
+<p lang="fr">les poids \(w_j\) et la liste des étages connus (\(U_0=u_n\) inclus, le dernier étage étant \(u_{n+1}\)) provenant de <code>ButcherTableau.stage_terms</code> via la boucle d'étages partagée (<a href="../../../time_discrete/doc_math/02_stage_loop.html">time_discrete, page 2</a>). Il n'y a aucune résolution : l'étage est une évaluation de \(L\) par étage connu et un axpy. L'état peut être un tuple de tableaux (un par patch d'un maillage multi-blocs), traité feuille par feuille.</p>
+<p lang="en">Choices of the code:</p>
+<p lang="fr">Choix du code :</p>
+<ul>
+<li lang="en">Only explicit tableaux are accepted. An implicit FV stage needs a nonlinear solve of \(U_i-\Delta t\,a_{ii}L(U_i)=\dots\), deliberately not hidden behind an inaccurate fixed-point iteration.</li>
+<li lang="fr">Seuls les tableaux explicites sont acceptés. Un étage VF implicite nécessite une résolution non linéaire de \(U_i-\Delta t\,a_{ii}L(U_i)=\dots\), volontairement non masquée derrière une itération de point fixe imprécise.</li>
+<li lang="en">No time-dependent data is bound (<code>_stage_data</code> returns None): \(L\) depends on \(t\) only through what the model reads itself.</li>
+<li lang="fr">Aucune donnée dépendant du temps n'est liée (<code>_stage_data</code> renvoie None) : \(L\) ne dépend de \(t\) que par ce que le modèle lit lui-même.</li>
+<li lang="en"><code>initialize</code> projects a pointwise \(u_0\) on the cells with the projection of the cell variables.</li>
+<li lang="fr"><code>initialize</code> projette un \(u_0\) ponctuel sur les cellules avec la projection des variables de cellule.</li>
+<li lang="en"><code>solve_final</code> runs the same recurrence in a <code>lax.scan</code> with no output, \(O(n_{\text{dofs}})\) storage instead of \(O(n_t\,n_{\text{dofs}})\). On torch the compiled unit is one step at module level (<code>_step</code>), the scheme flattened once before the loop (NOTES: 1.2 / 1.9 ms per step, unstructured / blocks, against 7.0 / 12.7 eager).</li>
+<li lang="fr"><code>solve_final</code> exécute la même récurrence dans un <code>lax.scan</code> sans sortie, avec un stockage en \(O(n_{\text{dofs}})\) au lieu de \(O(n_t\,n_{\text{dofs}})\). Sous torch, l'unité compilée est un pas au niveau du module (<code>_step</code>), le schéma étant aplati une seule fois avant la boucle (NOTES : 1,2 / 1,9 ms par pas, non structuré / blocs, contre 7,0 / 12,7 en mode eager).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class (explicit only)</span><span lang="fr">la classe (explicite uniquement)</span></td><td><code>TimeDiscreteFVscheme</code></td><td><a href="../time_discrete_fv_scheme.py"><code>linear_approximation/finite_volume/time_discrete_fv_scheme.py:23</code></a></td></tr><tr><td><span lang="en">one explicit stage</span><span lang="fr">un étage explicite</span></td><td><code>TimeDiscreteFVscheme._solve_stage</code></td><td><a href="../time_discrete_fv_scheme.py"><code>linear_approximation/finite_volume/time_discrete_fv_scheme.py:95</code></a></td></tr><tr><td><span lang="en">projection of \(u_0\)</span><span lang="fr">projection de \(u_0\)</span></td><td><code>TimeDiscreteFVscheme.initialize</code></td><td><a href="../time_discrete_fv_scheme.py"><code>linear_approximation/finite_volume/time_discrete_fv_scheme.py:60</code></a></td></tr><tr><td><span lang="en">final state only</span><span lang="fr">état final uniquement</span></td><td><code>TimeDiscreteFVscheme.solve_final / _make_final_solve_fn</code></td><td><a href="../time_discrete_fv_scheme.py"><code>linear_approximation/finite_volume/time_discrete_fv_scheme.py:154, 120</code></a></td></tr><tr><td><span lang="en">one compiled step</span><span lang="fr">un pas compilé</span></td><td><code>_step</code></td><td><a href="../time_discrete_fv_scheme.py"><code>linear_approximation/finite_volume/time_discrete_fv_scheme.py:18</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="steady">
+<div class="path">finite_volume/steady.py · march_to_steady_state</div>
+<h1 lang="en">2. Pseudo-time marching with local time steps</h1>
+<h1 lang="fr">2. Marche en pseudo-temps avec des pas de temps locaux</h1>
+<p lang="en">A steady state \(\mathcal R(u)=0\) of a hyperbolic problem is reached by marching \(\partial_t u=L(u)\) until nothing moves. Time accuracy is irrelevant, so each cell takes its own CFL step:</p>
+<p lang="fr">Un état stationnaire \(\mathcal R(u)=0\) d'un problème hyperbolique s'atteint en faisant avancer \(\partial_t u=L(u)\) jusqu'à ce que plus rien ne bouge. La précision en temps est sans importance, donc chaque cellule prend son propre pas CFL :</p>
+<div class="math">\[ \Delta t_K = \text{cfl}\ \frac{\sqrt{|K|}}{d\ S_K}, \qquad u_K^{m+1}=u_K^{m}+\Delta t_K\,L(u^m)_K , \]</div>
+<p lang="en">with \(S_K\) the largest signal speed of the state \(u_K\) (a user callable), \(d\) the dimension and \(\sqrt{|K|}\) a cell size. This is the forward Euler stage of <code>TimeDiscreteFVscheme</code> with a vector step. A single global step, set by the smallest cell, would waste the large ones: on a graded airfoil mesh (\(h\) from 0.01 at the wall to 1.5 in the far field) the far cells could take a step 150 times larger (NOTES). With local steps the iteration count is set by the number of cells across the domain.</p>
+<p lang="fr">avec \(S_K\) la plus grande vitesse de signal de l'état \(u_K\) (un appelable fourni par l'utilisateur), \(d\) la dimension et \(\sqrt{|K|}\) une taille de cellule. C'est l'étage d'Euler explicite de <code>TimeDiscreteFVscheme</code> avec un pas vectoriel. Un unique pas global, fixé par la plus petite cellule, gaspillerait les grandes : sur un maillage de profil d'aile gradué (\(h\) de 0,01 à la paroi à 1,5 en champ lointain) les cellules du champ lointain pourraient prendre un pas 150 fois plus grand (NOTES). Avec des pas locaux, le nombre d'itérations est fixé par le nombre de cellules à travers le domaine.</p>
+<p lang="en">The march runs in compiled chunks of <code>report_every</code> steps (one module-level program with the scheme as an argument, so a second march, or one on an identical scheme, compiles nothing); after each chunk the residual of the first component (the density for Euler),</p>
+<p lang="fr">La marche s'exécute par blocs compilés de <code>report_every</code> pas (un programme au niveau du module, le schéma en argument, de sorte qu'une deuxième marche, ou une marche sur un schéma identique, ne compile rien) ; après chaque bloc, le résidu de la première composante (la densité pour Euler),</p>
+<div class="math">\[ \rho_m = \Big(\frac{1}{n_{\text{cells}}}\sum_K L(u^m)_{K,0}^2\Big)^{1/2}, \]</div>
+<p lang="en">is compared with its initial value: the loop stops when \(\rho_m&lt;\) <code>tolerance</code> \(\cdot\,\rho_0\), and raises if it is not finite. The history of \((m,\rho_m)\) is returned.</p>
+<p lang="fr">est comparé à sa valeur initiale : la boucle s'arrête lorsque \(\rho_m&lt;\) <code>tolerance</code> \(\cdot\,\rho_0\), et lève une erreur s'il n'est pas fini. L'historique des \((m,\rho_m)\) est renvoyé.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(\Delta t_K\)</td><td><code>local_time_steps</code></td><td><a href="../steady.py"><code>linear_approximation/finite_volume/steady.py:17</code></a></td></tr><tr><td><span lang="en">the march, chunks, stopping test</span><span lang="fr">la marche, les blocs, le test d'arrêt</span></td><td><code>march_to_steady_state</code></td><td><a href="../steady.py"><code>linear_approximation/finite_volume/steady.py:59</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="jacobi">
+<div class="path">finite_volume/preconditioner.py · FVJacobiPreconditioner</div>
+<h1 lang="en">3. Point-Jacobi by graph colouring</h1>
+<h1 lang="fr">3. Jacobi par point via une coloration de graphe</h1>
+<p lang="en">For a Newton-Krylov solve of \(\mathcal R(u)=0\) the preconditioner is \(r\mapsto\operatorname{diag}(\bJ)^{-1}r\), and the diagonal is extracted without forming \(\bJ\). The residual of a cell depends only on the cell and its face neighbours (a two-point stencil), so \(\bJ_{(K,a),(K',b)}=0\) unless \(K'=K\) or \(K'\) shares a face with \(K\). Colour the cell adjacency graph so that neighbours have different colours (greedy colouring, built once from the topology), and give each component of the state its own colour: colour \(=\) cell colour \(\cdot k+a\). For the indicator \(\be_C\) of colour \(C\), the entry of \(\bJ\be_C\) at a DOF \((K,a)\) of colour \(C\) is</p>
+<p lang="fr">Pour une résolution de \(\mathcal R(u)=0\) par Newton-Krylov, le préconditionneur est \(r\mapsto\operatorname{diag}(\bJ)^{-1}r\), et la diagonale est extraite sans former \(\bJ\). Le résidu d'une cellule ne dépend que de la cellule et de ses voisines par une face (un stencil à deux points), donc \(\bJ_{(K,a),(K',b)}=0\) sauf si \(K'=K\) ou si \(K'\) partage une face avec \(K\). On colore le graphe d'adjacence des cellules de sorte que les voisines aient des couleurs différentes (coloration gloutonne, construite une fois à partir de la topologie), et l'on donne à chaque composante de l'état sa propre couleur : couleur \(=\) couleur de la cellule \(\cdot k+a\). Pour l'indicateur \(\be_C\) de la couleur \(C\), l'entrée de \(\bJ\be_C\) en un DOF \((K,a)\) de couleur \(C\) vaut</p>
+<div class="math">\[ (\bJ\be_C)_{(K,a)} = \sum_{(K',b)\in C}\bJ_{(K,a),(K',b)} = \bJ_{(K,a),(K,a)} , \]</div>
+<p lang="en">since no other DOF of colour \(C\) is coupled to \((K,a)\): the other components of \(K\) have other colours, and the neighbours of \(K\) have other cell colours. One JVP per colour gives the diagonal at every DOF of that colour, so the cost scales with the number of colours, independent of the number of cells. The distinct colours per component keep the result point-Jacobi (a block-Jacobi would couple the components of a cell). Entries with \(|\bJ_{ii}|\le\) <code>eps</code> are replaced by 1 before inversion.</p>
+<p lang="fr">puisqu'aucun autre DOF de couleur \(C\) n'est couplé à \((K,a)\) : les autres composantes de \(K\) ont d'autres couleurs, et les voisines de \(K\) ont d'autres couleurs de cellule. Un JVP par couleur donne la diagonale en chaque DOF de cette couleur, de sorte que le coût croît avec le nombre de couleurs, indépendamment du nombre de cellules. Les couleurs distinctes par composante conservent un Jacobi par point (un Jacobi par blocs couplerait les composantes d'une cellule). Les entrées avec \(|\bJ_{ii}|\le\) <code>eps</code> sont remplacées par 1 avant l'inversion.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">greedy colouring of the cell graph</span><span lang="fr">coloration gloutonne du graphe des cellules</span></td><td><code>_cell_colours</code></td><td><a href="../preconditioner.py"><code>linear_approximation/finite_volume/preconditioner.py:17</code></a></td></tr><tr><td><span lang="en">diagonal by one JVP per colour, inverse</span><span lang="fr">diagonale par un JVP par couleur, inverse</span></td><td><code>FVJacobiPreconditioner.build</code></td><td><a href="../preconditioner.py"><code>linear_approximation/finite_volume/preconditioner.py:39</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/finite_volume/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../time_discrete_fv_scheme.py">time_discrete_fv_scheme.py</a>, <a href="../steady.py">steady.py</a>, <a href="../preconditioner.py">preconditioner.py</a>; design notes in <a href="../NOTES.md">finite_volume/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_time_discrete_fv.py</code> and <code>test_finite_volume.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/finite_volume/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../time_discrete_fv_scheme.py">time_discrete_fv_scheme.py</a>, <a href="../steady.py">steady.py</a>, <a href="../preconditioner.py">preconditioner.py</a> ; notes de conception dans <a href="../NOTES.md">finite_volume/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_time_discrete_fv.py</code> et <code>test_finite_volume.py</code>.</span>
+</footer>
+</div>
+</html>

@@ -1,0 +1,62 @@
+\documentclass[tikz,border=3mm]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\renewcommand{\familydefault}{\sfdefault}
+
+\definecolor{ink}{HTML}{1C2333}
+\definecolor{muted}{HTML}{5B6378}
+\definecolor{primary}{HTML}{3454D1}
+\definecolor{accent}{HTML}{18B4A8}
+\definecolor{warm}{HTML}{F0A430}
+\definecolor{line}{HTML}{5D79E6}
+\definecolor{panel}{HTML}{F6F7FB}
+\definecolor{border}{HTML}{E3E6F0}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\sffamily]
+  \path[fill=panel,draw=border,rounded corners=5pt] (0,0) rectangle (14.4,6.2);
+  \node[anchor=west,font=\bfseries\large,text=ink] at (.38,5.72) {Tensor mesh: the product of two factors};
+  \node[anchor=west,text=muted,font=\small] at (.38,5.35)
+    {\texttt{tensor\_mesh(mesh\_a, mesh\_b)} builds cell $\times$ cell, quadrature $\otimes$ quadrature.};
+
+  % Factor A: a 1-D mesh in x.
+  \node[anchor=west,text=primary!85!black,font=\bfseries\small] at (.55,4.55) {mesh\_a};
+  \node[anchor=west,text=muted,font=\scriptsize] at (.55,4.28) {1-D, e.g. space $x$};
+  \path[fill=primary!8,draw=primary!85!black,line width=.8pt] (.55,3.35) rectangle (3.55,3.85);
+  \foreach \v in {1.05,1.55,2.05,2.55,3.05} {\draw[line width=.4pt] (\v,3.35) -- (\v,3.85);}
+
+  % Factor B: a 1-D mesh in t.
+  \node[anchor=west,text=accent!75!black,font=\bfseries\small] at (.55,2.75) {mesh\_b};
+  \node[anchor=west,text=muted,font=\scriptsize] at (.55,2.48) {1-D, e.g. time $t$};
+  \path[fill=accent!10,draw=accent!75!black,line width=.8pt] (.55,1.55) rectangle (1.05,2.35);
+  \foreach \v in {1.75,1.95,2.15} {\draw[line width=.4pt] (.55,\v) -- (1.05,\v);}
+
+  \node[font=\Large,text=ink] at (3.95,2.10) {$\times$};
+
+  \draw[line,->,line width=.9pt] (4.55,2.75) -- (5.95,2.75);
+  \node[text=line,font=\scriptsize,fill=panel,inner sep=1pt] at (5.25,3.00) {tensor\_mesh};
+
+  % The product: a 2-D grid, one highlighted cell K = cell_a x cell_b.
+  \node[anchor=west,font=\bfseries\small,text=ink] at (6.35,4.55) {mesh\_a $\times$ mesh\_b};
+  \node[anchor=west,text=muted,font=\scriptsize] at (6.35,4.28) {a 2-D \texttt{Mesh}, named $(x, t)$};
+  \path[fill=white,draw=border,line width=.8pt] (6.35,1.55) rectangle (10.35,3.85);
+  \foreach \v in {6.85,7.35,7.85,8.35,8.85,9.35,9.85} {\draw[line width=.35pt,draw=border] (\v,1.55) -- (\v,3.85);}
+  \foreach \v in {1.93,2.31,2.69,3.07,3.45} {\draw[line width=.35pt,draw=border] (6.35,\v) -- (10.35,\v);}
+  \path[fill=warm!25,draw=warm!85!black,line width=.9pt] (7.85,2.69) rectangle (8.35,3.07);
+  \node[text=warm!85!black,font=\bfseries\small] at (8.10,2.88) {$K$};
+  \node[anchor=west,text=muted,font=\scriptsize] at (6.35,1.28) {$K = $ cell$_a \times$ cell$_b$};
+
+  % Info box.
+  \node[draw=border,fill=white,rounded corners=4pt,minimum width=3.55cm,
+        minimum height=3.55cm,anchor=west] (box) at (10.65,2.70) {};
+  \node[anchor=north west,font=\bfseries\small,text=ink] at (10.82,4.18) {tensor\_mesh};
+  \foreach \y/\col/\label/\value in {
+    3.60/primary/kind/least structured of the two,
+    2.90/accent/periodic/glue an axis -- e.g. tokamak angle,
+    2.20/warm/names/so physics reads f of x and t}
+    {\path[fill=\col!10,draw=\col,rounded corners=3pt] (10.82,\y-.30) rectangle (14.02,\y+.30);
+     \node[anchor=west,text=\col!80!black,font=\bfseries\scriptsize] at (11.00,\y+.10) {\label};
+     \node[anchor=west,text=muted,font=\tiny] at (11.00,\y-.14) {\value};}
+  \node[text=muted,font=\scriptsize] at (12.42,.48) {The basis and the physics stay whatever they were.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Post-traitement comme représentation">
+<title>Post-processing as representation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · physical_models · mathematical documentation</span><span lang="fr">scimba · jax · physical_models · documentation mathématique</span></div>
+<h1 lang="en" class="site">Post-processing as a representation: \(u=\mathrm{Op}(u_h)\), \(\mathrm{Op}=M\circ G\)</h1>
+<h1 lang="fr" class="site">Le post-traitement comme représentation : \(u=\mathrm{Op}(u_h)\), \(\mathrm{Op}=M\circ G\)</h1>
+<p lang="en">The local part of the post-processing (page 1, section 7, gives the base operator): an operator applied cell by cell and point by point to the expansion \(u_h=\sum_j\alpha_j\varphi_j\), typed on its input and its output, written as features \(G\) of \(u_h\) followed by a model \(M\) applied at the point. One mechanism covers a change of representation (\(\psi\to B=\nabla\times\psi\)), a closure or a stabilisation seen as a representation of the fine scales (VMS, SUPG), an enrichment \(u_h+N(x)\), and a Maxwellian in phase space. The global closure, whose correction reads every DOF, is the FEM page <a href="../../linear_approximation/galerkin/fem/doc_math/08_global_closure.html">8 · Global closure</a>.</p>
+<p lang="fr">La partie locale du post-traitement (la page 1, section 7, donne l'opérateur de base) : un opérateur appliqué maille par maille et point par point à l'expansion \(u_h=\sum_j\alpha_j\varphi_j\), typé en entrée et en sortie, écrit comme des caractéristiques \(G\) de \(u_h\) suivies d'un modèle \(M\) appliqué au point. Un seul mécanisme couvre un changement de représentation (\(\psi\to B=\nabla\times\psi\)), une fermeture ou une stabilisation vue comme une représentation des petites échelles (VMS, SUPG), un enrichissement \(u_h+N(x)\), et une maxwellienne en espace des phases. La fermeture globale, dont la correction lit tous les DOFs, est la page EF <a href="../../linear_approximation/galerkin/fem/doc_math/08_global_closure.html">8 · Fermeture globale</a>.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_framework.html"><span lang="en">1 · Models, residuals, weak forms</span><span lang="fr">1 · Modèles, résidus, formes faibles</span></a>
+<a class="tab" href="02_boundary_conditions.html"><span lang="en">2 · Boundary conditions</span><span lang="fr">2 · Conditions aux limites</span></a>
+<a class="tab" href="03_elliptic.html"><span lang="en">3 · Elliptic problems</span><span lang="fr">3 · Problèmes elliptiques</span></a>
+<a class="tab" href="04_elasticity_stokes.html"><span lang="en">4 · Elasticity, Stokes, Navier-Stokes</span><span lang="fr">4 · Élasticité, Stokes, Navier-Stokes</span></a>
+<a class="tab" href="05_waves.html"><span lang="en">5 · Waves and vector fields</span><span lang="fr">5 · Ondes et champs vectoriels</span></a>
+<a class="tab" href="06_time_conservative.html"><span lang="en">6 · Time-dependent and conservative PDEs</span><span lang="fr">6 · EDP dépendant du temps et conservatives</span></a>
+<a class="tab" href="07_ode_data.html"><span lang="en">7 · ODE, data and fitting</span><span lang="fr">7 · EDO, données et ajustement</span></a>
+<a class="tab on" href="08_post_processing.html" aria-current="page"><span lang="en">8 · Post-processing as a representation</span><span lang="fr">8 · Le post-traitement comme représentation</span></a>
+</nav>
+<section id="featureop">
+<div class="path">abstract_postprocessing_op.py</div>
+<h1 lang="en">1. \(\mathrm{Op}=M\circ G\): <code>FeatureOp</code></h1>
+<h1 lang="fr">1. \(\mathrm{Op}=M\circ G\) : <code>FeatureOp</code></h1>
+<div class="math">\[ \mathrm{Op}(u_h)=u_h+M_\theta\big(G(u_h,x)\big)\quad(\texttt{identity=True}),\qquad \mathrm{Op}(u_h)=M_\theta\big(G(u_h,x)\big)\quad(\texttt{identity=False}). \]</div>
+<p lang="en">\(G\) builds a feature vector in the <code>ParamFunction</code> algebra (\(u\), <code>u.gradient("x")</code>, \(x\), a residual), so a differential feature is differentiated exactly. \(M\) is applied at the point: an <code>AbstractApproxSpace</code> (a field of the operator, behind the <code>trainable</code> door, differentiated through the solve) or a plain callable (fixed code); without \(M\) the operator is \(G\) itself (\(u+G\) with the identity).</p>
+<p lang="fr">\(G\) construit un vecteur de caractéristiques dans l'algèbre des <code>ParamFunction</code> (\(u\), <code>u.gradient("x")</code>, \(x\), un résidu), de sorte qu'une caractéristique différentielle est dérivée exactement. \(M\) est appliqué au point : un <code>AbstractApproxSpace</code> (un champ de l'opérateur, derrière la porte <code>trainable</code>, dérivé à travers la résolution) ou un simple appelable (du code fixe) ; sans \(M\), l'opérateur est \(G\) lui-même (\(u+G\) avec l'identité).</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Case</span><span lang="fr">Cas</span></th><th>\(G\)</th><th>\(M\)</th><th>identity</th></tr></thead>
+<tbody>
+<tr><td><span lang="en">reduced MHD (\(\psi\to B\))</span><span lang="fr">MHD réduite (\(\psi\to B\))</span></td><td>\(\nabla\times\psi\)</td><td><span lang="en">none</span><span lang="fr">aucun</span></td><td>False</td></tr>
+<tr><td><span lang="en">VMS / SUPG closure</span><span lang="fr">fermeture VMS / SUPG</span></td><td>\((u,\nabla u,R(u))\)</td><td>\(\tau_\theta R\)</td><td>True</td></tr>
+<tr><td><span lang="en">enrichment</span><span lang="fr">enrichissement</span></td><td>\((x,\mu)\)</td><td>\(N_\theta\)</td><td>True</td></tr>
+<tr><td><span lang="en">combination</span><span lang="fr">combinaison</span></td><td>\((x,\mu,u,\nabla u)\)</td><td>\(N_\theta\)</td><td>True</td></tr>
+<tr><td><span lang="en">generalised Maxwellian</span><span lang="fr">maxwellienne généralisée</span></td><td><span lang="en">the fields in \(x\)</span><span lang="fr">les champs en \(x\)</span></td><td>\(M_\theta(v;\text{fields})\)</td><td>False</td></tr>
+</tbody></table></div>
+<h2 lang="en">Typed input and output</h2>
+<h2 lang="fr">Entrée et sortie typées</h2>
+<p lang="en">The expansion reaches <code>formula</code> typed by its space (scalar, vector or field). The output is declared by the operator, <code>output_dim</code> and <code>output_type</code> (<code>"scalar"</code>, <code>"field"</code> or <code>"vec"</code>); by default it is the space's, so the existing operators are unchanged bit for bit. One entry serves every site (FEM and DG assembly, the jet probes, the evaluation of the variables): <code>apply_post_processing</code> builds \(\mathrm{Op}(u)\), <code>wrap_post_processed</code> wraps it with the declared type (<code>output_space</code>) and attaches <code>.raw</code>, the expansion before the operator. The number of variables of the space is checked against the operator's output size. <code>identity=True</code> and <code>orthogonal=True</code> refuse a declared output (the correction is added to, or projected on, the space).</p>
+<p lang="fr">L'expansion arrive dans <code>formula</code> typée par son espace (scalaire, vecteur ou champ). La sortie est déclarée par l'opérateur, <code>output_dim</code> et <code>output_type</code> (<code>"scalar"</code>, <code>"field"</code> ou <code>"vec"</code>) ; par défaut c'est celle de l'espace, si bien que les opérateurs existants sont inchangés bit à bit. Une seule entrée sert tous les sites (assemblage EF et DG, sondes de jets, évaluation des variables) : <code>apply_post_processing</code> construit \(\mathrm{Op}(u)\), <code>wrap_post_processed</code> l'enveloppe avec le type déclaré (<code>output_space</code>) et lui attache <code>.raw</code>, l'expansion avant l'opérateur. Le nombre de variables de l'espace est contrôlé contre la taille de sortie de l'opérateur. <code>identity=True</code> et <code>orthogonal=True</code> refusent une sortie déclarée (la correction est ajoutée à l'espace, ou projetée sur lui).</p>
+<h2 lang="en">The weak form is the equation of the unknown</h2>
+<h2 lang="fr">La forme faible est l'équation de l'inconnue</h2>
+<p lang="en">The form is tested by the unknown's basis; its terms are written with \(v=\mathrm{Op}(u_h)\) and must return the test function's size. For \(\psi\) scalar and \(B=\nabla\times\psi\), the form is \(B\cdot\nabla\times v\), not \(B\,v\): the assembly refuses a form returning \(B\)'s size, with an error naming both (<code>check_form_against_test</code>, active only when a trial function carries <code>.raw</code>). A boundary term or a closure written on \(u_h\) reads <code>u.raw</code>. Dirichlet data: FEM imposes them on the expansion (\(\mathrm{Op}^{-1}(g)\)), DG on \(\mathrm{Op}(u_h)\).</p>
+<p lang="fr">La forme est testée par la base de l'inconnue ; ses termes s'écrivent avec \(v=\mathrm{Op}(u_h)\) et doivent rendre la taille de la fonction test. Pour \(\psi\) scalaire et \(B=\nabla\times\psi\), la forme est \(B\cdot\nabla\times v\), pas \(B\,v\) : l'assemblage refuse une forme qui rend la taille de \(B\), avec une erreur qui nomme les deux (<code>check_form_against_test</code>, active seulement quand une fonction d'essai porte <code>.raw</code>). Un terme de bord ou une fermeture écrits sur \(u_h\) lisent <code>u.raw</code>. Données de Dirichlet : les EF les imposent sur l'expansion (\(\mathrm{Op}^{-1}(g)\)), le DG sur \(\mathrm{Op}(u_h)\).</p>
+<p lang="en">Refused with a message: a declared output in DG (its fluxes), in the projector of the variables, and on a several-field space.</p>
+<p lang="fr">Refusés avec un message : une sortie déclarée en DG (ses flux), dans le projecteur des variables, et sur un espace à plusieurs champs.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the declared output</span><span lang="fr">la sortie déclarée</span></td><td><code>AbstractPostProcessingOp.output_space</code></td><td><a href="../abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:112</code></a></td></tr>
+<tr><td><span lang="en">the single entry</span><span lang="fr">l'entrée unique</span></td><td><code>apply_post_processing</code></td><td><a href="../abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:211</code></a></td></tr>
+<tr><td><span lang="en">typed \(\mathrm{Op}(u)\) and <code>.raw</code></span><span lang="fr">\(\mathrm{Op}(u)\) typé et <code>.raw</code></span></td><td><code>wrap_post_processed</code></td><td><a href="../abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:246</code></a></td></tr>
+<tr><td><span lang="en">the operator \(M\circ G\)</span><span lang="fr">l'opérateur \(M\circ G\)</span></td><td><code>FeatureOp</code></td><td><a href="../abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:279</code></a></td></tr>
+<tr><td><span lang="en">the correction \(M(G(u,x))\)</span><span lang="fr">la correction \(M(G(u,x))\)</span></td><td><code>FeatureOp.correction</code></td><td><a href="../abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:381</code></a></td></tr>
+<tr><td><span lang="en">the weak-form guard</span><span lang="fr">le garde-fou de la forme faible</span></td><td><code>check_form_against_test</code></td><td><a href="../abstract_weak_form.py"><code>physical_models/abstract_weak_form.py:319</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="representation">
+<div class="path">examples/examples_jax/fem/solve/classical_approach/laplacian/solve_2d_reduced_mhd_flux_function.py</div>
+<h1 lang="en">2. Change of representation: \(\psi\to B=\nabla\times\psi\)</h1>
+<h1 lang="fr">2. Changement de représentation : \(\psi\to B=\nabla\times\psi\)</h1>
+<p lang="en"><code>FeatureOp(features=curl, identity=False, output_dim=2, output_type="field", linear=True, kills_constants=True)</code> on a scalar \(Q_1\) space: the unknown is the flux function \(\psi\), the represented field \(B=\nabla\times\psi\). With the form \((B,\nabla\times v)=(f,v)\), the solve is the Laplacian of \(\psi\): the DOFs agree with the direct Laplacian solve to \(2.8\cdot10^{-17}\) (general engine) and 0 (jets); the evaluated \(B\) equals the curl of the plain solution to \(2.8\cdot10^{-17}\); a Laplacian form written on <code>u.raw</code> gives \(\psi\) exactly (0). The reduced-MHD example measures \(|B-B_h|\) at order 2.</p>
+<p lang="fr"><code>FeatureOp(features=curl, identity=False, output_dim=2, output_type="field", linear=True, kills_constants=True)</code> sur un espace \(Q_1\) scalaire : l'inconnue est la fonction de flux \(\psi\), le champ représenté \(B=\nabla\times\psi\). Avec la forme \((B,\nabla\times v)=(f,v)\), la résolution est le laplacien de \(\psi\) : les DOFs coïncident avec la résolution directe du laplacien à \(2{,}8\cdot10^{-17}\) (moteur général) et 0 (jets) ; le \(B\) évalué égale le rotationnel de la solution ordinaire à \(2{,}8\cdot10^{-17}\) ; une forme laplacienne écrite sur <code>u.raw</code> redonne \(\psi\) exactement (0). L'exemple de MHD réduite mesure \(|B-B_h|\) à l'ordre 2.</p>
+</section>
+<section id="vms">
+<div class="path">abstract_postprocessing_op.py</div>
+<h1 lang="en">3. Closures as a representation: VMS gives SUPG</h1>
+<h1 lang="fr">3. Les fermetures comme représentation : VMS donne SUPG</h1>
+<p lang="en">Write \(u=u_h+u'\) with the fine scale \(u'=\tau\,R(u_h)\), \(R=f-Lu_h\), and keep the Galerkin test by \(v_h\). For transport \(Lu=a\,\partial_x u\), written integrated by parts, \((a\,\partial_x u',v_h)=-(u',a\,\partial_x v_h)+\text{boundary terms}\):</p>
+<p lang="fr">Écrivons \(u=u_h+u'\) avec la petite échelle \(u'=\tau\,R(u_h)\), \(R=f-Lu_h\), et gardons le test de Galerkin par \(v_h\). Pour le transport \(Lu=a\,\partial_x u\), écrit intégré par parties, \((a\,\partial_x u',v_h)=-(u',a\,\partial_x v_h)+\text{termes de bord}\) :</p>
+<div class="math">\[ -(u_h+u',\,a\,\partial_x v_h)=(f,v_h)\iff(a\,\partial_x u_h,v_h)+\big(\tau(a\,\partial_x u_h-f),\,a\,\partial_x v_h\big)=(f,v_h)\quad(\text{SUPG}). \]</div>
+<div class="warn"><p lang="en">The sign: with \(R=f-Lu_h\) the closure is \(u'=+\tau R\); then \(-(u',a\,\partial_x v)=-(\tau R,a\,\partial_x v)=(\tau(Lu_h-f),a\,\partial_x v)\) is SUPG. The plan's first draft wrote \(u'=-\tau R\), which is anti-SUPG.</p><p lang="fr">Le signe : avec \(R=f-Lu_h\), la fermeture est \(u'=+\tau R\) ; alors \(-(u',a\,\partial_x v)=-(\tau R,a\,\partial_x v)=(\tau(Lu_h-f),a\,\partial_x v)\) est SUPG. Le premier jet du plan écrivait \(u'=-\tau R\), qui est anti-SUPG.</p></div>
+<p lang="en">Conditions: the boundary terms vanish (the fine scale vanishes on cell boundaries, the bubble hypothesis; a pointwise \(\tau R(u_h)\) does not, so the equality is the VMS formulation, not a discrete identity), and the weak form is written integrated by parts (\((u,a\cdot\nabla v)\)), otherwise \(R\) must be differentiated (third derivatives of \(u_h\), available through <code>ParamFunction</code>). With diffusion the adjoint \(L^*\) appears (ASGS, GLS); on \(P_1\), \(\Delta v_h=0\) in each cell and ASGS = SUPG. Measured (1D \(P_1\) transport, 9 cells, fixed \(\tau\), \(f=1\)): the closed solve equals SUPG assembled by hand to \(1.1\cdot10^{-16}\), and differs from plain Galerkin by more than \(10^{-3}\).</p>
+<p lang="fr">Conditions : les termes de bord s'annulent (la petite échelle s'annule au bord des mailles, l'hypothèse des bulles ; un \(\tau R(u_h)\) ponctuel ne s'y annule pas, donc l'égalité est la formulation VMS, pas une identité discrète), et la forme faible est écrite intégrée par parties (\((u,a\cdot\nabla v)\)), sinon il faut dériver \(R\) (dérivées troisièmes de \(u_h\), disponibles par les <code>ParamFunction</code>). Avec diffusion, l'adjoint \(L^*\) apparaît (ASGS, GLS) ; sur \(P_1\), \(\Delta v_h=0\) dans chaque maille et ASGS = SUPG. Mesuré (transport \(P_1\) en 1D, 9 mailles, \(\tau\) fixé, \(f=1\)) : la résolution fermée égale SUPG assemblé à la main à \(1{,}1\cdot10^{-16}\), et diffère de Galerkin ordinaire de plus de \(10^{-3}\).</p>
+</section>
+<section id="enrichment">
+<div class="path">abstract_postprocessing_op.py · linear_approximation/variables/variables_dg.py</div>
+<h1 lang="en">4. Enrichment \(u_h+N_\theta(x,\mu)\)</h1>
+<h1 lang="fr">4. Enrichissement \(u_h+N_\theta(x,\mu)\)</h1>
+<ol>
+<li><span lang="en">At fixed \(N\) the solve zeroes the <em>discrete</em> residual for any \(N\): \(N\) is trained by the <em>continuous</em> residual at random points (the learnable DG example) or by data.</span><span lang="fr">À \(N\) fixé, la résolution annule le résidu <em>discret</em> pour tout \(N\) : \(N\) s'entraîne par le résidu <em>continu</em> en des points aléatoires (l'exemple DG apprenable) ou par des données.</span></li>
+<li><span lang="en">Cost: \(N\) does not depend on \(\alpha\), a fixed function at the quadrature points; the Jacobian is unchanged.</span><span lang="fr">Coût : \(N\) ne dépend pas de \(\alpha\), une fonction fixe aux points de quadrature ; la jacobienne est inchangée.</span></li>
+<li><span lang="en">FEM Dirichlet: \(N\) zero on the boundary (a distance function), or the boundary datum corrected by \(N\).</span><span lang="fr">Dirichlet EF : \(N\) nul au bord (une fonction distance), ou la donnée de bord corrigée par \(N\).</span></li>
+</ol>
+<p lang="en">Measured: the enrichment by a known \(N(x)=0.3\sin\pi x\) equals the plain scheme with the source shifted by \(-(\nabla N,\nabla v)\) to \(2.8\cdot10^{-17}\).</p>
+<p lang="fr">Mesuré : l'enrichissement par un \(N(x)=0{,}3\sin\pi x\) connu égale le schéma ordinaire à source décalée de \(-(\nabla N,\nabla v)\) à \(2{,}8\cdot10^{-17}\).</p>
+<h2 lang="en">Identifiability: <code>orthogonal=True</code></h2>
+<h2 lang="fr">Identifiabilité : <code>orthogonal=True</code></h2>
+<p lang="en">The correction loses its \(L^2\) projection on the space, cell by cell, \(c\mapsto c-P_Kc\): it only adds what the space cannot hold. The projection reads the correction over the whole cell, so the operator is not pointwise (<code>pointwise=False</code>): the jet engine is not used, the general path is, and the mesh must not need unit-cell coordinates. The per-cell mass and right-hand side are those the DG projector vmaps over all cells (<code>cell_projection</code>). Measured: the moments of the corrected field against the space \(3.4\cdot10^{-18}\); the orthogonal enrichment solved automatically equals the general engine exactly.</p>
+<p lang="fr">La correction perd sa projection \(L^2\) sur l'espace, maille par maille, \(c\mapsto c-P_Kc\) : elle n'ajoute que ce que l'espace ne peut pas porter. La projection lit la correction sur toute la maille, l'opérateur n'est donc pas ponctuel (<code>pointwise=False</code>) : le moteur à jets n'est pas utilisé, le chemin général l'est, et le maillage ne doit pas demander de coordonnées de maille unité. La masse et le second membre par maille sont ceux que le projecteur DG vectorise sur toutes les mailles (<code>cell_projection</code>). Mesuré : les moments du champ corrigé contre l'espace \(3{,}4\cdot10^{-18}\) ; l'enrichissement orthogonal résolu automatiquement égale exactement le moteur général.</p>
+<h2 lang="en">The PDE's parameters: <code>pde_fields</code></h2>
+<h2 lang="fr">Les paramètres de l'EDP : <code>pde_fields</code></h2>
+<p lang="en">Galerkin schemes carry no \(\mu\) argument (every <code>ParamFunction</code> is a function of \(x\)). An enrichment \(N(x,\kappa)\) reads the parameter from the weak form itself: <code>FeatureOp(pde_fields=("kappa",))</code> calls <code>features(u, x, kappa=...)</code> with the form's own <code>get_fields()</code> functions, read through <code>scheme.pde.weak_form</code> and injected transiently at the two FEM sites (general path and jets): one source, no copy of \(\mu\) in the operator, and a batch of schemes stacked by <code>create_batch</code> gives each member its own. The coefficient must be a <em>field</em> of the form (a callable such as <code>ParametricField</code>, or a space): a bare array attribute is not collected. Measured: \(N(x,\kappa)=0.3\kappa^2\sin\pi x\) with \((\kappa u',v')=(f,v)\) equals the shifted-source scheme to \(2.2\cdot10^{-16}\) per \(\kappa\) (jets and general), and a <code>solve_pure_batch</code> over \(\kappa\in(0.5,2)\) equals each \(\kappa\) alone to \(4.4\cdot10^{-16}\). Refused: DG schemes (the faces evaluate \(\mathrm{Op}(u_h)\) through the variables, which carry no PDE), the variables' own evaluation and projector (<code>RuntimeError</code>), a name the form does not have (<code>KeyError</code> listing its fields).</p>
+<p lang="fr">Les schémas de Galerkin ne portent pas d'argument \(\mu\) (toute <code>ParamFunction</code> est une fonction de \(x\)). Un enrichissement \(N(x,\kappa)\) lit le paramètre dans la forme faible elle-même : <code>FeatureOp(pde_fields=("kappa",))</code> appelle <code>features(u, x, kappa=...)</code> avec les fonctions <code>get_fields()</code> de la forme, lues par <code>scheme.pde.weak_form</code> et injectées transitoirement aux deux sites EF (chemin général et jets) : une seule source, aucune copie de \(\mu\) dans l'opérateur, et un lot de schémas empilés par <code>create_batch</code> donne à chaque membre la sienne. Le coefficient doit être un <em>champ</em> de la forme (un appelable comme <code>ParametricField</code>, ou un espace) : un simple attribut tableau n'est pas collecté. Mesuré : \(N(x,\kappa)=0{,}3\kappa^2\sin\pi x\) avec \((\kappa u',v')=(f,v)\) égale le schéma à source décalée à \(2{,}2\cdot10^{-16}\) pour chaque \(\kappa\) (jets et général), et un <code>solve_pure_batch</code> sur \(\kappa\in(0{,}5;2)\) égale chaque \(\kappa\) seul à \(4{,}4\cdot10^{-16}\). Refusés : les schémas DG (les faces évaluent \(\mathrm{Op}(u_h)\) par les variables, qui ne portent pas d'EDP), l'évaluation et le projecteur propres des variables (<code>RuntimeError</code>), un nom que la forme n'a pas (<code>KeyError</code> qui liste ses champs).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">identity and orthogonal correction</span><span lang="fr">identité et correction orthogonale</span></td><td><code>FeatureOp.formula</code></td><td><a href="../abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:400</code></a></td></tr>
+<tr><td><span lang="en">the cell projection</span><span lang="fr">la projection par maille</span></td><td><code>cell_projection</code></td><td><a href="../../linear_approximation/variables/variables_dg.py"><code>linear_approximation/variables/variables_dg.py:62</code></a></td></tr>
+<tr><td><span lang="en">the weak form's fields</span><span lang="fr">les champs de la forme faible</span></td><td><code>AbstractPostProcessingOp.weak_form_fields</code></td><td><a href="../abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:138</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="phase-space">
+<div class="path">linear_approximation/basis/dof_map.py</div>
+<h1 lang="en">5. Phase space: a moment method closed by a Maxwellian</h1>
+<h1 lang="fr">5. Espace des phases : une méthode des moments fermée par une maxwellienne</h1>
+<p lang="en">No extra output variable (decision, 2026-11-20): the problem lives on the \((x,v)\) mesh, the expansion is a basis constant in \(v\) (degree 0 in \(v\)), and the operator reads the whole point and returns \(M_\theta(v;u_h(x))\); the weak form integrates in \((x,v)\) with the mesh's own quadrature, the test functions are functions of \(x\): a moment method in \(x\) closed by the (learned) Maxwellian. With \(M(\rho,x,v)=\rho\,e^{-v^2/2}/\sqrt{2\pi}\) and the form \((F,\varphi)=(gM,\varphi)\), the DOFs are the \(P_1\) projection of \(\rho\) in \(x\): broken in \(x\) (<code>DiscontinuousDofMap</code>), or conforming with a <code>BSplineDofMap</code> of degrees \((1,0)\) and regularity \((0,-1)\) (basis page <a href="../../linear_approximation/basis/doc_math/04_dof_maps.html">4 · DOF maps</a>). Measured, conforming case: values to \(1.1\cdot10^{-16}\), jump at the \(x\) interfaces \(1.9\cdot10^{-12}\) at \(\varepsilon=10^{-12}\) (the slope times \(\varepsilon\); the broken space \(4.6\cdot10^{-2}\)).</p>
+<p lang="fr">Pas de variable de sortie supplémentaire (décision, 2026-11-20) : le problème vit sur le maillage \((x,v)\), l'expansion est une base constante en \(v\) (degré 0 en \(v\)), et l'opérateur lit le point entier et rend \(M_\theta(v;u_h(x))\) ; la forme faible intègre en \((x,v)\) avec la quadrature propre du maillage, les fonctions test sont des fonctions de \(x\) : une méthode des moments en \(x\) fermée par la maxwellienne (apprise). Avec \(M(\rho,x,v)=\rho\,e^{-v^2/2}/\sqrt{2\pi}\) et la forme \((F,\varphi)=(gM,\varphi)\), les DOFs sont la projection \(P_1\) de \(\rho\) en \(x\) : brisée en \(x\) (<code>DiscontinuousDofMap</code>), ou conforme avec une <code>BSplineDofMap</code> de degrés \((1,0)\) et de régularité \((0,-1)\) (page des bases <a href="../../linear_approximation/basis/doc_math/04_dof_maps.html">4 · Numérotations</a>). Mesuré, cas conforme : valeurs à \(1{,}1\cdot10^{-16}\), saut aux interfaces en \(x\) \(1{,}9\cdot10^{-12}\) à \(\varepsilon=10^{-12}\) (la pente fois \(\varepsilon\) ; l'espace brisé \(4{,}6\cdot10^{-2}\)).</p>
+</section>
+<section id="closureop">
+<div class="path">abstract_postprocessing_op.py</div>
+<h1 lang="en">6. <code>ClosureOp</code>: \(u_h+g\), \(g\) on a richer space</h1>
+<h1 lang="fr">6. <code>ClosureOp</code> : \(u_h+g\), \(g\) sur un espace plus riche</h1>
+<p lang="en">\(\mathrm{Op}(u)=u+g\), \(g=\sum_k\gamma_k\psi_k\) a known field on an FE space \(W\) of the same mesh (a higher degree), read in the current cell by <code>known_field</code>. \(W\) is held out of the pytree; \(\gamma\) is a child, so a new \(\gamma\) recompiles nothing. Alone it is an enrichment by a fixed field; it is the representation of the global closure, where <code>ClosedScheme</code> writes \(\gamma=\mathrm{mask}\odot G(\alpha)\) before each assembly (FEM page 8).</p>
+<p lang="fr">\(\mathrm{Op}(u)=u+g\), \(g=\sum_k\gamma_k\psi_k\) un champ connu sur un espace EF \(W\) du même maillage (un degré plus élevé), lu dans la maille courante par <code>known_field</code>. \(W\) est tenu hors du pytree ; \(\gamma\) est un enfant, donc un nouveau \(\gamma\) ne recompile rien. Seul, c'est un enrichissement par un champ fixe ; c'est la représentation de la fermeture globale, où <code>ClosedScheme</code> écrit \(\gamma=\mathrm{masque}\odot G(\alpha)\) avant chaque assemblage (page EF 8).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the operator \(u+g\)</span><span lang="fr">l'opérateur \(u+g\)</span></td><td><code>ClosureOp</code></td><td><a href="../abstract_postprocessing_op.py"><code>physical_models/abstract_postprocessing_op.py:424</code></a></td></tr>
+<tr><td><span lang="en">reading \(g\) in the cell</span><span lang="fr">lecture de \(g\) dans la maille</span></td><td><code>known_field</code></td><td><a href="../abstract_weak_form.py"><code>physical_models/abstract_weak_form.py:476</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="validation">
+<div class="path">tests/test_jax/linear_approximation/test_feature_op.py</div>
+<h1 lang="en">7. Validation, gradients, evaluation</h1>
+<h1 lang="fr">7. Validation, gradients, évaluation</h1>
+<ul>
+<li><span lang="en">Existing post-processing and plain cases unchanged bit for bit (DOF and evaluation hashes, FEM and DG, fast and general engines); <code>identity</code> with \(M=0\) equals the identity operator bitwise (FEM, DG) and no operator at all bitwise (FEM \(P_1\)).</span><span lang="fr">Les cas post-traités existants et ordinaires sont inchangés bit à bit (empreintes des DOFs et des évaluations, EF et DG, moteurs rapide et général) ; <code>identity</code> avec \(M=0\) égale l'opérateur identité bit à bit (EF, DG) et l'absence d'opérateur bit à bit (EF \(P_1\)).</span></li>
+<li><span lang="en">Gradient through the solve against central differences: \(3.7\cdot10^{-10}\) relative (dense Newton), \(5.5\cdot10^{-9}\) (Newton-Krylov).</span><span lang="fr">Gradient à travers la résolution contre des différences centrées : \(3{,}7\cdot10^{-10}\) en relatif (Newton dense), \(5{,}5\cdot10^{-9}\) (Newton-Krylov).</span></li>
+<li><span lang="en">Evaluation after the solve: a space with a post-processing is evaluated by one compiled program (<code>concrete_jit</code>, the idiom of the plain evaluation). Identity <code>FeatureOp</code> at 4096 points: 47 programs, 564 ms then 4.0 ms before; 1 program, 59 ms then 0.28 ms now (the plain evaluation: 0.28 ms); a curl <code>FeatureOp</code>: 20 programs to 1; values bitwise identical.</span><span lang="fr">Évaluation après la résolution : un espace post-traité est évalué par un seul programme compilé (<code>concrete_jit</code>, l'idiome de l'évaluation ordinaire). <code>FeatureOp</code> identité en 4096 points : 47 programmes, 564 ms puis 4,0 ms avant ; 1 programme, 59 ms puis 0,28 ms maintenant (l'évaluation ordinaire : 0,28 ms) ; un <code>FeatureOp</code> rotationnel : de 20 programmes à 1 ; valeurs identiques bit à bit.</span></li>
+</ul>
+<h2 lang="en">Open</h2>
+<h2 lang="fr">Ouvert</h2>
+<ul>
+<li><span lang="en">A real \(\mu\) argument of the expansion needs the schemes to carry one; <code>pde_fields</code> covers the PDE's parameters meanwhile.</span><span lang="fr">Un vrai argument \(\mu\) de l'expansion demande que les schémas en portent un ; <code>pde_fields</code> couvre en attendant les paramètres de l'EDP.</span></li>
+<li><span lang="en">\(\mathrm{Op}(u_h)\) with <code>pde_fields</code> cannot be evaluated by the variables after the solve (no PDE there); time-discrete stage forms carry the spatial form as <code>spatial_weak_form_i</code>, not covered.</span><span lang="fr">\(\mathrm{Op}(u_h)\) avec <code>pde_fields</code> ne peut pas être évalué par les variables après la résolution (pas d'EDP là) ; les formes d'étage en temps discret portent la forme spatiale comme <code>spatial_weak_form_i</code>, non couvertes.</span></li>
+<li><span lang="en"><code>DGEllipticApproximationSpace</code> reads <code>variable_type</code> from the trial basis, not from the operator's output type.</span><span lang="fr"><code>DGEllipticApproximationSpace</code> lit <code>variable_type</code> dans la base d'essai, pas dans le type de sortie de l'opérateur.</span></li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the compiled post-processed evaluation</span><span lang="fr">l'évaluation post-traitée compilée</span></td><td><code>_postprocessing_evaluate_compiled</code></td><td><a href="../../linear_approximation/variables/cell_expansion.py"><code>linear_approximation/variables/cell_expansion.py:43</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code>; the function names are the stable reference.<br>
+Plan: <code>notes/post_processing_closures_plan.md</code>, sections 0-3, 5, 7, 8, 8.1; tests: <code>tests/test_jax/linear_approximation/test_feature_op.py</code>; example: <code>examples/examples_jax/fem/solve/classical_approach/laplacian/solve_2d_reduced_mhd_flux_function.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Plan : <code>notes/post_processing_closures_plan.md</code>, sections 0-3, 5, 7, 8, 8.1 ; tests : <code>tests/test_jax/linear_approximation/test_feature_op.py</code> ; exemple : <code>examples/examples_jax/fem/solve/classical_approach/laplacian/solve_2d_reduced_mhd_flux_function.py</code>.</span>
+</footer>
+</div>
+</html>

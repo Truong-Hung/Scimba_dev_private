@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Espaces neuronaux structurés">
+<title>Structured neural spaces</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · approximation spaces · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · espaces d'approximation · documentation mathématique</span></div>
+<h1 lang="en" class="site">Windows, shocks and operators</h1>
+<h1 lang="fr" class="site">Fenêtres, chocs et opérateurs</h1>
+<p lang="en">Three network spaces that give the solution a structure before training: finite-basis PINNs (one network per subdomain, blended by a partition of unity), shock fitting (one network per cell between moving discontinuity lines) and the space of physics-informed neural operators (encoder, propagator, decoder). All three reuse the variables and the loss of page 1.</p>
+<p lang="fr">Trois espaces de réseaux qui donnent à la solution une structure avant l'entraînement : des PINN à base finie (un réseau par sous-domaine, mélangés par une partition de l'unité), l'ajustement de chocs (un réseau par cellule entre des lignes de discontinuité mobiles) et l'espace des opérateurs neuronaux informés par la physique (encodeur, propagateur, décodeur). Les trois réutilisent les variables et la perte de la page 1.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_spaces_and_variables.html"><span lang="en">1 · Spaces and variables</span><span lang="fr">1 · Espaces et variables</span></a>
+<a class="tab on" href="02_structured_neural_spaces.html" aria-current="page"><span lang="en">2 · Windows, shocks, operators</span><span lang="fr">2 · Fenêtres, chocs, opérateurs</span></a>
+<a class="tab" href="03_learned_bases_through_a_solve.html"><span lang="en">3 · Learned bases through a solve</span><span lang="fr">3 · Bases apprises par une résolution</span></a>
+<a class="tab" href="04_flows_and_densities.html"><span lang="en">4 · Flows and densities</span><span lang="fr">4 · Flots et densités</span></a>
+<a class="tab" href="05_inverse_problems.html"><span lang="en">5 · Inverse problems</span><span lang="fr">5 · Problèmes inverses</span></a>
+<a class="tab" href="06_interpolation_spaces.html"><span lang="en">6 · Interpolation spaces</span><span lang="fr">6 · Espaces d'interpolation</span></a>
+</nav>
+
+<section id="fbpinn">
+<div class="path">approximation_spaces/finite_basis_approximation_spaces.py · FiniteBasisApproximationSpace</div>
+<h1 lang="en">1. Finite-basis PINNs: networks blended by windows</h1>
+<h1 lang="fr">1. PINN à base finie : réseaux mélangés par des fenêtres</h1>
+<p lang="en">Each variable is a list of \(J\) networks, one per subdomain, and a window function gives the weight of subdomain \(j\) at each point:</p>
+<p lang="fr">Chaque variable est une liste de \(J\) réseaux, un par sous-domaine, et une fonction fenêtre donne le poids du sous-domaine \(j\) en chaque point :</p>
+<div class="math">\[ u(\theta;\,z) \;=\; P\Big(\sum_{j=1}^{J}\omega_j(Q(z))\;N_j\big(\theta_j;\,Q(z)\big),\; z\Big). \]</div>
+<p lang="en">The windows receive the same pre-processed input \(Q(z)\) as the networks (with the default pre-processing on <code>"x_mu"</code>, the concatenation of \(x\) and \(\mu\)). The space itself does not normalise them and does not check that they sum to 1: the window function alone decides the overlap and the blending. The default window is a placeholder that <code>create_variables</code> refuses. All variables must have the same number of subdomains, and <code>ndof</code> sums over every network of every subdomain.</p>
+<p lang="fr">Les fenêtres reçoivent la même entrée prétraitée \(Q(z)\) que les réseaux (avec le prétraitement par défaut sur <code>"x_mu"</code>, la concaténation de \(x\) et \(\mu\)). L'espace lui-même ne les normalise pas et ne vérifie pas qu'elles somment à 1 : la fonction fenêtre seule décide du recouvrement et du mélange. La fenêtre par défaut est un substitut que <code>create_variables</code> refuse. Toutes les variables doivent avoir le même nombre de sous-domaines, et <code>ndof</code> somme sur chaque réseau de chaque sous-domaine.</p>
+
+<h2 lang="en">1.1 The windows of the builders</h2>
+<h2 lang="fr">1.1 Les fenêtres des constructeurs</h2>
+<p lang="en">The three builders return normalised windows, a partition of unity built from raw bumps \(\tilde\omega_j\ge 0\):</p>
+<p lang="fr">Les trois constructeurs renvoient des fenêtres normalisées, une partition de l'unité construite à partir de bosses brutes \(\tilde\omega_j\ge 0\) :</p>
+<div class="math" lang="en">\[ \omega_j(x) \;=\; \frac{\tilde\omega_j(x)}{\sum_{l=1}^{J}\tilde\omega_l(x)}, \qquad \sum_{j}\omega_j(x)=1 \ \text{ where some } \tilde\omega_l(x)>0 . \]</div>
+<div class="math" lang="fr">\[ \omega_j(x) \;=\; \frac{\tilde\omega_j(x)}{\sum_{l=1}^{J}\tilde\omega_l(x)}, \qquad \sum_{j}\omega_j(x)=1 \ \text{ où certains } \tilde\omega_l(x)>0 . \]</div>
+<p lang="en">The 1D raw bump of centre \(c\) and half-width \(h\) is a squared raised cosine,</p>
+<p lang="fr">La bosse brute 1D de centre \(c\) et de demi-largeur \(h\) est un cosinus surélevé au carré,</p>
+<div class="math">\[ b_{c,h}(s) \;=\; \Big(1+\cos\frac{\pi(s-c)}{h}\Big)^{2}\,\mathbf 1_{|s-c|&lt;h}, \]</div>
+<p lang="en">which vanishes with its first three derivatives at \(|s-c|=h\) (near the edge it behaves as \((h-|s-c|)^4\)), so the windows are \(C^3\) and a residual with second derivatives sees no kink. The normalised windows are computed once per point for all subdomains (<code>NormalizedWindows.each</code>); NOTES records the cost of the previous per-subdomain normalisation.</p>
+<p lang="fr">qui s'annule avec ses trois premières dérivées en \(|s-c|=h\) (près du bord, elle se comporte comme \((h-|s-c|)^4\)), si bien que les fenêtres sont \(C^3\) et qu'un résidu à dérivées secondes ne voit pas de coude. Les fenêtres normalisées sont calculées une fois par point pour tous les sous-domaines (<code>NormalizedWindows.each</code>) ; NOTES consigne le coût de l'ancienne normalisation par sous-domaine.</p>
+<ul>
+<li lang="en"><strong>Cartesian grid</strong> (<code>make_cartesian_window_function</code>): on a box \(\prod_a[l_a,u_a]\) with \(n\) equal cells per axis, cell \(k\) of axis \(a\) has centre \(c_{a,k}=l_a+(k+\tfrac12)\frac{u_a-l_a}{n}\) and \(h_a=\frac{u_a-l_a}{n}\cdot\frac{\texttt{overlap}}{2}\), so <code>overlap</code> \(=1\) gives exactly the cell and the default 1.5 extends each bump a quarter of a cell past each side (a support 1.5 cells wide). The raw window of the multi-index \((k_1,\dots,k_d)\), numbered row-major, is \(\prod_a b_{c_{a,k_a},h_a}(x_a)\). It returns <code>(windows, J)</code>.</li>
+<li lang="fr"><strong>Grille cartésienne</strong> (<code>make_cartesian_window_function</code>) : sur une boîte \(\prod_a[l_a,u_a]\) avec \(n\) cellules égales par axe, la cellule \(k\) de l'axe \(a\) a pour centre \(c_{a,k}=l_a+(k+\tfrac12)\frac{u_a-l_a}{n}\) et \(h_a=\frac{u_a-l_a}{n}\cdot\frac{\texttt{overlap}}{2}\), si bien que <code>overlap</code> \(=1\) donne exactement la cellule, et que la valeur par défaut 1.5 étend chaque bosse d'un quart de cellule de chaque côté (un support large de 1.5 cellule). La fenêtre brute du multi-indice \((k_1,\dots,k_d)\), numéroté en ordre row-major, vaut \(\prod_a b_{c_{a,k_a},h_a}(x_a)\). Elle renvoie <code>(windows, J)</code>.</li>
+<li><strong>Macro-mesh</strong> (<code>make_mesh_window_function</code>): one subdomain per macro-cell with mapping \(F_j:[0,1]^2\to K_j\). Each point is written in a fixed affine frame of the cell,
+<div class="math">\[ \xi_j(x) = \hat c + DF_j(\hat c)^{-1}\big(x-F_j(\hat c)\big),\qquad \hat c=(\tfrac12,\tfrac12), \]</div>
+and \(\tilde\omega_j(x)=b_{1/2,\,\texttt{overlap}/2}(\xi_{j,1})\,b_{1/2,\,\texttt{overlap}/2}(\xi_{j,2})\). The frame is exactly affine in \(x\) (no inverse mapping, no clamping), which is the choice NOTES justifies against three alternatives measured worse; on a regular grid it gives the Cartesian windows. It returns <code>(windows, J, windows.all)</code>.</li>
+<li lang="en"><strong>Ball</strong> (<code>make_ball_window_function</code>): seven subdomains of a ball of radius \(R\), the cube \([-r,r]^3\) and six caps. Cap \((a,\pm)\) maps \(t\in[0,1]^3\) to \(p_{\text{in}}+t_0(p_{\text{out}}-p_{\text{in}})\), with \(p_{\text{in}}\) the point \((t_1,t_2)\) of the face \(x_a=\pm r\) and \(p_{\text{out}}=R\,p_{\text{in}}/|p_{\text{in}}|\). The windows are then built as for the macro-mesh, in 3D.</li>
+<li lang="fr"><strong>Boule</strong> (<code>make_ball_window_function</code>) : sept sous-domaines d'une boule de rayon \(R\), le cube \([-r,r]^3\) et six calottes. La calotte \((a,\pm)\) envoie \(t\in[0,1]^3\) sur \(p_{\text{in}}+t_0(p_{\text{out}}-p_{\text{in}})\), avec \(p_{\text{in}}\) le point \((t_1,t_2)\) de la face \(x_a=\pm r\) et \(p_{\text{out}}=R\,p_{\text{in}}/|p_{\text{in}}|\). Les fenêtres sont alors construites comme pour le macro-maillage, en 3D.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>FiniteBasisApproximationSpace</code></td><td><a href="../finite_basis_approximation_spaces.py"><code>approximation_spaces/finite_basis_approximation_spaces.py:106</code></a></td></tr><tr><td>\(\sum_j\omega_j N_j\)</td><td><code>FiniteBasisApproximationSpace.create_variables</code></td><td><a href="../finite_basis_approximation_spaces.py"><code>approximation_spaces/finite_basis_approximation_spaces.py:162</code></a></td></tr><tr><td><span lang="en">all windows at a point</span><span lang="fr">toutes les fenêtres en un point</span></td><td><code>FiniteBasisApproximationSpace._windows</code></td><td><a href="../finite_basis_approximation_spaces.py"><code>approximation_spaces/finite_basis_approximation_spaces.py:155</code></a></td></tr><tr><td><span lang="en">\(\tilde\omega_j/\sum_l\tilde\omega_l\), once per point</span><span lang="fr">\(\tilde\omega_j/\sum_l\tilde\omega_l\), une fois par point</span></td><td><code>NormalizedWindows.each</code></td><td><a href="../finite_basis_approximation_spaces.py"><code>approximation_spaces/finite_basis_approximation_spaces.py:69</code></a></td></tr><tr><td><span lang="en">Cartesian grid of bumps</span><span lang="fr">grille cartésienne de bosses</span></td><td><code>make_cartesian_window_function</code></td><td><a href="../finite_basis_approximation_spaces.py"><code>approximation_spaces/finite_basis_approximation_spaces.py:194</code></a></td></tr><tr><td><span lang="en">affine frame of a macro-cell</span><span lang="fr">repère affine d'une macro-cellule</span></td><td><code>make_mesh_window_function</code></td><td><a href="../finite_basis_approximation_spaces.py"><code>approximation_spaces/finite_basis_approximation_spaces.py:245</code></a></td></tr><tr><td><span lang="en">cube and six caps</span><span lang="fr">cube et six calottes</span></td><td><code>make_ball_window_function</code></td><td><a href="../finite_basis_approximation_spaces.py"><code>approximation_spaces/finite_basis_approximation_spaces.py:280</code></a></td></tr></tbody></table></div></div>
+<div lang="en" class="warn">The Cartesian builder returns a pair and the two others a triple; with the Cartesian builder the array of all windows is <code>windows.all</code>. The macro-mesh and ball windows read the whole pre-processed input as the point: with a parametric <code>model_type</code> and the default pre-processing they would receive \([x,\mu]\).</div>
+<div lang="fr" class="warn">Le constructeur cartésien renvoie une paire et les deux autres un triplet ; avec le constructeur cartésien, le tableau de toutes les fenêtres est <code>windows.all</code>. Les fenêtres du macro-maillage et de la boule lisent toute l'entrée prétraitée comme point : avec un <code>model_type</code> paramétrique et le prétraitement par défaut, elles recevraient \([x,\mu]\).</div>
+</section>
+
+<section id="shock">
+<div class="path">approximation_spaces/shock_fitting_approximation_spaces.py · ShockFittingApproximationSpace</div>
+<h1 lang="en">2. Shock fitting: cells between moving lines</h1>
+<h1 lang="fr">2. Ajustement de chocs : cellules entre lignes mobiles</h1>
+<p lang="en">For a 1D conservation law with \(K\) discontinuities (the non-diffusive neural network method of Lorin and Novruzi, in the modified form of Pascal, Duvigneau and Monasse), the space holds \(K\) <strong>shock networks</strong> \(s_i(t)\) and \(K+1\) <strong>state networks</strong> \(N_0,\dots,N_K\). A shock network sees \(t\) only (its pre-processing keeps the first input, so <code>model_type</code> starts with <code>t</code>, default <code>"t_x"</code>). When an initial position \(s_i^0\) is given it is imposed exactly by the post-processing</p>
+<p lang="fr">Pour une loi de conservation 1D à \(K\) discontinuités (la méthode de réseaux de neurones sans diffusion de Lorin et Novruzi, dans la forme modifiée de Pascal, Duvigneau et Monasse), l'espace contient \(K\) <strong>réseaux de chocs</strong> \(s_i(t)\) et \(K+1\) <strong>réseaux d'état</strong> \(N_0,\dots,N_K\). Un réseau de choc ne voit que \(t\) (son prétraitement conserve la première entrée, de sorte que <code>model_type</code> commence par <code>t</code>, par défaut <code>"t_x"</code>). Lorsqu'une position initiale \(s_i^0\) est donnée, elle est imposée exactement par le post-traitement</p>
+<div class="math">\[ s_i(t) \;=\; s_i^0 + (t-t_0)\,y_i(t), \]</div>
+<p lang="en">with \(y_i\) the network output; \(s_i^0=\) <code>None</code> leaves the line free. The cells are defined from the lines sorted pointwise, \(\sigma_1(t)\le\dots\le\sigma_K(t)\), with \(H(v)=1\) for \(v&gt;0\) and 0 otherwise:</p>
+<p lang="fr">avec \(y_i\) la sortie du réseau ; \(s_i^0=\) <code>None</code> laisse la ligne libre. Les cellules sont définies à partir des lignes triées point par point, \(\sigma_1(t)\le\dots\le\sigma_K(t)\), avec \(H(v)=1\) pour \(v&gt;0\) et 0 sinon :</p>
+<div class="math">\[ \chi_0=H(\sigma_1-x),\qquad \chi_k=H\big((x-\sigma_k)(\sigma_{k+1}-x)\big)\ \ (1\le k&lt;K),\qquad \chi_K=H(x-\sigma_K), \]</div>
+<div class="math">\[ u(t,x)=\sum_{k=0}^{K}\chi_k(t,x)\,N_k(t,x). \]</div>
+<p lang="en">Sorting keeps one cell per point after two lines cross (merged shocks); NOTES explains why the unsorted version was exact only for \(K\le 2\). The variables are \((u,N_0,\dots,N_K,s_1,\dots,s_K)\) in that order, so a residual reading <code>vars[0]</code> (initial or boundary condition) applies to the composite \(u\). The derivative of \(u\) with respect to the lines is zero almost everywhere; the residuals of <code>physical_models/temporal_pde/shock_fitting.py</code> rebuild the cells from the shock variables with the public helpers.</p>
+<p lang="fr">Le tri conserve une seule cellule par point après le croisement de deux lignes (chocs fusionnés) ; NOTES explique pourquoi la version non triée n'était exacte que pour \(K\le 2\). Les variables sont \((u,N_0,\dots,N_K,s_1,\dots,s_K)\) dans cet ordre, de sorte qu'un résidu lisant <code>vars[0]</code> (condition initiale ou au bord) s'applique à la fonction composite \(u\). La dérivée de \(u\) par rapport aux lignes est nulle presque partout ; les résidus de <code>physical_models/temporal_pde/shock_fitting.py</code> reconstruisent les cellules à partir des variables de choc avec les fonctions utilitaires publiques.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>ShockFittingApproximationSpace</code></td><td><a href="../shock_fitting_approximation_spaces.py"><code>approximation_spaces/shock_fitting_approximation_spaces.py:137</code></a></td></tr><tr><td>\((u,N_0,\dots,N_K,s_1,\dots,s_K)\)</td><td><code>ShockFittingApproximationSpace.create_variables</code></td><td><a href="../shock_fitting_approximation_spaces.py"><code>approximation_spaces/shock_fitting_approximation_spaces.py:205</code></a></td></tr><tr><td>\(s^0+(t-t_0)y\)</td><td><code>ShockPostProcessing</code></td><td><a href="../shock_fitting_approximation_spaces.py"><code>approximation_spaces/shock_fitting_approximation_spaces.py:107</code></a></td></tr><tr><td><span lang="en">a shock network sees \(t\)</span><span lang="fr">un réseau de choc voit \(t\)</span></td><td><code>shock_pre_processing</code></td><td><a href="../shock_fitting_approximation_spaces.py"><code>approximation_spaces/shock_fitting_approximation_spaces.py:94</code></a></td></tr><tr><td><span lang="en">\(\chi_0,\dots,\chi_K\) from the sorted lines</span><span lang="fr">\(\chi_0,\dots,\chi_K\) à partir des lignes triées</span></td><td><code>cell_indicators</code></td><td><a href="../shock_fitting_approximation_spaces.py"><code>approximation_spaces/shock_fitting_approximation_spaces.py:52</code></a></td></tr><tr><td>\(\sum_k\chi_k N_k\)</td><td><code>piecewise</code></td><td><a href="../shock_fitting_approximation_spaces.py"><code>approximation_spaces/shock_fitting_approximation_spaces.py:76</code></a></td></tr><tr><td>\(H\)</td><td><code>heaviside</code></td><td><a href="../shock_fitting_approximation_spaces.py"><code>approximation_spaces/shock_fitting_approximation_spaces.py:28</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="physic-no">
+<div class="path">approximation_spaces/physic_no_approximation_spaces.py · PhysicNOApproximationSpace</div>
+<h1 lang="en">3. Physics-informed neural operators</h1>
+<h1 lang="fr">3. Opérateurs neuronaux informés par la physique</h1>
+<p lang="en">A physics-informed neural operator maps the data of a problem to its solution in three stages: an encoder \(E\) reads the physical model (coefficients, sources), a propagator \(\mathcal P\) acts on the code, a decoder \(D\) evaluates a function at the inputs:</p>
+<p lang="fr">Un opérateur neuronal informé par la physique envoie les données d'un problème vers sa solution en trois étapes : un encodeur \(E\) lit le modèle physique (coefficients, sources), un propagateur \(\mathcal P\) agit sur le code, un décodeur \(D\) évalue une fonction aux entrées :</p>
+<div class="math">\[ \beta_k = \mathcal P_k\big(E_k(\text{problem})\big),\qquad u_k(\theta;\,z,\beta_k) = P_k\Big(D_k\big(\beta_k,\,Q_k(z)\big),\,z\Big). \]</div>
+<p lang="en">The codes \(\beta_k\) are the intermediate values of the space (page 1, section 4): computed once per problem, they enter each variable as an extra input named <code>beta</code>, of dimension <code>prod(beta_shape())</code>, appended to <code>model_type</code>. One variable per operator; a single pre- or post-processing is repeated for every operator.</p>
+<p lang="fr">Les codes \(\beta_k\) sont les valeurs intermédiaires de l'espace (page 1, section 4) : calculés une fois par problème, ils entrent dans chaque variable comme entrée supplémentaire nommée <code>beta</code>, de dimension <code>prod(beta_shape())</code>, ajoutée à <code>model_type</code>. Une variable par opérateur ; un même prétraitement ou post-traitement est répété pour chaque opérateur.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>PhysicNOApproximationSpace</code></td><td><a href="../physic_no_approximation_spaces.py"><code>approximation_spaces/physic_no_approximation_spaces.py:26</code></a></td></tr><tr><td>\(\beta_k=\mathcal P_k(E_k(\cdot))\)</td><td><code>PhysicNOApproximationSpace.get_intermediate_values</code></td><td><a href="../physic_no_approximation_spaces.py"><code>approximation_spaces/physic_no_approximation_spaces.py:66</code></a></td></tr><tr><td><span lang="en">\(D_k(\beta_k,z)\), signature with <code>beta</code></span><span lang="fr">\(D_k(\beta_k,z)\), signature avec <code>beta</code></span></td><td><code>PhysicNOApproximationSpace.create_variables</code></td><td><a href="../physic_no_approximation_spaces.py"><code>approximation_spaces/physic_no_approximation_spaces.py:90</code></a></td></tr><tr><td><span lang="en">encoder, propagator, decoder</span><span lang="fr">encodeur, propagateur, décodeur</span></td><td><code>AbstractPhysicNO</code></td><td><a href="../../../neural_operator/physic_no/abstract_physic_no.py"><code>scimba_jax/neural_operator/physic_no/abstract_physic_no.py:12</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code> from the repository root).<br>
+Sources: <a href="../finite_basis_approximation_spaces.py">finite_basis_approximation_spaces.py</a>, <a href="../shock_fitting_approximation_spaces.py">shock_fitting_approximation_spaces.py</a>, <a href="../physic_no_approximation_spaces.py">physic_no_approximation_spaces.py</a>; design notes in <a href="../NOTES.md">approximation_spaces/NOTES.md</a>; examples in <code>examples/examples_jax/fbpinns/</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code> depuis la racine du dépôt).<br>
+Sources : <a href="../finite_basis_approximation_spaces.py">finite_basis_approximation_spaces.py</a>, <a href="../shock_fitting_approximation_spaces.py">shock_fitting_approximation_spaces.py</a>, <a href="../physic_no_approximation_spaces.py">physic_no_approximation_spaces.py</a> ; notes de conception dans <a href="../NOTES.md">approximation_spaces/NOTES.md</a> ; exemples dans <code>examples/examples_jax/fbpinns/</code>.</span>
+</footer>
+</div>
+</html>

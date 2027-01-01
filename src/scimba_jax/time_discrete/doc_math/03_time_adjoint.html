@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Différentiation de la boucle en temps">
+<title>Differentiating the time loop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · time_discrete · mathematical documentation</span><span lang="fr">scimba · jax · time_discrete · documentation mathématique</span></div>
+<h1 lang="en" class="site">Differentiating the time loop</h1>
+<h1 lang="fr" class="site">Différentiation de la boucle en temps</h1>
+<p lang="en">How the gradient of a loss of a trajectory with respect to the parameters of a time scheme (a coefficient, a source, a learned geometry) is computed: the discrete adjoint of the loop, obtained either by letting JAX differentiate the scan or by writing the reverse sweep out with warm-started stage adjoints. Each section names the file and the function that implement it.</p>
+<p lang="fr">Comment est calculé le gradient d'une fonction de perte d'une trajectoire par rapport aux paramètres d'un schéma en temps (un coefficient, un terme source, une géométrie apprise) : l'adjoint discret de la boucle, obtenu soit en laissant JAX différentier le scan, soit en écrivant explicitement le balayage inverse avec des adjoints d'étage à démarrage à chaud. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_butcher_tableaux.html"><span lang="en">1 · Butcher tableaux</span><span lang="fr">1 · Tableaux de Butcher</span></a>
+<a class="tab" href="02_stage_loop.html"><span lang="en">2 · The stage loop</span><span lang="fr">2 · La boucle sur les étages</span></a>
+<a class="tab on" href="03_time_adjoint.html" aria-current="page"><span lang="en">3 · Differentiating the loop</span><span lang="fr">3 · Différentiation de la boucle</span></a>
+<a class="tab" href="04_schur_crank_nicolson.html"><span lang="en">4 · Schur Crank-Nicolson</span><span lang="fr">4 · Crank-Nicolson de Schur</span></a>
+</nav>
+
+<section id="adjoint">
+<div class="path">time_discrete/time_adjoint.py</div>
+<h1 lang="en">1. The discrete adjoint of a time loop</h1>
+<h1 lang="fr">1. L'adjoint discret d'une boucle en temps</h1>
+<p lang="en">A step is a map \(u_{n+1}=\Phi(u_n,\theta;t_n)\), \(\theta\) the floating-point leaves of the scheme. For a loss \(J\) of the final state and of the history, with \(\bg_{n+1}=\partial J/\partial u_{n+1}\) its direct cotangents, the reverse sweep carries the adjoint state \(\boldsymbol\lambda_n=dJ/du_n\):</p>
+<p lang="fr">Un pas est une application \(u_{n+1}=\Phi(u_n,\theta;t_n)\), \(\theta\) désignant les feuilles flottantes du schéma. Pour une fonction de perte \(J\) de l'état final et de l'historique, avec \(\bg_{n+1}=\partial J/\partial u_{n+1}\) ses cotangents directs, le balayage inverse porte l'état adjoint \(\boldsymbol\lambda_n=dJ/du_n\) :</p>
+<div class="math">\[ \boldsymbol\lambda_{n_t}=\bg_{n_t}^{\text{final}}, \qquad \boldsymbol\lambda_n = \Big(\frac{\partial\Phi}{\partial u_n}\Big)^{T}\big(\boldsymbol\lambda_{n+1}+\bg_{n+1}\big), \qquad \frac{dJ}{d\theta}=\sum_{n}\Big(\frac{\partial\Phi}{\partial\theta}\Big)^{T}\big(\boldsymbol\lambda_{n+1}+\bg_{n+1}\big), \]</div>
+<p lang="en">(\(\bg_{n+1}\) the cotangent of \(u_{n+1}\) from the history, zero without one). Inside \(\Phi\), every implicit stage \(U_s\) solves \(R_s(U_s;\theta,\text{known})=0\) and is differentiated by the implicit function theorem: for a cotangent \(\bar U_s\),</p>
+<p lang="fr">(\(\bg_{n+1}\) est le cotangent de \(u_{n+1}\) issu de l'historique, nul s'il n'y en a pas). À l'intérieur de \(\Phi\), chaque étage implicite \(U_s\) résout \(R_s(U_s;\theta,\text{known})=0\) et est différentié par le théorème des fonctions implicites : pour un cotangent \(\bar U_s\),</p>
+<div class="math">\[ \Big(\frac{\partial R_s}{\partial U}\Big)^{T}\boldsymbol\mu_s = -\bar U_s, \qquad \bar\theta \mathrel{+}= \Big(\frac{\partial R_s}{\partial\theta}\Big)^{T}\boldsymbol\mu_s, \qquad \overline{\text{known}} \mathrel{+}= \Big(\frac{\partial R_s}{\partial\,\text{known}}\Big)^{T}\boldsymbol\mu_s , \]</div>
+<p lang="en">one linear adjoint solve per stage and per step. This is <code>solve_with_implicit_diff</code>, the backward pass every stationary Galerkin solve uses. Which way the loop is differentiated is the scheme's <code>time_adjoint</code>; <code>solve</code> hands it the jitted scan. Another adjoint (continuous, checkpointed) is a subclass overriding <code>AbstractTimeAdjoint.run</code>. The adjoints are stateless and equal by class, so the treedef of a scheme does not depend on the instance it holds.</p>
+<p lang="fr">soit une résolution adjointe linéaire par étage et par pas. C'est <code>solve_with_implicit_diff</code>, la passe arrière qu'utilise toute résolution de Galerkin stationnaire. La manière dont la boucle est différentiée est le <code>time_adjoint</code> du schéma ; <code>solve</code> lui passe le scan compilé. Un autre adjoint (continu, avec points de contrôle) est une sous-classe qui surcharge <code>AbstractTimeAdjoint.run</code>. Les adjoints sont sans état et égaux par leur classe, de sorte que le treedef d'un schéma ne dépend pas de l'instance qu'il contient.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the interface</span><span lang="fr">l'interface</span></td><td><code>AbstractTimeAdjoint.run</code></td><td><a href="../time_adjoint.py"><code>time_discrete/time_adjoint.py:27</code></a></td></tr><tr><td><span lang="en">implicit differentiation of one stage solve</span><span lang="fr">différentiation implicite d'une résolution d'étage</span></td><td><code>solve_with_implicit_diff</code></td><td><a href="../../linear_approximation/solvers/base.py"><code>linear_approximation/solvers/base.py:173</code></a></td></tr><tr><td><span lang="en">its backward pass</span><span lang="fr">sa passe arrière</span></td><td><code>_solve_bwd</code></td><td><a href="../../linear_approximation/solvers/base.py"><code>linear_approximation/solvers/base.py:303</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="autodiff">
+<div class="path">time_discrete/time_adjoint.py · AutodiffTimeAdjoint</div>
+<h1 lang="en">2. Autodiff through the scan (default)</h1>
+<h1 lang="fr">2. Autodiff à travers le scan (par défaut)</h1>
+<p lang="en"><code>AutodiffTimeAdjoint</code> runs the jitted scan as it is and lets JAX differentiate it. JAX stores the residuals of every stage of every step and runs the reverse sweep above. Each stage adjoint solve starts from zero.</p>
+<p lang="fr"><code>AutodiffTimeAdjoint</code> exécute le scan compilé tel quel et laisse JAX le différentier. JAX stocke les résidus de chaque étage de chaque pas et exécute le balayage inverse ci-dessus. Chaque résolution adjointe d'étage part de zéro.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the scan as it is</span><span lang="fr">le scan tel quel</span></td><td><code>AutodiffTimeAdjoint.run</code></td><td><a href="../time_adjoint.py"><code>time_discrete/time_adjoint.py:63</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="discrete">
+<div class="path">time_discrete/time_adjoint.py · DiscreteTimeAdjoint</div>
+<h1 lang="en">3. The discrete adjoint written out</h1>
+<h1 lang="fr">3. L'adjoint discret écrit explicitement</h1>
+<p lang="en"><code>DiscreteTimeAdjoint</code> puts a <code>custom_vjp</code> on the whole loop.</p>
+<p lang="fr"><code>DiscreteTimeAdjoint</code> place un <code>custom_vjp</code> sur la boucle entière.</p>
+<div class="algo"><div lang="en" class="title">Forward and reverse sweeps</div>
+<div lang="fr" class="title">Balayages avant et inverse</div><ol>
+<li lang="en">Forward: \(n_t\) steps in a <code>lax.scan</code>, storing the states \(u_0,\dots,u_{n_t-1}\) (and \(u_1,\dots,u_{n_t}\) for the history).</li>
+<li lang="fr">Avant : \(n_t\) pas dans un <code>lax.scan</code>, en stockant les états \(u_0,\dots,u_{n_t-1}\) (et \(u_1,\dots,u_{n_t}\) pour l'historique).</li>
+<li lang="en">Reverse, from the last step to the first: the cotangent of \(u_{n+1}\) is \(\boldsymbol\lambda_{n+1}+\bg_{n+1}\); the step is recomputed from the stored \(u_n\) with \(u_{n+1}\) as the first iterate of every stage (<code>step(..., guess=)</code>, an exact start for implicit Euler) and the stage adjoint seeds of the step after (<code>step(..., adjoint_seeds=)</code>); its <code>vjp</code> gives \(\boldsymbol\lambda_n\), the contribution to \(dJ/d\theta\) and the new seeds.</li>
+<li lang="fr">Inverse, du dernier pas au premier : le cotangent de \(u_{n+1}\) est \(\boldsymbol\lambda_{n+1}+\bg_{n+1}\) ; le pas est recalculé à partir de \(u_n\) stocké, avec \(u_{n+1}\) comme premier itéré de chaque étage (<code>step(..., guess=)</code>, un départ exact pour l'Euler implicite) et les graines d'adjoints d'étage du pas suivant (<code>step(..., adjoint_seeds=)</code>) ; son <code>vjp</code> donne \(\boldsymbol\lambda_n\), la contribution à \(dJ/d\theta\) et les nouvelles graines.</li>
+<li lang="en">The seeds start at zero for the last step.</li>
+<li lang="fr">Les graines valent zéro pour le dernier pas.</li>
+</ol></div>
+<p lang="en">The seeds use the <strong>warm-start contract</strong> of <code>solve_with_implicit_diff</code>: when a stage solve is given an <code>adjoint_init</code>, its adjoint solve starts from it, and the cotangents it returns for <code>(dofsl_init, adjoint_init)</code> are the solution and the new adjoint \((U_s,\boldsymbol\mu_s)\). They are a channel for the warm starts. The cotangent of <code>adjoint_init</code> is the adjoint of stage \(s\), which seeds the same stage one step earlier, the way the forward carries \(u_n\). The first iterate enters <code>step</code> under <code>stop_gradient</code>, so the solution sent back through <code>dofsl_init</code> does not reach \(\boldsymbol\lambda_n\).</p>
+<p lang="fr">Les graines suivent le <strong>contrat de démarrage à chaud</strong> de <code>solve_with_implicit_diff</code> : lorsqu'une résolution d'étage reçoit un <code>adjoint_init</code>, sa résolution adjointe part de celui-ci, et les cotangents qu'elle renvoie pour <code>(dofsl_init, adjoint_init)</code> sont la solution et le nouvel adjoint \((U_s,\boldsymbol\mu_s)\). Ils constituent un canal pour les démarrages à chaud. Le cotangent de <code>adjoint_init</code> est l'adjoint de l'étage \(s\), qui amorce le même étage un pas plus tôt, comme l'avant porte \(u_n\). Le premier itéré entre dans <code>step</code> sous <code>stop_gradient</code>, de sorte que la solution renvoyée par <code>dofsl_init</code> n'atteint pas \(\boldsymbol\lambda_n\).</p>
+<p lang="en">Only the floating-point leaves of the scheme are differentiated; the other leaves (index tables) ride along without cotangent, so no <code>float0</code> appears. Memory: one state per step, against the residuals of every stage for the autodiff. The implicit Galerkin stages use <code>adjoint_init</code> (<code>GalerkinStage.solve</code>, and the FEM stage through <code>solve_pure</code>); explicit stages and collocation stages ignore it, so for them the two adjoints differ only by the recomputation.</p>
+<p lang="fr">Seules les feuilles flottantes du schéma sont différentiées ; les autres feuilles (tables d'indices) voyagent sans cotangent, si bien qu'aucun <code>float0</code> n'apparaît. Mémoire : un état par pas, contre les résidus de chaque étage pour l'autodiff. Les étages de Galerkin implicites utilisent <code>adjoint_init</code> (<code>GalerkinStage.solve</code>, et l'étage EF par <code>solve_pure</code>) ; les étages explicites et de collocation l'ignorent, de sorte que pour eux les deux adjoints ne diffèrent que par le recalcul.</p>
+<p lang="en">Measured (NOTES; FEM Q2, implicit Euler, a learned \(k(x)\), CG stage solves at tol \(10^{-10}\), value and gradient, compilation excluded): 200 cells, 100 steps: 0.041 s autodiff, 0.034 s discrete; 800 cells: 0.470 / 0.400 s; 800 cells at \(\Delta t=10^{-4}\): 0.182 / 0.167 s; 2000 cells, 50 steps: 1.704 / 1.686 s. Gradients equal to the CG tolerance (2e-16 to 5e-16 with direct solves). Kept opt-in until measured on a stiff or multigrid-preconditioned case.</p>
+<p lang="fr">Mesures (NOTES ; EF Q2, Euler implicite, un \(k(x)\) appris, résolutions d'étage par GC à tol \(10^{-10}\), valeur et gradient, compilation exclue) : 200 cellules, 100 pas : 0,041 s en autodiff, 0,034 s en discret ; 800 cellules : 0,470 / 0,400 s ; 800 cellules avec \(\Delta t=10^{-4}\) : 0,182 / 0,167 s ; 2000 cellules, 50 pas : 1,704 / 1,686 s. Gradients égaux à la tolérance du GC près (2e-16 à 5e-16 avec des résolutions directes). Laissé optionnel jusqu'à mesure sur un cas raide ou préconditionné par multigrille.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">split the leaves, call the loop</span><span lang="fr">séparer les feuilles, appeler la boucle</span></td><td><code>DiscreteTimeAdjoint.run</code></td><td><a href="../time_adjoint.py"><code>time_discrete/time_adjoint.py:100</code></a></td></tr><tr><td><span lang="en">the loop under <code>custom_vjp</code>, its forward</span><span lang="fr">la boucle sous <code>custom_vjp</code>, son avant</span></td><td><code>_discrete_loop / _discrete_fwd</code></td><td><a href="../time_adjoint.py"><code>time_discrete/time_adjoint.py:171, 186</code></a></td></tr><tr><td><span lang="en">the states \(u_0..u_{n_t-1}\) and \(u_1..u_{n_t}\)</span><span lang="fr">les états \(u_0..u_{n_t-1}\) et \(u_1..u_{n_t}\)</span></td><td><code>_forward_states</code></td><td><a href="../time_adjoint.py"><code>time_discrete/time_adjoint.py:158</code></a></td></tr><tr><td><span lang="en">the reverse sweep, seeds carried</span><span lang="fr">le balayage inverse, graines transportées</span></td><td><code>_discrete_bwd</code></td><td><a href="../time_adjoint.py"><code>time_discrete/time_adjoint.py:201</code></a></td></tr><tr><td><span lang="en">floating leaves, scheme rebuilt</span><span lang="fr">feuilles flottantes, schéma reconstruit</span></td><td><code>_is_floating / _scheme_of</code></td><td><a href="../time_adjoint.py"><code>time_discrete/time_adjoint.py:141, 147</code></a></td></tr><tr><td><span lang="en">a Galerkin stage solve with its adjoint start</span><span lang="fr">une résolution d'étage de Galerkin avec son départ adjoint</span></td><td><code>GalerkinStage.solve</code></td><td><a href="../../linear_approximation/galerkin/time_discrete_galerkin_scheme.py"><code>linear_approximation/galerkin/time_discrete_galerkin_scheme.py:256</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/time_discrete/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../time_adjoint.py">time_adjoint.py</a>, <a href="../../linear_approximation/solvers/base.py">linear_approximation/solvers/base.py</a>; design notes in <a href="../NOTES.md">time_discrete/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_time_discrete_inverse.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/time_discrete/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../time_adjoint.py">time_adjoint.py</a>, <a href="../../linear_approximation/solvers/base.py">linear_approximation/solvers/base.py</a> ; notes de conception dans <a href="../NOTES.md">time_discrete/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_time_discrete_inverse.py</code>.</span>
+</footer>
+</div>
+</html>

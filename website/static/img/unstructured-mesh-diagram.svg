@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="-apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif">
+  <rect x="0" y="0" width="900" height="460" fill="#ffffff"/>
+  <rect x="14" y="14" width="872" height="432" rx="14" fill="#f6f7fb" stroke="#e3e6f0"/>
+  <text x="36" y="46" font-size="17" font-weight="700" fill="#1c2333">Unstructured mesh</text>
+  <text x="36" y="66" font-size="12.5" fill="#5b6378">Quads that follow the boundary you actually have</text>
+
+  <g>
+    <polygon points="413.0,250.0 390.9,310.4 331.3,336.3 294.1,368.5 245.0,421.5 178.8,409.7 140.7,354.3 116.2,303.3 113.0,250.0 113.7,195.6 119.2,124.2 179.3,91.3 245.0,121.5 293.6,132.6 352.9,142.1 393.4,188.5 413.0,250.0" fill="#3454d1" fill-opacity="0.05"/>
+    <path d="M 298.7,250.0 L 291.7,269.3 L 272.6,277.6 L 260.7,287.9 L 245.0,304.9 L 223.8,301.1 L 211.6,283.4 L 203.8,267.1 L 202.7,250.0 L 203.0,232.6 L 204.7,209.7 L 224.0,199.2 L 245.0,208.9 L 260.6,212.4 L 279.5,215.5 L 292.5,230.3 L 298.7,250.0" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 339.1,250.0 L 326.7,283.8 L 293.3,298.3 L 272.5,316.3 L 245.0,346.1 L 207.9,339.4 L 186.6,308.4 L 172.9,279.9 L 171.1,250.0 L 171.5,219.5 L 174.5,179.5 L 208.2,161.1 L 245.0,178.1 L 272.2,184.2 L 305.4,189.6 L 328.1,215.6 L 339.1,250.0" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 371.0,250.0 L 354.4,295.3 L 309.7,314.7 L 281.8,338.9 L 245.0,378.7 L 195.4,369.8 L 166.8,328.2 L 148.4,290.0 L 146.0,250.0 L 146.5,209.2 L 150.6,155.6 L 195.7,131.0 L 245.0,153.7 L 281.5,161.9 L 325.9,169.1 L 356.3,203.9 L 371.0,250.0" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 394.5,250.0 L 374.8,303.8 L 321.8,326.8 L 288.7,355.4 L 245.0,402.7 L 186.1,392.2 L 152.2,342.8 L 130.4,297.5 L 127.5,250.0 L 128.1,201.6 L 133.0,138.0 L 186.5,108.8 L 245.0,135.7 L 288.3,145.5 L 341.0,154.0 L 377.1,195.3 L 394.5,250.0" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 413.0,250.0 L 390.9,310.4 L 331.3,336.3 L 294.1,368.5 L 245.0,421.5 L 178.8,409.7 L 140.7,354.3 L 116.2,303.3 L 113.0,250.0 L 113.7,195.6 L 119.2,124.2 L 179.3,91.3 L 245.0,121.5 L 293.6,132.6 L 352.9,142.1 L 393.4,188.5 L 413.0,250.0" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 298.7,250.0 L 339.1,250.0 L 371.0,250.0 L 394.5,250.0 L 413.0,250.0" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 291.7,269.3 L 326.7,283.8 L 354.4,295.3 L 374.8,303.8 L 390.9,310.4" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 272.6,277.6 L 293.3,298.3 L 309.7,314.7 L 321.8,326.8 L 331.3,336.3" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 260.7,287.9 L 272.5,316.3 L 281.8,338.9 L 288.7,355.4 L 294.1,368.5" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 245.0,304.9 L 245.0,346.1 L 245.0,378.7 L 245.0,402.7 L 245.0,421.5" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 223.8,301.1 L 207.9,339.4 L 195.4,369.8 L 186.1,392.2 L 178.8,409.7" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 211.6,283.4 L 186.6,308.4 L 166.8,328.2 L 152.2,342.8 L 140.7,354.3" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 203.8,267.1 L 172.9,279.9 L 148.4,290.0 L 130.4,297.5 L 116.2,303.3" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 202.7,250.0 L 171.1,250.0 L 146.0,250.0 L 127.5,250.0 L 113.0,250.0" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 203.0,232.6 L 171.5,219.5 L 146.5,209.2 L 128.1,201.6 L 113.7,195.6" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 204.7,209.7 L 174.5,179.5 L 150.6,155.6 L 133.0,138.0 L 119.2,124.2" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 224.0,199.2 L 208.2,161.1 L 195.7,131.0 L 186.5,108.8 L 179.3,91.3" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 245.0,208.9 L 245.0,178.1 L 245.0,153.7 L 245.0,135.7 L 245.0,121.5" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 260.6,212.4 L 272.2,184.2 L 281.5,161.9 L 288.3,145.5 L 293.6,132.6" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 279.5,215.5 L 305.4,189.6 L 325.9,169.1 L 341.0,154.0 L 352.9,142.1" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 292.5,230.3 L 328.1,215.6 L 356.3,203.9 L 377.1,195.3 L 393.4,188.5" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 245.0,250.0 L 298.7,250.0 L 339.1,250.0 L 371.0,250.0 L 394.5,250.0 L 413.0,250.0" fill="none" stroke="#3454d1" stroke-width="0.6"/>
+    <path d="M 166.8,328.2 L 148.4,290.0 L 130.4,297.5 L 152.2,342.8 Z" fill="#7c5cdb" fill-opacity="0.35" stroke="#5b3fb8" stroke-width="1.6"/>
+    <circle cx="166.8" cy="328.2" r="2.4" fill="#0e8c82"/>
+    <circle cx="148.4" cy="290.0" r="2.4" fill="#0e8c82"/>
+    <circle cx="130.4" cy="297.5" r="2.4" fill="#0e8c82"/>
+    <circle cx="152.2" cy="342.8" r="2.4" fill="#0e8c82"/>
+    <text x="149.2" y="318.8" font-size="12" font-weight="700" text-anchor="middle" fill="#5b3fb8">K</text>
+    <path d="M 163.2 300.8 L 209.2 254.8" stroke="#5b3fb8" stroke-width="1.4" fill="none"/>
+    <text x="213.2" y="252.8" font-size="12" font-weight="700" fill="#1c2333">one cell</text>
+    <text x="213.2" y="267.8" font-size="10.5" fill="#5b6378">4 corner nodes, its own shape</text>
+  </g>
+  <text x="245" y="448.0" font-size="11.5" text-anchor="middle" fill="#5b6378">cells shrink near tight curves, grow where the boundary is flat</text>
+  <rect x="560" y="100" width="320" height="172" rx="10" fill="#ffffff" stroke="#e3e6f0"/>
+  <text x="578" y="130" font-size="13" font-weight="700" fill="#1c2333">What a mesh file holds</text>
+  <rect x="578" y="154" width="284" height="30" rx="6" fill="#3454d1" fill-opacity="0.10" stroke="#3454d1"/>
+  <text x="590" y="169" font-size="11.5" font-weight="700" fill="#3454d1">nodes</text>
+  <text x="590" y="183" font-size="10.5" fill="#5b6378">the corner points, in physical coordinates</text>
+  <rect x="578" y="198" width="284" height="30" rx="6" fill="#18b4a8" fill-opacity="0.10" stroke="#18b4a8"/>
+  <text x="590" y="213" font-size="11.5" font-weight="700" fill="#18b4a8">cells</text>
+  <text x="590" y="227" font-size="10.5" fill="#5b6378">each quad, stored as its 4 nodes</text>
+  <rect x="578" y="242" width="284" height="30" rx="6" fill="#7c5cdb" fill-opacity="0.10" stroke="#7c5cdb"/>
+  <text x="590" y="257" font-size="11.5" font-weight="700" fill="#7c5cdb">faces</text>
+  <text x="590" y="271" font-size="10.5" fill="#5b6378">the edges shared by two neighbouring cells</text>
+  <text x="560" y="306" font-size="11" fill="#5b6378">Same recipe for a curved cell: only the</text>
+  <text x="560" y="322" font-size="11" fill="#5b6378">corner nodes move; the solver does not change.</text>
+</svg>

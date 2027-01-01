@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Maillages non structurés depuis des applications de cellules, remplissage conforme">
+<title>Unstructured meshes from cell maps, conforming fill</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · meshes · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · meshes · documentation mathématique</span></div>
+<h1 class="site" lang="en">Unstructured meshes from cell maps, conforming fill</h1>
+<h1 class="site" lang="fr">Maillages non structurés depuis des applications de cellules, remplissage conforme</h1>
+<p lang="en">Cells given by maps (pieces of block-structured patches, Coons quadrilaterals) are sampled into one <code>UnstructuredMesh</code> of degree \(q\): one cell type, one <code>vmap</code> over all cells. A polygon around such cells is filled with quadrilaterals that share the cells' boundary curves. Use: the flux-aligned tokamak mesh and its fill to the wall (scimba-plasma-dev, <code>flux_aligned_mesh/unstructured.py</code>).</p>
+<p lang="fr">Des cellules données par des applications (morceaux de patchs à blocs structurés, quadrilatères de Coons) sont échantillonnées en un seul <code>UnstructuredMesh</code> de degré \(q\) : un seul type de cellule, un seul <code>vmap</code> sur toutes les cellules. Un polygone autour de ces cellules est rempli de quadrilatères qui partagent leurs courbes de bord. Usage : le maillage aligné sur le flux d'un tokamak et son remplissage jusqu'à la paroi (scimba-plasma-dev, <code>flux_aligned_mesh/unstructured.py</code>).</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="03_unstructured_mesh.html"><span lang="en">3 · Unstructured and surface meshes</span><span lang="fr">3 · Maillages non structurés et de surface</span></a>
+<a class="tab" href="04_block_product_mesh.html"><span lang="en">4 · Block-structured and product meshes</span><span lang="fr">4 · Maillages à blocs structurés et produits</span></a>
+<a class="tab on" href="06_cell_maps_fill.html" aria-current="page"><span lang="en">6 · Cell maps and conforming fill</span><span lang="fr">6 · Applications de cellules et remplissage conforme</span></a>
+</nav>
+<section id="sample">
+<div class="path">meshes/cell_maps.py</div>
+<h1 lang="en">1. Sampling cell maps</h1>
+<h1 lang="fr">1. Échantillonner des applications de cellules</h1>
+<p lang="en">A cell set is a list of maps \(F_K:[0,1]^2\to\RR^2\). For a piece \(P\) of a patch with map \(G_P\) cut into \(n_0\times n_1\) uniform cells, cell \((i,j)\) is</p>
+<p lang="fr">Un ensemble de cellules est une liste d'applications \(F_K:[0,1]^2\to\RR^2\). Pour un morceau \(P\) d'un patch d'application \(G_P\) découpé en \(n_0\times n_1\) cellules uniformes, la cellule \((i,j)\) est</p>
+<div class="math" lang="en">\[ F_K(\hat x)=G_P\Big(\frac{i+\hat x_0}{n_0},\frac{j+\hat x_1}{n_1}\Big). \]</div>
+<div class="math" lang="fr">\[ F_K(\hat x)=G_P\Big(\frac{i+\hat x_0}{n_0},\frac{j+\hat x_1}{n_1}\Big). \]</div>
+<p lang="en">With <code>refine</code> \(r\) and degree \(q\), each cell is sampled on the lattice \(\hat x_{ab}=(a,b)/(rq)\), \(0\le a,b\le rq\), and cut into \(r^2\) Lagrange cells of \((q+1)^2\) nodes. The geometry of a sub-cell is the tensor Lagrange interpolant \(\sum_j N_j(\hat x)\,F_K(\hat x_j)\): if \(F_K\) is a polynomial of degree \(\le q\) per direction on the cell (a B-spline of degree \(p\le q\) on a cell inside one knot span) the mesh is the map exactly; otherwise the error is the interpolation error \(O(h^{q+1})\).</p>
+<p lang="fr">Avec <code>refine</code> \(r\) et le degré \(q\), chaque cellule est échantillonnée sur le réseau \(\hat x_{ab}=(a,b)/(rq)\), \(0\le a,b\le rq\), et découpée en \(r^2\) cellules de Lagrange de \((q+1)^2\) nœuds. La géométrie d'une sous-cellule est l'interpolant de Lagrange tensoriel \(\sum_j N_j(\hat x)\,F_K(\hat x_j)\) : si \(F_K\) est un polynôme de degré \(\le q\) par direction sur la cellule (une B-spline de degré \(p\le q\) sur une cellule contenue dans un intervalle de nœuds), le maillage est exactement l'application ; sinon l'erreur est celle d'interpolation, \(O(h^{q+1})\).</p>
+<p lang="en"><strong>Shared nodes.</strong> Two cells that meet sample the same points of their common curve; the nodes are merged by position (pairs closer than \(10^{-9}\) of the bounding-box diagonal, connected components). No interface table is read. A cell with two merged corners (a collapsed edge, such as a polar cap) is refused: a quadrilateral cell needs four distinct corners.</p>
+<p lang="fr"><strong>Nœuds partagés.</strong> Deux cellules qui se touchent échantillonnent les mêmes points de leur courbe commune ; les nœuds sont fusionnés par position (paires plus proches que \(10^{-9}\) de la diagonale de la boîte englobante, composantes connexes). Aucune table d'interfaces n'est lue. Une cellule dont deux coins sont fusionnés (une arête écrasée, comme une calotte polaire) est refusée : une cellule quadrilatère a besoin de quatre coins distincts.</p>
+<p lang="en"><strong>Nesting.</strong> For \(r=2^k\) the sub-cells are numbered by interleaving the bits of \((i,j)\), so that the children of cell \(c\) at the next level are \(4c+a\), \(a=2b_0+b_1\) (the convention of <code>refine_lagrange_cells</code>). <code>cells_hierarchy</code> samples every level from the maps themselves: the levels are nested in the reference cells and the nested transfers apply; geometrically each level is its own interpolation of the maps, not the refinement of the coarser interpolant.</p>
+<p lang="fr"><strong>Emboîtement.</strong> Pour \(r=2^k\) les sous-cellules sont numérotées en entrelaçant les bits de \((i,j)\), de sorte que les enfants de la cellule \(c\) au niveau suivant sont \(4c+a\), \(a=2b_0+b_1\) (la convention de <code>refine_lagrange_cells</code>). <code>cells_hierarchy</code> échantillonne chaque niveau à partir des applications elles-mêmes : les niveaux sont emboîtés dans les cellules de référence et les transferts emboîtés s'appliquent ; géométriquement, chaque niveau est sa propre interpolation des applications, et non le raffinement de l'interpolant du niveau plus grossier.</p>
+<p lang="en"><strong>Coons cells.</strong> A fill cell has corners \(P_{b_0b_1}\) and, on some faces, a curve \(C_f(t)\) borrowed from a face of another cell (at \(t\) or \(1-t\)). Its map is the bilinear map plus each curve's departure from its chord, blended across the cell:</p>
+<p lang="fr"><strong>Cellules de Coons.</strong> Une cellule de remplissage a des coins \(P_{b_0b_1}\) et, sur certaines faces, une courbe \(C_f(t)\) empruntée à une face d'une autre cellule (en \(t\) ou \(1-t\)). Son application est l'application bilinéaire plus l'écart de chaque courbe à sa corde, réparti sur la cellule :</p>
+<div class="math" lang="en">\[ F(u,v)=\sum_{b_0,b_1}\ell_{b_0}(u)\ell_{b_1}(v)P_{b_0b_1}+(1-u)\,d_0(v)+u\,d_1(v)+(1-v)\,d_2(u)+v\,d_3(u),\qquad d_f(t)=C_f(t)-\big((1-t)A_f+tB_f\big), \]</div>
+<div class="math" lang="fr">\[ F(u,v)=\sum_{b_0,b_1}\ell_{b_0}(u)\ell_{b_1}(v)P_{b_0b_1}+(1-u)\,d_0(v)+u\,d_1(v)+(1-v)\,d_2(u)+v\,d_3(u),\qquad d_f(t)=C_f(t)-\big((1-t)A_f+tB_f\big), \]</div>
+<p lang="en">with \(\ell_0=1-s\), \(\ell_1=s\), \(A_f,B_f\) the ends of face \(f\) and \(d_f=0\) on a straight face. On face \(f\) the map is \(C_f\) itself, so the fill cell and the cell it borrows from sample the same points there: conforming at any \(q\) and \(r\).</p>
+<p lang="fr">avec \(\ell_0=1-s\), \(\ell_1=s\), \(A_f,B_f\) les extrémités de la face \(f\) et \(d_f=0\) sur une face droite. Sur la face \(f\) l'application est \(C_f\) elle-même, donc la cellule de remplissage et celle à qui elle emprunte échantillonnent les mêmes points : conforme pour tous \(q\) et \(r\).</p>
+<p lang="en"><strong>Jacobian of a Coons cell.</strong> With \(\beta_f\) the blend of face \(f\) (\(1-u\), \(u\), \(1-v\), \(v\)) and \(t\) its tangential coordinate, \(\partial F=\partial(\text{bilinear})+\sum_f\big(\beta_f'\,d_f(t)\,e_{\text{axis}(f)}^T+\beta_f\,(C_f'(t)-(B_f-A_f))\,e_{t}^T\big)\), \(C_f'\) the source cell's Jacobian along its face (negated on a reversed face): <code>CoonsCells.jets</code>.</p>
+<p lang="fr"><strong>Jacobienne d'une cellule de Coons.</strong> Avec \(\beta_f\) le poids de la face \(f\) (\(1-u\), \(u\), \(1-v\), \(v\)) et \(t\) sa coordonnée tangentielle, \(\partial F=\partial(\text{bilinéaire})+\sum_f\big(\beta_f'\,d_f(t)\,e_{\text{axe}(f)}^T+\beta_f\,(C_f'(t)-(B_f-A_f))\,e_{t}^T\big)\), \(C_f'\) étant la jacobienne de la cellule source le long de sa face (opposée sur une face renversée) : <code>CoonsCells.jets</code>.</p>
+<p lang="en"><strong>Criteria.</strong> <code>cell_criteria</code> measures a cell set before any mesh: the areas \(|K|=\int|\det J|\) (4 x 4 Gauss), the aspect \(\max(\bar L_0,\bar L_1)/\min(\bar L_0,\bar L_1)\) of the mean curved lengths of opposite faces, the ratio \(\min\det J/\max\det J\) on a 5 x 5 grid (1 for a parallelogram, 0 at a collapsed corner, negative at a fold), and per cell the smallest \(\min(|K|,|K'|)/\max(|K|,|K'|)\) over its face neighbours \(K'\) (the grading).</p>
+<p lang="fr"><strong>Critères.</strong> <code>cell_criteria</code> mesure un ensemble de cellules avant tout maillage : les aires \(|K|=\int|\det J|\) (Gauss 4 x 4), l'allongement \(\max(\bar L_0,\bar L_1)/\min(\bar L_0,\bar L_1)\) des longueurs courbes moyennes des faces opposées, le rapport \(\min\det J/\max\det J\) sur une grille 5 x 5 (1 pour un parallélogramme, 0 en un coin écrasé, négatif en un repli), et par cellule le plus petit \(\min(|K|,|K'|)/\max(|K|,|K'|)\) sur ses voisines \(K'\) par une face (la gradation).</p>
+<p lang="en"><strong>Quality.</strong> <code>cell_quality</code> returns \(\det J\) and the scaled Jacobian \(\det J/(|\partial_0x|\,|\partial_1x|)\) at the quadrature points and the corners; a cell where it changes sign or vanishes is folded.</p>
+<p lang="fr"><strong>Qualité.</strong> <code>cell_quality</code> renvoie \(\det J\) et le jacobien normalisé \(\det J/(|\partial_0x|\,|\partial_1x|)\) aux points de quadrature et aux coins ; une cellule où il change de signe ou s'annule est repliée.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">a piece's cells through its map</span><span lang="fr">les cellules d'un morceau par son application</span></td><td><code>PatchCells.points</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py:84</code></a></td></tr><tr><td><span lang="en">the Coons map</span><span lang="fr">l'application de Coons</span></td><td><code>CoonsCells.points</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py:432</code></a></td></tr><tr><td><span lang="en">nested sub-cell order</span><span lang="fr">ordre emboîté des sous-cellules</span></td><td><code>_morton</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py:847</code></a></td></tr><tr><td><span lang="en">node merging</span><span lang="fr">fusion des nœuds</span></td><td><code>merge_points</code></td><td><a href="../../../utils/host_graph.py"><code>utils/host_graph.py:188</code></a></td></tr><tr><td><span lang="en">sampling, cutting, merging</span><span lang="fr">échantillonnage, découpe, fusion</span></td><td><code>sampled_cells</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py:859</code></a></td></tr><tr><td><span lang="en">the mesh; the hierarchy</span><span lang="fr">le maillage ; la hiérarchie</span></td><td><code>unstructured_from_cells / cells_hierarchy</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py:922, 994</code></a></td></tr><tr><td><span lang="en">det J, scaled Jacobian</span><span lang="fr">det J, jacobien normalisé</span></td><td><code>cell_quality</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py</code></a></td></tr><tr><td><span lang="en">Coons Jacobian; grading, aspect, det J ratio</span><span lang="fr">jacobienne de Coons ; gradation, allongement, rapport de det J</span></td><td><code>CoonsCells.jets</code>, <code>cell_criteria</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="fill">
+<div class="path">meshes/quad_fill.py</div>
+<h1 lang="en">2. Conforming quadrilateral fill to a polygon</h1>
+<h1 lang="fr">2. Remplissage conforme en quadrilatères jusqu'à un polygone</h1>
+<p lang="en"><strong>Regions.</strong> The boundary faces of the cell set (faces seen once) are oriented with the cells on their left and chained into loops. A face whose ends lie on the polygon (within <code>on_tol</code>) and whose midpoint is within <code>on_ratio</code> times its length of it belongs to the domain's boundary (it may cut a polygon corner; the largest departure is printed). The remaining faces form chains from the polygon back to it. With \(A_k\), \(B_k\) the start and end of chain \(k\) on the counter-clockwise polygon, a region is traced as: chain \(k\) backwards (from \(B_k\) to \(A_k\)), the polygon from \(A_k\) to the next mark, which must be some \(B_{k'}\), then chain \(k'\) backwards, until it closes. A loop that never touches the polygon is a hole of the region that contains it if it turns counter-clockwise (an outer loop), and a region of its own when <code>fill_holes</code> is set if it turns clockwise (a hole of the cell set).</p>
+<p lang="fr"><strong>Régions.</strong> Les faces de bord de l'ensemble de cellules (vues une fois) sont orientées avec les cellules à leur gauche et enchaînées en boucles. Une face dont les extrémités sont sur le polygone (à <code>on_tol</code> près) et dont le milieu en est à moins de <code>on_ratio</code> fois sa longueur appartient au bord du domaine (elle peut couper un coin du polygone ; le plus grand écart est affiché). Les autres faces forment des chaînes qui partent du polygone et y reviennent. Avec \(A_k\), \(B_k\) le début et la fin de la chaîne \(k\) sur le polygone parcouru dans le sens trigonométrique, une région se trace ainsi : la chaîne \(k\) à rebours (de \(B_k\) à \(A_k\)), le polygone de \(A_k\) jusqu'à la marque suivante, qui doit être un \(B_{k'}\), puis la chaîne \(k'\) à rebours, jusqu'à refermer. Une boucle qui ne touche jamais le polygone est un trou de la région qui la contient si elle tourne dans le sens trigonométrique (une boucle extérieure), et une région à part entière avec <code>fill_holes</code> si elle tourne dans le sens horaire (un trou de l'ensemble de cellules).</p>
+<p lang="en"><strong>Quadrilaterals only, conforming.</strong> A mesher that must keep given boundary edges whole and return quadrilaterals only does not exist in Gmsh: Blossom recombination with those edges fixed left triangles (82 on JET), and repairing them locally or along strips of quadrilaterals failed (the strips reach the fixed edges). The fill is therefore built one level coarser and cut:</p>
+<p lang="fr"><strong>Uniquement des quadrilatères, conformes.</strong> Gmsh n'offre pas de mailleur qui garde entières des arêtes de bord données et ne rende que des quadrilatères : la recombinaison Blossom avec ces arêtes fixées laissait des triangles (82 sur JET), et les réparer localement ou le long de bandes de quadrilatères a échoué (les bandes atteignent les arêtes fixées). Le remplissage est donc construit un niveau plus grossier puis découpé :</p>
+<div lang="en"><ol><li>consecutive free faces are paired: the pair \((e_1,e_2)\) with middle node \(m\) becomes one coarse straight edge; a dynamic programme minimises the faces left single, and \(m\) may not be a reflex corner of the fill sharper than 45 degrees (the coarse chord would cross the cells);</li><li>Gmsh meshes the regions (Frontal-Delaunay for quads, Blossom), the coarse edges and the polygon vertices as given, quadrilaterals and triangles mixed; a vertex is not coarser than its polygon sides;</li><li>ears (an element with two boundary edges at a nearly straight vertex) are cut again from that vertex;</li><li>every element is cut through its edges' midpoints and its centre: a quadrilateral into four, a triangle into three. The midpoint of a coarse edge is \(m\), so its halves are \(e_1\) and \(e_2\): curved Coons faces taken from the cells;</li><li>a single face stays whole, and so does a path of coarse quadrilaterals from it to a polygon side (each path quadrilateral is cut into two across two opposite whole edges, into three around its centre across two adjacent ones): every region keeps an even number of boundary edges, the condition for a quadrilateral mesh;</li><li>Laplacian smoothing of the interior nodes, a move kept where the worst corner around the node does not get worse.</li></ol></div>
+<div lang="fr"><ol><li>les faces libres consécutives sont appariées : la paire \((e_1,e_2)\) de nœud milieu \(m\) devient une arête grossière droite ; une programmation dynamique minimise les faces laissées seules, et \(m\) ne peut pas être un coin rentrant du remplissage plus aigu que 45 degrés (la corde grossière traverserait les cellules) ;</li><li>Gmsh maille les régions (Frontal-Delaunay pour quadrilatères, Blossom), les arêtes grossières et les sommets du polygone tels quels, quadrilatères et triangles mêlés ; un sommet n'est pas plus grossier que ses côtés du polygone ;</li><li>les oreilles (un élément ayant deux arêtes de bord en un sommet presque plat) sont recoupées depuis ce sommet ;</li><li>chaque élément est coupé par les milieux de ses arêtes et son centre : un quadrilatère en quatre, un triangle en trois. Le milieu d'une arête grossière est \(m\), donc ses moitiés sont \(e_1\) et \(e_2\) : des faces de Coons courbes prises aux cellules ;</li><li>une face seule reste entière, ainsi qu'un chemin de quadrilatères grossiers d'elle jusqu'à un côté du polygone (chaque quadrilatère du chemin est coupé en deux par deux arêtes entières opposées, en trois autour de son centre par deux arêtes adjacentes) : chaque région garde un nombre pair d'arêtes de bord, la condition d'existence d'un maillage en quadrilatères ;</li><li>lissage laplacien des nœuds intérieurs, un déplacement gardé si le pire coin autour du nœud ne se dégrade pas.</li></ol></div>
+<p lang="en">The polygon is the boundary exactly: its vertices are nodes, its sides straight faces, cut at their midpoints only. Measured on the flux-aligned tokamak meshes (12 x 128, legs to the wall, \(q=1\), smallest scaled Jacobian of the fill): JET 0.069 (1st percentile 0.39), ITER 0.38, MAST-U 0.045 (a fan of thin triangles at a wall notch); no fold at \(q=1\) to \(3\). The scaled Jacobian of the aligned cells is the aligned mesh's (JET 0.26).</p>
+<p lang="fr">Le polygone est exactement le bord : ses sommets sont des nœuds, ses côtés des faces droites, coupées en leur milieu seulement. Mesuré sur les maillages alignés sur le flux de tokamaks (12 x 128, jambes jusqu'à la paroi, \(q=1\), plus petit jacobien normalisé du remplissage) : JET 0,069 (1er centile 0,39), ITER 0,38, MAST-U 0,045 (un éventail de triangles fins dans une encoche de la paroi) ; aucun repli pour \(q=1\) à \(3\). Le jacobien normalisé des cellules alignées est celui du maillage aligné (JET 0,26).</p>
+<div lang="en" class="warn">A coarse fill element next to a strongly curved face can fold at high degree when the fill is too coarse for that curvature (seen on a test disc bounded by 16 faces, at \(q=3\)): the curve's departure is blended over one sub-cell. Check <code>cell_quality</code> at the degree used.</div>
+<div lang="fr" class="warn">Un élément grossier du remplissage voisin d'une face très courbe peut se replier à haut degré quand le remplissage est trop grossier pour cette courbure (vu sur un disque de test bordé par 16 faces, en \(q=3\)) : l'écart de la courbe est réparti sur une seule sous-cellule. Vérifier <code>cell_quality</code> au degré utilisé.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">regions, chains, holes</span><span lang="fr">régions, chaînes, trous</span></td><td><code>conforming_quad_fill</code></td><td><a href="../quad_fill.py"><code>meshes/quad_fill.py:103</code></a></td></tr><tr><td><span lang="en">the coarse model and its mesh</span><span lang="fr">le modèle grossier et son maillage</span></td><td><code>_gmsh_fill</code></td><td><a href="../quad_fill.py"><code>meshes/quad_fill.py:314</code></a></td></tr><tr><td><span lang="en">pairs of free faces</span><span lang="fr">paires de faces libres</span></td><td><code>_pairing</code></td><td><a href="../quad_fill.py"><code>meshes/quad_fill.py:523</code></a></td></tr><tr><td><span lang="en">whole paths to the polygon</span><span lang="fr">chemins entiers jusqu'au polygone</span></td><td><code>_whole_paths</code></td><td><a href="../quad_fill.py"><code>meshes/quad_fill.py:550</code></a></td></tr><tr><td><span lang="en">the cut into quadrilaterals</span><span lang="fr">la découpe en quadrilatères</span></td><td><code>_subdivided</code></td><td><a href="../quad_fill.py"><code>meshes/quad_fill.py:600</code></a></td></tr><tr><td><span lang="en">smoothing; ears</span><span lang="fr">lissage ; oreilles</span></td><td><code>_smoothed / _flipped_ears</code></td><td><a href="../quad_fill.py"><code>meshes/quad_fill.py:693, 727</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="splines">
+<div class="path">meshes/cell_maps.py · transfer/nested.py · meshes/unstructured_mesh.py</div>
+<h1 lang="en">3. Spline cells, poles and any refinement ratio</h1>
+<h1 lang="fr">3. Cellules spline, pôles et tout rapport de raffinement</h1>
+<p lang="en"><strong>Spline cells.</strong> <code>SplineSurfaceCells</code> takes tensor B-spline surfaces \(S_p(u,v)=\sum_{ij}N_i(u)M_j(v)P_{ij}\) and per surface two break vectors \(b^0_p, b^1_p\) (any increasing values, typically the knots). Cell \((i,j)\) of surface \(p\) is</p>
+<p lang="fr"><strong>Cellules spline.</strong> <code>SplineSurfaceCells</code> prend des surfaces B-spline tensorielles \(S_p(u,v)=\sum_{ij}N_i(u)M_j(v)P_{ij}\) et par surface deux vecteurs de coupures \(b^0_p, b^1_p\) (valeurs croissantes quelconques, typiquement les nœuds). La cellule \((i,j)\) de la surface \(p\) est</p>
+<div class="math">\[ F_K(\hat x)=S_p\big(b^0_i+(b^0_{i+1}-b^0_i)\,\hat x_0,\;b^1_j+(b^1_{j+1}-b^1_j)\,\tilde x_1\big),\qquad \tilde x_1=\hat x_1\ \text{or}\ 1-\hat x_1 . \]</div>
+<p lang="en">The reversed second coordinate (<code>flipped</code>) makes the cells of a surface with a negative Jacobian counter-clockwise. Between knots \(S_p\) is a polynomial of degree \((p_u,p_v)\), so with breaks on the knots a Lagrange cell of that degree is \(F_K\) exactly. The surfaces are evaluated on the host: the basis rows at the distinct parameters of each direction, \(X=B_u\,P\,B_v^{\mathsf T}\), then a gather; the reference Jacobian (<code>jets</code>) by the derivative rows, scaled by the cell's widths. No program is compiled, whatever the number of surfaces and knot vectors.</p>
+<p lang="fr">La seconde coordonnée renversée (<code>flipped</code>) rend directes les cellules d'une surface de jacobien négatif. Entre deux nœuds \(S_p\) est un polynôme de degré \((p_u,p_v)\) : avec des coupures sur les nœuds, une cellule de Lagrange de ce degré est exactement \(F_K\). Les surfaces sont évaluées sur l'hôte : les lignes de base aux paramètres distincts de chaque direction, \(X=B_u\,P\,B_v^{\mathsf T}\), puis une indexation ; le jacobien de référence (<code>jets</code>) par les lignes dérivées, multipliées par les largeurs de la cellule. Aucun programme n'est compilé, quel que soit le nombre de surfaces et de vecteurs de nœuds.</p>
+<p lang="en"><strong>Poles.</strong> With <code>collapsed=True</code> a cell may have one collapsed edge (a polar cap at its axis): the \(q+1\) nodes of that edge merge into one, and since the DOF table of a nodal space is the connectivity, the field is single-valued there (a \(C^0\) pole). The face of zero length shared by every cell around the pole is neither interior nor boundary: the face table and <code>boundary_cell_faces</code> leave it out, so no boundary condition is written at the pole. The quadrature points are inside the cells, where \(\det J&gt;0\).</p>
+<p lang="fr"><strong>Pôles.</strong> Avec <code>collapsed=True</code> une cellule peut avoir une arête écrasée (une calotte polaire à son axe) : les \(q+1\) nœuds de cette arête fusionnent en un seul, et comme la table des DOF d'un espace nodal est la connectivité, le champ y est univalué (un pôle \(C^0\)). La face de longueur nulle partagée par toutes les cellules autour du pôle n'est ni intérieure ni de bord : la table des faces et <code>boundary_cell_faces</code> l'écartent, donc aucune condition au bord n'est écrite au pôle. Les points de quadrature sont à l'intérieur des cellules, où \(\det J&gt;0\).</p>
+<p lang="en"><strong>Any ratio.</strong> <code>cells_hierarchy(refines=(r_0, r_1, \dots))</code> samples a level per refinement, each dividing the next with ratio \(k=r_{l+1}/r_l\); the children of a sub-cell are its \(k\times k\) sub-cells, listed \(k a_0+a_1\). <code>NestedTransfer</code> reads \(k\) off the children table: child \(a\) holds the parent's shape functions at \((a+\hat x_i)/k\), and a coarse node \(m/q\) is the fine lattice node \(km\), in child \(\lceil km/q\rceil-1\) (the first holding it). For \(k=2\) the matrices and the injection are those of before.</p>
+<p lang="fr"><strong>Tout rapport.</strong> <code>cells_hierarchy(refines=(r_0, r_1, \dots))</code> échantillonne un niveau par raffinement, chacun divisant le suivant avec le rapport \(k=r_{l+1}/r_l\) ; les enfants d'une sous-cellule sont ses \(k\times k\) sous-cellules, rangées \(k a_0+a_1\). <code>NestedTransfer</code> lit \(k\) dans la table des enfants : l'enfant \(a\) porte les fonctions de forme du parent en \((a+\hat x_i)/k\), et un nœud grossier \(m/q\) est le nœud fin \(km\) du réseau, dans l'enfant \(\lceil km/q\rceil-1\) (le premier qui le contient). Pour \(k=2\) les matrices et l'injection sont celles d'avant.</p>
+<p lang="en"><strong>Use.</strong> The tokamak's flux-aligned mesh to the wall as one cell list (scimba-plasma-dev <code>flux_aligned_mesh/cell_list.py</code>, its doc_math page 7): 13-34 surfaces, 4 400-6 500 cells, Lagrange \(Q_1\)-\(Q_3\) at the theoretical rates.</p>
+<p lang="fr"><strong>Usage.</strong> Le maillage aligné sur le flux du tokamak jusqu'à la paroi en une seule liste de cellules (scimba-plasma-dev <code>flux_aligned_mesh/cell_list.py</code>, sa page doc_math 7) : 13 à 34 surfaces, 4 400 à 6 500 cellules, Lagrange \(Q_1\)-\(Q_3\) aux ordres théoriques.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody>
+<tr><td><span lang="en">spline cells</span><span lang="fr">cellules spline</span></td><td><code>SplineSurfaceCells</code></td><td><code>meshes/cell_maps.py</code></td></tr>
+<tr><td><span lang="en">collapsed edges</span><span lang="fr">arêtes écrasées</span></td><td><code>sampled_cells</code>, <code>UnstructuredMesh._build_faces</code>, <code>boundary_cell_faces</code></td><td><code>meshes/cell_maps.py</code>, <code>meshes/unstructured_mesh.py</code></td></tr>
+<tr><td><span lang="en">ratio-k levels and transfer</span><span lang="fr">niveaux et transfert de rapport k</span></td><td><code>cells_hierarchy</code>, <code>_children</code>, <code>child_interpolation_matrices</code>, <code>_injection_pairs</code></td><td><code>meshes/cell_maps.py</code>, <code>transfer/nested.py</code></td></tr>
+</tbody></table></div></div>
+</section>
+
+<section id="certified">
+<div class="path">linear_approximation/meshes/cell_maps.py</div>
+<h1 lang="en">4. Certified cells</h1>
+<h1 lang="fr">4. Cellules certifiées</h1>
+<p lang="en">A nodal cell of degree \(q\) has \(\det J\) a polynomial of degree \(d=2q-1\) in each reference variable. <code>certified_cells</code> takes its values at \(d+1\) Chebyshev points per direction, solves for its tensor Bernstein coefficients \(c_{ab}\) on \([0,1]^2\) and certifies the cell when all are of the sign of its median value: \(\det J=\sum c_{ab}B_a(y_0)B_b(y_1)\) with \(B\ge 0\) and \(\sum B=1\), so it keeps that sign on the whole cell. Where the bound fails the square is cut in four (de Casteljau at \(1/2\)) and each part checked, up to 3 times; a corner coefficient is the value there, so a non-positive one is not certified. Measured on a bent square: the degree-2 interpolant of a bend of 0.4 is positive at every Gauss point and folds between them (scaled Jacobian -1 on a fine grid), and is not certified; a bend of 0.3 is. The flux-aligned meshes cut the uncertified cells with their sheets (plasma NOTES, "\(Q_q\) interpolants certified").</p>
+<p lang="fr">Une cellule nodale de degré \(q\) a un \(\det J\) polynomial de degré \(d=2q-1\) en chaque variable de référence. <code>certified_cells</code> prend ses valeurs en \(d+1\) points de Tchebychev par direction, en déduit ses coefficients de Bernstein tensoriels \(c_{ab}\) sur \([0,1]^2\) et certifie la cellule quand tous ont le signe de sa valeur médiane : \(\det J=\sum c_{ab}B_a(y_0)B_b(y_1)\) avec \(B\ge 0\) et \(\sum B=1\), il garde donc ce signe sur toute la cellule. Là où la borne échoue, le carré est coupé en quatre (de Casteljau en \(1/2\)) et chaque partie vérifiée, jusqu'à 3 fois ; un coefficient de coin est la valeur en ce coin, un coefficient négatif ou nul n'est donc pas certifié. Mesuré sur un carré courbé : l'interpolant de degré 2 d'une courbure de 0,4 est positif à chaque point de Gauss et se replie entre eux (jacobien normalisé -1 sur une grille fine), il n'est pas certifié ; une courbure de 0,3 l'est. Les maillages alignés sur le flux coupent les cellules non certifiées avec leur feuillet (NOTES de plasma, « \(Q_q\) interpolants certified »).</p>
+</section>
+
+<section id="bezier">
+<div class="path">linear_approximation/meshes/cell_maps.py</div>
+<h1 lang="en">5. Bezier cells and composed cell sets</h1>
+<h1 lang="fr">5. Cellules de Bézier et ensembles de cellules composés</h1>
+<p lang="en"><code>BezierCells</code> holds one tensor control net per cell, \(x(y)=\sum_{i,j}P_{ij}B^p_i(y_0)B^p_j(y_1)\), any degree \(p\): a bicubic net is exact for \(Q_3\) Lagrange and for Hermite-Bezier cells (a fill rebuilt cell by cell, plasma's <code>fill_cells</code>). Three wrappers compose cell sets without copying them: <code>ReplacedCells</code> (some cells of a set given by another set, the order kept), <code>SubsetCells</code> (some cells, renumbered \(0..m-1\)) and <code>StackedCells</code> (sets one after the other). <code>SurfaceQuadCells</code> maps the reference square bilinearly onto a quadrilateral of a B-spline surface's parameters, then through the surface: the cells of a conforming 3-to-1 coarsening inside one patch, whose parameter cells are not rectangles.</p>
+<p lang="fr"><code>BezierCells</code> porte un réseau de contrôle tensoriel par cellule, \(x(y)=\sum_{i,j}P_{ij}B^p_i(y_0)B^p_j(y_1)\), de degré \(p\) quelconque : un réseau bicubique est exact pour Lagrange \(Q_3\) et pour les cellules de Hermite-Bézier (un remplissage reconstruit cellule par cellule, <code>fill_cells</code> de plasma). Trois enveloppes composent des ensembles de cellules sans les copier : <code>ReplacedCells</code> (certaines cellules d'un ensemble données par un autre, l'ordre gardé), <code>SubsetCells</code> (certaines cellules, renumérotées \(0..m-1\)) et <code>StackedCells</code> (des ensembles l'un après l'autre). <code>SurfaceQuadCells</code> envoie le carré de référence bilinéairement sur un quadrilatère des paramètres d'une surface B-spline, puis par la surface : les cellules d'un déraffinement conforme 3 pour 1 dans un seul patch, dont les cellules de paramètres ne sont pas des rectangles.</p>
+<p lang="en"><code>certified_bezier</code> is section 4 for a net: \(\det J\) has degree \(2p-1\) per variable, its Bernstein coefficients come from its values at \(2p\) points per direction, all positive certify the cell (the sign is positive, not the median's), the square cut in four where they are not. A corner marked <code>flat</code> may have a zero coefficient (not below \(-\)tol): where two boundary sides meet in a straight line \(\det J=0\) there, and the sub-square at that corner keeps the allowance.</p>
+<p lang="fr"><code>certified_bezier</code> est la section 4 pour un réseau : \(\det J\) est de degré \(2p-1\) par variable, ses coefficients de Bernstein viennent de ses valeurs en \(2p\) points par direction, tous positifs certifient la cellule (le signe est positif, pas celui de la médiane), le carré coupé en quatre là où ils ne le sont pas. Un coin marqué <code>flat</code> peut avoir un coefficient nul (pas sous \(-\)tol) : là où deux côtés du bord se rejoignent en ligne droite \(\det J=0\) en ce coin, et le sous-carré à ce coin garde cette tolérance.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th></tr></thead><tbody>
+<tr><td><span lang="en">Bezier nets; composed sets</span><span lang="fr">réseaux de Bézier ; ensembles composés</span></td><td><code>BezierCells / ReplacedCells / SubsetCells / StackedCells</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py</code></a></td></tr>
+<tr><td><span lang="en">surface quadrilaterals</span><span lang="fr">quadrilatères de surface</span></td><td><code>SurfaceQuadCells / _surface_jets</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py</code></a></td></tr>
+<tr><td><span lang="en">certification, flat corners</span><span lang="fr">certification, coins plats</span></td><td><code>certified_bezier / _bernstein_positive</code></td><td><a href="../cell_maps.py"><code>meshes/cell_maps.py</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the sources by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/meshes/doc_math</code>; the function names are the stable reference. Design notes in <a href="../NOTES.md">meshes/NOTES.md</a> (sections "Unstructured meshes from cell maps", "Conforming quadrilateral fill").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des sources par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/meshes/doc_math</code> ; les noms de fonctions sont la référence stable. Notes de conception dans <a href="../NOTES.md">meshes/NOTES.md</a> (sections "Unstructured meshes from cell maps", "Conforming quadrilateral fill").</span>
+</footer>
+</div>
+</html>

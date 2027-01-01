@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Conteneurs multi-espaces : Stokes sur des patchs">
+<title>Multi-space containers: Stokes on patches</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · fem · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · fem · documentation mathématique</span></div>
+<h1 lang="en" class="site">Multi-space containers: saddle points on patches</h1>
+<h1 lang="fr" class="site">Conteneurs multi-espaces : points-selles sur des patchs</h1>
+<p lang="en">Stokes on a block-structured multipatch mesh, with the Taylor-Hood pairs Lagrange \(Q_2/Q_1\) and splines \((S^{3,1})^2\times S^{2,1}\). Each space is glued by its own extraction operator (<a href="05_multipatch.html">page 5</a>); the container assembles the multi-space patches once per group and hands the velocity block to a multigrid on the velocity container hierarchy.</p>
+<p lang="fr">Stokes sur un maillage multi-patchs structuré par blocs, avec les paires de Taylor-Hood Lagrange \(Q_2/Q_1\) et splines \((S^{3,1})^2\times S^{2,1}\). Chaque espace est raccordé par son propre opérateur d'extraction (<a href="05_multipatch.html">page 5</a>) ; le conteneur assemble les patchs multi-espaces une fois par groupe et confie le bloc vitesse à un multigrille sur la hiérarchie du conteneur de la vitesse.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="05_multipatch.html"><span lang="en">5 · Multi-patch spaces</span><span lang="fr">5 · Espaces multi-patchs</span></a>
+<a class="tab on" aria-current="page" href="07_multi_space_containers.html"><span lang="en">7 · Multi-space containers</span><span lang="fr">7 · Conteneurs multi-espaces</span></a>
+</nav>
+<section id="spaces">
+<div class="path">galerkin/fem/conforming_multi_space_scheme.py · galerkin/fem/elliptic_fe_scheme_mono_space.py</div>
+<h1 lang="en">1. One extraction per space</h1>
+<h1 lang="fr">1. Une extraction par espace</h1>
+<p lang="en">The unknown is the spaces' global vectors end to end, \(\bg=(\bg_u,\bg_p)\), and patch \(p\) reads each space through its own rows:</p>
+<p lang="fr">L'inconnue est la suite des vecteurs globaux des espaces, \(\bg=(\bg_u,\bg_p)\), et le patch \(p\) lit chaque espace par ses propres lignes :</p>
+<div class="math">\[ \bc_p^{u}=\bE^{u}_p\,\bg_u,\qquad \bc_p^{p}=\bE^{p}_p\,\bg_p . \]</div>
+<p lang="en">Packing \((u,p)\) into one nodal unknown per patch is impossible for Taylor-Hood (the two spaces do not share their nodes). So space \(s\) is glued by a one-space conforming container built on views of the patches: a view is a shallow copy of the multi-space patch that keeps the variables of space \(s\), its boundary nodes and their positions, the whole boundary scale (looked up by name) and a model holding only the Dirichlet conditions on \(s\) (keys unchanged). It is attribute selection, so it applies to a group-stacked patch and adds no leaf. The space containers are built once with the multi-space container's groups; their topology (tables, Dirichlet plans) is held by value in the aux data, their values (views, weights, pseudo-inverses of collocated data) are re-attached from the container's children at each trace.</p>
+<p lang="fr">Ranger \((u,p)\) en une inconnue nodale par patch est impossible pour Taylor-Hood (les deux espaces ne partagent pas leurs nœuds). L'espace \(s\) est donc raccordé par un conteneur conforme à un espace, construit sur des vues des patchs : une vue est une copie superficielle du patch multi-espaces qui garde les variables de l'espace \(s\), ses nœuds de bord et leurs positions, toute l'échelle de bord (lue par nom) et un modèle ne portant que les conditions de Dirichlet sur \(s\) (clés inchangées). C'est une sélection d'attributs : elle s'applique à un patch empilé par groupe et n'ajoute aucune feuille. Les conteneurs d'espace sont construits une fois avec les groupes du conteneur multi-espaces ; leur topologie (tables, plans de Dirichlet) est portée par valeur dans les données auxiliaires, leurs valeurs (vues, poids, pseudo-inverses des données collocées) sont rattachées aux enfants du conteneur à chaque trace.</p>
+<h2 lang="en">The residual</h2>
+<h2 lang="fr">Le résidu</h2>
+<div class="math">\[ \bF_s(\bg) \;=\; \mathcal I_s\Big(\sum_p \bE^{s\,T}_p\,\mathbf r_{p,s}\big(\bE^{u}_p\mathcal L_u(\bg_u),\ \bE^{p}_p\mathcal L_p(\bg_p)\big),\ \bg_s\Big),\qquad s\in\{u,p\}, \]</div>
+<p lang="en">with \(\mathbf r_{p,s}\) the rows of equation \(s\) of the multi-space patch residual, and \(\mathcal L_s\), \(\mathcal I_s\) the global lifting and re-imposition of space \(s\) (<a href="05_multipatch.html#dirichlet">page 5, section 3</a>), read off the space's container. The patches of a group are assembled in one <code>vmap</code> on their gathered DOFs of every space; there is no loop over patches. The blocks are the patches' \(\bA_p^{st}\) per group; a product applies the lifting's linear part \(\boldsymbol\kappa_t\) on each column space and the identity on the held rows of each row space:</p>
+<p lang="fr">où \(\mathbf r_{p,s}\) sont les lignes de l'équation \(s\) du résidu multi-espaces du patch, et \(\mathcal L_s\), \(\mathcal I_s\) le relèvement et la réimposition globaux de l'espace \(s\) (<a href="05_multipatch.html#dirichlet">page 5, section 3</a>), lus sur le conteneur de l'espace. Les patchs d'un groupe sont assemblés en un seul <code>vmap</code> sur leurs DOFs rassemblés de tous les espaces ; il n'y a pas de boucle sur les patchs. Les blocs sont les \(\bA_p^{st}\) des patchs par groupe ; un produit applique la partie linéaire du relèvement \(\boldsymbol\kappa_t\) sur chaque espace colonne et l'identité sur les lignes contraintes de chaque espace ligne :</p>
+<div class="math">\[ (\bJ\bx)_s=\boldsymbol\kappa_s\odot\sum_t\sum_p\bE^{s\,T}_p\bA^{st}_p\bE^{t}_p(\boldsymbol\kappa_t\odot\bx_t)+(1-\boldsymbol\kappa_s)\odot\bx_s . \]</div>
+<p lang="en">Row \(s\) alone over a subset of column spaces (<code>block_row_apply</code>) is what a block sweep reads.</p>
+<p lang="fr">La ligne \(s\) seule sur un sous-ensemble d'espaces colonnes (<code>block_row_apply</code>) est ce que lit un balayage par blocs.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the container</span><span lang="fr">le conteneur</span></td><td><code>ConformingMultiSpaceFEscheme</code></td><td><a href="../conforming_multi_space_scheme.py"><code>linear_approximation/galerkin/fem/conforming_multi_space_scheme.py:70</code></a></td></tr>
+<tr><td><span lang="en">a space's container on views</span><span lang="fr">le conteneur d'un espace sur des vues</span></td><td><code>ConformingMultiSpaceFEscheme.space</code></td><td><a href="../conforming_multi_space_scheme.py"><code>linear_approximation/galerkin/fem/conforming_multi_space_scheme.py:187</code></a></td></tr>
+<tr><td><span lang="en">a view of one space</span><span lang="fr">la vue d'un espace</span></td><td><code>as_space_view</code></td><td><a href="../elliptic_fe_scheme_mono_space.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme_mono_space.py:710</code></a></td></tr>
+<tr><td><span lang="en">the model of one space</span><span lang="fr">le modèle d'un espace</span></td><td><code>space_model</code></td><td><a href="../elliptic_fe_scheme_mono_space.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme_mono_space.py:677</code></a></td></tr>
+<tr><td><span lang="en">residual and blocks, one vmap per group</span><span lang="fr">résidu et blocs, un vmap par groupe</span></td><td><code>ConformingMultiSpaceFEscheme._patches_residual_and_blocks</code></td><td><a href="../conforming_multi_space_scheme.py"><code>linear_approximation/galerkin/fem/conforming_multi_space_scheme.py:364</code></a></td></tr>
+<tr><td><span lang="en">products and rows</span><span lang="fr">produits et lignes</span></td><td><code>ConformingMultiSpaceFEscheme._apply_rows</code></td><td><a href="../conforming_multi_space_scheme.py"><code>linear_approximation/galerkin/fem/conforming_multi_space_scheme.py:551</code></a></td></tr>
+<tr><td><span lang="en">the groups given to the space containers</span><span lang="fr">les groupes donnés aux conteneurs d'espace</span></td><td><code>BlockStructuredScheme._build_groups</code></td><td><a href="../../block_structured_scheme.py"><code>linear_approximation/galerkin/block_structured_scheme.py:424</code></a></td></tr>
+<tr><td><span lang="en">the spline pair</span><span lang="fr">la paire de splines</span></td><td><code>saddle_container</code></td><td><a href="../../../basis/spline_multipatch.py"><code>linear_approximation/basis/spline_multipatch.py:1586</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="pressure">
+<div class="path">galerkin/fem/conforming_multi_space_scheme.py</div>
+<h1 lang="en">2. The pressure's constant</h1>
+<h1 lang="fr">2. La constante de la pression</h1>
+<p lang="en">With the velocity held on the whole boundary, the constants are the kernel of \(\bB^T\) and the system is singular. It is kept as it is (no pinned DOF): \(\bE^p\) reproduces the constants, the right-hand side is consistent, and MINRES returns one solution. Pressures are compared modulo their mean, \(\bar p=(\mathbf 1,\bM_p\bg_p)/(\mathbf 1,\bM_p\mathbf 1)\) (<code>pressure_mean</code>, with the pressure mass container).</p>
+<p lang="fr">Avec la vitesse imposée sur tout le bord, les constantes forment le noyau de \(\bB^T\) et le système est singulier. Il est gardé tel quel (aucun DOF fixé) : \(\bE^p\) reproduit les constantes, le second membre est compatible, et MINRES rend une solution. Les pressions se comparent modulo leur moyenne, \(\bar p=(\mathbf 1,\bM_p\bg_p)/(\mathbf 1,\bM_p\mathbf 1)\) (<code>pressure_mean</code>, avec le conteneur de masse de la pression).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the mean of a space's field</span><span lang="fr">la moyenne du champ d'un espace</span></td><td><code>ConformingMultiSpaceFEscheme.pressure_mean</code></td><td><a href="../conforming_multi_space_scheme.py"><code>linear_approximation/galerkin/fem/conforming_multi_space_scheme.py:286</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="schur">
+<div class="path">solvers/schur.py</div>
+<h1 lang="en">3. Block Schur preconditioner</h1>
+<h1 lang="fr">3. Préconditionneur de Schur par blocs</h1>
+<p lang="en">MINRES with the block-diagonal preconditioner \(\mathrm{diag}(\tilde\bA^{-1},\ \nu\,\tilde\bM_p^{-1})\), \(\bS=\bB\bA^{-1}\bB^T\approx\bM_p/\nu\). \(\tilde\bA^{-1}\) is one V-cycle on the hierarchy of the velocity's own container (Galerkin coarse levels), on the block \(\bA^{uu}\) read off the solved container in that container's format: per group, the \((u,u)\) element matrices, and the velocity part of the linearisation point. The two containers must group their patches alike (checked). \(\tilde\bM_p^{-1}\) is a fixed number of Jacobi-preconditioned Chebyshev steps on the pressure mass container: the diagonal is read off its triplets, the interval from Wathen's element bound over every patch's elements. In a batch over \(\nu\), the cycle is rebuilt on each member's block (<code>per_solve</code>) and the mass inverse is scaled by each member's \(\nu\).</p>
+<p lang="fr">MINRES avec le préconditionneur diagonal par blocs \(\mathrm{diag}(\tilde\bA^{-1},\ \nu\,\tilde\bM_p^{-1})\), \(\bS=\bB\bA^{-1}\bB^T\approx\bM_p/\nu\). \(\tilde\bA^{-1}\) est un V-cycle sur la hiérarchie du conteneur propre de la vitesse (niveaux grossiers de Galerkin), sur le bloc \(\bA^{uu}\) lu sur le conteneur résolu au format de ce conteneur : par groupe, les matrices élémentaires \((u,u)\), et la partie vitesse du point de linéarisation. Les deux conteneurs doivent grouper leurs patchs de la même façon (vérifié). \(\tilde\bM_p^{-1}\) est un nombre fixe de pas de Tchebychev préconditionnés par Jacobi sur le conteneur de masse de la pression : la diagonale est lue sur ses triplets, l'intervalle vient de la borne élémentaire de Wathen sur les éléments de tous les patchs. Dans un lot sur \(\nu\), le cycle est reconstruit sur le bloc de chaque membre (<code>per_solve</code>) et l'inverse de masse est multiplié par le \(\nu\) de chaque membre.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Pair, two patches</span><span lang="fr">Paire, deux patchs</span></th><th><span lang="en">velocity cycle</span><span lang="fr">cycle vitesse</span></th><th><span lang="en">MINRES, 4 / 8 / 16 cells per patch</span><span lang="fr">MINRES, 4 / 8 / 16 mailles par patch</span></th></tr></thead><tbody>
+<tr><td>Lagrange \(Q_2/Q_1\)</td><td><span lang="en">damped Jacobi, \(\omega=2/3\)</span><span lang="fr">Jacobi amorti, \(\omega=2/3\)</span></td><td>47 / 52 / 52</td></tr>
+<tr><td><span lang="en">splines, mass Chebyshev 8 steps</span><span lang="fr">splines, Tchebychev 8 pas sur la masse</span></td><td><span lang="en">Chebyshev over cell-closure Schwarz</span><span lang="fr">Tchebychev sur Schwarz par fermetures de mailles</span></td><td>71 / 80 / 79</td></tr>
+<tr><td><span lang="en">splines, mass Chebyshev 16 steps</span><span lang="fr">splines, Tchebychev 16 pas sur la masse</span></td><td><span lang="en">the same</span><span lang="fr">le même</span></td><td>53 / 57 / -</td></tr>
+</tbody></table></div>
+<p class="warn" lang="en">Damped Jacobi is not a smoother of the cubic vector splines here: the cycle's \(\lambda(\bB\bA)\) reaches \(-1.24\) at 8 cells per patch (MINRES breaks down); with Chebyshev over additive cell-closure Schwarz it lies in \([0.91,1]\). Wathen's element bound is loose for the spline mass (0.003 against 0.05 for \(\lambda_{\min}(\bD^{-1}\bM)\)), hence 16 Chebyshev steps.</p>
+<p class="warn" lang="fr">Jacobi amorti n'est pas un lisseur des splines vectorielles cubiques ici : le \(\lambda(\bB\bA)\) du cycle atteint \(-1.24\) à 8 mailles par patch (MINRES s'interrompt) ; avec Tchebychev sur Schwarz additif par fermetures de mailles il est dans \([0.91,1]\). La borne élémentaire de Wathen est lâche pour la masse spline (0.003 contre 0.05 pour \(\lambda_{\min}(\bD^{-1}\bM)\)), d'où 16 pas de Tchebychev.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the diagonal block in the velocity container's format</span><span lang="fr">le bloc diagonal au format du conteneur vitesse</span></td><td><code>ContainerSpaceLayout</code></td><td><a href="../../../solvers/schur.py"><code>linear_approximation/solvers/schur.py:286</code></a></td></tr>
+<tr><td><span lang="en">same groups, checked</span><span lang="fr">mêmes groupes, vérifié</span></td><td><code>check_same_groups</code></td><td><a href="../../../solvers/schur.py"><code>linear_approximation/solvers/schur.py:324</code></a></td></tr>
+<tr><td><span lang="en">the mass container's diagonal</span><span lang="fr">la diagonale du conteneur de masse</span></td><td><code>_container_diagonal</code></td><td><a href="../../../solvers/schur.py"><code>linear_approximation/solvers/schur.py:961</code></a></td></tr>
+</tbody></table></div></div>
+<p lang="en">Measured (two patches, rule 10): building the container compiles 12 programs (Lagrange) and 23 (splines) at 4 and at 8 cells per patch, 0 when built again; its residual is one program, 1.3 / 1.5 ms per call at 351 / 1275 DOFs (Lagrange), 0.8 / 2.1 ms at 446 / 1450 (splines). Inf-sup constant of the spline pair on two patches: 0.471 and 0.469 at 2 and 4 cells per patch (0.46 on one patch).</p>
+<p lang="fr">Mesuré (deux patchs, règle 10) : construire le conteneur compile 12 programmes (Lagrange) et 23 (splines) à 4 et à 8 mailles par patch, 0 à la reconstruction ; son résidu est un programme, 1.3 / 1.5 ms par appel à 351 / 1275 DOFs (Lagrange), 0.8 / 2.1 ms à 446 / 1450 (splines). Constante inf-sup de la paire de splines sur deux patchs : 0.471 et 0.469 à 2 et 4 mailles par patch (0.46 sur un patch).</p>
+</section>
+<section id="hdiv">
+<div class="path">galerkin/fem/conforming_multi_space_scheme.py · galerkin/dg/flux.py</div>
+<h1 lang="en">4. The divergence-conforming pair \(V_2\times V_3\)</h1>
+<h1 lang="fr">4. La paire conforme en divergence \(V_2\times V_3\)</h1>
+<p lang="en">The velocity in the spline H(div) member \(V_2\) of a sequence (its normal component glued by \(\bE^{\mathrm{div}}\)), the pressure in the L2 member \(V_3\) of the same sequence (Evans-Hughes). Since \(\operatorname{div}V_2=V_3\), the continuity equation \((\operatorname{div}u_h,q)=0\) for every \(q\in V_3\) gives \(\operatorname{div}u_h=0\) pointwise: the coefficients of \(\operatorname{div}u_h\) are \(\bD\bg_u\), with \(\bD\) the integer derivative of the sequence. The velocity is only H(div)-conforming across the patches, so the viscous term carries a symmetric interior penalty on the tangential trace \(w_t=w-(w\cdot n)n\) of each interface \(F\), and Nitsche's terms on the boundary:</p>
+<p lang="fr">La vitesse dans le membre H(div) \(V_2\) d'une suite de splines (sa composante normale raccordée par \(\bE^{\mathrm{div}}\)), la pression dans le membre L2 \(V_3\) de la même suite (Evans-Hughes). Comme \(\operatorname{div}V_2=V_3\), l'équation de continuité \((\operatorname{div}u_h,q)=0\) pour tout \(q\in V_3\) donne \(\operatorname{div}u_h=0\) en tout point : les coefficients de \(\operatorname{div}u_h\) sont \(\bD\bg_u\), avec \(\bD\) la dérivée entière de la suite. La vitesse n'est conforme que dans H(div) d'un patch à l'autre, donc le terme visqueux porte une pénalisation intérieure symétrique sur la trace tangentielle \(w_t=w-(w\cdot n)n\) de chaque interface \(F\), et les termes de Nitsche au bord :</p>
+<div class="eq">\[ a_h(u,v)=\nu\sum_K(\nabla u,\nabla v)_K+\nu\sum_{F}\int_F\Big(-\{\partial_n u\}\cdot[v_t]-\{\partial_n v\}\cdot[u_t]+\frac{\sigma}{h_F}[u_t]\cdot[v_t]\Big), \]</div>
+<p lang="en">the boundary faces with \(u-g\) in the jump and the normal trace held strongly (zero). Inside a patch the field is \(C^0\) (\(r\ge1\)): only the interfaces carry faces. They are the weak containers' face groups, evaluated on the views of the velocity space and added to the patches' rows before the global scatter; the boundary half is a boundary weak form of the patches. The faces are also in the element blocks (section 5).</p>
+<p lang="fr">les faces de bord avec \(u-g\) dans le saut et la trace normale imposée fortement (nulle). Dans un patch le champ est \(C^0\) (\(r\ge1\)) : seules les interfaces portent des faces. Ce sont les groupes de faces des conteneurs faibles, évalués sur les vues de l'espace vitesse et ajoutés aux lignes des patchs avant la dispersion globale ; la moitié de bord est une forme faible de bord des patchs. Les faces sont aussi dans les blocs élémentaires (section 5).</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Check (p = 2)</span><span lang="fr">Vérification (p = 2)</span></th><th><span lang="en">Measured</span><span lang="fr">Mesuré</span></th></tr></thead><tbody>
+<tr><td><span lang="en">exact \(u=\operatorname{rot}\psi\in V_2\), \(p=xy\in V_3\), two boxes</span><span lang="fr">solution exacte \(u=\operatorname{rot}\psi\in V_2\), \(p=xy\in V_3\), deux boîtes</span></td><td>7.5e-15 (u), 3.0e-13 (p)</td></tr>
+<tr><td><span lang="en">\(f=\nabla\phi\): velocity (Taylor-Hood splines)</span><span lang="fr">\(f=\nabla\phi\) : vitesse (Taylor-Hood splines)</span></td><td>1e-15 (1.8e-5)</td></tr>
+<tr><td><span lang="en">O-grid, L2 error at 2 / 4 cells per patch, \(\operatorname{div}u_h\)</span><span lang="fr">O-grid, erreur L2 à 2 / 4 mailles par patch, \(\operatorname{div}u_h\)</span></td><td>0.121 / 0.031 (rate 1.95), 1e-14</td></tr>
+<tr><td><span lang="en">O-grid inf-sup \(\beta\), 2 / 4 cells per patch</span><span lang="fr">inf-sup \(\beta\) sur l'O-grid, 2 / 4 mailles par patch</span></td><td>0.308 / 0.325</td></tr>
+<tr><td><span lang="en">star5 (valence-5 vertex) inf-sup \(\beta\), 2 / 4 / 8 / 16 cells per patch</span><span lang="fr">inf-sup \(\beta\) sur star5 (sommet de valence 5), 2 / 4 / 8 / 16 mailles par patch</span></td><td>0.192 / 0.184 / 0.175 / 0.171</td></tr>
+<tr><td><span lang="en">MINRES (\(10^{-8}\) relative), \(\mathrm{diag}(B_u,\bM_p^{-1})\), 4 / 8 / 16 / 32 cells per patch; \(\kappa(B_u\bA)\)</span><span lang="fr">MINRES (\(10^{-8}\) relatif), \(\mathrm{diag}(B_u,\bM_p^{-1})\), 4 / 8 / 16 / 32 mailles par patch ; \(\kappa(B_u\bA)\)</span></td><td>59 / 65 / 70 / 73; 5.3 / 5.9 / 5.96 / 5.94</td></tr>
+</tbody></table></div>
+<p lang="en">\(B_u\) is the auxiliary space preconditioner of the H(div) member with the vector space \((H^1_0)^2\) (Xu's choice for an interior penalty operator), its potential part switched off: the viscous block has no grad-div kernel. The pressure block is the exact inverse of the L2 mass, block diagonal per patch.</p>
+<p lang="fr">\(B_u\) est le préconditionneur par espace auxiliaire du membre H(div) avec l'espace vectoriel \((H^1_0)^2\) (le choix de Xu pour un opérateur à pénalisation intérieure), sa partie potentielle coupée : le bloc visqueux n'a pas de noyau grad-div. Le bloc pression est l'inverse exact de la masse L2, diagonale par blocs de patchs.</p>
+<p lang="en">With an absolute tolerance the counts grew (78 / 101 / 115): the right-hand side grows like \(h^{-3/2}\) (the Piola-scaled H(div) basis), so a fixed \(10^{-8}\) asked \(7\cdot10^{-12}\) to \(8\cdot10^{-13}\) relative. The preconditioned spectrum is fixed from 8 cells per patch (negative part \([-0.618,-0.0498]\), positive \([0.68,3.7]\)), and the constants of the pressure play no part: projecting the pressure block on the mean-free space gives the same counts.</p>
+<p lang="fr">Avec une tolérance absolue les nombres croissaient (78 / 101 / 115) : le second membre croît comme \(h^{-3/2}\) (la base H(div) mise à l'échelle par Piola), donc un \(10^{-8}\) fixe demandait de \(7\cdot10^{-12}\) à \(8\cdot10^{-13}\) en relatif. Le spectre préconditionné est fixe dès 8 mailles par patch (partie négative \([-0.618,-0.0498]\), positive \([0.68,3.7]\)), et les constantes de la pression n'y sont pour rien : projeter le bloc pression sur l'espace à moyenne nulle donne les mêmes nombres.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">the face rows of a space with a flux</span><span lang="fr">les lignes de faces d'un espace avec un flux</span></td><td><code>ConformingMultiSpaceFEscheme._add_faces</code></td><td><a href="../conforming_multi_space_scheme.py"><code>linear_approximation/galerkin/fem/conforming_multi_space_scheme.py:437</code></a></td></tr>
+<tr><td><span lang="en">the tangential interior penalty</span><span lang="fr">la pénalisation intérieure tangentielle</span></td><td><code>TangentialSIPGFlux</code></td><td><a href="../../dg/flux.py"><code>linear_approximation/galerkin/dg/flux.py:803</code></a></td></tr>
+<tr><td><span lang="en">the boundary Nitsche terms</span><span lang="fr">les termes de Nitsche au bord</span></td><td><code>TangentialNitsche</code></td><td><a href="../../../../physical_models/weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:680</code></a></td></tr>
+<tr><td><span lang="en">the factory of both pairs</span><span lang="fr">la fabrique des deux paires</span></td><td><code>saddle_container</code></td><td><a href="../../../basis/spline_multipatch.py"><code>linear_approximation/basis/spline_multipatch.py:1586</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<section id="face-blocks">
+<div class="path">galerkin/fem/conforming_block_fe_scheme.py · galerkin/fem/conforming_multi_space_scheme.py</div>
+<h1 lang="en">5. Face blocks, triplets and a velocity multigrid</h1>
+<h1 lang="fr">5. Blocs de faces, triplets et multigrille de la vitesse</h1>
+<p lang="en">A face \(F\) between the cells \(K_l\) and \(K_r\) contributes the four blocks \(\bF_{ab}=\partial r_a/\partial\theta_b\), \(a,b\in\{l,r\}\), of its rows in the two cells' lifted local coefficients. A conforming container with a flux holds them next to the cell blocks; with the local-to-global rows of the extraction, \(\theta_K=\bE_K\bg\), the global operator is</p>
+<p lang="fr">Une face \(F\) entre les cellules \(K_l\) et \(K_r\) apporte les quatre blocs \(\bF_{ab}=\partial r_a/\partial\theta_b\), \(a,b\in\{l,r\}\), de ses lignes dans les coefficients locaux relevés des deux cellules. Un conteneur conforme avec un flux les garde à côté des blocs de cellules ; avec les lignes local-global de l'extraction, \(\theta_K=\bE_K\bg\), l'opérateur global est</p>
+<div class="eq">\[ \bA=\sum_K \bE_K^{T}\bA_K\bE_K+\sum_F\sum_{a,b}\bE_{K_a}^{T}\bF_{ab}\bE_{K_b}, \]</div>
+<p lang="en">written as triplets row by row of \(\bE\) (each local entry spreads over the \(k\) entries of its two rows), then the constrained rows and columns removed. The same routine gives the triplets of a multi-space container (every block \((e,t)\) with the extractions of spaces \(e\) and \(t\)). Under a Galerkin coarse level, a face block is carried to the parents of its two fine cells by the cell prolongations of the transfer, \(\theta_{K}=\bP_K\theta_{\hat K}\) (exact for nested spaces): \(\hat\bF_{ab}=\bP_{K_a}^{T}\bF_{ab}\bP_{K_b}\).</p>
+<p lang="fr">écrit en triplets ligne par ligne de \(\bE\) (chaque entrée locale se répartit sur les \(k\) entrées de ses deux lignes), puis les lignes et colonnes contraintes retirées. La même routine donne les triplets d'un conteneur multi-espaces (chaque bloc \((e,t)\) avec les extractions des espaces \(e\) et \(t\)). Sous un niveau grossier de Galerkin, un bloc de face est porté sur les parents de ses deux cellules fines par les prolongations de cellule du transfert, \(\theta_{K}=\bP_K\theta_{\hat K}\) (exact pour des espaces emboîtés) : \(\hat\bF_{ab}=\bP_{K_a}^{T}\bF_{ab}\bP_{K_b}\).</p>
+<p lang="en">The velocity multigrid smooths with Chebyshev over additive Schwarz. Blocks of one cell do not smooth the H(div) velocity: the penalty \(\sigma h_F^{-1}[u_t]\cdot[v_t]\) couples the two cells of an interface face, and on a field continuous across the interface the block of one cell carries the whole penalty, \(\sigma\) times the true energy (\(\lambda(\mathrm B\bA)\approx0.03\) on \(n/2\) interface modes). Blocks holding both cells of each face do.</p>
+<p lang="fr">La multigrille de la vitesse lisse par Chebyshev sur Schwarz additif. Des blocs d'une cellule ne lissent pas la vitesse H(div) : la pénalisation \(\sigma h_F^{-1}[u_t]\cdot[v_t]\) couple les deux cellules d'une face d'interface, et sur un champ continu à travers l'interface le bloc d'une cellule porte toute la pénalisation, \(\sigma\) fois l'énergie vraie (\(\lambda(\mathrm B\bA)\approx0.03\) sur \(n/2\) modes d'interface). Des blocs contenant les deux cellules de chaque face lissent.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Check</span><span lang="fr">Vérification</span></th><th><span lang="en">Measured</span><span lang="fr">Mesuré</span></th></tr></thead><tbody>
+<tr><td><span lang="en">block product and triplets against the JVP (O-grid velocity; H(div) x L2)</span><span lang="fr">produit par blocs et triplets contre le JVP (vitesse O-grid ; H(div) x L2)</span></td><td>2e-15; 2e-16</td></tr>
+<tr><td><span lang="en">CG, V-cycle on the velocity, 4 / 8 / 16 cells per patch: one-cell blocks; face blocks</span><span lang="fr">CG, V-cycle sur la vitesse, 4 / 8 / 16 mailles par patch : blocs d'une cellule ; blocs de face</span></td><td>9 / 17 / 22; 6 / 8 / 9</td></tr>
+<tr><td><span lang="en">MINRES, \(\mathrm{diag}(\text{V-cycle},\bM_p^{-1})\), 4 / 8 cells per patch</span><span lang="fr">MINRES, \(\mathrm{diag}(\text{V-cycle},\bM_p^{-1})\), 4 / 8 mailles par patch</span></td><td>43 / 40</td></tr>
+<tr><td><span lang="en">a batch over \(\nu\) (cycle rebuilt per member): vmap against the loop; compilations for new values</span><span lang="fr">un lot sur \(\nu\) (cycle reconstruit par membre) : vmap contre la boucle ; compilations pour de nouvelles valeurs</span></td><td>6e-16; 0</td></tr>
+</tbody></table></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">face rows and blocks</span><span lang="fr">lignes et blocs de faces</span></td><td><code>add_face_rows</code></td><td><a href="../conforming_block_fe_scheme.py"><code>linear_approximation/galerkin/fem/conforming_block_fe_scheme.py:449</code></a></td></tr>
+<tr><td><span lang="en">triplets through the rows of E</span><span lang="fr">triplets par les lignes de E</span></td><td><code>extracted_triplets</code></td><td><a href="../conforming_block_fe_scheme.py"><code>linear_approximation/galerkin/fem/conforming_block_fe_scheme.py:559</code></a></td></tr>
+<tr><td><span lang="en">Galerkin projection of the face blocks</span><span lang="fr">projection de Galerkin des blocs de faces</span></td><td><code>project_face_blocks</code></td><td><a href="../conforming_block_fe_scheme.py"><code>linear_approximation/galerkin/fem/conforming_block_fe_scheme.py:647</code></a></td></tr>
+<tr><td><span lang="en">triplets of a multi-space container</span><span lang="fr">triplets d'un conteneur multi-espaces</span></td><td><code>ConformingMultiSpaceFEscheme.coo_from_blocks</code></td><td><a href="../conforming_multi_space_scheme.py"><code>linear_approximation/galerkin/fem/conforming_multi_space_scheme.py:653</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">fem/NOTES.md</a> ("Multi-space container"); plan: <code>notes/multi_space_container_plan.md</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">fem/NOTES.md</a> (« Multi-space container ») ; plan : <code>notes/multi_space_container_plan.md</code>.</span>
+</footer>
+</div>
+</html>

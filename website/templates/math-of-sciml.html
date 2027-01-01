@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Mathematics of SciML · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+    <div class="container">
+        <span class="section-eyebrow">Course</span>
+        <h1>Mathematics of SciML</h1>
+        <p>
+            A course on scientific machine learning that presents numerical
+            methods and neural approaches in one mathematical framework, the
+            framework Scimba is built on: approximation spaces, projections,
+            physical models and solvers.
+        </p>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<!--
+  HOW TO ADD A CHAPTER
+  ====================
+  Duplicate the <div class="card project-card"> block below. Fill in: a short
+  tag in .project-year (the chapter number), the title, a one-line summary,
+  a description, and the links (lecture notes, slides, notebooks, the related
+  Scimba pages such as nonlinear-approx.html or pinns.html).
+
+  Re-run `python website/build.py` to regenerate the site.
+-->
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Chapters</span>
+            <h2>Course in preparation</h2>
+        </div>
+        <p>
+            The chapters will be published on this page as they are written.
+            In the meantime, the SciML lecture notes cover the background:
+            approximation theory, deep learning, numerical methods for ODEs and
+            PDEs, PINNs, neural operators and model reduction.
+        </p>
+        <div class="project-list">
+
+            <div class="card project-card">
+                <div class="project-year">Notes</div>
+                <div class="project-body">
+                    <h3>SciML lecture notes</h3>
+                    <p class="project-authors">Lecture notes of the SciML course</p>
+                    <p class="abstract">The current lecture notes, from function
+                        approximation and learning to numerical schemes, PINNs,
+                        neural Galerkin methods and neural operators.</p>
+                    <div class="project-links">
+                        <a href="https://sciml.gitlabpages.inria.fr/scimllectures" target="_blank" rel="noopener">Lecture notes ↗</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

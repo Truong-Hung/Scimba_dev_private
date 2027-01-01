@@ -1,0 +1,205 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba FBPINN examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · finite-basis PINN examples</div>
+<h1 class="site">FBPINN examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#fbpinns" data-key="fbpinns">fbpinns<span class="count">7</span></a>
+</nav>
+<main>
+<section id="fbpinns" class="folder"><div class="path">examples/examples_jax/fbpinns/</div><h1>Finite-basis PINNs (FBPINNs)</h1><p>The domain is covered by overlapping subdomains, each with its own small network, blended by a partition of unity. Each case trains a classical PINN first and then an FBPINN on the same Poisson problem, so that the two can be compared.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>domain</th>
+<th>subdomains</th>
+<th>windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="laplacian_1d_fbpinn.py"><code>laplacian_1d_fbpinn.py</code></a></td>
+<td>\((0,1)\)</td>
+<td>4 intervals</td>
+<td><code>make_cartesian_window_function</code></td>
+</tr>
+<tr>
+<td><a href="laplacian_2d_fbpinn.py"><code>laplacian_2d_fbpinn.py</code></a></td>
+<td>\((-1,1)^2\)</td>
+<td>\(3\times3\) grid</td>
+<td><code>make_cartesian_window_function</code></td>
+</tr>
+<tr>
+<td><a href="laplacian_2d_fbpinn_disk.py"><code>laplacian_2d_fbpinn_disk.py</code></a></td>
+<td>unit disk</td>
+<td>5: O-grid (square + 4 petals)</td>
+<td><code>make_mesh_window_function</code></td>
+</tr>
+<tr>
+<td><a href="laplacian_2d_fuse_pinn.py"><code>laplacian_2d_fuse_pinn.py</code></a></td>
+<td>\((0,1)^2\)</td>
+<td>25: vertices of a \(4\times4\) triangulation</td>
+<td><code>make_unit_square_overlap_windows</code></td>
+</tr>
+<tr>
+<td><a href="laplacian_3d_fbpinn_ball.py"><code>laplacian_3d_fbpinn_ball.py</code></a></td>
+<td>unit ball</td>
+<td>7: cube + 6 caps</td>
+<td><code>make_ball_window_function</code></td>
+</tr>
+<tr>
+<td><a href="gmsh_subdomains_exploration.py"><code>gmsh_subdomains_exploration.py</code></a></td>
+<td>square, L-shape, disk, flower, annulus</td>
+<td>GMSH macro-meshes</td>
+<td><code>make_mesh_window_function</code>, no training</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><span class="label">Problem</span> \(-\Delta u=f\) in \(\Omega\), \(u=0\) on \(\partial\Omega\), \(f\) manufactured from an exact solution. The Dirichlet condition is strong: \(u=\varphi\,\tilde u\) with \(\varphi=0\) on \(\partial\Omega\).</p>
+<p><strong>FBPINN ansatz</strong> (<code>FiniteBasisApproximationSpace</code>). With \(N_j\) the network of subdomain \(j\),</p>
+<div class="math">\[
+\tilde u(\mathbf x)=\sum_{j=1}^{J}w_j(\mathbf x)\,N_j(\mathbf x),
+\qquad
+w_j=\frac{b_j}{\sum_kb_k},
+\qquad
+b_j(\mathbf x)=\prod_{a}\big(1+\cos(\pi(t_a-c_a)/\ell)\big)^2\,\mathbf 1_{|t_a-c_a|&lt;\ell}.
+\]</div>
+<p>\(b_j\) is a raised-cosine bump in local coordinates \(t\) of subdomain \(j\): the grid coordinates on a box, or the reference coordinates of the macro-cell (its mapping linearised at the cell centre) otherwise. With <code>overlap=1.5</code>, the half-width \(\ell\) is \(1.5\) times the cell's half-width, so neighbouring bumps overlap and the normalised windows \(w_j\) sum to 1.</p>
+<p><strong>Training.</strong> ENG with Armijo line search, 1000 to 2000 collocation points. On a Cartesian grid, <code>block_diagonal_preconditioning=True</code> keeps only the diagonal blocks of the Gram matrix, one per subdomain. The disk and ball cases use the full Gram matrix.</p>
+<hr />
+<h2>1. 1D Poisson</h2>
+<p><a href="laplacian_1d_fbpinn.py"><code>laplacian_1d_fbpinn.py</code></a></p>
+<p><span class="label">Problem</span> \(-u&#x27;&#x27;=\pi^2\sin(\pi x)\) on \((0,1)\), \(u=\sin(\pi x)\), \(\varphi=x(1-x)\).</p>
+<p><span class="label">Method</span> PINN: MLP \([32,32]\). FBPINN: 4 subdomains, one MLP \([16,16]\) each, block-diagonal preconditioning. 50 epochs each.</p>
+<p><span class="label">Results</span> None recorded; the FBPINN solution, its error and its Gram matrix are plotted.</p>
+<hr />
+<h2>2. 2D Poisson on the square</h2>
+<p><a href="laplacian_2d_fbpinn.py"><code>laplacian_2d_fbpinn.py</code></a></p>
+<p><span class="label">Problem</span> \((-1,1)^2\), <span class="mdisp">\[u=\sin(\pi x_1)\sin(\pi x_2)\,,\]</span> <span class="mdisp">\[\varphi=(1-x_1^2)(1-x_2^2)\,.\]</span></p>
+<p><span class="label">Method</span> PINN: MLP \([32,32]\). FBPINN: 3 subdomains per axis, tensorised into 9, one MLP \([16,16]\) each, block-diagonal preconditioning. 50 epochs each.</p>
+<p><span class="label">Results</span> None recorded; the windows and their sum, both solutions with their errors, and the FBPINN Gram matrix are plotted.</p>
+<hr />
+<h2>3. 2D Poisson on the disk</h2>
+<p><a href="laplacian_2d_fbpinn_disk.py"><code>laplacian_2d_fbpinn_disk.py</code></a></p>
+<p><span class="label">Problem</span> Unit disk, <span class="mdisp">\[u=\sin(\pi(x_1^2+x_2^2))\,,\]</span> \(\varphi=1-x_1^2-x_2^2\).</p>
+<p><span class="label">Method</span> The subdomains are the 5 cells of the O-grid macro-mesh of the disk (<code>macro_mesh_ogrid_disk</code>, central square of half-side 0.5 and four curved petals). PINN: MLP \([32,32]\), 150 epochs. FBPINN: one MLP \([16,16]\) per cell, 300 epochs.</p>
+<p><span class="label">Results</span> None recorded; the windows, both solutions with their errors, and the Gram matrix are plotted.</p>
+<hr />
+<h2>4. 3D Poisson on the ball</h2>
+<p><a href="laplacian_3d_fbpinn_ball.py"><code>laplacian_3d_fbpinn_ball.py</code></a></p>
+<p><span class="label">Problem</span> Unit ball, \(u=\sin(\pi|\mathbf x|^2)\), \(\varphi=1-|\mathbf x|^2\).</p>
+<p><span class="label">Method</span> 7 subdomains, the 3D analogue of the O-grid: a central cube of half-side 0.5 and six caps, each joining a cube face radially to the sphere. No macro-mesh is built: <code>make_ball_window_function</code> writes each cell mapping directly, since a window only needs its value and Jacobian at the reference centre. PINN: MLP \([24]\times3\), 150 epochs. FBPINN: one MLP \([16]\times3\) per cell, 300 epochs; 2000 points.</p>
+<p><span class="label">Results</span> None recorded; the windows, the exact solution and both errors are plotted on the slices \(x=0\), \(y=0\), \(z=0\), with the losses and the Gram matrix.</p>
+<hr />
+<h2>5. Subdomains from GMSH macro-meshes</h2>
+<p><a href="gmsh_subdomains_exploration.py"><code>gmsh_subdomains_exploration.py</code></a></p>
+<p><span class="label">Problem</span> Build FBPINN subdomains on domains that are not boxes: no training.</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Each domain is meshed by GMSH into a few quadrilateral macro-cells, from its own boundary curves: straight segments for polygons, exact circles (<code>ExactCircle</code>) for circular boundaries, splines otherwise. The disk also gets the O-grid, with an exact cell count \(5n^2\).</li>
+<li>For each shape, three mesh sizes give an increasing number of subdomains; <code>mesh_covers_domain</code> compares the mesh area with the domain area.</li>
+<li>Windows are built by <code>make_mesh_window_function</code> and their sum is checked against 1 on the true domain (masked with <code>domain.is_outside</code>, not with the mesh).</li>
+</ul>
+<p><span class="label">Results</span> The partitions and windows are saved as images in <code>gmsh_subdomains_exploration_output/</code>.</p>
+<p class="warn">Where a coarse mesh does not reach the true boundary, every window can vanish at once and the normalisation is undefined. On the annulus, a spline boundary left a 4.5% area gap and 42 undefined points out of 8856; exact circles bring it to 0.32% and 0 points. The flower has no exact primitive: its coarsest mesh is clean, its finer ones keep a few dozen undefined points out of about 9200.</p>
+<hr />
+<h2>6. 2D Poisson with a FEM-NN (Fuse-PINN)</h2>
+<p><a href="laplacian_2d_fuse_pinn.py"><code>laplacian_2d_fuse_pinn.py</code></a></p>
+<p><span class="label">Problem</span> \((0,1)^2\), <span class="mdisp">\[u=\sin(k\pi x_1)\sin(k\pi x_2)\]</span> with the tunable frequency <code>FREQ</code> (default \(k=1\)), <span class="mdisp">\[\varphi=x_1(1-x_1)x_2(1-x_2)\,.\]</span></p>
+<p><span class="label">Method</span> The FEM-NN / Fuse-PINN formulation of arXiv:2611.18409 (stationary form): the square is split into a \(4\times4\) lattice, each cell in two triangles, and one network lives at each of the 25 vertices. The windows are the paper's A.3.2 nodal overlap weights (barycentric/median distances through a flat \(C^\infty\) step), a traced function of the point on this regular lattice, so the space is a <code>FiniteBasisApproximationSpace</code> like every other file here. Per-node ENGD: ENG with <code>block_diagonal_preconditioning=True</code>, one Gram block per node. <strong>The comparison is dof-matched and inventory-matched</strong>: one MLP \([28,28]\) (925 params) against TWO 25-network spaces carrying 25 MLPs \([4,4]\) (\(25\times37=925\) params) -- the FBPINN (raised-cosine Cartesian windows, \(5\times5\) subdomains) and the Fuse-PINN (nodal triangle windows) differ ONLY in their windows. 300 epochs each, 2000 points, <code>project_scan</code> throughout, plain Armijo with the default Gram damping at \(k=1\).</p>
+<p><span class="label">Results</span> On this problem (CPU, 2026-11-22, full power, 300 epochs each): PINN 0.43 s / \(5.5\times10^{-10}\); FBPINN 12.6 s / \(8.0\times10^{-7}\); Fuse-PINN 10.4 s / \(2.3\times10^{-6}\). Same epoch budget and 925 dofs each: the single network dominates on one device (its Gram and Jacobian cost is bounded by its parameter count, the nodal spaces pay it per block), while among the two nodal decompositions the triangle weights are slightly FASTER than the Cartesian raised-cosine windows at \(k=1\) -- their flat saturation gives exact-zero window regions the traced path can exploit, while the everywhere-overlapping cosine bumps cannot -- and both land in the same accuracy class. This is the expected shape of the paper's trade on one device: the nodal networks are independent local blocks whose value appears when each block runs on its own device (not exercised here). Both solutions and their errors are plotted, next to the per-window reach and the active-window count. The end-to-end smoke test of the path (windowed space, ENG scan, FE lattice oracle) is in <code>tests/test_jax/nonlinear_approximation/approximation_spaces/test_fuse_pinn_poisson.py</code>; the window mathematics is tested in <code>test_nodal_overlap_windows.py</code>.</p>
+<p><strong>Raising <code>FREQ</code> (recorded, not the default path).</strong> At \(k\ge2\) the residual carries \((k\pi)^2\) and the fixed default Gram damping stalls BOTH nodal spaces at their initial loss (every Armijo step rejected); <code>adaptive_matrix_regularization=True</code> (x10 on a rejected Armijo step, x0.5 on an accepted full step) restores the descent at no measurable cost. At \(k=2\) the fixed-dof topology advice then flips to coarse-but-fat: 9 blocks of 105 params (\(2\times2\) lattice, MLPs \([8,8]\)) converge orders further in half the wall of 25 blocks of 37 params, on BOTH window families (same datum in the FBPINN family: \(3\times3\times[8,8]\) vs \(5\times5\times[4,4]\)) -- per node, the block Gauss-Newton solve of a \([8,8]\) net is far better informed than the one of a \([4,4]\) net. De-refine the lattice if you raise the frequency. Optimiser note: beyond <code>adaptive_matrix_regularization</code>, no ENG knob swept beat the defaults -- strong-wolfe stalls far worse at \(9\times\) the wall, faster damping-shrink rates (x0.25 to x0.01 per accepted full step) win on some seeds and lose averaged over seeds, and <code>relative</code>/<code>diag</code> Gram scalings do not cross the stall at all.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../pinns/stationary_pdes/elliptic_pdes/</code>: Poisson problems with a single network.</li>
+<li><code>scimba_jax.nonlinear_approximation.approximation_spaces.finite_basis_approximation_spaces</code>: the space and the window builders.</li>
+</ul>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

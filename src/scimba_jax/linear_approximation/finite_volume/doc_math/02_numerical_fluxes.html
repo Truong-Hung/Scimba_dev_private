@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Flux numériques">
+<title>Numerical fluxes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · finite_volume · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · finite_volume · documentation mathématique</span></div>
+<h1 lang="en" class="site">Numerical fluxes for the first-order term</h1>
+<h1 lang="fr" class="site">Flux numériques pour le terme du premier ordre</h1>
+<p lang="en">The first-order numerical fluxes \(\Phi^{(1)}(u_L,u_R;x,n)\approx\mathbf F(u)\cdot n\) of the finite-volume schemes: the generic Godunov wrapper, the exact Burgers solver, the Rusanov, HLL and upwind fluxes for any conservation law, and the HLLC and Roe solvers of the Euler equations in any dimension. Each returns a density leaving the left cell; the scheme integrates and scatters it (page 1). Each section names the file and the function that implement it.</p>
+<p lang="fr">Les flux numériques du premier ordre \(\Phi^{(1)}(u_L,u_R;x,n)\approx\mathbf F(u)\cdot n\) des schémas de volumes finis : l'enveloppe générique de Godunov, le solveur de Burgers exact, les flux de Rusanov, HLL et décentré amont pour toute loi de conservation, et les solveurs HLLC et de Roe des équations d'Euler en toute dimension. Chacun renvoie une densité sortant de la cellule gauche ; le schéma l'intègre et la répartit (page 1). Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_conservative_assembly.html"><span lang="en">1 · Conservative assembly</span><span lang="fr">1 · Assemblage conservatif</span></a>
+<a class="tab on" href="02_numerical_fluxes.html" aria-current="page"><span lang="en">2 · Numerical fluxes</span><span lang="fr">2 · Flux numériques</span></a>
+<a class="tab" href="03_time_and_steady.html"><span lang="en">3 · Time, steady state, Jacobi</span><span lang="fr">3 · Temps, état stationnaire, Jacobi</span></a>
+<a class="tab" href="04_muscl_and_sources.html"><span lang="en">4 · MUSCL, sources</span><span lang="fr">4 · MUSCL, sources</span></a>
+</nav>
+
+<section id="normal-flux">
+<div class="path">finite_volume/hyperbolic/flux.py · _normal_physical_flux</div>
+<h1 lang="en">1. The normal physical flux and the ghost state</h1>
+<h1 lang="fr">1. Le flux physique normal et l'état fantôme</h1>
+<p lang="en">The approximate Riemann fluxes read the physical fluxes of the two states from the face context (\(\mathbf F(u_L)(x_q)\), \(\mathbf F(u_R)(x_q)\), evaluated by the scheme) and contract them with the normal: \(f_L=\mathbf F(u_L)\,n\), \(f_R=\mathbf F(u_R)\,n\). The contraction accepts the shapes a model returns: a scalar flux in 1D, a vector \((d,)\) for a scalar state, a vector \((k,)\) in 1D, a matrix \((k,d)\) in general; any other shape raises.</p>
+<p lang="fr">Les flux de Riemann approchés lisent les flux physiques des deux états dans le contexte de face (\(\mathbf F(u_L)(x_q)\), \(\mathbf F(u_R)(x_q)\), évalués par le schéma) et les contractent avec la normale : \(f_L=\mathbf F(u_L)\,n\), \(f_R=\mathbf F(u_R)\,n\). La contraction accepte les formes que renvoie un modèle : un flux scalaire en 1D, un vecteur \((d,)\) pour un état scalaire, un vecteur \((k,)\) en 1D, une matrice \((k,d)\) en général ; toute autre forme lève une erreur.</p>
+<p lang="en">On a boundary face these fluxes use the ghost state prepared by the scheme: the Dirichlet value, or the mirror state of a <code>Wall</code> (page 1, section 3); another condition requires overriding <code>boundary_first_order</code>.</p>
+<p lang="fr">Sur une face de bord, ces flux utilisent l'état fantôme préparé par le schéma : la valeur de Dirichlet, ou l'état miroir d'un <code>Wall</code> (page 1, section 3) ; une autre condition exige de surcharger <code>boundary_first_order</code>.</p>
+<p lang="en"><strong><code>normal_flux</code>.</strong> A conservation law that overrides <code>normal_flux(w, n)</code> gives \(\mathbf F(w)\,n\) directly: the scheme then calls it on each state, and the face context carries <code>normal_flux_left</code> and <code>normal_flux_right</code> next to the tensors (which XLA removes when no flux reads them). The default, <code>flux(w) @ n</code>, keeps every existing law working. Overriding is recommended when \(\mathbf F n\) has a cheap closed form, since the tensor route (outer product, identity, concatenation) costs more: measured on the isolated kernel, Rusanov in 2D goes from 2.4 to 1.25 ms on 80 000 faces, while HLLC, dominated by its own arithmetic, did not change until it was rewritten in scalars (next paragraph). For Euler, with \(u_n=\mathbf v\cdot n\): \(\mathbf F n=(\rho u_n,\ \rho\mathbf v\,u_n+p\,n,\ u_n(E+p))\), written as scalar operations per state (<code>euler_normal_flux</code>). The override must equal <code>flux(w) @ n</code> to rounding; the DG flux <code>HyperbolicFluxDG</code> uses the same method.</p>
+<p lang="fr"><strong><code>normal_flux</code>.</strong> Une loi de conservation qui surcharge <code>normal_flux(w, n)</code> donne \(\mathbf F(w)\,n\) directement : le schéma l'appelle sur chaque état, et le contexte de face porte <code>normal_flux_left</code> et <code>normal_flux_right</code> à côté des tenseurs (que XLA supprime quand aucun flux ne les lit). Le défaut, <code>flux(w) @ n</code>, laisse fonctionner toutes les lois existantes. On recommande de surcharger quand \(\mathbf F n\) a une forme fermée peu coûteuse, car la voie par le tenseur (produit extérieur, identité, concaténation) coûte plus : mesuré sur le noyau isolé, Rusanov en 2D passe de 2,4 à 1,25 ms sur 80 000 faces, alors que HLLC, dominé par sa propre arithmétique, n'a pas changé tant qu'il n'a pas été réécrit en scalaires (paragraphe suivant). Pour Euler, avec \(u_n=\mathbf v\cdot n\) : \(\mathbf F n=(\rho u_n,\ \rho\mathbf v\,u_n+p\,n,\ u_n(E+p))\), écrit en opérations scalaires par état (<code>euler_normal_flux</code>). La surcharge doit égaler <code>flux(w) @ n</code> à l'arrondi près ; le flux DG <code>HyperbolicFluxDG</code> utilise la même méthode.</p>
+<p lang="en"><strong>HLLC in scalars.</strong> <code>EulerHLLCFlux</code> works on scalars per state: \(\rho, v_i, p, c, u_n\) are computed once per side and shared by the wave speeds, \(S^*\) and the fluxes. One side decides the face (the left one if \(S_L\ge 0\) or \(S^*\ge 0\)), so the star state and the normal flux are built once, from the scalars of that side selected by scalar <code>where</code>: \(\mathbf F=\mathbf F_k+\omega\,(\mathbf U^*_k-\mathbf U_k)\), with \(\omega=S_k\) in the star region of side \(k\) and \(\omega=0\) where that side is supersonic. The face flux is a single <code>stack</code>, with no nested selects on full vectors and no star state for the unused side. The result equals the textbook form to rounding (tested on random states in 1D, 2D and 3D, with the Wall and Dirichlet ghost states). Isolated kernel on 80 000 faces: 2D 0.92 to 0.59 ms, 3D 1.52 to 0.59 ms, 1D unchanged.</p>
+<p lang="fr"><strong>HLLC en scalaires.</strong> <code>EulerHLLCFlux</code> travaille sur des scalaires par état : \(\rho, v_i, p, c, u_n\) sont calculés une fois par côté et partagés par les vitesses d'onde, \(S^*\) et les flux. Un seul côté décide de la face (le gauche si \(S_L\ge 0\) ou \(S^*\ge 0\)), donc l'état étoile et le flux normal sont construits une fois, à partir des scalaires de ce côté choisis par des <code>where</code> scalaires : \(\mathbf F=\mathbf F_k+\omega\,(\mathbf U^*_k-\mathbf U_k)\), avec \(\omega=S_k\) dans la région étoile du côté \(k\) et \(\omega=0\) quand ce côté est supersonique. Le flux de face est un seul <code>stack</code>, sans sélections imbriquées sur des vecteurs entiers ni état étoile du côté inutilisé. Le résultat égale la forme classique à l'arrondi près (testé sur des états aléatoires en 1D, 2D et 3D, avec les états fantômes Wall et Dirichlet). Noyau isolé sur 80 000 faces : 2D de 0,92 à 0,59 ms, 3D de 1,52 à 0,59 ms, 1D inchangé.</p>
+<p lang="en"><strong>Roe, HLL and Rusanov in scalars.</strong> The same treatment: \(\rho, v_i, p, c, u_n\) once per side, shared by the wave speeds, the Roe averages and the normal fluxes, all scalar arithmetic, one <code>stack</code>. <code>EulerRoeFlux</code> builds the dissipation component by component (the entropy and shear waves need no vectors). <code>EulerHLLFlux</code> writes \(\mathbf F=a\,\mathbf F_L-b\,\mathbf F_R+c\,(\mathbf U_R-\mathbf U_L)\) with scalar coefficients \((1,0,0)\) if \(S_L\ge0\), \((0,-1,0)\) if \(S_R\le0\), \((S_R,S_L,S_LS_R)/(S_R-S_L)\) otherwise, so the branch never selects a full state vector. <code>EulerRusanovFlux</code> is \(\tfrac12(\mathbf F_L+\mathbf F_R)-\tfrac12\alpha(\mathbf U_R-\mathbf U_L)\) with \(\alpha=\max(|u_{nL}|+c_L,|u_{nR}|+c_R)\). The generic <code>HLLFlux</code> and <code>RusanovFlux</code> stay for other laws. Isolated kernel on 80 000 faces, 3D: Roe 1.72 to 1.16 ms, HLL 1.36 to 0.72 ms, Rusanov 0.90 to 0.67 ms; on the P0 explosion step (200 x 200) Roe 2.7 to 1.2 ms, HLL 1.4 to 1.0 ms, Rusanov 1.4 to 0.9 ms. Results equal the previous solvers to rounding.</p>
+<p lang="fr"><strong>Roe, HLL et Rusanov en scalaires.</strong> Même traitement : \(\rho, v_i, p, c, u_n\) une fois par côté, partagés par les vitesses d'onde, les moyennes de Roe et les flux normaux, arithmétique scalaire, un seul <code>stack</code>. <code>EulerRoeFlux</code> construit la dissipation composante par composante (les ondes d'entropie et de cisaillement n'ont pas besoin de vecteurs). <code>EulerHLLFlux</code> écrit \(\mathbf F=a\,\mathbf F_L-b\,\mathbf F_R+c\,(\mathbf U_R-\mathbf U_L)\) avec des coefficients scalaires \((1,0,0)\) si \(S_L\ge0\), \((0,-1,0)\) si \(S_R\le0\), \((S_R,S_L,S_LS_R)/(S_R-S_L)\) sinon, si bien que la branche ne sélectionne jamais un vecteur d'état entier. <code>EulerRusanovFlux</code> vaut \(\tfrac12(\mathbf F_L+\mathbf F_R)-\tfrac12\alpha(\mathbf U_R-\mathbf U_L)\) avec \(\alpha=\max(|u_{nL}|+c_L,|u_{nR}|+c_R)\). Les <code>HLLFlux</code> et <code>RusanovFlux</code> génériques restent pour les autres lois. Noyau isolé sur 80 000 faces, 3D : Roe de 1,72 à 1,16 ms, HLL de 1,36 à 0,72 ms, Rusanov de 0,90 à 0,67 ms ; sur le pas de l'explosion P0 (200 x 200) Roe de 2,7 à 1,2 ms, HLL de 1,4 à 1,0 ms, Rusanov de 1,4 à 0,9 ms. Les résultats égalent les solveurs précédents à l'arrondi près.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\mathbf F n\) for every flux shape</span><span lang="fr">\(\mathbf F n\) pour toutes les formes de flux</span></td><td><code>_normal_physical_flux</code></td><td><a href="../hyperbolic/flux.py"><code>linear_approximation/finite_volume/hyperbolic/flux.py:18</code></a></td></tr><tr><td><span lang="en">Dirichlet or wall ghost state</span><span lang="fr">état fantôme de Dirichlet ou de paroi</span></td><td><code>_ApproximateRiemannFlux.boundary_first_order</code></td><td><a href="../hyperbolic/flux.py"><code>linear_approximation/finite_volume/hyperbolic/flux.py:54</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="godunov">
+<div class="path">finite_volume/flux.py · GodunovFlux · hyperbolic/burgers.py</div>
+<h1 lang="en">2. Godunov with a supplied Riemann solver; exact Burgers</h1>
+<h1 lang="fr">2. Godunov avec un solveur de Riemann fourni ; Burgers exact</h1>
+<p lang="en"><code>GodunovFlux</code> delegates to a callable <code>riemann_flux(model, u_L, u_R, context)</code>, an exact Godunov solver or any approximate one. On a boundary it uses a supplied <code>boundary_state(u_inside, condition, context)</code>, or the Dirichlet value by default.</p>
+<p lang="fr"><code>GodunovFlux</code> délègue à un appelable <code>riemann_flux(model, u_L, u_R, context)</code>, solveur de Godunov exact ou approché quelconque. Sur un bord, il utilise un <code>boundary_state(u_inside, condition, context)</code> fourni, ou par défaut la valeur de Dirichlet.</p>
+<p lang="en">For the scalar Burgers flux \(f(u)=u^2/2\) in the positive \(x\) direction the exact Godunov flux is</p>
+<p lang="fr">Pour le flux scalaire de Burgers \(f(u)=u^2/2\) dans la direction \(x\) positive, le flux de Godunov exact est</p>
+<div class="math" lang="en">\[ \Phi(a,b)=\begin{cases} \min_{u\in[a,b]} f(u) = \begin{cases} f(a) & a\ge0\\ f(b) & b\le0\\ 0 & a&lt;0&lt;b\end{cases} & a\le b \ \text{(rarefaction)}\\[6pt] f(a)\ \text{if } \tfrac{a+b}{2}\ge0,\ \ f(b)\ \text{otherwise} & a&gt;b \ \text{(shock)} \end{cases} \]</div>
+<div class="math" lang="fr">\[ \Phi(a,b)=\begin{cases} \min_{u\in[a,b]} f(u) = \begin{cases} f(a) & a\ge0\\ f(b) & b\le0\\ 0 & a&lt;0&lt;b\end{cases} & a\le b \ \text{(détente)}\\[6pt] f(a)\ \text{si } \tfrac{a+b}{2}\ge0,\ \ f(b)\ \text{sinon} & a&gt;b \ \text{(choc)} \end{cases} \]</div>
+<p lang="en">For a face of normal \(n\), <code>BurgersGodunovFlux</code> orders the two states along \(+x\) by the sign of \(n_x\) and returns \(n_x\,\Phi(a,b)\): the flux of a one-dimensional problem along \(x\).</p>
+<p lang="fr">Pour une face de normale \(n\), <code>BurgersGodunovFlux</code> ordonne les deux états le long de \(+x\) selon le signe de \(n_x\) et renvoie \(n_x\,\Phi(a,b)\) : le flux d'un problème unidimensionnel le long de \(x\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the Godunov wrapper</span><span lang="fr">l'enveloppe de Godunov</span></td><td><code>GodunovFlux.first_order / boundary_first_order</code></td><td><a href="../flux.py"><code>linear_approximation/finite_volume/flux.py:170, 190</code></a></td></tr><tr><td><span lang="en">exact Burgers flux along \(x\)</span><span lang="fr">flux de Burgers exact le long de \(x\)</span></td><td><code>_burgers_godunov_x</code></td><td><a href="../hyperbolic/burgers.py"><code>linear_approximation/finite_volume/hyperbolic/burgers.py:9</code></a></td></tr><tr><td><span lang="en">orientation by the normal</span><span lang="fr">orientation par la normale</span></td><td><code>BurgersGodunovFlux._riemann_flux</code></td><td><a href="../hyperbolic/burgers.py"><code>linear_approximation/finite_volume/hyperbolic/burgers.py:31</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="two-wave">
+<div class="path">finite_volume/hyperbolic/flux.py · RusanovFlux · HLLFlux · UpwindFlux</div>
+<h1 lang="en">3. Rusanov, HLL and upwind</h1>
+<h1 lang="fr">3. Rusanov, HLL et décentré amont</h1>
+<p lang="en"><strong>Rusanov</strong> (local Lax-Friedrichs), with \(\alpha\) the larger of the spectral-radius bounds of the two states (<code>wave_speed(model, u, context)</code>, maximum over its entries):</p>
+<p lang="fr"><strong>Rusanov</strong> (Lax-Friedrichs local), avec \(\alpha\) le plus grand des majorants du rayon spectral des deux états (<code>wave_speed(model, u, context)</code>, maximum sur ses composantes) :</p>
+<div class="math">\[ \Phi = \tfrac12\,(f_L+f_R) - \tfrac{\alpha}{2}\,(u_R-u_L), \qquad \alpha=\max\big(\max|\lambda(u_L)|,\ \max|\lambda(u_R)|\big). \]</div>
+<p lang="en"><strong>HLL</strong>, with lower and upper wave speeds \((S_L,S_R)\) given by <code>wave_speeds(model, u_L, u_R, context)</code>:</p>
+<p lang="fr"><strong>HLL</strong>, avec des vitesses d'onde inférieure et supérieure \((S_L,S_R)\) données par <code>wave_speeds(model, u_L, u_R, context)</code> :</p>
+<div class="math">\[ \Phi = \begin{cases} f_L & S_L\ge0\\[2pt] \dfrac{S_R f_L - S_L f_R + S_L S_R\,(u_R-u_L)}{S_R-S_L} & S_L&lt;0&lt;S_R\\[6pt] f_R & S_R\le0 \end{cases} \]</div>
+<p lang="en">The denominator is replaced by 1 in the two supersonic branches before the division, so that the unused middle value never divides by zero.</p>
+<p lang="fr">Le dénominateur est remplacé par 1 dans les deux branches supersoniques avant la division, de sorte que la valeur centrale inutilisée ne divise jamais par zéro.</p>
+<p lang="en"><strong>Upwind</strong> for a linear transport with a prescribed velocity \(\mathbf b\): \(\Phi=f_L\) if \(\mathbf b(x)\cdot n\ge0\), \(f_R\) otherwise, with \(\mathbf b\cdot n\) given by <code>normal_speed(model, context)</code> and \(f=\mathbf F n\) from <code>construct_F</code>.</p>
+<p lang="fr"><strong>Décentré amont</strong> pour un transport linéaire de vitesse prescrite \(\mathbf b\) : \(\Phi=f_L\) si \(\mathbf b(x)\cdot n\ge0\), \(f_R\) sinon, avec \(\mathbf b\cdot n\) donné par <code>normal_speed(model, context)</code> et \(f=\mathbf F n\) issu de <code>construct_F</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Rusanov</span><span lang="fr">Rusanov</span></td><td><code>RusanovFlux.first_order</code></td><td><a href="../hyperbolic/flux.py"><code>linear_approximation/finite_volume/hyperbolic/flux.py:107</code></a></td></tr><tr><td><span lang="en">HLL</span><span lang="fr">HLL</span></td><td><code>HLLFlux.first_order</code></td><td><a href="../hyperbolic/flux.py"><code>linear_approximation/finite_volume/hyperbolic/flux.py:146</code></a></td></tr><tr><td><span lang="en">upwind</span><span lang="fr">décentré amont</span></td><td><code>UpwindFlux.first_order</code></td><td><a href="../hyperbolic/flux.py"><code>linear_approximation/finite_volume/hyperbolic/flux.py:182</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="euler">
+<div class="path">finite_volume/hyperbolic/euler.py</div>
+<h1 lang="en">4. Riemann solvers for the Euler equations</h1>
+<h1 lang="fr">4. Solveurs de Riemann pour les équations d'Euler</h1>
+<p lang="en">The state is \(w=(\rho,\rho\mathbf v,E)\in\RR^{d+2}\), the pressure \(p=(\gamma-1)\big(E-\tfrac12\rho|\mathbf v|^2\big)\), the sound speed \(c=\sqrt{\gamma p/\rho}\) (from <code>euler_primitives</code>). The solvers are written in the frame of the face normal: \(u_n=\mathbf v\cdot n\) plays the 1D velocity and the tangential velocity is carried by the contact wave, so the 1D solver is the \(d\)-dimensional one with \(n=(1)\).</p>
+<p lang="fr">L'état est \(w=(\rho,\rho\mathbf v,E)\in\RR^{d+2}\), la pression \(p=(\gamma-1)\big(E-\tfrac12\rho|\mathbf v|^2\big)\), la vitesse du son \(c=\sqrt{\gamma p/\rho}\) (issue de <code>euler_primitives</code>). Les solveurs sont écrits dans le repère de la normale à la face : \(u_n=\mathbf v\cdot n\) joue le rôle de la vitesse 1D et la vitesse tangentielle est portée par l'onde de contact, de sorte que le solveur 1D est le solveur \(d\)-dimensionnel avec \(n=(1)\).</p>
+<h2 lang="en">4.1 Wave speeds</h2>
+<h2 lang="fr">4.1 Vitesses d'onde</h2>
+<p lang="en">Rusanov bound: \(|\mathbf v\cdot n|+c\). Davis bounds for HLL and HLLC:</p>
+<p lang="fr">Majorant de Rusanov : \(|\mathbf v\cdot n|+c\). Bornes de Davis pour HLL et HLLC :</p>
+<div class="math">\[ S_L=\min(u_{n,L}-c_L,\ u_{n,R}-c_R), \qquad S_R=\max(u_{n,L}+c_L,\ u_{n,R}+c_R). \]</div>
+<h2 lang="en">4.2 HLLC (Toro, sections 10.4 to 10.6)</h2>
+<h2 lang="fr">4.2 HLLC (Toro, sections 10.4 à 10.6)</h2>
+<p lang="en">With \(m_K=\rho_K(S_K-u_{n,K})\) for \(K\in\{L,R\}\), the contact speed is</p>
+<p lang="fr">Avec \(m_K=\rho_K(S_K-u_{n,K})\) pour \(K\in\{L,R\}\), la vitesse de contact est</p>
+<div class="math">\[ S_* = \frac{p_R-p_L+u_{n,L}\,m_L-u_{n,R}\,m_R}{m_L-m_R}, \]</div>
+<p lang="en">and the star states, the normal velocity jumping to \(S_*\) and the tangential part unchanged,</p>
+<p lang="fr">et les états étoilés, la vitesse normale sautant à \(S_*\) et la partie tangentielle restant inchangée,</p>
+<div class="math">\[ w_{*K} = \frac{m_K}{S_K-S_*}\begin{pmatrix}1\\ \mathbf v_K+(S_*-u_{n,K})\,n\\ \dfrac{E_K}{\rho_K}+(S_*-u_{n,K})\Big(S_*+\dfrac{p_K}{m_K}\Big)\end{pmatrix}, \qquad f_{*K}=f_K+S_K\,(w_{*K}-w_K). \]</div>
+<p lang="en">The flux is \(f_L\) if \(S_L\ge0\), \(f_{*L}\) if \(S_L&lt;0\le S_*\), \(f_{*R}\) if \(S_*&lt;0&lt;S_R\), \(f_R\) otherwise.</p>
+<p lang="fr">Le flux est \(f_L\) si \(S_L\ge0\), \(f_{*L}\) si \(S_L&lt;0\le S_*\), \(f_{*R}\) si \(S_*&lt;0&lt;S_R\), \(f_R\) sinon.</p>
+<h2 lang="en">4.3 Roe (Toro, sections 11.2 and 11.3)</h2>
+<h2 lang="fr">4.3 Roe (Toro, sections 11.2 et 11.3)</h2>
+<p lang="en">Roe averages with \(\sqrt{\rho_L}\), \(\sqrt{\rho_R}\) weights: \(\tilde\rho=\sqrt{\rho_L\rho_R}\), \(\tilde{\mathbf v}\), \(\tilde H\) (\(H=(E+p)/\rho\)), \(\tilde c=\sqrt{(\gamma-1)(\tilde H-\tfrac12|\tilde{\mathbf v}|^2)}\), \(\tilde u_n=\tilde{\mathbf v}\cdot n\). Wave strengths from the primitive jumps (\(\Delta u_n=\Delta\mathbf v\cdot n\), \(\Delta\mathbf v_t=\Delta\mathbf v-\Delta u_n\,n\)):</p>
+<p lang="fr">Moyennes de Roe avec des poids \(\sqrt{\rho_L}\), \(\sqrt{\rho_R}\) : \(\tilde\rho=\sqrt{\rho_L\rho_R}\), \(\tilde{\mathbf v}\), \(\tilde H\) (\(H=(E+p)/\rho\)), \(\tilde c=\sqrt{(\gamma-1)(\tilde H-\tfrac12|\tilde{\mathbf v}|^2)}\), \(\tilde u_n=\tilde{\mathbf v}\cdot n\). Intensités des ondes à partir des sauts des variables primitives (\(\Delta u_n=\Delta\mathbf v\cdot n\), \(\Delta\mathbf v_t=\Delta\mathbf v-\Delta u_n\,n\)) :</p>
+<div class="math">\[ \alpha_\mp=\frac{\Delta p\mp\tilde\rho\,\tilde c\,\Delta u_n}{2\tilde c^2}, \qquad \alpha_e=\Delta\rho-\frac{\Delta p}{\tilde c^2}, \]</div>
+<div class="math">\[ \Phi=\tfrac12(f_L+f_R)-\tfrac12\Big(|\tilde u_n-\tilde c|_\delta\,\alpha_-\,r_- + |\tilde u_n|\big(\alpha_e\,r_e + \tilde\rho\,(0,\Delta\mathbf v_t,\tilde{\mathbf v}\cdot\Delta\mathbf v_t)\big) + |\tilde u_n+\tilde c|_\delta\,\alpha_+\,r_+\Big), \]</div>
+<p lang="en">with \(r_\pm=(1,\tilde{\mathbf v}\pm\tilde c\,n,\tilde H\pm\tilde u_n\tilde c)\), \(r_e=(1,\tilde{\mathbf v},\tfrac12|\tilde{\mathbf v}|^2)\); the shear waves, all at speed \(\tilde u_n\), are summed in one term. Harten's entropy fix acts on the two acoustic waves: \(|\lambda|_\delta=(\lambda^2+\delta^2)/(2\delta)\) if \(|\lambda|&lt;\delta\), with \(\delta=\) <code>entropy_fix</code> \(\cdot\,\tilde c\) (default 0.1).</p>
+<p lang="fr">avec \(r_\pm=(1,\tilde{\mathbf v}\pm\tilde c\,n,\tilde H\pm\tilde u_n\tilde c)\), \(r_e=(1,\tilde{\mathbf v},\tfrac12|\tilde{\mathbf v}|^2)\) ; les ondes de cisaillement, toutes à la vitesse \(\tilde u_n\), sont regroupées en un seul terme. Le correctif d'entropie de Harten agit sur les deux ondes acoustiques : \(|\lambda|_\delta=(\lambda^2+\delta^2)/(2\delta)\) si \(|\lambda|&lt;\delta\), avec \(\delta=\) <code>entropy_fix</code> \(\cdot\,\tilde c\) (0,1 par défaut).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(|\mathbf v\cdot n|+c\)</td><td><code>euler_wave_speed</code></td><td><a href="../hyperbolic/euler.py"><code>linear_approximation/finite_volume/hyperbolic/euler.py:21</code></a></td></tr><tr><td><span lang="en">Davis bounds</span><span lang="fr">bornes de Davis</span></td><td><code>euler_hll_wave_speeds</code></td><td><a href="../hyperbolic/euler.py"><code>linear_approximation/finite_volume/hyperbolic/euler.py:40</code></a></td></tr><tr><td><span lang="en">HLLC</span><span lang="fr">HLLC</span></td><td><code>EulerHLLCFlux.first_order</code></td><td><a href="../hyperbolic/euler.py"><code>linear_approximation/finite_volume/hyperbolic/euler.py:77</code></a></td></tr><tr><td><span lang="en">Roe with Harten's fix</span><span lang="fr">Roe avec correctif de Harten</span></td><td><code>EulerRoeFlux.first_order</code></td><td><a href="../hyperbolic/euler.py"><code>linear_approximation/finite_volume/hyperbolic/euler.py:146</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/finite_volume/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../flux.py">flux.py</a>, <a href="../hyperbolic/flux.py">hyperbolic/flux.py</a>, <a href="../hyperbolic/burgers.py">hyperbolic/burgers.py</a>, <a href="../hyperbolic/euler.py">hyperbolic/euler.py</a>; design notes in <a href="../NOTES.md">finite_volume/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_euler_fv_fluxes.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/finite_volume/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../flux.py">flux.py</a>, <a href="../hyperbolic/flux.py">hyperbolic/flux.py</a>, <a href="../hyperbolic/burgers.py">hyperbolic/burgers.py</a>, <a href="../hyperbolic/euler.py">hyperbolic/euler.py</a> ; notes de conception dans <a href="../NOTES.md">finite_volume/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_euler_fv_fluxes.py</code>.</span>
+</footer>
+</div>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba finite-volume examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · finite-volume examples</div>
+<h1 class="site">Finite-volume examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#elliptic" data-key="elliptic">elliptic<span class="count">2</span></a>
+<a class="tab" href="#hyperbolic" data-key="hyperbolic">hyperbolic<span class="count">6</span></a>
+</nav>
+<main>
+<section id="elliptic" class="folder"><div class="path">examples/examples_jax/vf/</div><h1>Elliptic problems, finite volumes</h1><p>Cell-centred finite volumes for stationary diffusion: <code>EllipticFVScheme</code> with the two-point flux <code>TPFADiffusionFlux</code>, solved densely (autodiff Jacobian) and matrix-free (Krylov with the finite-volume point-Jacobi preconditioner <code>FVJacobiPreconditioner</code>).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>discretisation</th>
+<th>solver</th>
+<th>checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="elliptic_1d.py"><code>elliptic_1d.py</code></a></td>
+<td>\(-u&#x27;&#x27;=1\) on \([0,1]\)</td>
+<td>P0 cells, two-point flux</td>
+<td>dense solve, Krylov + point Jacobi</td>
+<td>mesh convergence</td>
+</tr>
+<tr>
+<td><a href="elliptic_2d.py"><code>elliptic_2d.py</code></a></td>
+<td>\(-\Delta u=f\), manufactured \(u=x(1-x)y(1-y)\)</td>
+<td>P0 cells, two-point flux</td>
+<td>dense solve, Krylov + point Jacobi</td>
+<td>error field, mesh convergence</td>
+</tr>
+</tbody>
+</table></div>
+<p>The hyperbolic examples (Burgers, Euler, transport) are in the <code>hyperbolic</code> tab.</p>
+</section>
+<section id="hyperbolic" class="folder"><div class="path">examples/examples_jax/vf/hyperbolic/</div><h1>Hyperbolic problems, finite volumes</h1><p>Conservative cell-centred finite volumes, <code>FiniteVolumeScheme</code> with a numerical flux written in the frame of the face normal (<code>finite_volume.hyperbolic</code>), advanced in time by <code>TimeDiscreteFVscheme</code> (explicit Runge-Kutta) or marched to a steady state by <code>march_to_steady_state</code>. First order by default; <code>reconstruction=MUSCLReconstruction(...)</code> makes the scheme second order in space on any mesh.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>space, flux</th>
+<th>time</th>
+<th>checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="hyperbolic/burgers_1d.py"><code>burgers_1d.py</code></a></td>
+<td>Burgers, Riemann problem \(u_L=1\), \(u_R=-0.25\)</td>
+<td>P0, Rusanov / HLL / exact Godunov</td>
+<td>explicit Euler</td>
+<td>shock speed \(0.375\)</td>
+</tr>
+<tr>
+<td><a href="hyperbolic/transport_rotating_gaussian_2d.py"><code>transport_rotating_gaussian_2d.py</code></a></td>
+<td>linear transport, rotating Gaussian on a disk</td>
+<td>P0, upwind; Gmsh quads and five-patch O-grid</td>
+<td>explicit Euler</td>
+<td>exact rotated Gaussian</td>
+</tr>
+<tr>
+<td><a href="hyperbolic/euler_sod_1d.py"><code>euler_sod_1d.py</code></a></td>
+<td>Euler, Sod shock tube</td>
+<td>P0, Rusanov / HLL / HLLC / Roe; <code>--muscl</code>: MUSCL (MC)</td>
+<td>explicit Euler; SSPRK2</td>
+<td>exact Riemann solution</td>
+</tr>
+<tr>
+<td><a href="hyperbolic/euler_cylindrical_explosion_2d.py"><code>euler_cylindrical_explosion_2d.py</code></a></td>
+<td>Euler 2D, cylindrical explosion</td>
+<td>P0, four fluxes; <code>--muscl</code>: MUSCL (Barth-Jespersen)</td>
+<td>explicit Euler; SSPRK2</td>
+<td>1D radial reference, isotropy</td>
+</tr>
+<tr>
+<td><a href="hyperbolic/euler_naca0012_2d.py"><code>euler_naca0012_2d.py</code></a></td>
+<td>steady Euler, NACA0012 at \(M=0.8\), \(\alpha=1.25^\circ\)</td>
+<td>P0, HLLC on a graded Gmsh mesh; <code>--muscl</code>: MUSCL (Venkatakrishnan)</td>
+<td>local pseudo-time march, Newton-Krylov finish</td>
+<td>\(C_L\), \(C_D\) against Vassberg-Jameson</td>
+</tr>
+<tr>
+<td><a href="hyperbolic/euler_rayleigh_taylor_2d.py"><code>euler_rayleigh_taylor_2d.py</code></a></td>
+<td>Euler with gravity, Rayleigh-Taylor instability (Liska-Wendroff)</td>
+<td>MUSCL (MC, primitive variables), HLLC, walls</td>
+<td>SSPRK2</td>
+<td>mirrored density and \(\rho=1.5\) contour</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Discretisation, common to all</h2>
+<p><strong>Cell balance.</strong> With \(\bar u_K\) the cell averages, the semi-discrete scheme is</p>
+<div class="math">\[
+|K|\,\frac{d\bar u_K}{dt}=-\sum_{f\subset\partial K}\sum_q w_q\,\hat F\big(u_K^-(x_q),u^+(x_q),n_q\big)-|K|\,R(\bar u_K),
+\]</div>
+<p>where \(\hat F\) is the numerical flux and \(R\) the reaction (a state-dependent source, such as gravity). A boundary face sees a ghost state: the Dirichlet value, the mirror state of a wall, the trace itself for a transmissive side.</p>
+<p><strong>Second order (MUSCL).</strong> The face states are <span class="mdisp">\[u_K^-(x_q)=\bar u_K+\phi_K\nabla u_K\cdot(x_q-x_K)\,,\]</span> with \(x_K\) the centroid. \(\nabla u_K\) is a least-squares gradient over the face neighbours and the boundary ghost cells (exact on linear fields on any mesh), and \(\phi_K\) comes from a slope limiter. Barth-Jespersen and Venkatakrishnan work on any mesh; minmod, MC and van Leer work axis by axis on Cartesian cells. The reconstruction runs in primitive or conserved variables. A cell whose face states lose positivity falls back to first order, and the scheme stays conservative. In time: Heun's method (SSPRK2) at CFL \(\le 1/2\).</p>
+<h2>Measured (laptop CPU)</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>case</th>
+<th>first order</th>
+<th>MUSCL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sod, \(N=200\), \(L^1(\rho)\), HLLC / Roe</td>
+<td>9.6e-3 / 9.3e-3</td>
+<td>2.6e-3 / 2.4e-3</td>
+</tr>
+<tr>
+<td>Sod, script (4 fluxes)</td>
+<td>2.9 s</td>
+<td>3.7 s</td>
+</tr>
+<tr>
+<td>explosion, \(200^2\), \(L^1(\rho)\) on the axis, HLLC / Roe</td>
+<td>1.9e-2 / 1.8e-2</td>
+<td>3.3e-3 / 3.1e-3</td>
+</tr>
+<tr>
+<td>explosion, time per flux</td>
+<td>0.9-1.4 s</td>
+<td>8-12 s</td>
+</tr>
+<tr>
+<td>NACA_ROWS</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Rayleigh-Taylor, \(100\times400\), \(t=8.5\)</td>
+<td>no roll-up</td>
+<td>mushroom, 32 580 steps, 314 s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rayleigh-Taylor.</strong> A heavy fluid (\(\rho=2\)) lies on a light one (\(\rho=1\)) under gravity \(g=0.1\), with the interface <span class="mdisp">\[y=1/2+0.01\cos(6\pi x)\,,\]</span> on \((0,1/6)\times(0,1)\) with walls. The pressure is hydrostatic with \(p=2.4\) at \(y=1\): Liska and Wendroff do not state the reference pressure, and this value is the one Ramani and Shkoller use for the same test. The figure mirrors the solution about \(x=1/6\). <code>--quick</code> runs \(50\times200\) cells; <code>--first-order</code> runs the first-order scheme for comparison.</p>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

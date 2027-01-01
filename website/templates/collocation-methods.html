@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Collocation-based methods · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="code.html#jax">← Back to the code overview</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Collocation-based methods</h1>
+    <p>
+      Collocation methods do not use a mesh. The solution is a combination of
+      basis functions defined over the whole domain, and the PDE is enforced
+      by requiring the residual to vanish at a finite set of sampled points,
+      called <strong>collocation points</strong>. These points are also the
+      centers of the basis functions. This page presents two families of
+      basis functions, whose centers and shapes are drawn once and kept fixed.
+      As for the <a href="mesh-based-solvers.html">mesh-based solvers</a>,
+      the solve is written in JAX and is <strong>differentiable</strong>, so
+      it can be used inside an <a href="inverse-problems.html">inverse
+      problem</a>.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row stacked">
+      <div>
+        <h3>1. Kernel methods</h3>
+        <p>
+          Every basis function is a translate of the same radial kernel,
+          centred on one sampled point \(x_j\):
+        </p>
+        <p class="equation">\(\varphi_j(x) = k(x, x_j)\)</p>
+        <p>
+          and the approximation is the linear combination
+          \(u_h(x) = \sum_j c_j\, \varphi_j(x)\). The linear system is dense,
+          since every basis function is nonzero at every point. For a moderate
+          number of points, this method is often fast and very accurate, and
+          only the coefficients \(c_j\) have to be computed. Some of the
+          available kernels are listed below, with \(r = \lVert x - x_j \rVert\):
+        </p>
+        <p class="equation">\(k_{\text{Gaussian}}(x, x_j) = \exp\!\left(-\dfrac{r^2}{2\sigma^2}\right)\)</p>
+        <p class="equation">\(k_{\text{Matérn-3/2}}(x, x_j) = \left(1 + \dfrac{\sqrt{3}\,r}{\sigma}\right)\exp\!\left(-\dfrac{\sqrt{3}\,r}{\sigma}\right)\)</p>
+        <p class="equation">\(k_{\text{Matérn-5/2}}(x, x_j) = \left(1 + \dfrac{\sqrt{5}\,r}{\sigma} + \dfrac{5 r^2}{3\sigma^2}\right)\exp\!\left(-\dfrac{\sqrt{5}\,r}{\sigma}\right)\)</p>
+        <p>
+          Matérn kernels have a finite smoothness, while the Gaussian kernel
+          is infinitely smooth. They are useful when the solution itself has
+          limited smoothness. Another option,
+          <code>FundamentalSolutionKernel</code>, uses the Green's function of
+          the PDE (\(\log r\) in 2D for the Laplacian), so that each basis
+          function solves the equation away from its center.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-collocation-kernel">Copy</button>
+        <pre id="code-collocation-kernel"><code class="hl">{{ code.kernel }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>2. Random features</h3>
+        <p>
+          The collocation scheme is the same, but the radial basis is
+          replaced by a nonlinear one:
+        </p>
+        <p class="equation">\(\varphi_j(x) = \tanh\!\left(\dfrac{W_j \cdot (x - x_j)}{s} + b_j\right)\)</p>
+        <p>
+          where \((W_j, b_j)\) are drawn once from a fixed random distribution
+          and are not modified afterwards, as in extreme learning machines. As
+          for kernel methods, only the coefficients \(c_j\) are computed.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-collocation-rf">Copy</button>
+        <pre id="code-collocation-rf"><code class="hl">{{ code.random_features }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>3. Localized random features (RFM)</h3>
+        <p>
+          The Random Feature Method multiplies the random features of each
+          patch by a smooth window function that vanishes outside the patch.
+          The assembled system is then sparse, as for a finite element or
+          finite volume scheme, and the method still does not require a
+          mesh.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-collocation-pou">Copy</button>
+        <pre id="code-collocation-pou"><code class="hl">{{ code.pou }}</code></pre>
+      </div>
+    </div>
+
+    <p style="color: var(--color-text-muted);">
+      All the bases on this page are fixed by construction: their centers and
+      shapes are drawn once and are not optimized. If they are optimized by
+      gradient descent, the basis becomes a small neural network, and the
+      method becomes a <a href="pinns.html">PINN</a>.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

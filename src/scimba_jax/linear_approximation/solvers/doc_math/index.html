@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique des solveurs">
+<title>Solvers math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Solvers mathematical documentation</h1>
+<h1 lang="fr" class="site">Documentation mathématique des solveurs</h1>
+<p lang="en">The mathematics of <code>scimba_jax.linear_approximation.solvers</code>, page by page, with the files and functions that implement each formula. Open the pages in a browser from this folder; the links to the sources are relative. The Schwarz methods (domain decomposition, coarse spaces) have their own pages in <a href="../schwarz/doc_math/index.html">schwarz/doc_math</a>.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.linear_approximation.solvers</code>, page par page, avec les fichiers et fonctions qui implémentent chaque formule. Ouvrir les pages dans un navigateur depuis ce dossier ; les liens vers les sources sont relatifs. Les méthodes de Schwarz (décomposition de domaine, espaces grossiers) ont leurs propres pages dans <a href="../schwarz/doc_math/index.html">schwarz/doc_math</a>.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab on" href="index.html" aria-current="page"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_nonlinear_solves.html"><span lang="en">1 · Nonlinear solves</span><span lang="fr">1 · Résolutions non linéaires</span></a>
+<a class="tab" href="02_krylov_and_adjoints.html"><span lang="en">2 · Krylov methods, adjoints</span><span lang="fr">2 · Méthodes de Krylov, adjoints</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners, smoothers</span><span lang="fr">3 · Préconditionneurs, lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab" href="05_block_schur.html"><span lang="en">5 · Coupled systems, Schur</span><span lang="fr">5 · Systèmes couplés, Schur</span></a>
+<a class="tab" href="06_batches.html"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab" href="07_parallel_setup.html"><span lang="en">7 · Parallel set-up</span><span lang="fr">7 · Mise en place en parallèle</span></a>
+<a class="tab" href="08_refresh.html"><span lang="en">8 · Refresh</span><span lang="fr">8 · Rafraîchissement</span></a>
+<a class="tab" href="09_spline_auxiliary_space.html"><span lang="en">9 · Spline auxiliary space</span><span lang="fr">9 · Espace auxiliaire spline</span></a>
+<a class="tab" href="10_spline_hodge.html"><span lang="en">10 · Spline masses and Hodge</span><span lang="fr">10 · Masses et Hodge splines</span></a>
+<a class="tab" href="11_shifted_operators.html"><span lang="en">11 · Shifted operators</span><span lang="fr">11 · Opérateurs décalés</span></a>
+<a class="tab" href="../schwarz/doc_math/index.html"><span lang="en">Schwarz →</span><span lang="fr">Schwarz →</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+<section>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_nonlinear_solves.html">1 · Nonlinear solves</a></span><span lang="fr"><a href="01_nonlinear_solves.html">1 · Résolutions non linéaires</a></span></td><td><span lang="en">the residual \(\bF(\theta,\bu)=0\) and the strategy contract (flags, absolute stopping test, report, NaN on a non-finite residual); one linear solve, dense or matrix-free; Newton and Newton-Krylov, the preconditioner along the iteration, Eisenstat-Walker forcing; Armijo and grid line searches; the bordered Newton of a pressure defined up to a constant</span><span lang="fr">le résidu \(\bF(\theta,\bu)=0\) et le contrat des stratégies (drapeaux, test d'arrêt absolu, rapport, NaN sur un résidu non fini) ; une résolution linéaire, dense ou sans matrice ; Newton et Newton-Krylov, le préconditionneur le long de l'itération, forçage d'Eisenstat-Walker ; recherches linéaires d'Armijo et sur grille ; le Newton bordé d'une pression définie à une constante près</span></td><td><code>base.py</code>, <code>newton.py</code>, <code>line_search.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_krylov_and_adjoints.html">2 · Krylov methods, adjoints</a></span><span lang="fr"><a href="02_krylov_and_adjoints.html">2 · Méthodes de Krylov, adjoints</a></span></td><td><span lang="en">PCG, BiCGStab and its breakdown restarts, MINRES with true-residual restarts, flexible CG, flexible GMRES with selective reorthogonalisation, CGLS, jax's GMRES, and the dispatch by name; implicit differentiation, the adjoint routes (transpose, complex symmetric), the transposed preconditioner, warm starts of the adjoint, a batch of solves sharing data</span><span lang="fr">GCP, BiCGStab et ses redémarrages sur rupture, MINRES avec redémarrages sur le vrai résidu, GC flexible, GMRES flexible avec réorthogonalisation sélective, CGLS, le GMRES de jax, et la sélection par nom ; différentiation implicite, les voies de l'adjoint (transposée, complexe symétrique), le préconditionneur transposé, démarrages à chaud de l'adjoint, un lot de résolutions partageant des données</span></td><td><code>krylov.py</code>, <code>base.py</code>, <code>newton.py</code></td></tr>
+<tr><td><span lang="en"><a href="03_preconditioners_smoothers.html">3 · Preconditioners, smoothers</a></span><span lang="fr"><a href="03_preconditioners_smoothers.html">3 · Préconditionneurs, lisseurs</a></span></td><td><span lang="en">point Jacobi by colouring (probing, colourings), symmetric Gauss-Seidel by colours, DG block Jacobi and its damped sweeps, Chebyshev and Nyström polynomials; the smoother contract and fused residual, damped and block smoothers, the Chebyshev recurrence over an inner preconditioner, Hiptmair, Schwarz block rules, global and patchwise fast diagonalisation, the default smoother</span><span lang="fr">Jacobi par point avec coloration (sondage, colorations), Gauss-Seidel symétrique par couleurs, Jacobi par blocs DG et ses balayages amortis, polynômes de Chebyshev et de Nyström ; le contrat des lisseurs et le résidu fusionné, lisseurs amortis et par blocs, la récurrence de Chebyshev sur un préconditionneur interne, Hiptmair, règles de blocs de Schwarz, diagonalisation rapide globale et par patch, le lisseur par défaut</span></td><td><code>preconditioners.py</code>, <code>smoothers.py</code>, <code>patch_fast_diagonalisation.py</code></td></tr>
+<tr><td><span lang="en"><a href="04_multigrid.html">4 · Multigrid</a></span><span lang="fr"><a href="04_multigrid.html">4 · Multigrille</a></span></td><td><span lang="en">hierarchies with Galerkin or rediscretised coarse levels, how the levels of a cell list are chosen (refinement chain, p-level, default smoother), the V and W cycles with the constrained DOFs zeroed, the equilibrated coarse LU, single precision, use as preconditioner and as solver, relinearisation and drift, Newton with a relinearised multigrid, FAS with the \(\tau\) correction and the nested start, the complex shifted Laplacian for Helmholtz</span><span lang="fr">hiérarchies avec niveaux grossiers de Galerkin ou rediscrétisés, choix des niveaux d'une liste de cellules (chaîne de raffinements, niveau p, lisseur par défaut), cycles V et W avec les DOFs contraints mis à zéro, LU grossière équilibrée, simple précision, usage comme préconditionneur et comme solveur, relinéarisation et dérive, Newton avec un multigrille relinéarisé, FAS avec la correction \(\tau\) et le démarrage emboîté, le laplacien décalé complexe pour Helmholtz</span></td><td><code>multigrid.py</code>, <code>helmholtz.py</code>, <code>transfer/hierarchy.py</code></td></tr>
+<tr><td><span lang="en"><a href="05_block_schur.html">5 · Coupled systems, Schur</a></span><span lang="fr"><a href="05_block_schur.html">5 · Systèmes couplés, Schur</a></span></td><td><span lang="en">block factorisations and Schur complements; the block Gauss-Seidel or Jacobi sweep and the source of its couplings; the block inverses (scaled pressure mass, DG cell blocks, Chebyshev with Wathen's bounds, PCD, LSC, multigrid on a block); which Krylov method around which sweep; frozen inverses in a batch</span><span lang="fr">factorisations par blocs et compléments de Schur ; le balayage de Gauss-Seidel ou de Jacobi par blocs et la source de ses couplages ; les inverses de blocs (masse de pression mise à l'échelle, blocs de cellule DG, Chebyshev avec les bornes de Wathen, PCD, LSC, multigrille sur un bloc) ; quelle méthode de Krylov autour de quel balayage ; inverses gelés dans un lot</span></td><td><code>schur.py</code></td></tr>
+<tr><td><span lang="en"><a href="06_batches.html">6 · Batches of solves</a></span><span lang="fr"><a href="06_batches.html">6 · Lots de résolutions</a></span></td><td><span lang="en">the batch rule; preconditioners that set themselves up on the solved scheme and templates with <code>on_scheme</code>; <code>per_solve</code> and <code>PerSolve</code>; the diagonal of each solve; a multigrid per member; the structural refusal of a preconditioner frozen on another member; measured counts</span><span lang="fr">la règle de lot ; préconditionneurs qui s'initialisent sur le schéma résolu et modèles avec <code>on_scheme</code> ; <code>per_solve</code> et <code>PerSolve</code> ; la diagonale de chaque résolution ; un multigrille par membre ; le refus structurel d'un préconditionneur gelé sur un autre membre ; nombres d'itérations mesurés</span></td><td><code>preconditioners.py</code>, <code>multigrid.py</code>, <code>schur.py</code>, <code>base.py</code></td></tr>
+<tr><td><span lang="en"><a href="07_parallel_setup.html">7 · Parallel set-up</a></span><span lang="fr"><a href="07_parallel_setup.html">7 · Mise en place en parallèle</a></span></td><td><span lang="en">the set-up task graph of a glued hierarchy; dissections in host worker processes, the finest blocks and the levels' smoothers in threads; why the result is bitwise the same; workers per machine, GPU, failures, memory</span><span lang="fr">le graphe des tâches de mise en place d'une hiérarchie recollée ; dissections dans des processus de travail, blocs fins et lisseurs des niveaux dans des fils ; pourquoi le résultat est le même au bit près ; processus par machine, GPU, échecs, mémoire</span></td><td><code>multigrid.py</code>, <code>../transfer/hierarchy.py</code>, <code>../basis/continuity.py</code>, <code>../../utils/host_workers.py</code></td></tr>
+<tr><td><span lang="en"><a href="08_refresh.html">8 · Refresh</a></span><span lang="fr"><a href="08_refresh.html">8 · Rafraîchissement</a></span></td><td><span lang="en">structure and values of a multigrid cycle: the plan read once, the values of a new operator in one compiled program (Galerkin levels, Schwarz inverses and local rows, stars, coarse LU), equal to a fresh set-up to rounding; the fused local residual</span><span lang="fr">structure et valeurs d'un cycle multigrille : le plan lu une fois, les valeurs d'un nouvel opérateur en un programme compilé (niveaux de Galerkin, inverses et lignes locales de Schwarz, étoiles, LU grossière), égales à une mise en place neuve aux arrondis près ; le résidu local fusionné</span></td><td><code>multigrid.py</code>, <code>../schwarz/refresh.py</code>, <code>../schwarz/local.py</code></td></tr>
+<tr><td><span lang="en"><a href="09_spline_auxiliary_space.html">9 · Spline auxiliary space</a></span><span lang="fr"><a href="09_spline_auxiliary_space.html">9 · Espace auxiliaire spline</a></span></td><td><span lang="en">Hiptmair-Xu preconditioner of the multipatch spline H(curl) / H(div) Hodge-Laplacians: the interpolation from vector H1 splines, the patchwise Kronecker inverse of the spline mass, the Chebyshev smoother over it, iterations against the cell size and the degree</span><span lang="fr">préconditionneur de Hiptmair et Xu des Laplaciens de Hodge H(rot) / H(div) splines multipatch : l'interpolation depuis les splines H1 vectorielles, l'inverse de Kronecker par patch de la masse spline, le lisseur de Chebyshev qui l'utilise, itérations selon la taille des mailles et le degré</span></td><td><code>spline_auxiliary_space.py</code></td></tr>
+<tr><td><span lang="en"><a href="10_spline_hodge.html">10 · Spline masses and Hodge</a></span><span lang="fr"><a href="10_spline_hodge.html">10 · Masses et Hodge splines</a></span></td><td><span lang="en">weighted and axisymmetric masses of the four spline members, the mixed H(curl) x H(div) mass through the quarter turn, the weight-adjusted patchwise Kronecker inverse, the CONGA and conforming Hodge operators, a batch of coefficient fields in one program</span><span lang="fr">masses pondérées et axisymétriques des quatre membres splines, la masse mixte H(rot) x H(div) par le quart de tour, l'inverse de Kronecker par patch ajusté au poids, les opérateurs de Hodge CONGA et conformes, un lot de champs de coefficients en un seul programme</span></td><td><code>spline_hodge.py</code></td></tr>
+<tr><td><span lang="en"><a href="11_shifted_operators.html">11 · Shifted operators</a></span><span lang="fr"><a href="11_shifted_operators.html">11 · Opérateurs décalés</a></span></td><td><span lang="en">one solve of A + sigma M for every discretisation (Lagrange, Nedelec, spline de Rham): problem, shift and preconditioner factory; the CSL, Hiptmair and positive-part factories, inhomogeneous essential data by lifting, a batch of frequencies without recompilation</span><span lang="fr">une résolution de A + sigma M pour toute discrétisation (Lagrange, Nédélec, de Rham spline) : problème, décalage et fabrique de préconditionneur ; les fabriques CSL, Hiptmair et partie positive, données essentielles non homogènes par relèvement, un lot de fréquences sans recompilation</span></td><td><code>shifted.py</code></td></tr>
+<tr><td><span lang="en"><a href="12_mode_solvers.html">12 · Mode solvers</a></span><span lang="fr"><a href="12_mode_solvers.html">12 · Solveurs par mode</a></span></td><td><span lang="en">one solve per mode of a product sequence, operators without cell matrices; frozen inverse, sweep colours from the matrix, multigrid on nested sections.</span><span lang="fr">une résolution par mode d'une suite produit, opérateurs sans matrices élémentaires ; inverse figé, couleurs de balayage tirées de la matrice, multigrille sur sections emboîtées.</span></td><td><code>mode_solvers.py</code> <code>mode_multigrid.py</code></td></tr>
+<tr><td><span lang="en"><a href="13_sparse_direct.html">13 · Native sparse direct</a></span><span lang="fr"><a href="13_sparse_direct.html">13 · Direct creux natif</a></span></td><td><span lang="en">SuperLU through XLA FFI calls: ordering, batches, derivatives, backends.</span><span lang="fr">SuperLU par des appels FFI de XLA : ordre, lots, dérivées, backends.</span></td><td><code>sparse_direct.py</code></td></tr>
+</tbody></table></div>
+<p lang="en">Notation: \(\bu\) the flat DOF vector, \(\bF\) the residual, \(\bJ=\partial\bF/\partial\bu\) its Jacobian (\(\bA\) for a linear operator), \(\bM^{-1}\) a preconditioner or smoother, \(\theta\) the differentiable data of the scheme. Every tolerance in this folder is absolute on the Euclidean norm of a flat vector unless a page says otherwise.</p>
+<p lang="fr">Notation : \(\bu\) le vecteur plat des DOFs, \(\bF\) le résidu, \(\bJ=\partial\bF/\partial\bu\) sa jacobienne (\(\bA\) pour un opérateur linéaire), \(\bM^{-1}\) un préconditionneur ou un lisseur, \(\theta\) les données différentiables du schéma. Toute tolérance de ce dossier est absolue sur la norme euclidienne d'un vecteur plat, sauf mention contraire d'une page.</p>
+<p lang="en">Design notes, measurements and traps: <a href="../NOTES.md">solvers/NOTES.md</a>; the batch rule: <code>CLAUDE.md</code>, "Solveurs : tout se batche".</p>
+<p lang="fr">Notes de conception, mesures et pièges : <a href="../NOTES.md">solvers/NOTES.md</a> ; la règle de lot : <code>CLAUDE.md</code>, « Solveurs : tout se batche ».</p>
+</section>
+</div>
+</html>

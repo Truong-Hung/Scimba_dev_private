@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique des bases">
+<title>Basis math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · basis · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · basis · documentation mathématique</span></div>
+<h1 lang="en" class="site">Bases, DOF maps and multipatch gluing: mathematical documentation</h1>
+<h1 lang="fr" class="site">Bases, applications de DOFs et recollement multipatch : documentation mathématique</h1>
+<p lang="en">The mathematics of <code>scimba_jax.linear_approximation.basis</code>, page by page, with the files and functions that implement each formula. Open the pages in a browser from this folder; the links to the sources are relative.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.linear_approximation.basis</code>, page par page, avec les fichiers et les fonctions qui implémentent chaque formule. Ouvrez les pages dans un navigateur depuis ce dossier ; les liens vers les sources sont relatifs.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab on" href="index.html" aria-current="page"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_scalar_bases.html"><span lang="en">1 · Scalar local bases</span><span lang="fr">1 · Bases scalaires locales</span></a>
+<a class="tab" href="02_hermite_bezier.html"><span lang="en">2 · Hermite-Bezier</span><span lang="fr">2 · Hermite-Bézier</span></a>
+<a class="tab" href="03_vector_elements.html"><span lang="en">3 · Vector elements</span><span lang="fr">3 · Éléments vectoriels</span></a>
+<a class="tab" href="04_dof_maps.html"><span lang="en">4 · DOF maps</span><span lang="fr">4 · Applications de DOFs</span></a>
+<a class="tab" href="05_extraction.html"><span lang="en">5 · Extraction operator</span><span lang="fr">5 · Opérateur d'extraction</span></a>
+<a class="tab" href="06_continuity.html"><span lang="en">6 · Continuity and gluing</span><span lang="fr">6 · Continuité et recollement</span></a>
+<a class="tab" href="07_meshfree_bases.html"><span lang="en">7 · Kernel and random bases</span><span lang="fr">7 · Bases à noyau et aléatoires</span></a>
+<a class="tab" href="08_hermite_bezier_cells.html"><span lang="en">8 · HB on a cell list</span><span lang="fr">8 · HB sur une liste de cellules</span></a>
+<a class="tab" href="09_spline_derham_multipatch.html"><span lang="en">9 · Multipatch spline de Rham</span><span lang="fr">9 · De Rham spline multipatch</span></a>
+<a class="tab" href="10_product_sequence.html"><span lang="en">10 · Product sequence</span><span lang="fr">10 · Suite produit</span></a>
+</nav>
+<section id="overview">
+<h1 lang="en">Overview</h1>
+<h1 lang="fr">Vue d'ensemble</h1>
+<p lang="en">A discrete field in scimba is built in three layers, each its own object:</p>
+<p lang="fr">Un champ discret dans scimba est construit en trois couches, chacune étant un objet à part entière :</p>
+<ol>
+<li lang="en"><strong>The local basis</strong> (pages 1, 2, 3): on one cell \(K\), shape functions \(\varphi_{K,\ell}\), evaluated at a physical point or at a unit-cell point and differentiated by autodiff. Lagrange \(Q_k\), Taylor, B-splines by Bezier extraction, Fourier modes, Hermite-Bezier \(C^n\), Raviart-Thomas and Nedelec with their Piola maps, spline de Rham spaces, parametric (network) enrichments, products of two bases.</li>
+<li lang="fr"><strong>La base locale</strong> (pages 1, 2, 3) : sur une cellule \(K\), des fonctions de forme \(\varphi_{K,\ell}\), évaluées en un point physique ou en un point de la cellule unité et dérivées par différentiation automatique. Lagrange \(Q_k\), Taylor, B-splines par extraction de Bézier, modes de Fourier, Hermite-Bézier \(C^n\), Raviart-Thomas et Nédélec avec leurs applications de Piola, espaces de de Rham en splines, enrichissements paramétriques (réseau), produits de deux bases.</li>
+<li lang="en"><strong>The DOF map</strong> (page 4): which local DOFs of neighbouring cells are one global DOF, with a sign for oriented entities. The same basis gives a continuous space through a gluing map and a broken one through <code>DiscontinuousDofMap</code>. A global DOF is a linear form on the field (a nodal value, a vertex derivative, a face flux, an edge circulation, a spline coefficient read at a Greville point), so the map also supplies the strong boundary data.</li>
+<li lang="fr"><strong>L'application de DOFs</strong> (page 4) : quels DOFs locaux de cellules voisines forment un seul DOF global, avec un signe pour les entités orientées. La même base donne un espace continu grâce à une application de recollement, et un espace brisé grâce à <code>DiscontinuousDofMap</code>. Un DOF global est une forme linéaire sur le champ (une valeur nodale, une dérivée de sommet, un flux de face, une circulation d'arête, un coefficient de spline lu en un point de Greville), donc l'application fournit aussi les données de bord fortes.</li>
+<li lang="en"><strong>The extraction operator</strong> (pages 5, 6): on a multipatch mesh, every patch keeps its structured space and \(c_p=E_pg\) maps the global DOFs to its local coefficients. Its rows are plain signed gathers for \(C^0\) nodal and vector-element gluing, and weighted rows for \(C^1\)/\(C^2\) across curved interfaces, vertex frames with scaling factors, extraordinary vertices and poles. \(E\) is built from continuity constraints on a reference geometry, and its weights can follow a traced geometry of the same topology.</li>
+<li lang="fr"><strong>L'opérateur d'extraction</strong> (pages 5, 6) : sur un maillage multipatch, chaque patch garde son espace structuré, et \(c_p=E_pg\) envoie les DOFs globaux vers ses coefficients locaux. Ses lignes sont de simples rassemblements signés pour le recollement nodal \(C^0\) et les éléments vectoriels, et des lignes pondérées pour les recollements \(C^1\)/\(C^2\) à travers des interfaces courbes, avec des repères de sommets munis de facteurs d'échelle, des sommets extraordinaires et des pôles. \(E\) est construit à partir de contraintes de continuité sur une géométrie de référence, et ses poids peuvent suivre une géométrie tracée de même topologie.</li>
+</ol>
+<p lang="en">The meshfree bases of the collocation solvers (kernels, random features, the Random Feature Method, network outputs) are on page 7.</p>
+<p lang="fr">Les bases sans maillage des solveurs par collocation (noyaux, caractéristiques aléatoires, méthode des caractéristiques aléatoires, sorties de réseau) sont à la page 7.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_scalar_bases.html">1 · Scalar local bases</a></span><span lang="fr"><a href="01_scalar_bases.html">1 · Bases scalaires locales</a></span></td><td><span lang="en">the basis contract (physical point, unit-cell point, expansion of \(F^{-1}\) about a known preimage, Taylor-expanded reference element, value-equal local bases); Lagrange \(Q_k\) and its three 1D forms; scaled Taylor basis; B-splines (open knots, Bezier extraction); Fourier modes, plane waves, the L<sup>2</sup> Piola basis; parametric bases; products of bases and their 1D factors</span><span lang="fr">le cadre d'une base (point physique, point de cellule unité, développement de \(F^{-1}\) autour d'une préimage connue, élément de référence développé en Taylor, bases locales égales par valeur) ; Lagrange \(Q_k\) et ses trois formes 1D ; base de Taylor mise à l'échelle ; B-splines (nœuds ouverts, extraction de Bézier) ; modes de Fourier, ondes planes, base de Piola L<sup>2</sup> ; bases paramétriques ; produits de bases et leurs facteurs 1D</span></td><td><code>general_bases.py</code>, <code>analytic_bases.py</code>, <code>fourier_basis.py</code>, <code>tensor_basis.py</code>, <code>tensor_factors.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_hermite_bezier.html">2 · Hermite-Bezier</a></span><span lang="fr"><a href="02_hermite_bezier.html">2 · Hermite-Bézier</a></span></td><td><span lang="en">the 1D HB functions from Bernstein polynomials; the scaled element \(h^qH^q_k\); physical and parametric frames; vertex-major numbering and Dirichlet DOFs; derivatives of the datum by one forward chain and through the patch map by truncated Taylor arithmetic; interpolation; block-structured and product spaces</span><span lang="fr">les fonctions HB 1D à partir des polynômes de Bernstein ; l'élément mis à l'échelle \(h^qH^q_k\) ; repères physique et paramétrique ; numérotation par sommets et DOFs de Dirichlet ; dérivées de la donnée par une chaîne directe, et à travers l'application du patch par arithmétique de Taylor tronquée ; interpolation ; espaces à blocs structurés et produits</span></td><td><code>hermite_bezier.py</code>, <code>tensor_dof_map.py</code></td></tr>
+<tr><td><span lang="en"><a href="03_vector_elements.html">3 · Vector elements</a></span><span lang="fr"><a href="03_vector_elements.html">3 · Éléments vectoriels</a></span></td><td><span lang="en">RT<sub>k</sub> and Nedelec<sub>k</sub> by duality (\(C=V^{-T}\)), 2D Nedelec as rotated RT; contravariant and covariant Piola maps, \(|\det J|\), surface cells; spline H(div)/H(curl) spaces; discrete derivatives of the de Rham complex (dense oracle, per-cell sparse fit, block containers)</span><span lang="fr">RT<sub>k</sub> et Nédélec<sub>k</sub> par dualité (\(C=V^{-T}\)), Nédélec 2D comme RT tourné ; applications de Piola contravariantes et covariantes, \(|\det J|\), cellules de surface ; espaces de splines H(div)/H(curl) ; dérivées discrètes du complexe de de Rham (oracle dense, ajustement creux par cellule, conteneurs par blocs)</span></td><td><code>analytic_bases.py</code>, <code>derham.py</code></td></tr>
+<tr><td><span lang="en"><a href="04_dof_maps.html">4 · DOF maps</a></span><span lang="fr"><a href="04_dof_maps.html">4 · Applications de DOFs</a></span></td><td><span lang="en">the DOF table and layouts; nodal maps (structured, unstructured); the spline window and Greville points, degrees per direction (degree 0 = constant per cell); face and edge maps with signs, signed permutations of moments on unstructured meshes; discontinuous map; block-structured numberings (transitive merging, signed vector moments); section x modes and fully glued product maps</span><span lang="fr">le tableau de DOFs et les dispositions ; applications nodales (structurées, non structurées) ; fenêtre de spline et points de Greville, degrés par direction (degré 0 = constante par cellule) ; applications de faces et d'arêtes avec signes, permutations signées de moments sur maillages non structurés ; application discontinue ; numérotations par blocs structurés (fusion transitive, moments vectoriels signés) ; section × modes et applications produit entièrement recollées</span></td><td><code>dof_map.py</code>, <code>tensor_dof_map.py</code></td></tr>
+<tr><td><span lang="en"><a href="05_extraction.html">5 · Extraction operator</a></span><span lang="fr"><a href="05_extraction.html">5 · Opérateur d'extraction</a></span></td><td><span lang="en">\(c_p=E_pg\), storage as gathers and an ELL block, application and transpose; masters and the left inverse, left inverse by small solves; new weights on a fixed topology; products with a toroidal factor; vertex frames with scaling factors (chain, quadrilaterals), the edge check, traced betas, refinement</span><span lang="fr">\(c_p=E_pg\), stockage en rassemblements et bloc ELL, application et transposée ; maîtres et inverse à gauche, inverse à gauche par petites résolutions ; nouveaux poids sur une topologie fixe ; produits avec un facteur toroïdal ; repères de sommets avec facteurs d'échelle (chaîne, quadrilatères), contrôle des arêtes, bêtas tracés, raffinement</span></td><td><code>extraction.py</code>, <code>vertex_extraction.py</code></td></tr>
+<tr><td><span lang="en"><a href="06_continuity.html">6 · Continuity and gluing</a></span><span lang="fr"><a href="06_continuity.html">6 · Continuité et recollement</a></span></td><td><span lang="en">constraint rows from physical jets; sampling, matching, scaling; gluing data and the classes trivial / analysis suitable / general (first and second order), refusal or exact subspace; echelon form, nested dissection, priority, snapping and the a posteriori check; periodic factor; extraordinary vertices and poles; weights from a traced geometry and their guard</span><span lang="fr">lignes de contraintes à partir de jets physiques ; échantillonnage, appariement, mise à l'échelle ; données de recollement et classes triviale / adaptée à l'analyse / générale (ordres un et deux), refus ou sous-espace exact ; forme échelonnée, dissection emboîtée, priorité, accrochage et vérification a posteriori ; facteur périodique ; sommets extraordinaires et pôles ; poids à partir d'une géométrie tracée, et leur garde</span></td><td><code>continuity.py</code>, <code>singular_points.py</code>, <code>traced_continuity.py</code></td></tr>
+<tr><td><span lang="en"><a href="07_meshfree_bases.html">7 · Kernel and random bases</a></span><span lang="fr"><a href="07_meshfree_bases.html">7 · Bases à noyau et aléatoires</a></span></td><td><span lang="en">translated kernels (Gaussian, exponential, Matern with exact derivatives at 0, fundamental solutions, deep features); random features; the Random Feature Method with its partition of unity; one network with many outputs</span><span lang="fr">noyaux translatés (gaussien, exponentiel, Matérn avec dérivées exactes en 0, solutions fondamentales, caractéristiques profondes) ; caractéristiques aléatoires ; méthode des caractéristiques aléatoires avec sa partition de l'unité ; un réseau à plusieurs sorties</span></td><td><code>kernel_basis.py</code>, <code>kernel_function.py</code>, <code>random_network_basis.py</code></td></tr>
+<tr><td><span lang="en"><a href="08_hermite_bezier_cells.html">8 · HB on a cell list</a></span><span lang="fr"><a href="08_hermite_bezier_cells.html">8 · HB sur une liste de cellules</a></span></td><td><span lang="en">bicubic HB elements on a list of cells and shared vertices (JOREK-like): the scaled gather, the slot classes and the C<sup>1</sup> edge test, frames and scales, singular vertices and the C<sup>0</sup> pole, Dirichlet data, nested levels and their transfers, measurements</span><span lang="fr">éléments HB bicubiques sur une liste de cellules et de sommets partagés (comme JOREK) : la collecte mise à l'échelle, les classes d'emplacements et le test C<sup>1</sup> des arêtes, repères et échelles, sommets singuliers et pôle C<sup>0</sup>, données de Dirichlet, niveaux emboîtés et leurs transferts, mesures</span></td><td><code>hermite_bezier_cells.py</code>, <code>transfer/hermite_bezier_cells.py</code></td></tr>
+<tr><td><span lang="en"><a href="09_spline_derham_multipatch.html">9 · Multipatch spline de Rham</a></span><span lang="fr"><a href="09_spline_derham_multipatch.html">9 · De Rham spline multipatch</a></span></td><td><span lang="en">interface segments and T-junction caps; the conforming extraction of each member as a signed permutation from the segments (checked against the sampled oracle); global derivatives, conforming and commuting projections, the <code>SplineDeRham</code> sequence; Hodge-Laplacian rates; spline AFW stars in the multigrid; nested segments (knot insertion, approximate commutation, solvers); \(C^1\) across segments for scalar H1</span><span lang="fr">segments d'interface et plafonds aux jonctions en T ; l'extraction conforme de chaque membre comme permutation signée à partir des segments (vérifiée contre l'oracle échantillonné) ; dérivées globales, projections conformes et commutantes, la suite <code>SplineDeRham</code> ; ordres des laplaciens de Hodge ; étoiles AFW spline dans la multigrille ; segments emboîtés (insertion de nœuds, commutation approchée, solveurs) ; \(C^1\) à travers les segments pour H1 scalaire</span></td><td><code>spline_multipatch.py</code>, <code>spline_patch.py</code></td></tr>
+<tr><td><span lang="en"><a href="10_product_sequence.html">10 · Product sequence</a></span><span lang="fr"><a href="10_product_sequence.html">10 · Suite produit</a></span></td><td><span lang="en">section × periodic factor, moment interpolations, product projections, the part the averaged projection discards and its energy, sequences of two degrees.</span><span lang="fr">section × facteur périodique, interpolations par moments, projections de produits, partie jetée par la projection moyennée et son énergie, suites de deux degrés.</span></td><td><code>derham_sequence.py</code> <code>moment_projection.py</code> <code>periodic_factor.py</code> <code>mode_operator.py</code> <code>product_derham.py</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="conventions">
+<h1 lang="en">Conventions used on every page</h1>
+<h1 lang="fr">Conventions utilisées sur chaque page</h1>
+<ul>
+<li lang="en"><strong>Coordinates.</strong> A structured mesh is a logical grid on \([0,1]^d\) mapped by \(F\); cell \(K\) is the image of the unit cell \([0,1]^d\) by \(\xi_K\) (an affine map onto its logical box) then \(F\). Points of the unit cell are \(y\), physical points \(x\).</li>
+<li lang="fr"><strong>Coordonnées.</strong> Un maillage structuré est une grille logique sur \([0,1]^d\) envoyée par \(F\) ; la cellule \(K\) est l'image de la cellule unité \([0,1]^d\) par \(\xi_K\) (une application affine sur sa boîte logique), puis par \(F\). Les points de la cellule unité sont notés \(y\), les points physiques \(x\).</li>
+<li lang="en"><strong>Ordering.</strong> Tensor-product indices are in C order, the first axis slowest, for cells, nodes, multi-indices and local shape functions alike.</li>
+<li lang="fr"><strong>Ordre.</strong> Les indices de produit tensoriel sont en ordre C, le premier axe variant le moins vite, pour les cellules, les nœuds, les multi-indices et les fonctions de forme locales.</li>
+<li lang="en"><strong>Topology and values.</strong> Integer tables (connectivity, signs, masters, patterns) are topology: numpy, in the <code>aux_data</code>, value-equal. Floats (weights of \(E\), geometry) are pytree children, so two geometries of one topology share a compiled program and can be differentiated or batched.</li>
+<li lang="fr"><strong>Topologie et valeurs.</strong> Les tables entières (connectivité, signes, maîtres, motifs) relèvent de la topologie : numpy, dans <code>aux_data</code>, égales par valeur. Les flottants (poids de \(E\), géométrie) sont des enfants du pytree, de sorte que deux géométries d'une même topologie partagent un programme compilé et peuvent être différentiées ou regroupées par lots.</li>
+<li lang="en"><strong>Measured numbers</strong> quoted on these pages come from <a href="../NOTES.md">basis/NOTES.md</a> and the tests it names; nothing was re-run for this documentation.</li>
+<li lang="fr"><strong>Nombres mesurés</strong> cités sur ces pages proviennent de <a href="../NOTES.md">basis/NOTES.md</a> et des tests qu'il nomme ; rien n'a été relancé pour cette documentation.</li>
+</ul>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/basis/doc_math</code>; the function names are the stable reference.<br>
+Design notes in <a href="../NOTES.md">basis/NOTES.md</a>; plan of the multipatch work in <code>notes/gk_multipatch_plan.md</code>; the spaces that consume these bases are in <code>linear_approximation/variables</code>, the schemes and containers in <code>linear_approximation/galerkin</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/basis/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Notes de conception dans <a href="../NOTES.md">basis/NOTES.md</a> ; plan du travail multipatch dans <code>notes/gk_multipatch_plan.md</code> ; les espaces qui consomment ces bases sont dans <code>linear_approximation/variables</code>, les schémas et conteneurs dans <code>linear_approximation/galerkin</code>.</span>
+</footer>
+</div>
+</html>

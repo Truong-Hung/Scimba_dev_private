@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Flux numériques">
+<title>Numerical fluxes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · dg · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · dg · documentation mathématique</span></div>
+<h1 lang="en" class="site">Numerical fluxes</h1>
+<h1 lang="fr" class="site">Flux numériques</h1>
+<p lang="en">The face terms of the DG scheme, one class per family: interior penalty (SIPG, NIPG, Babuška-Zlámal, their diagonal, Helmholtz, Stokes and single-trace variants), upwinding of the advection, approximate Riemann solvers, and the compositions. Each flux returns both sides' contributions with the test functions included, and a <code>boundary_call</code> that imposes a Dirichlet datum against a ghost state. The same objects glue the patches of a block-structured domain.</p>
+<p lang="fr">Les termes de face du schéma DG, une classe par famille : pénalité intérieure (SIPG, NIPG, Babuška-Zlámal, leurs variantes diagonale, de Helmholtz, de Stokes et à trace unique), décentrage de l'advection, solveurs de Riemann approchés, et les compositions. Chaque flux renvoie les contributions des deux côtés avec les fonctions test incluses, ainsi qu'un <code>boundary_call</code> qui impose une donnée de Dirichlet contre un état fantôme. Les mêmes objets recollent les patchs d'un domaine multibloc.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_dg_residual.html"><span lang="en">1 · DG residual and blocks</span><span lang="fr">1 · Résidu DG et blocs</span></a>
+<a class="tab on" aria-current="page" href="02_fluxes.html"><span lang="en">2 · Numerical fluxes</span><span lang="fr">2 · Flux numériques</span></a>
+<a class="tab" href="03_extensions.html"><span lang="en">3 · Time, viscosity, enrichment</span><span lang="fr">3 · Temps, viscosité, enrichissement</span></a>
+<a class="tab" href="04_limiters.html"><span lang="en">4 · Limiters</span><span lang="fr">4 · Limiteurs</span></a>
+</nav>
+<section id="contract">
+<div class="path">galerkin/dg/flux.py</div>
+<h1 lang="en">1. The contract of a flux</h1>
+<h1 lang="fr">1. Le contrat d'un flux</h1>
+<p lang="en">Notation on an interior face with left side \(L\), right side \(R\) and the left normal \(\bn=\bn_L=-\bn_R\):</p>
+<p lang="fr">Notation sur une face intérieure de côté gauche \(L\), de côté droit \(R\) et de normale gauche \(\bn=\bn_L=-\bn_R\) :</p>
+<div class="math">\[ [u]=u_L-u_R,\qquad \{u\}=\tfrac12(u_L+u_R),\qquad [v]=v_L-v_R . \]</div>
+<p lang="en"><code>flux(varL, varR)</code> receives on each side \((u,v,\nabla u,\nabla v,\bn,\mathcal F)\), \(\mathcal F\) the weak form's fields read on that side with the face length \(h_F\) (<code>fields["h_face"]</code>), and returns \((\Phi_L,\Phi_R)\), added to the residual rows of the two cells (DG page 1). A face term \(\int_F\Psi(u)\,[v]\) is thus written \(\Phi_L=\Psi\,v_L\), \(\Phi_R=-\Psi\,v_R\). <code>boundary_call((u,v,\nabla u,\nabla v,\mathcal F),\bn,g)</code> returns the contribution of a Dirichlet face against the ghost value \(g(x)\), usually the interior formula with \(u_R=g\) and the gradient terms of the interior side only.</p>
+<p lang="fr"><code>flux(varL, varR)</code> reçoit de chaque côté \((u,v,\nabla u,\nabla v,\bn,\mathcal F)\), où \(\mathcal F\) désigne les champs de la forme faible lus de ce côté avec la longueur de la face \(h_F\) (<code>fields["h_face"]</code>), et renvoie \((\Phi_L,\Phi_R)\), ajoutés aux lignes de résidu des deux cellules (page 1 de DG). Un terme de face \(\int_F\Psi(u)\,[v]\) s'écrit donc \(\Phi_L=\Psi\,v_L\), \(\Phi_R=-\Psi\,v_R\). <code>boundary_call((u,v,\nabla u,\nabla v,\mathcal F),\bn,g)</code> renvoie la contribution d'une face de Dirichlet contre la valeur fantôme \(g(x)\), en général la formule intérieure avec \(u_R=g\) et les termes de gradient du côté intérieur seulement.</p>
+<p lang="en">A flux sits in the scheme's static data, so it has value equality (two fluxes of the same class with the same constants are equal and share compiled code); a coefficient that must vary without recompiling (the Stokes viscosity) is an array leaf.</p>
+<p lang="fr">Un flux fait partie des données statiques du schéma, il a donc une égalité par valeur (deux flux de la même classe avec les mêmes constantes sont égaux et partagent le code compilé) ; un coefficient qui doit varier sans recompilation (la viscosité de Stokes) est une feuille de type tableau.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class</span><span lang="fr">la classe de base</span></td><td><code>AbstractFlux</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:68</code></a></td></tr><tr><td><span lang="en">value equality of a flux</span><span lang="fr">égalité par valeur d'un flux</span></td><td><code>_FluxIdentity</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:28</code></a></td></tr><tr><td><span lang="en">the flux of the equation on a space</span><span lang="fr">le flux de l'équation sur un espace</span></td><td><code>AbstractFlux.for_space</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:89</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="ip">
+<div class="path">galerkin/dg/flux.py</div>
+<h1 lang="en">2. Interior penalty</h1>
+<h1 lang="fr">2. Pénalité intérieure</h1>
+<h2 lang="en">2.1 SIPG</h2>
+<h2 lang="fr">2.1 SIPG</h2>
+<p lang="en">For \(-\nabla\!\cdot(\bA\nabla u)=f\), \(\bA=\mathcal F[\mathtt{"A"}]\) (the identity for a Laplacian, shared by every component of a vector field),</p>
+<p lang="fr">Pour \(-\nabla\!\cdot(\bA\nabla u)=f\), \(\bA=\mathcal F[\mathtt{"A"}]\) (l'identité pour un laplacien, partagée par toutes les composantes d'un champ vectoriel),</p>
+<div class="math">\[ \int_F -\{\bA\nabla u\}\cdot\bn\,[v]\;-\;[u]\,\{\bA\nabla v\}\cdot\bn\;+\;\frac{\sigma}{h}\,\big(\bn^T\{\bA\}\bn\big)\,[u][v], \]</div>
+<div class="math" lang="en">\[ \text{boundary: }\ \int_F -(\bA\nabla u\cdot\bn)\,v-(\bA\nabla v\cdot\bn)(u-g)+\frac{\sigma}{h}\big(\bn^T\bA\bn\big)(u-g)\,v . \]</div>
+<div class="math" lang="fr">\[ \text{bord : }\ \int_F -(\bA\nabla u\cdot\bn)\,v-(\bA\nabla v\cdot\bn)(u-g)+\frac{\sigma}{h}\big(\bn^T\bA\bn\big)(u-g)\,v . \]</div>
+<p lang="en">In the code, each side's half of the symmetry term uses its own normal (\(+\tfrac12(\bA_R\nabla v_R\cdot\bn_R)[u]\) on the right is \(-\tfrac12(\bA_R\nabla v_R\cdot\bn)[u]\)), and the diffusion tensor contracts the spatial axis of a vector field's Jacobian. The penalty is scaled by \(\bn^T\{\bA\}\bn\), so that it dominates the consistency term of an anisotropic \(\bA\). \(h\) is the face's own length when <code>h=None</code> (required on mapped, block-structured or unstructured meshes; a global \(h\) was off by a factor 39 under a mapping, CLAUDE.md), and \(\sigma=p(p+1)\) is coercive on affine cells only: use \(2p(p+1)\) or more on curved cells (NOTES: negative eigenvalues on the O-grid disk at \(p(p+1)\), harmless in one stationary solve, amplified by a time scheme).</p>
+<p lang="fr">Dans le code, la moitié du terme de symétrie de chaque côté utilise sa propre normale (\(+\tfrac12(\bA_R\nabla v_R\cdot\bn_R)[u]\) à droite vaut \(-\tfrac12(\bA_R\nabla v_R\cdot\bn)[u]\)), et le tenseur de diffusion contracte l'axe spatial du jacobien d'un champ vectoriel. La pénalité est mise à l'échelle par \(\bn^T\{\bA\}\bn\), afin qu'elle domine le terme de consistance d'un \(\bA\) anisotrope. \(h\) est la longueur propre de la face quand <code>h=None</code> (requis sur les maillages avec application, multibloc ou non structurés ; un \(h\) global se trompait d'un facteur 39 sous une application, CLAUDE.md), et \(\sigma=p(p+1)\) n'est coercif que sur des cellules affines : utiliser \(2p(p+1)\) ou plus sur des cellules courbes (NOTES : valeurs propres négatives sur le disque en grille en O pour \(p(p+1)\), sans conséquence dans une résolution stationnaire, amplifiées par un schéma en temps).</p>
+<h2 lang="en">2.2 Variants</h2>
+<h2 lang="fr">2.2 Variantes</h2>
+<ul>
+<li lang="en"><strong>NIPG</strong>: the sign of the symmetry term reversed, \(+[u]\{\bA\nabla v\}\cdot\bn\); the penalty is \(\sigma/h\,\bn^T\{\bA\}\bn\), as in SIPG (the factor was missing before 2026-11-13, so NIPG and SIPG differed for an anisotropic \(\bA\)). \(L^2\) rate \(O(h^p)\) instead of \(O(h^{p+1})\).</li>
+<li lang="fr"><strong>NIPG</strong> : le signe du terme de symétrie inversé, \(+[u]\{\bA\nabla v\}\cdot\bn\) ; la pénalité est \(\sigma/h\,\bn^T\{\bA\}\bn\), comme en SIPG (le facteur manquait avant le 2026-11-13, donc NIPG et SIPG différaient pour un \(\bA\) anisotrope). Taux \(L^2\) en \(O(h^p)\) au lieu de \(O(h^{p+1})\).</li>
+<li lang="en"><strong>Babuška-Zlámal</strong>: the penalty alone, \(\mu[u][v]\); inconsistent, optimal with the superpenalty \(\mu=\eta h^{-(2p+1)}\).</li>
+<li lang="fr"><strong>Babuška-Zlámal</strong> : la pénalité seule, \(\mu[u][v]\) ; non consistant, optimal avec la surpénalité \(\mu=\eta h^{-(2p+1)}\).</li>
+<li lang="en"><strong>Diagonal SIPG</strong>: a per-component diffusivity \(\mathcal F[\mathtt{"D"}]=(D_1,\dots,D_n)\) scales the rows of the Jacobian (another operator than \(\bA\nabla u\)); penalty \(\{D\}\sigma/h\).</li>
+<li lang="fr"><strong>SIPG diagonal</strong> : une diffusivité par composante \(\mathcal F[\mathtt{"D"}]=(D_1,\dots,D_n)\) met à l'échelle les lignes du jacobien (un autre opérateur que \(\bA\nabla u\)) ; pénalité \(\{D\}\sigma/h\).</li>
+<li lang="en"><strong>Magnetostatic</strong>: SIPG plus the interface source of the magnetisation, \(-\tfrac12\,[\mathbf M]\cdot\bn\,(v_L+v_R)\).</li>
+<li lang="fr"><strong>Magnétostatique</strong> : SIPG plus le terme source d'interface de l'aimantation, \(-\tfrac12\,[\mathbf M]\cdot\bn\,(v_L+v_R)\).</li>
+<li lang="en"><strong>Nonlinear SIPG</strong> (<code>NLSIPGFlux</code>): SIPG itself, kept for its name; \(\bA(x,u)\) is evaluated at the trace.</li>
+<li lang="fr"><strong>SIPG non linéaire</strong> (<code>NLSIPGFlux</code>) : SIPG lui-même, conservé pour son nom ; \(\bA(x,u)\) est évalué à la trace.</li>
+<li lang="en"><strong>Helmholtz</strong> on \(u=(u_{\text{re}},u_{\text{im}})\) with volume term \(-\int\Lambda\nabla u\cdot\nabla v\): the opposite signs, \(+\{\Lambda\nabla u\}\cdot\bn[v]+[u]\{\Lambda\nabla v\}\cdot\bn-\frac{\sigma}{h}(\bn^T\{\operatorname{Re}\Lambda\}\bn)[u][v]\), \(\Lambda\) the PML tensor (complex products on the real pair) or the identity. The symmetry term applies \(\Lambda\) as the transpose of the consistency term, which makes the form complex symmetric (\(\bA^T=\bA\)) and lets the adjoint be a forward solve. Optional UWVF jumps \(i\alpha k[u][v]+i(\beta/k)[\partial_nu][\partial_nv]\).</li>
+<li lang="fr"><strong>Helmholtz</strong> sur \(u=(u_{\text{re}},u_{\text{im}})\) avec le terme volumique \(-\int\Lambda\nabla u\cdot\nabla v\) : les signes opposés, \(+\{\Lambda\nabla u\}\cdot\bn[v]+[u]\{\Lambda\nabla v\}\cdot\bn-\frac{\sigma}{h}(\bn^T\{\operatorname{Re}\Lambda\}\bn)[u][v]\), \(\Lambda\) étant le tenseur PML (produits complexes sur la paire réelle) ou l'identité. Le terme de symétrie applique \(\Lambda\) comme la transposée du terme de consistance, ce qui rend la forme complexe symétrique (\(\bA^T=\bA\)) et permet que l'adjoint soit une résolution directe. Sauts UWVF optionnels \(i\alpha k[u][v]+i(\beta/k)[\partial_nu][\partial_nv]\).</li>
+<li lang="en"><strong>Stokes</strong> (velocity space 0, pressure space 1, symmetric convention \(-(\nabla\!\cdot\bu,q)\)): SIPG on each velocity component with viscosity \(\nu\) and penalty \(\sigma\nu/h\), the pressure coupling \(\{p\}[\bv\cdot\bn]\) in the momentum rows and \(\tfrac12[\bu\cdot\bn]\,(q_L+q_R)\) in the continuity rows, and with <code>convection</code> the Lesaint-Raviart upwind term on the average velocity. At the boundary the continuity row is \(q\,(\bu-\bg)\cdot\bn\), against the velocity's datum (the pressure datum is not read). \(h\) is each face's own (<code>h=None</code>, the default since 2026-10-31, as SIPG), or a global value when given; it used to accept a global \(h\) only.</li>
+<li lang="fr"><strong>Stokes</strong> (espace des vitesses 0, espace des pressions 1, convention symétrique \(-(\nabla\!\cdot\bu,q)\)) : SIPG sur chaque composante de la vitesse avec la viscosité \(\nu\) et la pénalité \(\sigma\nu/h\), le couplage de pression \(\{p\}[\bv\cdot\bn]\) dans les lignes de quantité de mouvement et \(\tfrac12[\bu\cdot\bn]\,(q_L+q_R)\) dans les lignes de continuité, et, avec <code>convection</code>, le terme décentré de Lesaint-Raviart sur la vitesse moyenne. Au bord, la ligne de continuité est \(q\,(\bu-\bg)\cdot\bn\), contre la donnée de la vitesse (la donnée de pression n'est pas lue). \(h\) est celui propre à chaque face (<code>h=None</code>, valeur par défaut depuis le 2026-10-31, comme SIPG), ou une valeur globale quand elle est donnée ; auparavant il n'acceptait qu'un \(h\) global.</li>
+</ul>
+<h2 lang="en">2.3 One trace penalised: H(div) and H(curl)</h2>
+<h2 lang="fr">2.3 Une trace pénalisée : H(div) et H(curl)</h2>
+<p lang="en">For a Raviart-Thomas or Nédélec space glued weakly (Nitsche between patches), only the trace the element is conforming in is penalised, the other being free as in the conforming space:</p>
+<p lang="fr">Pour un espace de Raviart-Thomas ou de Nédélec recollé faiblement (Nitsche entre patchs), seule la trace dans laquelle l'élément est conforme est pénalisée, l'autre étant libre comme dans l'espace conforme :</p>
+<div class="math">\[ -\{Du\}\cdot[Tv]-\{Dv\}\cdot[Tu]+\frac{\sigma}{h}[Tu]\cdot[Tv], \qquad \begin{cases} T w = w\cdot\bn,\ D=\nabla\!\cdot & (\mathtt{HdivSIPGFlux},\ u-\nabla\nabla\!\cdot u=f)\\ T w=\bn\times w,\ D=\nabla\times & (\mathtt{HcurlSIPGFlux},\ \nabla\times\nabla\times u+u=f)\end{cases} \]</div>
+<p lang="en">both sides' test traces taken with the left normal, one row per side (one coefficient per shape function). In 2D the curl and \(\bn\times w\) are scalars. \(\sigma=10(k+1)^2\) gives rates \(k+1\) on mapped patches (NOTES).</p>
+<p lang="fr">les traces test des deux côtés prises avec la normale gauche, une ligne par côté (un coefficient par fonction de forme). En 2D, le rotationnel et \(\bn\times w\) sont des scalaires. \(\sigma=10(k+1)^2\) donne des taux \(k+1\) sur les patchs avec application (NOTES).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">SIPG</span><span lang="fr">SIPG</span></td><td><code>SIPGFlux.__call__ / SIPGFlux.boundary_call</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:191, 220</code></a></td></tr><tr><td><span lang="en">\(\bA\) on a gradient or a Jacobian</span><span lang="fr">\(\bA\) sur un gradient ou un jacobien</span></td><td><code>_apply_diffusion</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:155</code></a></td></tr><tr><td><span lang="en">NIPG</span><span lang="fr">NIPG</span></td><td><code>NIPGFlux.__call__ / NIPGFlux.boundary_call</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:552, 581</code></a></td></tr><tr><td><span lang="en">Babuška-Zlámal</span><span lang="fr">Babuška-Zlámal</span></td><td><code>BabuSkaZlamalFlux.__call__</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:617</code></a></td></tr><tr><td><span lang="en">per-component diffusivity</span><span lang="fr">diffusivité par composante</span></td><td><code>DiagonalSIPGFlux.__call__</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:485</code></a></td></tr><tr><td><span lang="en">magnetisation source</span><span lang="fr">terme source d'aimantation</span></td><td><code>MagnetoStaticSIPGFlux.__call__</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:649</code></a></td></tr><tr><td><span lang="en">Helmholtz, complex symmetric</span><span lang="fr">Helmholtz, complexe symétrique</span></td><td><code>HelmholtzSIPGFlux.__call__ / HelmholtzSIPGFlux.boundary_call</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:314, 348</code></a></td></tr><tr><td><span lang="en">Stokes, Navier-Stokes</span><span lang="fr">Stokes, Navier-Stokes</span></td><td><code>StokesDGFlux.__call__ / StokesDGFlux.boundary_call</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:412, 447</code></a></td></tr><tr><td><span lang="en">one trace penalised</span><span lang="fr">une trace pénalisée</span></td><td><code>_TracePenaltyFlux.__call__ / _TracePenaltyFlux.boundary_call</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:699, 723</code></a></td></tr><tr><td><span lang="en">\(u\cdot n\), divergence</span><span lang="fr">\(u\cdot n\), divergence</span></td><td><code>HdivSIPGFlux._trace / HdivSIPGFlux._derivative</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:762, 766</code></a></td></tr><tr><td><span lang="en">\(n\times u\), curl</span><span lang="fr">\(n\times u\), rotationnel</span></td><td><code>HcurlSIPGFlux._trace / HcurlSIPGFlux._derivative</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:785, 791</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="advection">
+<div class="path">galerkin/dg/flux.py</div>
+<h1 lang="en">3. Advection and hyperbolic laws</h1>
+<h1 lang="fr">3. Advection et lois hyperboliques</h1>
+<h2 lang="en">3.1 Upwinding a non-conservative advection</h2>
+<h2 lang="fr">3.1 Décentrage d'une advection non conservative</h2>
+<p lang="en">scimba writes the advection \(\mathbf b\cdot\nabla u\,v\) in non-conservative form, with no face term in the volume. Integrating the conservative form by parts gives, relative to that volume form, the consistency term and the upwind penalty, both in <code>UpwindFlux</code>:</p>
+<p lang="fr">scimba écrit l'advection \(\mathbf b\cdot\nabla u\,v\) sous forme non conservative, sans terme de face dans le volume. L'intégration par parties de la forme conservative donne, relativement à cette forme volumique, le terme de consistance et la pénalité de décentrage, tous deux dans <code>UpwindFlux</code> :</p>
+<div class="math" lang="en">\[ \int_F -(\{\mathbf b\}\cdot\bn)\,[u]\,\{v\} \;+\; \frac{\gamma}{2}\,\lvert\{\mathbf b\}\cdot\bn\rvert\,[u][v], \qquad \text{boundary: } \Big(\frac{\gamma}{2}\lvert\mathbf b\cdot\bn\rvert-\frac12\mathbf b\cdot\bn\Big)(u-g)\,v, \]</div>
+<div class="math" lang="fr">\[ \int_F -(\{\mathbf b\}\cdot\bn)\,[u]\,\{v\} \;+\; \frac{\gamma}{2}\,\lvert\{\mathbf b\}\cdot\bn\rvert\,[u][v], \qquad \text{bord : } \Big(\frac{\gamma}{2}\lvert\mathbf b\cdot\bn\rvert-\frac12\mathbf b\cdot\bn\Big)(u-g)\,v, \]</div>
+<p lang="en">\(\gamma\) the <code>scale</code> (1 upwind, 0 centred). The boundary weight vanishes on outflow faces and is \(\lvert\mathbf b\cdot\bn\rvert\) on inflow for \(\gamma=1\). The NOTES measure the penalty alone (what the class used to be) as worse than nothing on a boundary layer at Péclet 500: overshoot 1.20 against \(10^{-17}\) with the full term.</p>
+<p lang="fr">\(\gamma\) est le <code>scale</code> (1 décentré, 0 centré). Le poids de bord s'annule sur les faces de sortie et vaut \(\lvert\mathbf b\cdot\bn\rvert\) en entrée pour \(\gamma=1\). Les NOTES mesurent la pénalité seule (ce qu'était auparavant la classe) comme pire que rien sur une couche limite à Péclet 500 : dépassement de 1,20 contre \(10^{-17}\) avec le terme complet.</p>
+<h2 lang="en">3.2 Approximate Riemann solvers for \(u_t+\nabla\!\cdot f(u)=0\)</h2>
+<h2 lang="fr">3.2 Solveurs de Riemann approchés pour \(u_t+\nabla\!\cdot f(u)=0\)</h2>
+<p lang="en">The face flux \(\hat f\) enters as \(\Phi_L=\hat f\,v_L\), \(\Phi_R=-\hat f\,v_R\). The two-wave solver (Toro, section 10.3) with bounding speeds \(S_L\le S_R\):</p>
+<p lang="fr">Le flux de face \(\hat f\) intervient comme \(\Phi_L=\hat f\,v_L\), \(\Phi_R=-\hat f\,v_R\). Le solveur à deux ondes (Toro, section 10.3) avec des vitesses d'encadrement \(S_L\le S_R\) :</p>
+<div class="math" lang="en">\[ \hat f = \begin{cases} f(u_L) & S_L\ge0\\ f(u_R) & S_R\le0\\ \dfrac{S_R f(u_L)-S_L f(u_R)+S_LS_R(u_R-u_L)}{S_R-S_L} & \text{otherwise,}\end{cases} \]</div>
+<div class="math" lang="fr">\[ \hat f = \begin{cases} f(u_L) & S_L\ge0\\ f(u_R) & S_R\le0\\ \dfrac{S_R f(u_L)-S_L f(u_R)+S_LS_R(u_R-u_L)}{S_R-S_L} & \text{sinon,}\end{cases} \]</div>
+<p lang="en">written for the left state at smaller \(x\): in 1D the states are swapped and the flux negated when \(n_L=-1\), which keeps \(F(u_L,u_R,n)=-F(u_R,u_L,-n)\). The denominator is guarded (<code>where</code> evaluates both branches, and a \(0/0\) would poison gradients). Local Lax-Friedrichs (Rusanov) takes \(S_R=-S_L=\alpha=\max(\lvert f'(u_L)\rvert,\lvert f'(u_R)\rvert)\), which in closed form is \(\hat f=\{f(u)\cdot\bn\}-\tfrac\alpha2[u]\); given a two-argument flux \(f(u,\bn)\) it uses that form in any dimension. Global Lax-Friedrichs fixes \(\alpha\). <code>HyperbolicFluxDG</code> applies the finite-volume Riemann solvers (Rusanov, HLL, HLLC, Roe, any dimension) to the DG traces: the same question asked of a face with polynomial traces instead of cell averages. The single-formula solvers (<code>ApproximateRiemannFlux</code>, <code>LaxFriedrichsFlux</code>, and LLF without the two-argument flux) are 1D: they read the sign of \(n_0\).</p>
+<p lang="fr">écrit pour l'état gauche en \(x\) plus petit : en 1D, les états sont échangés et le flux changé de signe quand \(n_L=-1\), ce qui conserve \(F(u_L,u_R,n)=-F(u_R,u_L,-n)\). Le dénominateur est protégé (<code>where</code> évalue les deux branches, et un \(0/0\) empoisonnerait les gradients). Le Lax-Friedrichs local (Rusanov) prend \(S_R=-S_L=\alpha=\max(\lvert f'(u_L)\rvert,\lvert f'(u_R)\rvert)\), ce qui donne en forme close \(\hat f=\{f(u)\cdot\bn\}-\tfrac\alpha2[u]\) ; pour un flux à deux arguments \(f(u,\bn)\), il utilise cette forme en toute dimension. Le Lax-Friedrichs global fixe \(\alpha\). <code>HyperbolicFluxDG</code> applique les solveurs de Riemann de volumes finis (Rusanov, HLL, HLLC, Roe, toute dimension) aux traces DG : la même question posée à une face à traces polynomiales au lieu de moyennes par cellule. Les solveurs à formule unique (<code>ApproximateRiemannFlux</code>, <code>LaxFriedrichsFlux</code>, et LLF sans le flux à deux arguments) sont 1D : ils lisent le signe de \(n_0\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">upwind advection</span><span lang="fr">advection décentrée</span></td><td><code>UpwindFlux.__call__ / UpwindFlux.boundary_call</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:850, 862</code></a></td></tr><tr><td><span lang="en">centred flux of a first-order term</span><span lang="fr">flux centré d'un terme d'ordre un</span></td><td><code>CenteredFlux.__call__</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:110</code></a></td></tr><tr><td><span lang="en">two-wave solver</span><span lang="fr">solveur à deux ondes</span></td><td><code>ApproximateRiemannFlux._riemann_x / ApproximateRiemannFlux._numerical_flux</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:954, 958</code></a></td></tr><tr><td><span lang="en">local Lax-Friedrichs</span><span lang="fr">Lax-Friedrichs local</span></td><td><code>LocalLaxFriedrichsFlux._wave_speeds / LocalLaxFriedrichsFlux._numerical_flux_nd</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:1016, 1022</code></a></td></tr><tr><td><span lang="en">global Lax-Friedrichs</span><span lang="fr">Lax-Friedrichs global</span></td><td><code>LaxFriedrichsFlux._wave_speeds</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:1071</code></a></td></tr><tr><td><span lang="en">finite-volume solvers on DG traces</span><span lang="fr">solveurs de volumes finis sur traces DG</span></td><td><code>HyperbolicFluxDG._numerical_flux</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:1100</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="composition">
+<div class="path">galerkin/dg/flux.py · galerkin/dg/interface_flux.py</div>
+<h1 lang="en">4. Composition, and fluxes across patches</h1>
+<h1 lang="fr">4. Composition, et flux à travers les patchs</h1>
+<p lang="en"><code>SumFlux</code> adds several fluxes on the same face (a penalty for the diffusion and an upwind term for the advection: each part testable alone and replaceable by a learned flux). <code>PerSpaceFlux</code> gives one flux per space of a multi-space scheme (one penalty per degree in a Taylor-Hood-like pair); each still reads the whole state.</p>
+<p lang="fr"><code>SumFlux</code> additionne plusieurs flux sur une même face (une pénalité pour la diffusion et un terme décentré pour l'advection : chaque partie est testable seule et remplaçable par un flux appris). <code>PerSpaceFlux</code> donne un flux par espace d'un schéma multi-espaces (une pénalité par degré dans une paire de type Taylor-Hood) ; chacun lit toujours l'état complet.</p>
+<p lang="en"><strong>Across a patch interface</strong> (<code>interface_flux_rows</code>), the flux object, the weak form and the assembly are those of an interior face; only the two sides come from two meshes, two schemes and two DOF blocks, described by an interface trace whose normals point out of the left patch. The face length is \(\min(|K_L|,|K_R|)/|F|\) as on an interior face (the two patches may be refined differently). The bases are evaluated at exact unit-cell coordinates of each side: through the inverse map, the clamp active on the reference boundary halves the gradient there (NOTES: 2.0 at \(x=0.4999999\), 1.0 at \(x=0.5\)), and a basis that cannot be evaluated from unit-cell coordinates is refused. The rows of both sides come from one forward derivative over the concatenated test coefficients (the two sides may carry different numbers of functions); with gathered DOFs the face's \((k_L+k_R)^2\) block follows. <code>flux=None</code> takes the left patch's flux, which makes a DG interface exactly an interior face (the patch DG and single-mesh DG solutions agree to round-off); a CG patch carries no flux, and SIPG passed there is Nitsche's method.</p>
+<p lang="fr"><strong>À travers une interface de patchs</strong> (<code>interface_flux_rows</code>), l'objet flux, la forme faible et l'assemblage sont ceux d'une face intérieure ; seuls les deux côtés proviennent de deux maillages, deux schémas et deux blocs de DOFs, décrits par une trace d'interface dont les normales sortent du patch gauche. La longueur de la face est \(\min(|K_L|,|K_R|)/|F|\), comme sur une face intérieure (les deux patchs peuvent être raffinés différemment). Les bases sont évaluées en des coordonnées exactes de cellule unité de chaque côté : à travers l'application inverse, le clamp actif sur le bord de référence divise le gradient par deux à cet endroit (NOTES : 2,0 en \(x=0.4999999\), 1,0 en \(x=0.5\)), et une base qui ne peut être évaluée à partir de coordonnées de cellule unité est refusée. Les lignes des deux côtés proviennent d'une seule dérivation directe sur les coefficients test concaténés (les deux côtés peuvent porter un nombre différent de fonctions) ; avec des DOFs rassemblés, le bloc \((k_L+k_R)^2\) de la face s'ensuit. <code>flux=None</code> prend le flux du patch gauche, ce qui fait d'une interface DG exactement une face intérieure (les solutions DG par patchs et DG sur un seul maillage coïncident à l'arrondi près) ; un patch CG ne porte pas de flux, et SIPG qui y est passé est la méthode de Nitsche.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">sum of fluxes</span><span lang="fr">somme de flux</span></td><td><code>SumFlux.__call__ / SumFlux.boundary_call</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:1166, 1174</code></a></td></tr><tr><td><span lang="en">one flux per space</span><span lang="fr">un flux par espace</span></td><td><code>PerSpaceFlux.for_space</code></td><td><a href="../flux.py"><code>linear_approximation/galerkin/dg/flux.py:1204</code></a></td></tr><tr><td><span lang="en">rows of both sides of an interface face</span><span lang="fr">lignes des deux côtés d'une face d'interface</span></td><td><code>interface_flux_rows</code></td><td><a href="../interface_flux.py"><code>linear_approximation/galerkin/dg/interface_flux.py:25</code></a></td></tr><tr><td><span lang="en">the DG container: rows added to the cells' blocks</span><span lang="fr">le conteneur DG : lignes ajoutées aux blocs des cellules</span></td><td><code>BlockStructuredDGscheme</code></td><td><a href="../block_structured_dg_scheme.py"><code>linear_approximation/galerkin/dg/block_structured_dg_scheme.py:25</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">dg/NOTES.md</a> (sections "Fluxes", <code>interface_flux.py</code>, <code>block_structured_dg_scheme.py</code>). References: Arnold, Brezzi, Cockburn, Marini (2002) for the interior-penalty family; Toro sec. 10.3, LeVeque (2002) sec. 12.5 and 15.3 for the Riemann fluxes; Cessenat and Després (1998) for UWVF.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">dg/NOTES.md</a> (sections "Fluxes", <code>interface_flux.py</code>, <code>block_structured_dg_scheme.py</code>). Références : Arnold, Brezzi, Cockburn, Marini (2002) pour la famille à pénalité intérieure ; Toro sec. 10.3, LeVeque (2002) sec. 12.5 et 15.3 pour les flux de Riemann ; Cessenat et Després (1998) pour UWVF.</span>
+</footer>
+</div>
+</html>

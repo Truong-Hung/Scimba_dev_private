@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Guide : une nouvelle méthode de Galerkin">
+<title>Guide: a new Galerkin method</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · developer guide · linear_approximation/galerkin</span><span lang="fr">scimba · jax · guide du développeur · linear_approximation/galerkin</span></div>
+<h1 lang="en" class="site">Guide: a new Galerkin method</h1>
+<h1 lang="fr" class="site">Guide : une nouvelle méthode de Galerkin</h1>
+<p lang="en">How to add a Galerkin method: the pipeline from variables to implicit differentiation, what to subclass and what stays common, the contract of a numerical flux and of a scheme, a complete interior-penalty family that runs with consistency and rate checks, where it plugs in, a checklist and the traps.</p>
+<p lang="fr">Comment ajouter une méthode de Galerkin : le pipeline des variables à la différentiation implicite, ce qu'on sous-classe et ce qui reste commun, le contrat d'un flux numérique et d'un schéma, une famille de pénalité intérieure complète qui s'exécute avec vérifications de consistance et de taux, où elle se branche, une liste de contrôle et les pièges.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="#maths"><span lang="en">1. Mathematics</span><span lang="fr">1. Mathématiques</span></a>
+<a class="tab" href="#contract"><span lang="en">2. Contract</span><span lang="fr">2. Contrat</span></a>
+<a class="tab" href="#example"><span lang="en">3. Worked example</span><span lang="fr">3. Exemple complet</span></a>
+<a class="tab" href="#plugs"><span lang="en">4. Where it plugs</span><span lang="fr">4. Où ça se branche</span></a>
+<a class="tab" href="#checklist"><span lang="en">5. Checklist</span><span lang="fr">5. Liste de contrôle</span></a>
+<a class="tab" href="#pitfalls"><span lang="en">6. Pitfalls</span><span lang="fr">6. Pièges</span></a>
+</nav>
+<section id="maths">
+<div class="path">galerkin/ · galerkin/dg/flux.py</div>
+<h1 lang="en">1. The pipeline and one method</h1>
+<h1 lang="fr">1. Le pipeline et une méthode</h1>
+<p lang="en">Every Galerkin scheme of scimba computes a flat vector of DOFs \(U\) from a residual \(r(U;p)=0\), where \(p\) gathers the data (coefficients, boundary values, geometry). The pipeline has the same shape for all of them:</p>
+<p lang="fr">Tout schéma de Galerkin de scimba calcule un vecteur plat de DOFs \(U\) à partir d'un résidu \(r(U;p)=0\), où \(p\) rassemble les données (coefficients, valeurs de bord, géométrie). Le pipeline a la même forme pour tous :</p>
+<div class="math">\[ \underbrace{\text{variables}}_{\text{mesh, basis, DOFs}}\ \to\ \underbrace{\text{element terms}}_{\text{cells, faces}}\ \to\ \underbrace{\text{scatter}}_{r(U)}\ \to\ \underbrace{J=\partial_U r}_{\text{blocks or jvp}}\ \to\ \underbrace{J\,\delta=-r}_{\text{Newton, Krylov}}\ \to\ \underbrace{\partial_p U=-J^{-1}\partial_p r}_{\text{implicit differentiation}} \]</div>
+<p lang="en">A linear problem is the case where one Newton step suffices. The last arrow makes the whole solve differentiable with respect to \(p\): the backward pass solves one adjoint system \(J^{T}\lambda=\bar U\) and does not differentiate through the iterations. This is why a new method must be written as a differentiable residual, and why everything after the residual is shared.</p>
+<p lang="fr">Un problème linéaire est le cas où un pas de Newton suffit. La dernière flèche rend la résolution entière dérivable par rapport à \(p\) : la passe arrière résout un système adjoint \(J^{T}\lambda=\bar U\) et ne dérive pas à travers les itérations. C'est pourquoi une nouvelle méthode s'écrit comme un résidu dérivable, et pourquoi tout ce qui suit le résidu est partagé.</p>
+<h2 lang="en">A DG interior-penalty family</h2>
+<h2 lang="fr">Une famille DG de pénalité intérieure</h2>
+<p lang="en">For \(-\nabla\!\cdot(A\nabla u)=f\) on a mesh \(\mathcal T_h\) with broken polynomial space, integrate by parts on each cell and replace the trace of the flux by a numerical flux on each face \(F\) (left cell normal \(n\), jump \([w]=w_L-w_R\), average \(\{w\}\)). Adding to the consistent form a term that vanishes for a continuous solution gives, for \(\theta\in\{-1,0,1\}\),</p>
+<p lang="fr">Pour \(-\nabla\!\cdot(A\nabla u)=f\) sur un maillage \(\mathcal T_h\) avec espace polynomial par morceaux, on intègre par parties sur chaque cellule et on remplace la trace du flux par un flux numérique sur chaque face \(F\) (normale de la cellule gauche \(n\), saut \([w]=w_L-w_R\), moyenne \(\{w\}\)). En ajoutant à la forme consistante un terme qui s'annule pour une solution continue, on obtient, pour \(\theta\in\{-1,0,1\}\),</p>
+<div class="math">\[ a_h(u,v)=\sum_{K}\int_K A\nabla u\cdot\nabla v\;-\;\sum_F\int_F\{A\nabla u\cdot n\}[v]\;-\;\theta\sum_F\int_F\{A\nabla v\cdot n\}[u]\;+\;\sum_F\int_F \frac{\sigma\,n^{T}\!\{A\}n}{h_F}\,[u][v],\qquad a_h(u_h,v)=\int f v . \]</div>
+<ul>
+<li lang="en">\(\theta=1\): symmetric interior penalty (SIPG). Symmetric operator, adjoint consistent, \(L^2\) rate \(p+1\); coercive for \(\sigma\) larger than a constant of order \(p^2\) (\(p(p+1)\) on affine cells, twice that on curved ones).</li>
+<li lang="fr">\(\theta=1\) : pénalité intérieure symétrique (SIPG). Opérateur symétrique, consistant en adjoint, taux \(L^2\) \(p+1\) ; coercif pour \(\sigma\) plus grand qu'une constante d'ordre \(p^2\) (\(p(p+1)\) sur mailles affines, le double sur mailles courbes).</li>
+<li lang="en">\(\theta=0\): incomplete interior penalty (IIPG). The symmetry term is dropped; consistent, not symmetric.</li>
+<li lang="fr">\(\theta=0\) : pénalité intérieure incomplète (IIPG). Le terme de symétrie est supprimé ; consistante, non symétrique.</li>
+<li lang="en">\(\theta=-1\): non-symmetric (NIPG). Coercive for any \(\sigma>0\); energy rate \(p\), \(L^2\) rate \(p\) or a little more.</li>
+<li lang="fr">\(\theta=-1\) : non symétrique (NIPG). Coercive pour tout \(\sigma>0\) ; taux en énergie \(p\), taux \(L^2\) \(p\) ou un peu plus.</li>
+</ul>
+<p lang="en">All three are <em>consistent</em>: the exact solution satisfies \(a_h(u,v)=l(v)\) for every \(v\) (the added terms contain \([u]=0\)), hence Galerkin orthogonality and the reproduction of every solution in the space to rounding. This is the property that detects a wrong sign or a missing factor, and the test of the example uses it. A Dirichlet datum enters as a ghost state: on a boundary face the exterior trace is \(g\), so \([u]=u-g\).</p>
+<p lang="fr">Les trois sont <em>consistantes</em> : la solution exacte vérifie \(a_h(u,v)=l(v)\) pour tout \(v\) (les termes ajoutés contiennent \([u]=0\)), d'où l'orthogonalité de Galerkin et la reproduction à l'arrondi de toute solution présente dans l'espace. C'est la propriété qui détecte un mauvais signe ou un facteur oublié, et le test de l'exemple s'en sert. Une donnée de Dirichlet entre comme état fantôme : sur une face de bord la trace extérieure est \(g\), donc \([u]=u-g\).</p>
+</section>
+
+<section id="contract">
+<div class="path">galerkin/galerkin.py · galerkin/dg/flux.py · galerkin/dg/elliptic_dg_scheme.py · galerkin/fem/elliptic_fe_scheme.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+<h2 lang="en">What to write for what you want to change</h2>
+<h2 lang="fr">Quoi écrire selon ce qu'on veut changer</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">You want</span><span lang="fr">Vous voulez</span></th><th><span lang="en">Write</span><span lang="fr">Écrire</span></th><th><span lang="en">Reuse unchanged</span><span lang="fr">Réutiliser tel quel</span></th></tr></thead><tbody>
+<tr><td><span lang="en">another face coupling in DG (penalty, upwind, Riemann solver)</span><span lang="fr">un autre couplage de faces en DG (pénalité, décentrage, solveur de Riemann)</span></td><td><span lang="en">a flux: <code>AbstractFlux</code> subclass</span><span lang="fr">un flux : sous-classe de <code>AbstractFlux</code></span></td><td><span lang="en"><code>EllipticDGscheme</code>, the model, the solve</span><span lang="fr"><code>EllipticDGscheme</code>, le modèle, la résolution</span></td></tr>
+<tr><td><span lang="en">another way to impose a boundary condition</span><span lang="fr">une autre façon d'imposer une condition de bord</span></td><td><span lang="en">an <code>AbstractBoundaryWeakForm</code> (Nitsche is one)</span><span lang="fr">une <code>AbstractBoundaryWeakForm</code> (Nitsche en est une)</span></td><td><span lang="en">CG-FEM or DG scheme</span><span lang="fr">schéma EF continus ou DG</span></td></tr>
+<tr><td><span lang="en">another stabilisation (SUPG, Galerkin least squares)</span><span lang="fr">une autre stabilisation (SUPG, moindres carrés de Galerkin)</span></td><td><span lang="en">a weak form that adds the stabilising term; <code>self.local_size</code> style data comes from the assembly</span><span lang="fr">une forme faible qui ajoute le terme de stabilisation ; les données de type taille locale viennent de l'assemblage</span></td><td><span lang="en">everything else</span><span lang="fr">tout le reste</span></td></tr>
+<tr><td><span lang="en">another element or approximation space</span><span lang="fr">un autre élément ou espace d'approximation</span></td><td><span lang="en">a basis and a <code>dof_map</code> (<code>AnalyticBasis</code>, <code>VariablesFE</code>)</span><span lang="fr">une base et un <code>dof_map</code> (<code>AnalyticBasis</code>, <code>VariablesFE</code>)</span></td><td><span lang="en">the schemes</span><span lang="fr">les schémas</span></td></tr>
+<tr><td><span lang="en">another pipeline (new coupling of unknowns, new global structure)</span><span lang="fr">un autre pipeline (nouveau couplage d'inconnues, nouvelle structure globale)</span></td><td><span lang="en">a scheme: <code>Galerkin</code> subclass</span><span lang="fr">un schéma : sous-classe de <code>Galerkin</code></span></td><td><span lang="en"><code>solve_pure</code>, solvers, implicit differentiation</span><span lang="fr"><code>solve_pure</code>, solveurs, différentiation implicite</span></td></tr>
+</tbody></table></div>
+<p lang="en"><strong>The rule that decides.</strong> Code that does not depend on the spatial method lives once, in the shared base (<code>Galerkin</code>, the solvers, the time wrappers); a subclass exists only for what is specific to the method. The Newton solve, its caching by class, the direct factorisation path and the implicit backward pass are in <code>Galerkin</code>; <code>EllipticFEscheme</code> and <code>EllipticDGscheme</code> add the assembly; the mono-space classes are thin subclasses that keep the one-array API. Time schemes do not know the spatial method either: they wrap the spatial form into stage weak forms (<code>_RKStageWeakForm</code>) and call an elliptic scheme. If you find yourself copying <code>solve</code> or a stage solve into a new class, the code belongs in the base.</p>
+<p lang="fr"><strong>La règle qui tranche.</strong> Le code qui ne dépend pas de la méthode spatiale vit une seule fois, dans la base partagée (<code>Galerkin</code>, les solveurs, les enveloppes en temps) ; une sous-classe n'existe que pour ce qui est propre à la méthode. La résolution de Newton, sa mise en cache par classe, le chemin de factorisation directe et la passe arrière implicite sont dans <code>Galerkin</code> ; <code>EllipticFEscheme</code> et <code>EllipticDGscheme</code> ajoutent l'assemblage ; les classes mono-espace sont de minces sous-classes qui gardent l'API à un tableau. Les schémas en temps ignorent aussi la méthode spatiale : ils enveloppent la forme spatiale dans des formes faibles d'étage (<code>_RKStageWeakForm</code>) et appellent un schéma elliptique. Si l'on se surprend à copier <code>solve</code> ou une résolution d'étage dans une nouvelle classe, le code appartient à la base.</p>
+<h2 lang="en">The flux contract (a new DG method)</h2>
+<h2 lang="fr">Le contrat du flux (une nouvelle méthode DG)</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Contract</span><span lang="fr">Contrat</span></th></tr></thead><tbody>
+<tr><td><code>__call__(self, varL, varR)</code></td><td><span lang="en">Each argument is the tuple <code>(u, v, grad_u, grad_v, n, fields)</code> of one side at one face quadrature point: <code>u</code> the trace of the unknown <code>(out_dim,)</code>, <code>v</code> the test trace, <code>grad_u</code> and <code>grad_v</code> <code>(dim,)</code> or <code>(out_dim, dim)</code>, <code>n</code> the outward normal of <em>that</em> side (<code>nR = -nL</code>), <code>fields</code> a lazy mapping of the model's fields read in that side's own cell, plus <code>"h_face"</code>. Returns <code>(fluxL, fluxR)</code>: the contribution of the face to the row of the left test function and to the row of the right one, <strong>with the test function already multiplied in</strong>.</span><span lang="fr">Chaque argument est le tuple <code>(u, v, grad_u, grad_v, n, fields)</code> d'un côté en un point de quadrature de face : <code>u</code> la trace de l'inconnue <code>(out_dim,)</code>, <code>v</code> la trace test, <code>grad_u</code> et <code>grad_v</code> <code>(dim,)</code> ou <code>(out_dim, dim)</code>, <code>n</code> la normale sortante de <em>ce</em> côté (<code>nR = -nL</code>), <code>fields</code> une table paresseuse des champs du modèle lus dans la cellule propre du côté, plus <code>"h_face"</code>. Renvoie <code>(fluxL, fluxR)</code> : la contribution de la face à la ligne de la fonction test gauche et à celle de la droite, <strong>fonction test déjà multipliée</strong>.</span></td></tr>
+<tr><td><code>boundary_call(self, var_interior, n, dirichlet_val)</code></td><td><span lang="en"><code>var_interior = (u, v, grad_u, grad_v, fields)</code> of the interior cell, outward normal <code>n</code>, ghost value <code>g(x)</code> (the Dirichlet datum; the scheme evaluates it). Returns the boundary contribution times <code>v</code>.</span><span lang="fr"><code>var_interior = (u, v, grad_u, grad_v, fields)</code> de la cellule intérieure, normale sortante <code>n</code>, valeur fantôme <code>g(x)</code> (la donnée de Dirichlet ; le schéma l'évalue). Renvoie la contribution de bord multipliée par <code>v</code>.</span></td></tr>
+<tr><td><code>for_space(space)</code></td><td><span lang="en">Default returns <code>self</code>; <code>PerSpaceFlux</code> gives one flux per space of a multi-space system.</span><span lang="fr">Renvoie <code>self</code> par défaut ; <code>PerSpaceFlux</code> donne un flux par espace d'un système multi-espaces.</span></td></tr>
+<tr><td><code>__init__</code> and attributes</td><td><span lang="en">Constants as Python floats are static and compared by value (<code>_FluxIdentity</code>: two equal fluxes share one compiled program). An attribute that must vary in a batch or be learned is a <code>jnp</code> leaf (<code>StokesDGFlux.viscosity</code> is). A flux holding an unhashable attribute falls back to identity comparison, never worse than before.</span><span lang="fr">Les constantes en flottants Python sont statiques et comparées par valeur (<code>_FluxIdentity</code> : deux flux égaux partagent un même programme compilé). Un attribut qui doit varier dans un lot ou être appris est une feuille <code>jnp</code> (<code>StokesDGFlux.viscosity</code> l'est). Un flux portant un attribut non hachable retombe sur la comparaison par identité, jamais pire qu'avant.</span></td></tr>
+</tbody></table></div>
+<p lang="en"><strong>Traced or host.</strong> <code>__call__</code> and <code>boundary_call</code> run traced under <code>vmap</code> over face quadrature points and over faces: array operations only, no Python branch on a value. The constructor and the choice of constants run on the host.</p>
+<p lang="fr"><strong>Tracé ou hôte.</strong> <code>__call__</code> et <code>boundary_call</code> s'exécutent tracés sous <code>vmap</code> sur les points de quadrature de face et sur les faces : opérations sur tableaux seulement, pas de branche Python sur une valeur. Le constructeur et le choix des constantes s'exécutent sur l'hôte.</p>
+<h2 lang="en">The scheme contract (a new pipeline)</h2>
+<h2 lang="fr">Le contrat du schéma (un nouveau pipeline)</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Member of <code>Galerkin</code> subclass</span><span lang="fr">Membre d'une sous-classe de <code>Galerkin</code></span></th><th><span lang="en">Contract</span><span lang="fr">Contrat</span></th></tr></thead><tbody>
+<tr><td><code>__init__(self, pde, ...)</code></td><td><span lang="en">Call <code>super().__init__(pde)</code>: it refuses a bare weak form (a model is required) and a nonlocal boundary condition unless <code>SUPPORTS_NONLOCAL_BOUNDARY</code>. Build static topology on the host here (indices, boundary node lists as numpy, wrapped in <code>_HashableArray</code> when they go to <code>aux_data</code>); request mesh storage (<code>STORAGE_NEEDS</code>).</span><span lang="fr">Appeler <code>super().__init__(pde)</code> : il refuse une forme faible nue (un modèle est requis) et une condition de bord non locale sauf <code>SUPPORTS_NONLOCAL_BOUNDARY</code>. Construire ici la topologie statique sur l'hôte (indices, listes de nœuds de bord en numpy, emballés en <code>_HashableArray</code> quand ils vont en <code>aux_data</code>) ; demander le stockage du maillage (<code>STORAGE_NEEDS</code>).</span></td></tr>
+<tr><td><code>_assembly_scheme_pure(scheme, dofsl_flat)</code> (static)</td><td><span lang="en">The residual \(r(U)\) as a flat array, traced, differentiable in <code>dofsl_flat</code> and in every leaf of <code>scheme</code>. The class memoises the jitted wrapper (<code>_make_assembly_fn</code>), so the function must read everything from its arguments, never from a closure.</span><span lang="fr">Le résidu \(r(U)\) en tableau plat, tracé, dérivable en <code>dofsl_flat</code> et en chaque feuille de <code>scheme</code>. La classe mémoïse l'enveloppe jitée (<code>_make_assembly_fn</code>), la fonction doit donc tout lire dans ses arguments, jamais dans une fermeture.</span></td></tr>
+<tr><td><code>_jacobian_scheme</code>, <code>_jacobian_vector_product</code> (static)</td><td><span lang="en">The dense Jacobian and the matrix-free product. Both can be <code>jacrev</code>/<code>jvp</code> of the residual; the shipped schemes differentiate cell by cell and scatter, which is cheaper.</span><span lang="fr">La jacobienne dense et le produit sans matrice. Les deux peuvent être <code>jacrev</code>/<code>jvp</code> du résidu ; les schémas fournis dérivent cellule par cellule et dispersent, ce qui est moins cher.</span></td></tr>
+<tr><td><code>_initial_dofs()</code>, <code>_store_dofs(dofsl)</code></td><td><span lang="en">The starting vector (zeros by default in the shipped schemes) and the write-back of the solution into the variables.</span><span lang="fr">Le vecteur de départ (zéros par défaut dans les schémas fournis) et la réécriture de la solution dans les variables.</span></td></tr>
+<tr><td>optional: <code>element_matrices(_and_residual)</code>, <code>linearisation_blocks_and_residual</code></td><td><span lang="en">The Jacobian in blocks, stored by a <code>"blocks"</code> linearisation and read by preconditioners and multigrid. Without it the scheme cannot be linearised in blocks (<code>AttributeError</code>) and only the <code>"jvp"</code> route works.</span><span lang="fr">La jacobienne par blocs, stockée par une linéarisation <code>"blocks"</code> et lue par les préconditionneurs et la multigrille. Sans elle le schéma ne se linéarise pas par blocs (<code>AttributeError</code>) et seule la voie <code>"jvp"</code> fonctionne.</span></td></tr>
+<tr><td>optional: <code>_linearize_scheme</code>, <code>_pre_computation_dofs</code>, <code>field(dofsl)</code></td><td><span lang="en">A linearisation of the residual in one pass; the DOFs as the model's pre-computation sees them (FEM lifts the Dirichlet data); the solution as a field.</span><span lang="fr">Une linéarisation du résidu en une passe ; les DOFs tels que les voit le pré-calcul du modèle (les EF relèvent la donnée de Dirichlet) ; la solution comme champ.</span></td></tr>
+<tr><td>class attributes</td><td><span lang="en"><code>_JIT_ASSEMBLY</code> (wrap the residual in <code>jit</code>), <code>SUPPORTS_NONLOCAL_BOUNDARY</code>, <code>STORAGE_NEEDS</code>, <code>BLOCK_CHUNK</code>, <code>BLOCK_COLUMNS</code>, <code>JACOBIAN_COUPLES_FACES</code> (read by coloured smoothers).</span><span lang="fr"><code>_JIT_ASSEMBLY</code> (envelopper le résidu dans <code>jit</code>), <code>SUPPORTS_NONLOCAL_BOUNDARY</code>, <code>STORAGE_NEEDS</code>, <code>BLOCK_CHUNK</code>, <code>BLOCK_COLUMNS</code>, <code>JACOBIAN_COUPLES_FACES</code> (lu par les lisseurs colorés).</span></td></tr>
+</tbody></table></div>
+<p lang="en"><strong>Pytree rules.</strong> A scheme is a <code>ScimbaPytree</code>: never write <code>tree_flatten</code> by hand. Floating-point data (dofs, coefficients, geometry) are children; integer topology and configuration are <code>aux_data</code> with value equality; a float array in <code>aux_data</code> is a compile-time constant written into the HLO. Fewer, flatter leaves compile faster.</p>
+<p lang="fr"><strong>Règles pytree.</strong> Un schéma est un <code>ScimbaPytree</code> : ne jamais écrire <code>tree_flatten</code> à la main. Les données flottantes (dofs, coefficients, géométrie) sont des enfants ; la topologie entière et la configuration sont de l'<code>aux_data</code> à égalité de valeur ; un tableau flottant en <code>aux_data</code> est une constante de compilation écrite dans le HLO. Moins de feuilles, plus plates, compilent plus vite.</p>
+<h2 lang="en">The pipeline in the code</h2>
+<h2 lang="fr">Le pipeline dans le code</h2>
+<ol>
+<li lang="en"><strong>Variables to element terms.</strong> The DOFs of a space are split from the flat vector (<code>_split_dofs</code>); the volume rows come from the fast engine (<code>FastAssembly._fast_rows</code>: the form read through jets and basis tables) or cell by cell by differentiating \(a(u,w_c)-l(w_c)\) with respect to the test coefficients \(c\) (<code>_assembly_local_volume_cell_pure</code>). DG face terms evaluate the flux on both sides' traces and differentiate it the same way (<code>_paired_face_flux_pure</code>, or the jet version <code>_fast_face_rows_and_blocks</code>).</li>
+<li lang="fr"><strong>Variables vers termes élémentaires.</strong> Les DOFs d'un espace sont extraits du vecteur plat (<code>_split_dofs</code>) ; les lignes volumiques viennent du moteur rapide (<code>FastAssembly._fast_rows</code> : la forme lue par jets et tables de base) ou cellule par cellule en dérivant \(a(u,w_c)-l(w_c)\) par rapport aux coefficients test \(c\) (<code>_assembly_local_volume_cell_pure</code>). Les termes de face DG évaluent le flux sur les traces des deux côtés et le dérivent de même (<code>_paired_face_flux_pure</code>, ou la version par jets <code>_fast_face_rows_and_blocks</code>).</li>
+<li lang="en"><strong>Scatter.</strong> CG-FEM adds cell rows to the nodes through the connectivity (<code>_scatter_rows</code>: shared nodes sum); DG adds the two face contributions to the left and right cells (<code>at[idx_l].add</code>, <code>at[idx_r].add</code>). Scatter-add is used, never scatter-set, so that a Krylov method can transpose it.</li>
+<li lang="fr"><strong>Dispersion.</strong> Les EF continus ajoutent les lignes de cellule aux nœuds par la connectivité (<code>_scatter_rows</code> : les nœuds partagés se somment) ; le DG ajoute les deux contributions de face aux cellules gauche et droite (<code>at[idx_l].add</code>, <code>at[idx_r].add</code>). On emploie l'ajout par dispersion, jamais l'affectation, pour qu'une méthode de Krylov puisse le transposer.</li>
+<li lang="en"><strong>Boundary and constraints.</strong> Natural conditions are boundary integrals added to the rows; CG-FEM Dirichlet is a lifting before the volume terms and constrained rows applied last (<code>_lift_dirichlet</code>, <code>_finish_residual</code>); DG Dirichlet is the ghost state in <code>boundary_call</code> (<code>_boundary_rows_scaled</code>, each condition multiplied by its <code>BoundaryScale</code> factor).</li>
+<li lang="fr"><strong>Bord et contraintes.</strong> Les conditions naturelles sont des intégrales de bord ajoutées aux lignes ; le Dirichlet des EF continus est un relèvement avant les termes volumiques et des lignes contraintes appliquées en dernier (<code>_lift_dirichlet</code>, <code>_finish_residual</code>) ; le Dirichlet du DG est l'état fantôme dans <code>boundary_call</code> (<code>_boundary_rows_scaled</code>, chaque condition multipliée par son facteur <code>BoundaryScale</code>).</li>
+<li lang="en"><strong>Linear system.</strong> <code>Galerkin.solve_pure</code> builds a <code>NewtonKrylov</code> (matrix-free, default) or <code>NewtonSolver</code> (dense Jacobian) and runs it jitted (<code>jitted_solve</code>); a direct path factorises once (<code>factorise</code>, back-solve).</li>
+<li lang="fr"><strong>Système linéaire.</strong> <code>Galerkin.solve_pure</code> construit un <code>NewtonKrylov</code> (sans matrice, par défaut) ou un <code>NewtonSolver</code> (jacobienne dense) et l'exécute jité (<code>jitted_solve</code>) ; un chemin direct factorise une fois (<code>factorise</code>, substitution).</li>
+<li lang="en"><strong>Implicit differentiation.</strong> <code>solve_with_implicit_diff</code> wraps the solve in a <code>custom_vjp</code> whose backward pass is the adjoint linear solve; <code>solve_pure_batch</code> does it for a batch with one pullback through the shared data.</li>
+<li lang="fr"><strong>Différentiation implicite.</strong> <code>solve_with_implicit_diff</code> enveloppe la résolution dans un <code>custom_vjp</code> dont la passe arrière est la résolution linéaire adjointe ; <code>solve_pure_batch</code> le fait pour un lot avec un seul pullback à travers les données partagées.</li>
+</ol>
+</section>
+
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_galerkin_method.py</div>
+<h1 lang="en">3. A new DG method that runs</h1>
+<h1 lang="fr">3. Une nouvelle méthode DG qui s'exécute</h1>
+<p lang="en">The worked example is the \(\theta\) family of section 1 as <strong>one new class</strong>, <code>ThetaIPFlux</code>, handed to the unchanged <code>EllipticDGscheme</code>. File: <code>tests/test_jax/dev_guides/test_guide_galerkin_method.py</code>. It subclasses <code>SIPGFlux</code> only to inherit the penalty rule (<code>_penalty</code>: the global \(\sigma/h\) or \(\sigma/h_F\) from the face); the two methods are written in full.</p>
+<p lang="fr">L'exemple est la famille \(\theta\) de la section 1 comme <strong>une classe nouvelle</strong>, <code>ThetaIPFlux</code>, donnée à <code>EllipticDGscheme</code> inchangé. Fichier : <code>tests/test_jax/dev_guides/test_guide_galerkin_method.py</code>. Elle ne sous-classe <code>SIPGFlux</code> que pour hériter de la règle de pénalité (<code>_penalty</code> : le \(\sigma/h\) global ou \(\sigma/h_F\) pris sur la face) ; les deux méthodes sont écrites en entier.</p>
+<pre><code>class ThetaIPFlux(SIPGFlux):
+    &quot;&quot;&quot;Interior penalty with a symmetry parameter ``theta`` in ``{-1, 0, 1}``.
+
+    The face terms of ``a_h(u, v)`` are, with ``n`` the normal of the left cell,
+
+        - &lt;A grad u . n&gt; [v]  -  theta &lt;A grad v . n&gt; [u]  +  (sigma/h) [u][v].
+
+    ``SIPGFlux`` is ``theta = 1``; the constants are plain floats, so the flux
+    keeps the value equality of ``_FluxIdentity`` (two equal fluxes share their
+    compiled program).
+    &quot;&quot;&quot;
+
+    def __init__(self, sigma, theta, h=None):
+        super().__init__(sigma, h)
+        self.theta = float(theta)
+
+    def __call__(self, varL, varR):  # noqa: N803
+        uL, vL, graduL, gradvL, nL, fieldsL = varL
+        uR, vR, graduR, gradvR, nR, fieldsR = varR
+        AL, AR = fieldsL[&quot;A&quot;], fieldsR[&quot;A&quot;]
+        avg_flux_n = (
+            0.5 * (_apply_diffusion(AL, graduL) + _apply_diffusion(AR, graduR)) @ nL
+        )
+        jump_u = uL - uR
+        penalty = self._penalty(fieldsL) * (nL @ (0.5 * (AL + AR)) @ nL)
+        fluxL = (
+            -avg_flux_n * vL
+            - self.theta * 0.5 * (_apply_diffusion(AL, gradvL) @ nL) * jump_u
+            + penalty * jump_u * vL
+        )
+        fluxR = (
+            avg_flux_n * vR
+            + self.theta * 0.5 * (_apply_diffusion(AR, gradvR) @ nR) * jump_u
+            - penalty * jump_u * vR
+        )
+        return fluxL, fluxR
+
+    def boundary_call(self, var_interior, n_interior, dirichlet_val):
+        u, v, gradu, gradv, fields = var_interior
+        A = fields[&quot;A&quot;]
+        jump_u = u - dirichlet_val
+        penalty = self._penalty(fields) * (n_interior @ A @ n_interior)
+        return (
+            -_apply_diffusion(A, gradu) @ n_interior * v
+            - self.theta * (_apply_diffusion(A, gradv) @ n_interior) * jump_u
+            + penalty * jump_u * v
+        )</code></pre>
+<h2 lang="en">Every term, one by one</h2>
+<h2 lang="fr">Chaque terme, un par un</h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Line of the code</span><span lang="fr">Ligne du code</span></th><th><span lang="en">Term of \(a_h\)</span><span lang="fr">Terme de \(a_h\)</span></th></tr></thead><tbody>
+<tr><td><code>avg_flux_n = 0.5 * (A_L grad_u_L + A_R grad_u_R) @ nL</code></td><td>\(\{A\nabla u\cdot n\}\), each side's \(A\) read in its own cell (a discontinuous coefficient is right)</td></tr>
+<tr><td><code>-avg_flux_n * vL</code> and <code>+avg_flux_n * vR</code></td><td><span lang="en">consistency \(-\{A\nabla u\cdot n\}[v]\) with \([v]=v_L-v_R\) split on the two rows</span><span lang="fr">consistance \(-\{A\nabla u\cdot n\}[v]\) avec \([v]=v_L-v_R\) réparti sur les deux lignes</span></td></tr>
+<tr><td><code>-theta * 0.5 * (A_L grad_v_L @ nL) * jump_u</code> (left), <code>+theta * 0.5 * (A_R grad_v_R @ nR) * jump_u</code> (right)</td><td><span lang="en">symmetry \(-\theta\{A\nabla v\cdot n\}[u]\): each side contributes \(\tfrac12\) of its own test gradient; \(n_R=-n_L\) flips the sign on the right</span><span lang="fr">symétrie \(-\theta\{A\nabla v\cdot n\}[u]\) : chaque côté contribue pour \(\tfrac12\) de son gradient test ; \(n_R=-n_L\) inverse le signe à droite</span></td></tr>
+<tr><td><code>penalty = sigma/h_face * (nL @ avg(A) @ nL)</code>, <code>+penalty * jump_u * vL</code>, <code>-penalty * jump_u * vR</code></td><td><span lang="en">penalty \(\sigma\,n^T\{A\}n/h_F\,[u][v]\); the factor \(n^T\{A\}n\) makes it dominate an anisotropic \(A\)</span><span lang="fr">pénalité \(\sigma\,n^T\{A\}n/h_F\,[u][v]\) ; le facteur \(n^T\{A\}n\) lui fait dominer un \(A\) anisotrope</span></td></tr>
+<tr><td><code>boundary_call</code>: <code>jump_u = u - dirichlet_val</code></td><td><span lang="en">the same three terms on a boundary face with the ghost state: \([u]=u-g\), \(\{\cdot\}\) is the interior value</span><span lang="fr">les trois mêmes termes sur une face de bord avec l'état fantôme : \([u]=u-g\), \(\{\cdot\}\) est la valeur intérieure</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">The problem and the scheme</h2>
+<h2 lang="fr">Le problème et le schéma</h2>
+<pre><code>def u_exact(x):
+    return xp.sin(xp.pi * x[..., 0:1]) * xp.sin(xp.pi * x[..., 1:2])
+
+
+def source(x):
+    return 2.0 * xp.pi**2 * u_exact(x)
+
+
+def poisson_model(f):
+    form = LaplacianWeakForm(dim=DIM, f=f)
+    return AbstractPhysicalWeakModel.from_weak_form(form, dirichlet=u_exact)
+
+
+def make_scheme(flux, n, order, model=None):
+    mesh = cartesian_mesh((n, n), quad_order=order + 2)
+    basis = AnalyticBasis(
+        nb_basis=(order + 1) ** DIM,
+        out_dim=1,
+        mesh=mesh,
+        basis_type=&quot;scalar&quot;,
+        local_basis=lambda y, i, m: local_taylor_basis(y, i, m, order=order, out_dim=1),
+    )
+    if model is None:
+        model = poisson_model(source)
+    return EllipticDGscheme(model, VariablesDG(basis, nb_variables=1), flux)
+
+
+def residual_and_jacobian(scheme, seed=0):
+    dofs = 0.1 * scimba.random.normal(
+        scimba.random.key(seed), scheme.variables.dofsl.shape
+    )
+    residual = scimba.jit(type(scheme)._assembly_scheme_pure)(scheme, dofs)
+    jac = scimba.jit(type(scheme)._jacobian_scheme)(scheme, dofs)
+    n = residual.shape[0]
+    return np.asarray(residual), np.asarray(jac).reshape(n, n)
+
+
+def l2(flux, n, order):
+    scheme = make_scheme(flux, n, order)
+    solved = EllipticDGscheme.solve(scheme, max_iter=2, matrix_free=False)
+    return float(l2_error(solved, u_exact))</code></pre>
+<h2 lang="en">The checks</h2>
+<h2 lang="fr">Les vérifications</h2>
+<pre><code>def test_theta_one_is_sipg_and_theta_minus_one_is_nipg():
+    &quot;&quot;&quot;Same residual and Jacobian as the library fluxes (A = I).&quot;&quot;&quot;
+    sigma = 8.0
+    ref_s = residual_and_jacobian(make_scheme(SIPGFlux(sigma), 3, 1))
+    new_s = residual_and_jacobian(make_scheme(ThetaIPFlux(sigma, 1.0), 3, 1))
+    ref_n = residual_and_jacobian(make_scheme(NIPGFlux(sigma), 3, 1))
+    new_n = residual_and_jacobian(make_scheme(ThetaIPFlux(sigma, -1.0), 3, 1))
+    for ref, new in ((ref_s, new_s), (ref_n, new_n)):
+        assert np.allclose(ref[0], new[0], atol=1e-12)
+        assert np.allclose(ref[1], new[1], atol=1e-12)
+
+
+def test_symmetry_of_the_jacobian_follows_theta():
+    &quot;&quot;&quot;Only theta = 1 gives a symmetric operator (CG applies); IIPG does not.&quot;&quot;&quot;
+    asym = {}
+    for theta in (1.0, 0.0, -1.0):
+        _, jac = residual_and_jacobian(make_scheme(ThetaIPFlux(8.0, theta), 3, 1))
+        asym[theta] = np.abs(jac - jac.T).max() / np.abs(jac).max()
+    assert asym[1.0] &lt; 1e-12
+    assert asym[0.0] &gt; 1e-3 and asym[-1.0] &gt; 1e-3
+
+
+@pytest.mark.parametrize(&quot;theta&quot;, [1.0, 0.0, -1.0])
+def test_consistency_every_theta_reproduces_a_polynomial_solution(theta):
+    &quot;&quot;&quot;-lap u = 2 (x(1-x) + y(1-y)) has a Q2 solution: consistency =&gt; exact.&quot;&quot;&quot;
+
+    def exact(x):
+        return x[..., 0:1] * (1 - x[..., 0:1]) * x[..., 1:2] * (1 - x[..., 1:2])
+
+    def f(x):
+        return 2.0 * (x[0] * (1 - x[0]) + x[1] * (1 - x[1])) * xp.ones(1)
+
+    model = AbstractPhysicalWeakModel.from_weak_form(
+        LaplacianWeakForm(dim=DIM, f=f), dirichlet=lambda x: xp.zeros(1)
+    )
+    scheme = make_scheme(ThetaIPFlux(24.0, theta), 3, 2, model)
+    solved = EllipticDGscheme.solve(scheme, max_iter=2, matrix_free=False)
+    assert float(l2_error(solved, exact)) &lt; 1e-10
+
+
+def test_rates_sipg_and_iipg_p2():
+    &quot;&quot;&quot;Measured L2 rates for P2 on 4 -&gt; 8 cells (see the guide for the figures).&quot;&quot;&quot;
+    sipg = [l2(ThetaIPFlux(24.0, 1.0), n, 2) for n in (4, 8)]
+    iipg = [l2(ThetaIPFlux(24.0, 0.0), n, 2) for n in (4, 8)]
+    r_sipg = np.log2(sipg[0] / sipg[1])
+    r_iipg = np.log2(iipg[0] / iipg[1])
+    assert r_sipg &gt; 2.8, (sipg, r_sipg)  # optimal: p + 1
+    assert r_iipg &gt; 1.8, (iipg, r_iipg)  # at least p
+
+
+def _scaled_source(amplitude, x):
+    return amplitude * source(x)
+
+
+def test_implicit_differentiation_through_the_solve():
+    &quot;&quot;&quot;d/d(amplitude) of a functional of the solution, by autodiff, vs differences.
+
+    The amplitude enters as the parameter of a ``ParametricField`` (a leaf of
+    the model). A closure ``lambda x: a * source(x)`` over a traced ``a`` is
+    refused: ``custom_vjp can&#x27;t differentiate a closed-over value``.
+    &quot;&quot;&quot;
+    if scimba.get_backend() != &quot;jax&quot;:
+        pytest.skip(&quot;grad through the solve under jit hits a functorch assert on torch&quot;)
+
+    def functional(a):
+        model = poisson_model(ParametricField(_scaled_source, a))
+        scheme = make_scheme(ThetaIPFlux(8.0, 0.0), 3, 1, model)
+        dofs, _ = EllipticDGscheme.solve_pure(scheme, matrix_free=False, max_iter=2)
+        return xp.sum(dofs**2)
+
+    a0 = xp.asarray(1.0)
+    g = float(scimba.jit(scimba.grad(functional))(a0))
+    eps = 1e-5
+    fd = float(functional(a0 + eps) - functional(a0 - eps)) / (2 * eps)
+    assert abs(g - fd) &lt; 1e-5 * max(1.0, abs(fd)), (g, fd)</code></pre>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">What is checked</span><span lang="fr">Ce qui est vérifié</span></th><th><span lang="en">Result</span><span lang="fr">Résultat</span></th></tr></thead><tbody>
+<tr><td><span lang="en">\(\theta=1\) and \(\theta=-1\) against <code>SIPGFlux</code> and <code>NIPGFlux</code></span><span lang="fr">\(\theta=1\) et \(\theta=-1\) contre <code>SIPGFlux</code> et <code>NIPGFlux</code></span></td><td><span lang="en">residual and Jacobian equal to 1e-12 (A = I)</span><span lang="fr">résidu et jacobienne égaux à 1e-12 (A = I)</span></td></tr>
+<tr><td><span lang="en">asymmetry \(\|J-J^T\|/\|J\|\)</span><span lang="fr">asymétrie \(\|J-J^T\|/\|J\|\)</span></td><td><span lang="en">&lt; 1e-12 for \(\theta=1\), above 1e-3 for 0 and -1</span><span lang="fr">&lt; 1e-12 pour \(\theta=1\), au-dessus de 1e-3 pour 0 et -1</span></td></tr>
+<tr><td><span lang="en">consistency: a Q2 solution on 3x3 cells, \(\sigma=24\)</span><span lang="fr">consistance : une solution Q2 sur 3x3 mailles, \(\sigma=24\)</span></td><td><span lang="en">L2 error below 1e-10 for \(\theta=1,0,-1\)</span><span lang="fr">erreur L2 sous 1e-10 pour \(\theta=1,0,-1\)</span></td></tr>
+<tr><td><span lang="en">L2 rate, P2 (Q2), 4 to 8 cells, \(\sigma=24\)</span><span lang="fr">taux L2, P2 (Q2), 4 à 8 mailles, \(\sigma=24\)</span></td><td><span lang="en">\(\theta=1\): 1.6e-3, 2.0e-4, rate 2.95; \(\theta=0\): 2.4e-3, 4.0e-4, rate 2.55; \(\theta=-1\): 3.5e-3, 6.7e-4, rate 2.37</span><span lang="fr">\(\theta=1\) : 1,6e-3, 2,0e-4, taux 2,95 ; \(\theta=0\) : 2,4e-3, 4,0e-4, taux 2,55 ; \(\theta=-1\) : 3,5e-3, 6,7e-4, taux 2,37</span></td></tr>
+<tr><td><span lang="en">gradient of a functional of the solution with respect to the source amplitude, through <code>solve_pure</code></span><span lang="fr">gradient d'une fonctionnelle de la solution par rapport à l'amplitude de la source, à travers <code>solve_pure</code></span></td><td><span lang="en">autodiff equals centred differences to 1e-5 relative</span><span lang="fr">l'autodiff égale les différences centrées à 1e-5 relatif</span></td></tr>
+</tbody></table></div>
+<p lang="en">The file runs in about 9 s (JAX, <code>pytest -n 0</code>). On the torch backend six tests pass and the differentiation test is skipped with a reason (see section 6). The theory predicts \(L^2\) rate \(p+1\) for SIPG and about \(p\) for the non-symmetric members; on the coarse pair measured here the rates are 2.95, 2.55 and 2.37 for \(p=2\), in line with that ordering.</p>
+<p lang="fr">Le fichier s'exécute en 9 s environ (JAX, <code>pytest -n 0</code>). Sur le backend torch six tests passent et le test de dérivation est sauté avec une raison (voir la section 6). La théorie prévoit un taux \(L^2\) \(p+1\) pour SIPG et environ \(p\) pour les membres non symétriques ; sur la paire grossière mesurée ici les taux sont 2,95, 2,55 et 2,37 pour \(p=2\), dans cet ordre.</p>
+<h2 lang="en">Other small variants, same recipe</h2>
+<h2 lang="fr">Autres petites variantes, même recette</h2>
+<ul>
+<li lang="en"><strong>Nitsche or another boundary treatment</strong> (CG-FEM): an <code>AbstractBoundaryWeakForm</code> with the three terms consistency \(-\int (A\nabla u\cdot n)v\), symmetry \(-\int u\,(A\nabla v\cdot n)\) and penalty \(\sigma|A|_F/h\int u\,v\), registered under a side name. The shipped <code>Nitsche</code> is the model to read (<code>weak_boundary_conditions.py</code>); \(h\) comes from <code>self.local_size</code>. Check with a conormal derivative \((A\nabla u)\cdot n\) on an anisotropic \(A\): the rates 1.3 and 1.1 with \(\nabla u\cdot n\) become 2.0 with the conormal.</li>
+<li lang="fr"><strong>Nitsche ou un autre traitement de bord</strong> (EF continus) : une <code>AbstractBoundaryWeakForm</code> aux trois termes consistance \(-\int (A\nabla u\cdot n)v\), symétrie \(-\int u\,(A\nabla v\cdot n)\) et pénalité \(\sigma|A|_F/h\int u\,v\), enregistrée sous un nom de côté. Le <code>Nitsche</code> fourni est le modèle à lire (<code>weak_boundary_conditions.py</code>) ; \(h\) vient de <code>self.local_size</code>. Vérifier avec une dérivée conormale \((A\nabla u)\cdot n\) sur un \(A\) anisotrope : les taux 1,3 et 1,1 avec \(\nabla u\cdot n\) deviennent 2,0 avec la conormale.</li>
+<li lang="en"><strong>SUPG or a Petrov-Galerkin test space</strong>: a stabilising term \(\tau\,(b\cdot\nabla v)\,(\mathcal L u-f)\) in the weak form needs the strong operator of the unknown, so a second derivative: it runs on the general path. Replacing the test function itself (\(v\to v+\tau\,b\cdot\nabla v\)) is done in the scheme's <code>local_test_basis_for_equation</code> and <code>local_test_field_for_equation</code>. This route is not exercised by the guide's tests.</li>
+<li lang="fr"><strong>SUPG ou un espace test de Petrov-Galerkin</strong> : un terme de stabilisation \(\tau\,(b\cdot\nabla v)\,(\mathcal L u-f)\) dans la forme faible demande l'opérateur fort de l'inconnue, donc une dérivée seconde : il s'exécute sur le chemin général. Remplacer la fonction test elle-même (\(v\to v+\tau\,b\cdot\nabla v\)) se fait dans <code>local_test_basis_for_equation</code> et <code>local_test_field_for_equation</code> du schéma. Cette voie n'est pas exercée par les tests du guide.</li>
+</ul>
+</section>
+
+<section id="plugs">
+<div class="path">linear_approximation/galerkin/</div>
+<h1 lang="en">4. Where it plugs in</h1>
+<h1 lang="fr">4. Où elle se branche</h1>
+<p lang="en">There is no factory to register with: the user picks the scheme class and passes the flux, the model and the variables. The places that read what you write:</p>
+<p lang="fr">Il n'y a pas de fabrique où s'enregistrer : l'utilisateur choisit la classe de schéma et passe le flux, le modèle et les variables. Les endroits qui lisent ce que vous écrivez :</p>
+<div class="code-ref"><div class="tablewrap"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Symbol</span><span lang="fr">Symbole</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody>
+<tr><td><span lang="en">shared Galerkin base: hooks, factories, solve</span><span lang="fr">base Galerkin partagée : crochets, fabriques, résolution</span></td><td><code>Galerkin</code></td><td><span class="path">linear_approximation/galerkin/galerkin.py:575</span></td></tr>
+<tr><td><span lang="en">per-class memoised residual function</span><span lang="fr">fonction résidu mémoïsée par classe</span></td><td><code>Galerkin._make_assembly_fn</code></td><td><span class="path">linear_approximation/galerkin/galerkin.py:694</span></td></tr>
+<tr><td><span lang="en">Newton solve entry point</span><span lang="fr">point d'entrée de la résolution de Newton</span></td><td><code>Galerkin.solve_pure</code></td><td><span class="path">linear_approximation/galerkin/galerkin.py:863</span></td></tr>
+<tr><td><span lang="en">batched solve, one pullback</span><span lang="fr">résolution par lot, un pullback</span></td><td><code>Galerkin.solve_pure_batch</code></td><td><span class="path">linear_approximation/galerkin/galerkin.py:939</span></td></tr>
+<tr><td><span lang="en">implicit differentiation</span><span lang="fr">différentiation implicite</span></td><td><code>solve_with_implicit_diff</code></td><td><span class="path">linear_approximation/solvers/base.py:131</span></td></tr>
+<tr><td><span lang="en">nonlinear solvers</span><span lang="fr">solveurs non linéaires</span></td><td><code>NewtonKrylov</code></td><td><span class="path">linear_approximation/solvers/newton.py:517</span></td></tr>
+<tr><td><span lang="en">flux base class and value equality</span><span lang="fr">classe de base des flux et égalité de valeur</span></td><td><code>AbstractFlux</code></td><td><span class="path">linear_approximation/galerkin/dg/flux.py:68</span></td></tr>
+<tr><td><span lang="en">the flux the example extends</span><span lang="fr">le flux que l'exemple étend</span></td><td><code>SIPGFlux</code></td><td><span class="path">linear_approximation/galerkin/dg/flux.py:142</span></td></tr>
+<tr><td><span lang="en">composition of fluxes</span><span lang="fr">composition de flux</span></td><td><code>SumFlux</code></td><td><span class="path">linear_approximation/galerkin/dg/flux.py:1040</span></td></tr>
+<tr><td><span lang="en">DG: call of the flux on a face</span><span lang="fr">DG : appel du flux sur une face</span></td><td><code>_flux_pair</code></td><td><span class="path">linear_approximation/galerkin/dg/elliptic_dg_scheme.py:154</span></td></tr>
+<tr><td><span lang="en">DG scheme</span><span lang="fr">schéma DG</span></td><td><code>EllipticDGscheme</code></td><td><span class="path">linear_approximation/galerkin/dg/elliptic_dg_scheme.py:627</span></td></tr>
+<tr><td><span lang="en">DG residual</span><span lang="fr">résidu DG</span></td><td><code>EllipticDGscheme._assembly_scheme_pure</code></td><td><span class="path">linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1930</span></td></tr>
+<tr><td><span lang="en">DG boundary flux with the ghost state</span><span lang="fr">flux de bord DG avec l'état fantôme</span></td><td><code>_assembly_local_boundary_flux_term_pure</code></td><td><span class="path">linear_approximation/galerkin/dg/elliptic_dg_scheme.py:1330</span></td></tr>
+<tr><td><span lang="en">CG-FEM scheme</span><span lang="fr">schéma EF continus</span></td><td><code>EllipticFEscheme</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_fe_scheme.py:285</span></td></tr>
+<tr><td><span lang="en">CG-FEM residual</span><span lang="fr">résidu EF continus</span></td><td><code>EllipticFEscheme._assembly_scheme_pure</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1127</span></td></tr>
+<tr><td><span lang="en">CG-FEM Dirichlet lifting</span><span lang="fr">relèvement de Dirichlet EF continus</span></td><td><code>_lift_dirichlet</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_fe_scheme.py:155</span></td></tr>
+<tr><td><span lang="en">CG-FEM element matrices</span><span lang="fr">matrices élémentaires EF continus</span></td><td><code>EllipticFEscheme.element_matrices</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1397</span></td></tr>
+<tr><td><span lang="en">multi-patch container</span><span lang="fr">conteneur multi-patchs</span></td><td><code>BlockStructuredScheme</code></td><td><span class="path">linear_approximation/galerkin/block_structured_scheme.py:262</span></td></tr>
+<tr><td><span lang="en">conforming C0 container</span><span lang="fr">conteneur conforme C0</span></td><td><code>ConformingBlockStructuredFEscheme</code></td><td><span class="path">linear_approximation/galerkin/fem/conforming_block_fe_scheme.py:1050</span></td></tr>
+<tr><td><span lang="en">time stepping on stage forms</span><span lang="fr">pas de temps sur formes d'étage</span></td><td><code>TimeDiscreteFEscheme</code></td><td><span class="path">linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:382</span></td></tr>
+<tr><td><span lang="en">saddle-point scheme</span><span lang="fr">schéma de point selle</span></td><td><code>EllipticSaddleScheme</code></td><td><span class="path">linear_approximation/galerkin/fem/elliptic_saddle_scheme.py:12</span></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section id="checklist">
+<div class="path">tests/ · NOTES.md · doc_math/</div>
+<h1 lang="en">5. Checklist before merging</h1>
+<h1 lang="fr">5. Liste de contrôle avant fusion</h1>
+<ul>
+<li lang="en"><strong>Tests.</strong> (1) Reduction to a shipped method when one exists (here \(\theta=\pm1\) against SIPG and NIPG, residual and Jacobian). (2) Consistency: a solution that lies in the space is reproduced to rounding. (3) The structural property of the method (symmetry of \(J\)). (4) A rate on two coarse meshes, with the measured values next to the threshold. (5) Derivative through the solve against differences when the method is meant to be differentiated. (6) For a new scheme class: the residual against a reference (\(\texttt{jacrev}\) of the residual equals <code>_jacobian_scheme</code>, <code>jvp</code> equals the product) and a <code>vmap</code> over two parameter values equal to the loop with no new compilation.</li>
+<li lang="fr"><strong>Tests.</strong> (1) Réduction à une méthode fournie quand il en existe une (ici \(\theta=\pm1\) contre SIPG et NIPG, résidu et jacobienne). (2) Consistance : une solution présente dans l'espace est reproduite à l'arrondi. (3) La propriété structurelle de la méthode (symétrie de \(J\)). (4) Un taux sur deux maillages grossiers, avec les valeurs mesurées à côté du seuil. (5) Dérivée à travers la résolution contre des différences quand la méthode doit être dérivée. (6) Pour une nouvelle classe de schéma : le résidu contre une référence (\(\texttt{jacrev}\) du résidu égale <code>_jacobian_scheme</code>, <code>jvp</code> égale le produit) et un <code>vmap</code> sur deux valeurs de paramètre égal à la boucle sans nouvelle compilation.</li>
+<li lang="en"><strong>Torch smoke.</strong> <code>SCIMBA_BACKEND=torch pytest -n 0</code>. Everything written with <code>scimba.xp</code> runs; a gradient through a jitted solve may not (section 6).</li>
+<li lang="fr"><strong>Test torch.</strong> <code>SCIMBA_BACKEND=torch pytest -n 0</code>. Tout ce qui est écrit avec <code>scimba.xp</code> s'exécute ; un gradient à travers une résolution jitée peut échouer (section 6).</li>
+<li lang="en"><strong>Performance rules.</strong> Cost independent of the number of cells, patches or levels except through array sizes: one <code>vmap</code> over all cells or faces, no Python loop; structure on the host in numpy, values in a module-level named <code>jit</code>; linearise and assemble once and share the blocks; bounded dense blocks; ship the number of compiled programs as a guard test and the cold and warm times at two sizes. Never a size tuned on one case.</li>
+<li lang="fr"><strong>Règles de performance.</strong> Coût indépendant du nombre de mailles, de patchs ou de niveaux sauf par la taille des tableaux : un <code>vmap</code> sur toutes les cellules ou faces, aucune boucle Python ; structure sur l'hôte en numpy, valeurs dans un <code>jit</code> nommé de niveau module ; linéariser et assembler une fois et partager les blocs ; blocs denses bornés ; livrer le nombre de programmes compilés comme test de garde et les temps à froid et à chaud à deux tailles. Jamais une taille réglée sur un seul cas.</li>
+<li lang="en"><strong>doc_math.</strong> New mathematics, here the \(\theta\) family and its properties, ships a bilingual EN/FR page next to the code (<code>galerkin/doc_math/</code>), with the formulation, the choices and their reason, the measured figures and <code>file:line</code> references.</li>
+<li lang="fr"><strong>doc_math.</strong> Des mathématiques nouvelles, ici la famille \(\theta\) et ses propriétés, livrent une page bilingue EN/FR à côté du code (<code>galerkin/doc_math/</code>), avec la formulation, les choix et leur raison, les chiffres mesurés et des références <code>fichier:ligne</code>.</li>
+<li lang="en"><strong>NOTES.</strong> One entry in <code>galerkin/dg/NOTES.md</code> (or <code>fem/NOTES.md</code>) for every choice that cost a session or a measurement, with figures and date.</li>
+<li lang="fr"><strong>NOTES.</strong> Une entrée dans <code>galerkin/dg/NOTES.md</code> (ou <code>fem/NOTES.md</code>) pour chaque choix qui a coûté une séance ou une mesure, avec chiffres et date.</li>
+<li lang="en"><strong>Interfaces.</strong> The same spelling as the neighbours: fluxes with the test function included, boundary data keyed by side, <code>sigma</code> and <code>h</code> arguments as in <code>SIPGFlux</code>. A justified difference is written down.</li>
+<li lang="fr"><strong>Interfaces.</strong> La même écriture que les voisins : flux avec la fonction test incluse, données de bord indexées par côté, arguments <code>sigma</code> et <code>h</code> comme dans <code>SIPGFlux</code>. Une différence justifiée est consignée.</li>
+<li lang="en"><strong>Before the commit.</strong> <code>pre-commit run ruff</code> and <code>pre-commit run pydoclint</code> on the new files.</li>
+<li lang="fr"><strong>Avant le commit.</strong> <code>pre-commit run ruff</code> et <code>pre-commit run pydoclint</code> sur les nouveaux fichiers.</li>
+</ul>
+</section>
+
+<section id="pitfalls">
+<div class="path">NOTES.md</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<ul>
+<li lang="en"><strong>A flux that ignores <code>v</code> contributes nothing, silently.</strong> Rows are recovered by differentiating with respect to the test coefficients. The centred flux once returned the bare average and was exactly zero in the residual. Always return the contribution times the test trace.</li>
+<li lang="fr"><strong>Un flux qui ignore <code>v</code> ne contribue à rien, en silence.</strong> Les lignes sont retrouvées en dérivant par rapport aux coefficients test. Le flux centré renvoyait la moyenne nue et était exactement nul dans le résidu. Toujours renvoyer la contribution multipliée par la trace test.</li>
+<li lang="en"><strong>Penalty and local size.</strong> <code>h=None</code> (each face's own size) is required on mapped, block-structured and unstructured meshes: one global <code>h</code> was wrong by a factor 39 under a mapping. <code>sigma=p(p+1)</code> is coercive on affine cells only; on the O-grid disk it left eigenvalues down to -1.9 at p=1, and a time scheme re-solving the same operator amplified them (6 implicit Euler steps blew up by 4e6). Use <code>2p(p+1)</code> or more on curved cells. Scale the penalty by <code>n^T {A} n</code> for an anisotropic <code>A</code>.</li>
+<li lang="fr"><strong>Pénalité et taille locale.</strong> <code>h=None</code> (la taille propre de chaque face) est requis sur maillages mappés, structurés par blocs et non structurés : un <code>h</code> global se trompait d'un facteur 39 sous un mapping. <code>sigma=p(p+1)</code> n'est coercif que sur mailles affines ; sur le disque en O il laissait des valeurs propres jusqu'à -1,9 à p=1, et un schéma en temps qui re-résout le même opérateur les amplifiait (6 pas d'Euler implicite ont explosé d'un facteur 4e6). Utiliser <code>2p(p+1)</code> ou plus sur mailles courbes. Mettre à l'échelle la pénalité par <code>n^T {A} n</code> pour un <code>A</code> anisotrope.</li>
+<li lang="en"><strong>Symmetry term and rates.</strong> Dropping or flipping the symmetry term keeps consistency but loses adjoint consistency: \(L^2\) is one order short (NIPG, IIPG). That is a property of the method, not a bug; a rate test must compare with the right expectation.</li>
+<li lang="fr"><strong>Terme de symétrie et taux.</strong> Supprimer ou inverser le terme de symétrie garde la consistance mais perd la consistance en adjoint : le \(L^2\) perd un ordre (NIPG, IIPG). C'est une propriété de la méthode et non un bogue ; un test de taux doit comparer à la bonne attente.</li>
+<li lang="en"><strong>The <code>NIPGFlux</code> penalty carries the <code>n^T {A} n</code> factor, as <code>SIPGFlux</code></strong> (since 2026-11-13; it was missing, so the two differed for an anisotropic <code>A</code>). With <code>A = I</code> the factor is 1 and nothing changed (the guide's test). <code>ThetaIPFlux</code> uses the SIPG rule for all <code>theta</code>.</li>
+<li lang="fr"><strong>La pénalité du <code>NIPGFlux</code> porte le facteur <code>n^T {A} n</code>, comme <code>SIPGFlux</code></strong> (depuis le 2026-11-13 ; il manquait, donc les deux différaient pour un <code>A</code> anisotrope). Avec <code>A = I</code> le facteur vaut 1 et rien n'a changé (test du guide). <code>ThetaIPFlux</code> applique la règle SIPG pour tout <code>theta</code>.</li>
+<li lang="en"><strong>Subclassing a helper.</strong> The residual hooks (<code>_finish_residual</code>, <code>_scatter_rows</code>, <code>_add_face_terms</code>, <code>_volume_rows_eq</code>, <code>_boundary_rows_scaled</code>) are dispatched on <code>type(scheme)</code> since 2026-11-13 (they were called through <code>cls = EllipticFEscheme</code>, so an override was ignored; test <code>test_scheme_subclass_hooks.py</code>). The per-cell kernels (<code>_assembly_local_*_pure</code>) stay on the base class. To change more, override the whole <code>_assembly_scheme_pure</code>, or better, change the flux, the boundary weak form or the basis, which are read through the objects.</li>
+<li lang="fr"><strong>Surcharger un auxiliaire.</strong> Les crochets du résidu (<code>_finish_residual</code>, <code>_scatter_rows</code>, <code>_add_face_terms</code>, <code>_volume_rows_eq</code>, <code>_boundary_rows_scaled</code>) sont aiguillés sur <code>type(scheme)</code> depuis le 2026-11-13 (ils étaient appelés par <code>cls = EllipticFEscheme</code>, donc une surcharge était ignorée ; test <code>test_scheme_subclass_hooks.py</code>). Les noyaux par cellule (<code>_assembly_local_*_pure</code>) restent sur la classe de base. Pour changer plus, surcharger tout <code>_assembly_scheme_pure</code>, ou mieux, changer le flux, la forme faible de bord ou la base, qui sont lus à travers les objets.</li>
+<li lang="en"><strong>Closures break the solve's differentiation.</strong> <code>f=lambda x: a * source(x)</code> with a traced <code>a</code> raised <em>custom_vjp: differentiation with respect to a closed-over value</em> in the example's first version; <code>solve_pure</code> now re-raises it as a <code>TypeError</code> that names <code>ParametricField</code>. A parameter travels as a leaf (<code>ParametricField</code>), the function stays module-level. The scheme's factories are memoised per class (stable identity under <code>jit</code>) for the same reason: nothing is closed over, the scheme arrives as an argument.</li>
+<li lang="fr"><strong>Les fermetures cassent la dérivation de la résolution.</strong> <code>f=lambda x: a * source(x)</code> avec un <code>a</code> tracé a levé <em>custom_vjp: differentiation with respect to a closed-over value</em> dans la première version de l'exemple ; <code>solve_pure</code> le relève maintenant en <code>TypeError</code> qui nomme <code>ParametricField</code>. Un paramètre voyage comme feuille (<code>ParametricField</code>), la fonction reste de niveau module. Les fabriques du schéma sont mémoïsées par classe (identité stable sous <code>jit</code>) pour la même raison : rien n'est fermé, le schéma arrive en argument.</li>
+<li lang="en"><strong>Eager arithmetic compiles op by op.</strong> Calling the residual, the Jacobian or the product outside <code>jit</code> costs hundreds of single-operation compilations (423 for one residual of a 2x2 mesh); wrap them in <code>scimba.jit</code>, as the example's <code>residual_and_jacobian</code> does.</li>
+<li lang="fr"><strong>L'arithmétique eager compile opération par opération.</strong> Appeler le résidu, la jacobienne ou le produit hors de <code>jit</code> coûte des centaines de compilations d'une opération (423 pour un résidu sur un maillage 2x2) ; les envelopper dans <code>scimba.jit</code>, comme le fait <code>residual_and_jacobian</code> de l'exemple.</li>
+<li lang="en"><strong>Dirichlet.</strong> DG imposes it in the flux on <code>Op(u_h)</code> and accepts one Dirichlet condition; CG-FEM imposes it on the DOFs by lifting (no row overwrite: the matrix stays symmetric) and needs <code>Op^{-1}(g)</code> for a post-processed unknown. A nonlinear problem has no damping: give a starting point that solves.</li>
+<li lang="fr"><strong>Dirichlet.</strong> Le DG l'impose dans le flux sur <code>Op(u_h)</code> et accepte une seule condition de Dirichlet ; les EF continus l'imposent sur les DOFs par relèvement (pas d'écrasement de lignes : la matrice reste symétrique) et demandent <code>Op^{-1}(g)</code> pour une inconnue post-traitée. Un problème non linéaire n'a pas d'amortissement : donner un point de départ qui résout.</li>
+<li lang="en"><strong>Torch.</strong> The gradient through a jitted <code>solve_pure</code> hit an internal functorch assertion on this stack (<code>wrapper == nullptr INTERNAL ASSERT</code>); the test skips on torch with that reason. Forward solves, residuals and Jacobians pass on both backends.</li>
+<li lang="fr"><strong>Torch.</strong> Le gradient à travers un <code>solve_pure</code> jité a déclenché une assertion interne de functorch sur cette pile (<code>wrapper == nullptr INTERNAL ASSERT</code>) ; le test saute sur torch avec cette raison. Résolutions directes, résidus et jacobiennes passent sur les deux backends.</li>
+<li lang="en"><strong>A cross-space ghost term costs autodiff even when zero</strong> (multi-space DG): the mask is dropped when one condition covers the whole batch. <strong>Periodic wrap faces and block containers</strong> are outside the base residual's pre-computation context.</li>
+<li lang="fr"><strong>Un terme fantôme inter-espaces coûte de l'autodiff même nul</strong> (DG multi-espaces) : le masque est supprimé quand une condition couvre tout le lot. <strong>Les faces de bouclage périodiques et les conteneurs par blocs</strong> sont hors du contexte de pré-calcul du résidu de base.</li>
+</ul>
+<div class="warn" lang="en">Sources: <code>galerkin/NOTES.md</code> (one scheme per method, the shared base, traps of the merge), <code>galerkin/dg/NOTES.md</code> (fluxes), <code>physical_models/NOTES.md</code> (Nitsche, local size), and the traps and performance sections of <code>CLAUDE.md</code>.</div>
+<div class="warn" lang="fr">Sources : <code>galerkin/NOTES.md</code> (un schéma par méthode, la base partagée, pièges de la fusion), <code>galerkin/dg/NOTES.md</code> (flux), <code>physical_models/NOTES.md</code> (Nitsche, taille locale), et les sections pièges et performance de <code>CLAUDE.md</code>.</div>
+</section>
+
+<footer>
+<span lang="en">Every code block of section 3 is the text of the test file named there, run by <code>pytest -n 0</code> in a few seconds.</span>
+<span lang="fr">Chaque bloc de code de la section 3 est le texte du fichier de test cité, exécuté par <code>pytest -n 0</code> en quelques secondes.</span>
+</footer>
+</div>
+</html>

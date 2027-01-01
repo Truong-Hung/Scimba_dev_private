@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Variétés d'essai">
+<title>Trial manifolds</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Trial manifolds</h1>
+<h1 lang="fr" class="site">Variétés d'essai</h1>
+<p lang="en">Phase M1 of <code>scimba_jax.rom</code>: the reduced unknown \(\bz\) no longer multiplies a fixed basis, it is the coordinate of a trial manifold \(\bu=\bu_g+D(\bz)\). The linear basis becomes the special case <code>LinearManifold</code> (bitwise the same models), and <code>PODClosureManifold</code> is the quadratic manifold of Geelen and Willcox with a closed-form closure. Galerkin and LSPG on the manifold reuse the hyper-reductions of page 3 unchanged: only a small chain rule is new.</p>
+<p lang="fr">Phase M1 de <code>scimba_jax.rom</code> : l'inconnue réduite \(\bz\) ne multiplie plus une base fixe, c'est la coordonnée d'une variété d'essai \(\bu=\bu_g+D(\bz)\). La base linéaire devient le cas particulier <code>LinearManifold</code> (les mêmes modèles, à l'identique au bit près), et <code>PODClosureManifold</code> est la variété quadratique de Geelen et Willcox avec une fermeture en forme close. Galerkin et LSPG sur la variété réutilisent sans changement les hyper-réductions de la page 3 : seule une petite règle de dérivation en chaîne est nouvelle.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab on" href="08_trial_manifolds.html" aria-current="page"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+<section id="manifold">
+<div class="path">rom/manifold/base.py</div>
+<h1 lang="en">1. The trial manifold and the feature manifolds</h1>
+<h1 lang="fr">1. La variété d'essai et les variétés à caractéristiques</h1>
+<p lang="en">A trial manifold is a map \(D:\RR^r\to\RR^N\) with an exact encoder for training and initial guesses. The interface is <code>decode(z, mu)</code>, <code>encode(u, mu)</code>, <code>tangent(z, mu)</code> (the operator \(\bJ(\bz)=\partial D/\partial\bz\) with \(r\) columns, by <code>jvp</code>, <code>vjp</code> or <code>matrix</code>) and <code>decode_at(z, rows)</code>, the decoded DOFs of the closure of a sample of entities only. The reduced model searches \(\bu=\bu_g(\mu)+D(\bz)\), \(\bu_g\) the Dirichlet lifting.</p>
+<p lang="fr">Une variété d'essai est une application \(D:\RR^r\to\RR^N\) munie d'un encodeur exact pour l'entraînement et les points de départ. L'interface est <code>decode(z, mu)</code>, <code>encode(u, mu)</code>, <code>tangent(z, mu)</code> (l'opérateur \(\bJ(\bz)=\partial D/\partial\bz\) à \(r\) colonnes, par <code>jvp</code>, <code>vjp</code> ou <code>matrix</code>) et <code>decode_at(z, rows)</code>, les DOFs décodés de la fermeture d'un échantillon d'entités seulement. Le modèle réduit cherche \(\bu=\bu_g(\mu)+D(\bz)\), \(\bu_g\) le relèvement de Dirichlet.</p>
+<p lang="en">Every manifold of this phase is a <em>feature manifold</em>: fixed modes \(\bB\in\RR^{N\times m}\) and a feature map \(\phi:\RR^r\to\RR^m\),</p>
+<p lang="fr">Toutes les variétés de cette phase sont des <em>variétés à caractéristiques</em> : des modes fixes \(\bB\in\RR^{N\times m}\) et une application de caractéristiques \(\phi:\RR^r\to\RR^m\),</p>
+<div class="math">\[ D(\bz)=\bB\,\phi(\bz),\qquad \bJ(\bz)=\bB\,\bT(\bz),\quad \bT=\frac{\partial\phi}{\partial\bz}\in\RR^{m\times r}. \]</div>
+<p lang="en">Linear: \(\bB=\bPhi\), \(\phi=\mathrm{id}\), \(\bT=\bI\). Quadratic closure: \(\bB=[\bPhi,\ \bar\bPhi\bW]\), \(\phi(\bx)=[\bx;\ \mathrm{vech}(\bx\bx^{\top})]\). An autoencoder with a linear last layer (phase M2) is the same: \(\bB\) the last layer, \(\phi\) the hidden state. The feature map is a small pytree (<code>FeatureMap</code>) that holds no array of size \(N\): the online programs take it, never \(\bB\).</p>
+<p lang="fr">Linéaire : \(\bB=\bPhi\), \(\phi=\mathrm{id}\), \(\bT=\bI\). Fermeture quadratique : \(\bB=[\bPhi,\ \bar\bPhi\bW]\), \(\phi(\bx)=[\bx;\ \mathrm{vech}(\bx\bx^{\top})]\). Un auto-encodeur à dernière couche linéaire (phase M2) est identique : \(\bB\) la dernière couche, \(\phi\) l'état caché. L'application de caractéristiques est un petit pytree (<code>FeatureMap</code>) sans tableau de taille \(N\) : les programmes en ligne la prennent, jamais \(\bB\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the interface</span><span lang="fr">l'interface</span></td><td><code>TrialManifold</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:128</code></a></td></tr><tr><td><span lang="en">decode = B phi</span><span lang="fr">decode = B phi</span></td><td><code>FeatureManifold</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:445</code></a></td></tr><tr><td><span lang="en">the tangent operators</span><span lang="fr">les opérateurs tangents</span></td><td><code>FeatureTangent</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:85</code></a></td></tr><tr><td><span lang="en">the linear case</span><span lang="fr">le cas linéaire</span></td><td><code>LinearManifold</code></td><td><a href="../manifold/linear.py"><code>rom/manifold/linear.py:12</code></a></td></tr><tr><td><span lang="en">basis= / manifold= resolution</span><span lang="fr">résolution de basis= / manifold=</span></td><td><code>resolve_manifold</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:782</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="closure">
+<div class="path">rom/manifold/closure.py</div>
+<h1 lang="en">2. The quadratic closure in closed form</h1>
+<h1 lang="fr">2. La fermeture quadratique en forme close</h1>
+<p lang="en">Take an \(\bX\)-orthonormal basis of \(r+q\) modes (a POD). The first \(r\) give the coordinates \(\bx=\bPhi^{\top}\bX\bu\) (the encoder, exact and linear); the next \(q\), \(\bar\bPhi\), carry what the kept modes miss. The closure writes them as a quadratic function of \(\bx\),</p>
+<p lang="fr">Soit une base \(\bX\)-orthonormée de \(r+q\) modes (une POD). Les \(r\) premiers donnent les coordonnées \(\bx=\bPhi^{\top}\bX\bu\) (l'encodeur, exact et linéaire) ; les \(q\) suivants, \(\bar\bPhi\), portent ce que les modes gardés manquent. La fermeture les écrit comme une fonction quadratique de \(\bx\),</p>
+<div class="math">\[ D(\bx)=\bPhi\bx+\bar\bPhi\,\bW\,\mathrm{vech}(\bx\bx^{\top}),\qquad \bW\in\RR^{q\times s},\ s=\tfrac{r(r+1)}{2}. \]</div>
+<p lang="en">\(\bW\) is the Tikhonov least-squares fit over the \(S\) training snapshots, with the features \(\bF\in\RR^{s\times S}\) scaled to unit mean square first (the coordinates differ by orders of magnitude) and \(\bY=\bar\bPhi^{\top}\bX\bU\):</p>
+<p lang="fr">\(\bW\) est l'ajustement de Tikhonov aux \(S\) snapshots d'entraînement, les caractéristiques \(\bF\in\RR^{s\times S}\) étant d'abord mises à l'échelle (carré moyen unité), les coordonnées différant de plusieurs ordres de grandeur, et \(\bY=\bar\bPhi^{\top}\bX\bU\) :</p>
+<div class="math">\[ \bW=\bY\bF^{\top}\big(\bF\bF^{\top}+\gamma S\,\bI\big)^{-1}\quad(\text{after scaling}). \]</div>
+<p lang="en">No network and no optimiser: one \(s\times s\) solve. The regularisation matters: on the moving pulse of the tests, \(\gamma=10^{-8}\) overfits (\(r=4,q=8\): a quadratic map that extrapolates to relative errors of 60 in the solve) and \(\gamma=10^{-4}\) gives 5.5e-2.</p>
+<p lang="fr">Ni réseau ni optimiseur : une résolution \(s\times s\). La régularisation compte : sur l'impulsion mobile des tests, \(\gamma=10^{-8}\) sur-ajuste (\(r=4,q=8\) : une application quadratique qui extrapole jusqu'à des erreurs relatives de 60 dans la résolution) et \(\gamma=10^{-4}\) donne 5.5e-2.</p>
+<div class="warn"><span lang="en"><code>decode(encode(u))</code> is not a projection: it adds the closure. The tangent at \(\bx=0\) is \(\bPhi\) (the quadratic part has no linear term), so the first Newton step from \(\bz=0\) is the linear Galerkin step.</span><span lang="fr"><code>decode(encode(u))</code> n'est pas une projection : il ajoute la fermeture. La tangente en \(\bx=0\) est \(\bPhi\) (la partie quadratique n'a pas de terme linéaire) : le premier pas de Newton depuis \(\bz=0\) est donc le pas de Galerkin linéaire.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the manifold and its fit</span><span lang="fr">la variété et son ajustement</span></td><td><code>PODClosureManifold.fit</code></td><td><a href="../manifold/closure.py"><code>rom/manifold/closure.py:133</code></a></td></tr><tr><td><span lang="en">the quadratic features</span><span lang="fr">les caractéristiques quadratiques</span></td><td><code>quadratic_features</code></td><td><a href="../manifold/closure.py"><code>rom/manifold/closure.py:23</code></a></td></tr><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>PODClosureManifold</code></td><td><a href="../manifold/closure.py"><code>rom/manifold/closure.py:51</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="galerkin">
+<div class="path">rom/manifold/elliptic.py</div>
+<h1 lang="en">3. Galerkin and LSPG on the manifold: the chain rule through the feature basis</h1>
+<h1 lang="fr">3. Galerkin et LSPG sur la variété : la règle de dérivation en chaîne par la base de caractéristiques</h1>
+<p lang="en">Galerkin on the manifold projects on the tangent space; LSPG minimises the residual in the norm \(\bX^{-1}\):</p>
+<p lang="fr">Galerkin sur la variété projette sur l'espace tangent ; LSPG minimise le résidu dans la norme \(\bX^{-1}\) :</p>
+<div class="math">\[ \text{Galerkin: }\ \bJ(\bz)^{\!\top}\bR(\bu_g+D(\bz))=0,\qquad \text{LSPG: }\ \min_{\bz}\ \|\bR(\bu_g+D(\bz))\|_{\bX^{-1}}^2. \]</div>
+<p lang="en">With \(\bJ=\bB\bT\) the Galerkin residual is \(\bF(\bz)=\bT(\bz)^{\top}\rho(\phi(\bz))\), \(\rho(\bc)=\bB^{\top}\bR(\bu_g+\bB\bc)\): the Galerkin residual of the <em>linear</em> model on the feature basis \(\bB\), at the feature vector \(\bc=\phi(\bz)\). The hyper-reductions of page 3 (ECSW, residual DEIM) are fitted on \(\bB\) as they are on a basis and return \(\rho\) and \(\bK=\partial\rho/\partial\bc\) at \(\bc\). The exact Jacobian in \(\bz\) is</p>
+<p lang="fr">Avec \(\bJ=\bB\bT\), le résidu de Galerkin est \(\bF(\bz)=\bT(\bz)^{\top}\rho(\phi(\bz))\), \(\rho(\bc)=\bB^{\top}\bR(\bu_g+\bB\bc)\) : le résidu de Galerkin du modèle <em>linéaire</em> sur la base de caractéristiques \(\bB\), au vecteur de caractéristiques \(\bc=\phi(\bz)\). Les hyper-réductions de la page 3 (ECSW, DEIM du résidu) sont ajustées sur \(\bB\) comme sur une base et rendent \(\rho\) et \(\bK=\partial\rho/\partial\bc\) en \(\bc\). La jacobienne exacte en \(\bz\) est</p>
+<div class="math">\[ \frac{\partial\bF}{\partial\bz}=\bT^{\top}\bK\,\bT+\sum_s\rho_s\,\frac{\partial^2\phi_s}{\partial\bz^2}. \]</div>
+<p lang="en">The second term only needs the feature map (a constant tensor for the quadratic features, contracted with \(\rho\)): the hyper-reduction is not differentiated twice. LSPG: the Gauss-Newton system of the hyper-reduction at \(\bc\), \((\bg_c,\bH_c)=(\bJ_c^{\top}\bW\bR,\ \bJ_c^{\top}\bW\bJ_c)\), gives \(\bg=\bT^{\top}\bg_c\) and \(\bH=\bT^{\top}\bH_c\bT\) (Gauss-Newton drops the second-derivative term as it does for a basis). Both go through the existing <code>solve_with_implicit_diff</code> (<code>NewtonSolver</code> / <code>ReducedGaussNewton</code>): differentiable in \(\mu\) (measured against finite differences, 1e-10 and 6e-10).</p>
+<p lang="fr">Le second terme n'a besoin que de l'application de caractéristiques (un tenseur constant pour les caractéristiques quadratiques, contracté avec \(\rho\)) : l'hyper-réduction n'est pas dérivée deux fois. LSPG : le système de Gauss-Newton de l'hyper-réduction en \(\bc\), \((\bg_c,\bH_c)=(\bJ_c^{\top}\bW\bR,\ \bJ_c^{\top}\bW\bJ_c)\), donne \(\bg=\bT^{\top}\bg_c\) et \(\bH=\bT^{\top}\bH_c\bT\) (Gauss-Newton abandonne le terme de dérivée seconde comme pour une base). Les deux passent par le <code>solve_with_implicit_diff</code> existant (<code>NewtonSolver</code> / <code>ReducedGaussNewton</code>) : dérivable en \(\mu\) (mesuré contre les différences finies, 1e-10 et 6e-10).</p>
+<div class="warn"><span lang="en">The equations are not convex in \(\bz\). The plain Newton step from \(\bz=0\) lands on spurious roots (unreduced Galerkin, moving pulse: relative errors from 1 to 5e3 depending on \(r\)); with an Armijo line search the same iteration converges (3.2e-2 against the FOM, quadratic convergence). A nonlinear manifold therefore defaults to <code>line_search="armijo"</code>.</span><span lang="fr">Les équations ne sont pas convexes en \(\bz\). Le pas de Newton plein depuis \(\bz=0\) tombe sur des racines parasites (Galerkin non réduit, impulsion mobile : erreurs relatives de 1 à 5e3 selon \(r\)) ; avec une recherche linéaire d'Armijo la même itération converge (3.2e-2 contre le FOM, convergence quadratique). Une variété non linéaire prend donc <code>line_search="armijo"</code> par défaut.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">chain rule (Galerkin, LSPG)</span><span lang="fr">règle en chaîne (Galerkin, LSPG)</span></td><td><code>manifold_system</code></td><td><a href="../manifold/elliptic.py"><code>rom/manifold/elliptic.py:160</code></a></td></tr><tr><td><span lang="en">the unreduced reference</span><span lang="fr">la référence non réduite</span></td><td><code>manifold_galerkin_coefficients</code></td><td><a href="../manifold/elliptic.py"><code>rom/manifold/elliptic.py:56</code></a></td></tr><tr><td><span lang="en">training states</span><span lang="fr">états d'entraînement</span></td><td><code>manifold_training_states</code></td><td><a href="../manifold/elliptic.py"><code>rom/manifold/elliptic.py:117</code></a></td></tr><tr><td><span lang="en">the model</span><span lang="fr">le modèle</span></td><td><code>NonlinearROM.build</code></td><td><a href="../nonlinear.py"><code>rom/nonlinear.py:284</code></a></td></tr><tr><td><span lang="en">the online system</span><span lang="fr">le système en ligne</span></td><td><code>_system</code></td><td><a href="../nonlinear.py"><code>rom/nonlinear.py:887</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="sampling">
+<div class="path">rom/manifold/base.py · FeatureManifold.decode_at; rom/hyperreduction</div>
+<h1 lang="en">4. Hyper-reduction and decode_at</h1>
+<h1 lang="fr">4. Hyper-réduction et decode_at</h1>
+<p lang="en">The online cost must not depend on \(N\). The sampled entities read the state on the closure of the sample only: the rows of \(\bB\) there (<code>sample_rows</code>, offline) times the features \(\phi(\bz)\) (<code>decode_at</code>, online) is the decoded field on the closure, which is exactly what <code>EmpiricalQuadrature</code> and <code>ResidualDEIM</code> do with their stored rows (the test compares <code>decode_at</code> with the rows of the full <code>decode</code>). The fits are those of page 5 on the training states: the encoded then decoded snapshots and the first iterates of the unreduced manifold Galerkin Newton from \(\bz=0\).</p>
+<p lang="fr">Le coût en ligne ne doit pas dépendre de \(N\). Les entités échantillonnées lisent l'état sur la seule fermeture de l'échantillon : les lignes de \(\bB\) à cet endroit (<code>sample_rows</code>, hors ligne) multipliées par les caractéristiques \(\phi(\bz)\) (<code>decode_at</code>, en ligne) donnent le champ décodé sur la fermeture, ce que font exactement <code>EmpiricalQuadrature</code> et <code>ResidualDEIM</code> avec leurs lignes stockées (le test compare <code>decode_at</code> aux lignes du <code>decode</code> complet). Les ajustements sont ceux de la page 5 sur les états d'entraînement : les snapshots encodés puis décodés et les premiers itérés du Newton de Galerkin non réduit sur la variété depuis \(\bz=0\).</p>
+<p lang="en">One change in the hyper-reductions: a residual DEIM needs at least as many collateral modes as reduced unknowns (page 5). On a manifold the unknown is \(\bz\) (\(r\) entries), not the \(m\) features, so <code>TrainingData</code> carries <code>n_unknowns</code> and the bound is \(r\). <code>NonlinearTermDEIM</code> and the operator interpolation are refused on a nonlinear manifold (they split the residual at the lifting, which assumes a linear trial space).</p>
+<p lang="fr">Un changement dans les hyper-réductions : un DEIM du résidu exige au moins autant de modes collatéraux que d'inconnues réduites (page 5). Sur une variété l'inconnue est \(\bz\) (\(r\) entrées), pas les \(m\) caractéristiques : <code>TrainingData</code> porte donc <code>n_unknowns</code> et la borne est \(r\). <code>NonlinearTermDEIM</code> et l'interpolation d'opérateur sont refusés sur une variété non linéaire (ils scindent le résidu au relèvement, ce qui suppose un espace d'essai linéaire).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the sampled rows</span><span lang="fr">les lignes échantillonnées</span></td><td><code>FeatureManifold.sample_rows</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:670</code></a></td></tr><tr><td><span lang="en">the sampled decode</span><span lang="fr">le décodage échantillonné</span></td><td><code>FeatureManifold.decode_at</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:685</code></a></td></tr><tr><td><span lang="en">the feature basis</span><span lang="fr">la base de caractéristiques</span></td><td><code>FeatureManifold.feature_basis</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:710</code></a></td></tr><tr><td><span lang="en">the training data</span><span lang="fr">les données d'entraînement</span></td><td><code>TrainingData</code></td><td><a href="../hyperreduction/base.py"><code>rom/hyperreduction/base.py:35</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="models">
+<div class="path">rom/linear.py, rom/nonlinear.py, rom/dynamics.py, rom/physic_no.py</div>
+<h1 lang="en">5. Models take manifold=; the NO wrapper</h1>
+<h1 lang="fr">5. Les modèles prennent manifold= ; l'enveloppe NO</h1>
+<p lang="en"><code>basis=</code> stays the shortcut of <code>LinearManifold(basis)</code>. <code>resolve_manifold</code> replaces a linear manifold by its basis, so a model built on <code>LinearManifold(basis)</code> takes the exact code path of the basis: the outputs are bitwise equal (checked for <code>NonlinearROM</code>, <code>LinearROM</code> and the time <code>ReducedModel</code>). <code>NonlinearROM</code> holds the nonlinear manifold (a pytree child, <code>None</code> otherwise); <code>LinearROM</code> refuses it (its reduced equations are nonlinear in \(\bz\)); the time model refuses it until phase M4.</p>
+<p lang="fr"><code>basis=</code> reste le raccourci de <code>LinearManifold(basis)</code>. <code>resolve_manifold</code> remplace une variété linéaire par sa base : un modèle bâti sur <code>LinearManifold(basis)</code> suit exactement le chemin de code de la base, les sorties sont égales au bit près (vérifié pour <code>NonlinearROM</code>, <code>LinearROM</code> et le <code>ReducedModel</code> en temps). <code>NonlinearROM</code> porte la variété non linéaire (un enfant du pytree, <code>None</code> sinon) ; <code>LinearROM</code> la refuse (ses équations réduites sont non linéaires en \(\bz\)) ; le modèle en temps la refuse jusqu'à la phase M4.</p>
+<p lang="en"><code>ReducedSolvePhysicNO</code> wraps an elliptic ROM as a <code>PhysicNO</code> (the time one is <code>ReducedPhysicNO</code>). Encoder: the guess <code>guess_of(mu)</code> (the lifting by default) and, <code>"outside"</code>, its ROM encode; propagator: the reduced solve from \(\bz_0\) (the data of the problem are \(\mu\)); decoder: \(\bu_g+D(\bz)\) then the high-fidelity decoder. <code>"inside"</code> keeps the ROM coders inside the propagator; <code>use_propagator=False</code> skips the solve (no <code>while</code> in the jaxpr).</p>
+<p lang="fr"><code>ReducedSolvePhysicNO</code> enveloppe un ROM elliptique en <code>PhysicNO</code> (celui en temps est <code>ReducedPhysicNO</code>). Encodeur : l'estimation initiale <code>guess_of(mu)</code> (le relèvement par défaut) et, <code>"outside"</code>, son encodage ROM ; propagateur : la résolution réduite depuis \(\bz_0\) (les données du problème sont \(\mu\)) ; décodeur : \(\bu_g+D(\bz)\) puis le décodeur haute fidélité. <code>"inside"</code> garde les codeurs ROM dans le propagateur ; <code>use_propagator=False</code> saute la résolution (aucun <code>while</code> dans le jaxpr).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">shortcut and resolution</span><span lang="fr">raccourci et résolution</span></td><td><code>resolve_manifold</code></td><td><a href="../manifold/base.py"><code>rom/manifold/base.py:782</code></a></td></tr><tr><td><span lang="en">the elliptic NO</span><span lang="fr">le NO elliptique</span></td><td><code>ReducedSolvePhysicNO</code></td><td><a href="../physic_no.py"><code>rom/physic_no.py:379</code></a></td></tr><tr><td><span lang="en">its discrete operator</span><span lang="fr">son opérateur discret</span></td><td><code>ReducedSolveOperator</code></td><td><a href="../physic_no.py"><code>rom/physic_no.py:570</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="acceptance">
+<div class="path">tests/test_jax/rom/test_manifold_rom.py, test_manifold_physic_no.py</div>
+<h1 lang="en">6. Acceptance and measured numbers</h1>
+<h1 lang="fr">6. Acceptation et chiffres mesurés</h1>
+<p lang="en">Moving pulse \(-\varepsilon u''+u=g((x-\mu)/w)\), \(\varepsilon=2\cdot10^{-3}\), \(w=0.06\), \(\mu\in[0.25,0.75]\), P1 on 200 cells, 40 training parameters, \(q=8\), \(\gamma=10^{-4}\). Maximum relative L2 error on 6 unseen parameters, same \(r\) and same hyper-reduction for the linear basis and the quadratic manifold:</p>
+<p lang="fr">Impulsion mobile \(-\varepsilon u''+u=g((x-\mu)/w)\), \(\varepsilon=2\cdot10^{-3}\), \(w=0.06\), \(\mu\in[0.25,0.75]\), P1 sur 200 mailles, 40 paramètres d'entraînement, \(q=8\), \(\gamma=10^{-4}\). Erreur L2 relative maximale sur 6 paramètres non vus, même \(r\) et même hyper-réduction pour la base linéaire et la variété quadratique :</p>
+<div class="tablewrap"><table>
+<thead><tr><th>r</th><th><span lang="en">Galerkin + ECSW: linear / quadratic</span><span lang="fr">Galerkin + ECSW : linéaire / quadratique</span></th><th><span lang="en">LSPG + residual DEIM: linear / quadratic</span><span lang="fr">LSPG + DEIM du résidu : linéaire / quadratique</span></th></tr></thead>
+<tbody>
+<tr><td>4</td><td>2.47e-1 / 5.52e-2</td><td>2.48e-1 / 7.98e-2</td></tr>
+<tr><td>5</td><td>1.59e-1 / 2.49e-2</td><td>1.69e-1 / 3.03e-2</td></tr>
+<tr><td>6</td><td>1.02e-1 / 1.16e-2</td><td>1.10e-1 / 1.44e-2</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Criterion</span><span lang="fr">Critère</span></th><th><span lang="en">Measured</span><span lang="fr">Mesuré</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">vmap vs loop over mu</span><span lang="fr">vmap contre boucle sur mu</span></td><td>1.7e-16 (ECSW), 3.5e-15 (DEIM LSPG)</td></tr>
+<tr><td><span lang="en">compilations (new mu, one mu, new weights)</span><span lang="fr">compilations (nouveaux mu, un mu, nouveaux poids)</span></td><td>0</td></tr>
+<tr><td><span lang="en">online cost, N=201 / N=801 (16 mu)</span><span lang="fr">coût en ligne, N=201 / N=801 (16 mu)</span></td><td>0.38 / 0.45 ms (same 5-6 iterations), 43 / 41 entities, no intermediate of size N</td></tr>
+<tr><td><span lang="en">gradient in mu vs finite differences</span><span lang="fr">gradient en mu contre différences finies</span></td><td>9.7e-11 (Galerkin), 6.0e-10 (LSPG)</td></tr>
+<tr><td><span lang="en">LinearManifold vs basis=</span><span lang="fr">LinearManifold contre basis=</span></td><td><span lang="en">bitwise equal (NonlinearROM, LinearROM, time ReducedModel)</span><span lang="fr">égaux au bit près (NonlinearROM, LinearROM, ReducedModel en temps)</span></td></tr>
+<tr><td><span lang="en">NO wrapping (outside vs inside)</span><span lang="fr">enveloppe NO (outside contre inside)</span></td><td>0 / 1e-16; wrapped = own solve to 3e-15; no <code>while</code> without the propagator</td></tr>
+</tbody></table></div>
+<p lang="en">The quadratic manifold wins by a factor 3 to 9 at equal \(r\) on this family, and the error falls with \(r\). It is a property of the family (a translating pulse has a slowly decaying Kolmogorov width), not a general statement.</p>
+<p lang="fr">La variété quadratique gagne un facteur 3 à 9 à \(r\) égal sur cette famille, et l'erreur décroît avec \(r\). C'est une propriété de la famille (une impulsion qui se translate a une largeur de Kolmogorov qui décroît lentement), pas un énoncé général.</p>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-11-21; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code>).<br>Sources: <a href="../manifold/base.py">manifold/base.py</a>, <a href="../manifold/linear.py">manifold/linear.py</a>, <a href="../manifold/closure.py">manifold/closure.py</a>, <a href="../manifold/elliptic.py">manifold/elliptic.py</a>, <a href="../nonlinear.py">nonlinear.py</a>, <a href="../physic_no.py">physic_no.py</a>; design: <code>notes/rom_time_and_manifold_plan.md</code> (M1).</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-11-21 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>).<br>Sources : <a href="../manifold/base.py">manifold/base.py</a>, <a href="../manifold/linear.py">manifold/linear.py</a>, <a href="../manifold/closure.py">manifold/closure.py</a>, <a href="../manifold/elliptic.py">manifold/elliptic.py</a>, <a href="../nonlinear.py">nonlinear.py</a>, <a href="../physic_no.py">physic_no.py</a> ; conception : <code>notes/rom_time_and_manifold_plan.md</code> (M1).</span>
+</footer>
+</div>
+</html>

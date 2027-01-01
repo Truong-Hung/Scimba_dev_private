@@ -1,0 +1,45 @@
+Multi-patch on the O-grid disk: FEM and DG, same/mixed bases, same/mixed meshes.
+
+O-grid disk: 5 patches, 8 interfaces, geometry of degree 6.
+
+== Sharp test: DG on 5 patches == DG on one mesh, same cells ==
+  1x1 cells per patch, Q1: max|dof difference| = 2.84e-12   L2 2.6982e-01 vs 2.6982e-01   28s
+  2x2 cells per patch, Q1: max|dof difference| = 4.22e-12   L2 6.4582e-02 vs 6.4582e-02   31s
+  2x2 cells per patch, Q2: max|dof difference| = 4.08e-12   L2 4.6209e-03 vs 4.6209e-03   36s
+
+case                               exp.                          2x2 per patch                          3x3 per patch                          4x4 per patch
+                                                 L2 [rate]   ndof  bld/slv/err          L2 [rate]   ndof  bld/slv/err          L2 [rate]   ndof  bld/slv/err
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+-- case 1: same refinement, same basis --
+CG-FEM/Nitsche Lagrange Q1            2         6.50e-02     45d        5/4/2s  2.97e-02 [1.93]     80d        6/5/3s  1.68e-02 [1.99]    125d        5/5/3s
+CG-FEM/Nitsche Lagrange Q2            3         4.66e-03    125d        3/5/3s  1.42e-03 [2.94]    245d        5/5/3s  6.14e-04 [2.90]    405d        5/6/3s
+CG-FEM/Nitsche Lagrange Q3            4         3.57e-04    245d        4/5/3s  9.16e-05 [3.36]    500d        5/5/3s  2.95e-05 [3.93]    845d        6/6/3s
+DG-SIPG Lagrange Q1                   2         6.46e-02     80d       3/12/3s  2.95e-02 [1.94]    180d       4/12/3s  1.66e-02 [1.98]    320d       4/12/3s
+DG-SIPG Lagrange Q2                   3         4.62e-03    180d       4/12/3s  1.39e-03 [2.96]    405d       4/13/3s  5.99e-04 [2.93]    720d       4/14/3s
+
+-- case 2: same refinement, a different basis per patch --
+CG-FEM/Nitsche Q1 centre, Q2 petals    2         5.95e-02    109d        4/5/3s  2.60e-02 [2.05]    212d        5/5/3s  1.45e-02 [2.03]    349d        5/6/3s
+DG-SIPG Q1 centre, Q2 petals          2         5.82e-02    160d       3/13/3s  2.56e-02 [2.03]    360d       4/13/3s  1.43e-02 [2.02]    640d       4/14/3s
+DG-SIPG Q2, Taylor centre / Lagrange petals    3         4.62e-03    180d       4/15/3s  1.39e-03 [2.96]    405d       4/16/3s  5.99e-04 [2.93]    720d       4/21/3s
+
+-- case 3: a different refinement per patch (non-conforming) --
+CG-FEM/Nitsche Q1, centre refined x2    2         3.57e-02     61d       10/6/4s  1.66e-02 [2.45]    113d       11/5/5s  9.17e-03 [2.03]    181d       10/5/4s
+CG-FEM/Nitsche Q2, centre refined x2    3         3.55e-03    181d        9/6/4s  1.06e-03 [3.84]    365d       10/6/5s  4.64e-04 [2.85]    613d       10/6/5s
+DG-SIPG Q1, centre refined x2         2         3.49e-02    128d       8/13/4s  1.61e-02 [2.45]    288d       9/12/4s  8.99e-03 [2.01]    512d       9/14/4s
+DG-SIPG Q2, centre refined x2         3         3.53e-03    288d       8/14/4s  1.05e-03 [3.88]    648d       9/14/4s  4.54e-04 [2.87]   1152d      10/15/4s
+
+Rates to compare with validate_unstructured_disk_2d.py on the same disk:
+  CG-FEM Q1/Q2/Q3 = 1.79 / 2.74 / 3.91, DG-SIPG Q1/Q2 = 1.78 / 2.75.
+The macro geometry is of degree 6; it does not refine with the columns,
+so it is a floor rather than a rate -- see the module docstring.
+
+Wall clock: sharp 96s, build 216s, solve 342s, error 120s -- 774s total.
+
+The build column should stay roughly FLAT across a row. It is Python and
+TRACING, and the container groups patches by traced signature -- two
+groups on this disk whatever the refinement -- so what it measures is the
+number of distinct signatures, not the number of patches or of interface
+faces. A column that grows with the face count means two patches meant to
+group did not: check that the basis callables, the model and the flux are
+the SAME OBJECTS between them (see the note above `_basis_callables`).

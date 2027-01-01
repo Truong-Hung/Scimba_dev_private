@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Problèmes dépendant du temps et conservatifs">
+<title>Time-dependent and conservative</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · physical_models · mathematical documentation</span><span lang="fr">scimba · jax · physical_models · documentation mathématique</span></div>
+<h1 lang="en" class="site">Time-dependent and conservative PDEs</h1>
+<h1 lang="fr" class="site">EDP dépendant du temps et conservatives</h1>
+<p lang="en">Conservation laws written once as an <code>AbstractConservativePDE</code> (flux, diffusion, reaction, source) and used by finite volumes, by the DG volume form <code>ConservativeWeakForm</code> and by the residual methods; the concrete laws (Euler, shallow water, scalar laws); the time-dependent weak forms (advection-reaction, Gray-Scott); and the strong residuals of <code>temporal_pde/</code>, including the low-Mach Euler splitting and shock fitting.</p>
+<p lang="fr">Les lois de conservation écrites une seule fois comme <code>AbstractConservativePDE</code> (flux, diffusion, réaction, source) et utilisées par les volumes finis, par la forme volumique DG <code>ConservativeWeakForm</code> et par les méthodes à résidu ; les lois concrètes (Euler, eaux peu profondes, lois scalaires) ; les formes faibles dépendant du temps (advection-réaction, Gray-Scott) ; et les résidus forts de <code>temporal_pde/</code>, dont le splitting d'Euler bas Mach et l'ajustement de chocs.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_framework.html"><span lang="en">1 · Models, residuals, weak forms</span><span lang="fr">1 · Modèles, résidus, formes faibles</span></a>
+<a class="tab" href="02_boundary_conditions.html"><span lang="en">2 · Boundary conditions</span><span lang="fr">2 · Conditions aux limites</span></a>
+<a class="tab" href="03_elliptic.html"><span lang="en">3 · Elliptic problems</span><span lang="fr">3 · Problèmes elliptiques</span></a>
+<a class="tab" href="04_elasticity_stokes.html"><span lang="en">4 · Elasticity, Stokes, Navier-Stokes</span><span lang="fr">4 · Élasticité, Stokes, Navier-Stokes</span></a>
+<a class="tab" href="05_waves.html"><span lang="en">5 · Waves and vector fields</span><span lang="fr">5 · Ondes et champs vectoriels</span></a>
+<a class="tab on" href="06_time_conservative.html" aria-current="page"><span lang="en">6 · Time-dependent and conservative PDEs</span><span lang="fr">6 · EDP dépendant du temps et conservatives</span></a>
+<a class="tab" href="07_ode_data.html"><span lang="en">7 · ODE, data and fitting</span><span lang="fr">7 · EDO, données et ajustement</span></a>
+<a class="tab" href="08_post_processing.html"><span lang="en">8 · Post-processing as a representation</span><span lang="fr">8 · Le post-traitement comme représentation</span></a>
+</nav>
+<section id="conventions">
+<div class="path">temporal_pde/ · classical_weakform/</div>
+<h1 lang="en">1. Two conventions for time</h1>
+<h1 lang="fr">1. Deux conventions pour le temps</h1>
+<p lang="en"><strong>Galerkin.</strong> A weak form is the spatial operator of \(m(\partial_tu,v)+a(u,v)-l(v)=0\) (page 1): whatever stands on the right of \(\partial_tu=\dots\) enters <code>bilinear_form</code> with a minus sign. The time scheme (Runge-Kutta stages, IMEX) is in <code>linear_approximation</code>.</p>
+<p lang="fr"><strong>Galerkin.</strong> Une forme faible est l'opérateur spatial de \(m(\partial_tu,v)+a(u,v)-l(v)=0\) (page 1) : tout ce qui figure à droite de \(\partial_tu=\dots\) entre dans <code>bilinear_form</code> avec un signe moins. Le schéma en temps (étages de Runge-Kutta, IMEX) se trouve dans <code>linear_approximation</code>.</p>
+<p lang="en"><strong>Residual methods.</strong> Two residuals per equation. A <code>Steady...</code> residual is the spatial operator \(\mathcal L(u)\) of \(\partial_tu+\mathcal L(u)=f\), evaluated at one time level: what a time-discrete scheme (discrete PINN, time-discrete collocation) takes, with <code>model_type="x"</code>. The transient residual is \(\partial_tu+\mathcal L(u)\) on space-time points (<code>"t_x"</code>); <code>HeatResidual</code>, <code>AdvectionResidual</code> and <code>LinearizedEulerResidual</code> subclass their steady counterpart and return <code>d_t(u) + super().construct_residual(...)</code>. An initial residual (<code>ProjectionResidual</code>, page 2) closes the problem.</p>
+<p lang="fr"><strong>Méthodes à résidu.</strong> Deux résidus par équation. Un résidu <code>Steady...</code> est l'opérateur spatial \(\mathcal L(u)\) de \(\partial_tu+\mathcal L(u)=f\), évalué à un niveau de temps : ce que prend un schéma discret en temps (PINN discret, collocation discrète en temps), avec <code>model_type="x"</code>. Le résidu transitoire est \(\partial_tu+\mathcal L(u)\) sur des points espace-temps (<code>"t_x"</code>) ; <code>HeatResidual</code>, <code>AdvectionResidual</code> et <code>LinearizedEulerResidual</code> sont des sous-classes de leur homologue stationnaire et renvoient <code>d_t(u) + super().construct_residual(...)</code>. Un résidu initial (<code>ProjectionResidual</code>, page 2) clôt le problème.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">d_t u plus the steady heat operator</span><span lang="fr">d_t u plus l'opérateur de la chaleur stationnaire</span></td><td><code>HeatResidual.construct_residual</code></td><td><a href="../temporal_pde/heat_equations.py"><code>physical_models/temporal_pde/heat_equations.py:140</code></a></td></tr><tr><td><span lang="en">the steady heat operator</span><span lang="fr">l'opérateur de la chaleur stationnaire</span></td><td><code>SteadyHeatResidual.construct_residual</code></td><td><a href="../temporal_pde/heat_equations.py"><code>physical_models/temporal_pde/heat_equations.py:57</code></a></td></tr><tr><td><span lang="en">d_t W plus the steady conservation-law operator</span><span lang="fr">d_t W plus l'opérateur de loi de conservation stationnaire</span></td><td><code>ConservationLawResidual.construct_residual</code></td><td><a href="../temporal_pde/conservation_law.py"><code>physical_models/temporal_pde/conservation_law.py:114</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="conservative-pde">
+<div class="path">abstract_conservative_pde.py</div>
+<h1 lang="en">2. The conservative PDE</h1>
+<h1 lang="fr">2. L'EDP conservative</h1>
+<p lang="en">An <code>AbstractConservativePDE</code> describes</p>
+<p lang="fr">Une <code>AbstractConservativePDE</code> décrit</p>
+<div class="math">\[ \partial_t\bw + \nabla\cdot\bF(\bw) - \nabla\cdot\big(\bA(\bw)\nabla\bw\big) + \bR(\bw) = \bf(x), \]</div>
+<p lang="en">each term built from the state as a <code>ParamFunction</code> by <code>construct_F</code>, <code>construct_A</code>, <code>construct_R</code>, and the state-independent source by <code>construct_rhs</code> (no state argument, which keeps source and reaction apart); a term that does not exist is <code>None</code>. \(\bF(\bw)\) is the \((n_\text{vars},d)\) tensor, row \(i\) the flux of variable \(i\). The diffusion takes the shapes the finite-volume diffusion flux reads, by number of axes: a scalar, a \((d,)\) spatial diagonal, a \((d,d)\) tensor, or \((n_\text{vars},d,d)\) for uncoupled components; a diffusion coupling the variables is refused. <code>reflect(w, n)</code> gives the mirror state of a <code>Wall</code>.</p>
+<p lang="fr">chaque terme étant construit à partir de l'état comme une <code>ParamFunction</code> par <code>construct_F</code>, <code>construct_A</code>, <code>construct_R</code>, et la source indépendante de l'état par <code>construct_rhs</code> (sans argument d'état, ce qui sépare source et réaction) ; un terme inexistant vaut <code>None</code>. \(\bF(\bw)\) est le tenseur \((n_\text{vars},d)\), la ligne \(i\) étant le flux de la variable \(i\). La diffusion prend les formes que lit le flux de diffusion en volumes finis, selon le nombre d'axes : un scalaire, une diagonale spatiale \((d,)\), un tenseur \((d,d)\), ou \((n_\text{vars},d,d)\) pour des composantes découplées ; une diffusion couplant les variables est refusée. <code>reflect(w, n)</code> donne l'état miroir d'un <code>Wall</code>.</p>
+<p lang="en"><code>ConservationLawPDE(flux, dim)</code> is the generic law of a pointwise flux, with no diffusion and no reaction. <code>construct_F</code> composes the flux with the state, <code>flux &lt;&lt; u</code>, so the same object serves a finite-volume state of \(x\) and a PINN network of \((t,x)\); the result is reshaped to \((n_\text{vars},d)\), so the flux may return that tensor, \((d,)\) for a scalar law or \((n_\text{vars},)\) in 1D. The flux sees arrays, so indexing is allowed. A concrete law overrides <code>flux(w)</code> and keeps its parameters as attributes.</p>
+<p lang="fr"><code>ConservationLawPDE(flux, dim)</code> est la loi générique d'un flux ponctuel, sans diffusion ni réaction. <code>construct_F</code> compose le flux avec l'état, <code>flux &lt;&lt; u</code>, de sorte que le même objet sert pour un état de volumes finis fonction de \(x\) et pour un réseau PINN de \((t,x)\) ; le résultat est remis en forme \((n_\text{vars},d)\), si bien que le flux peut renvoyer ce tenseur, \((d,)\) pour une loi scalaire ou \((n_\text{vars},)\) en 1D. Le flux voit des tableaux, l'indexation est donc permise. Une loi concrète redéfinit <code>flux(w)</code> et garde ses paramètres comme attributs.</p>
+<p lang="en"><code>ConservationLawPDE.normal_flux(w, n)</code> returns \(\mathbf F(w)\,n\), the quantity the finite-volume and DG numerical fluxes need on a face. The default is <code>flux(w) @ n</code>, so every law works unchanged. Override it when \(\mathbf F n\) has a cheap closed form, to avoid building the \((n_\text{vars},d)\) tensor: <code>EulerPDE</code> returns \((\rho u_n,\ \rho\mathbf v\,u_n+p\,n,\ u_n(E+p))\) with \(u_n=\mathbf v\cdot n\) (helper <code>euler_normal_flux</code>), and the isentropic, linearized and shallow-water laws do likewise. An override must equal <code>flux(w) @ n</code> to rounding. The scheme detects it through <code>has_fast_normal_flux</code>.</p>
+<p lang="fr"><code>ConservationLawPDE.normal_flux(w, n)</code> renvoie \(\mathbf F(w)\,n\), la quantité dont les flux numériques de volumes finis et de DG ont besoin sur une face. Le défaut est <code>flux(w) @ n</code>, donc toute loi fonctionne sans changement. On le surcharge quand \(\mathbf F n\) a une forme fermée peu coûteuse, pour éviter de construire le tenseur \((n_\text{vars},d)\) : <code>EulerPDE</code> renvoie \((\rho u_n,\ \rho\mathbf v\,u_n+p\,n,\ u_n(E+p))\) avec \(u_n=\mathbf v\cdot n\) (fonction <code>euler_normal_flux</code>), et les lois isentropique, linéarisée et des eaux peu profondes font de même. Une surcharge doit égaler <code>flux(w) @ n</code> à l'arrondi près. Le schéma la détecte par <code>has_fast_normal_flux</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the four terms and the wall</span><span lang="fr">les quatre termes et la paroi</span></td><td><code>AbstractConservativePDE.construct_F / AbstractConservativePDE.construct_A / AbstractConservativePDE.construct_R / AbstractConservativePDE.construct_rhs</code></td><td><a href="../abstract_conservative_pde.py"><code>physical_models/abstract_conservative_pde.py:59, 70, 81, 91</code></a></td></tr><tr><td><span lang="en">A grad W for each shape of A</span><span lang="fr">A grad W pour chaque forme de A</span></td><td><code>diffusive_flux</code></td><td><a href="../abstract_conservative_pde.py"><code>physical_models/abstract_conservative_pde.py:20</code></a></td></tr><tr><td><span lang="en">mirror state</span><span lang="fr">état miroir</span></td><td><code>AbstractConservativePDE.reflect</code></td><td><a href="../abstract_conservative_pde.py"><code>physical_models/abstract_conservative_pde.py:100</code></a></td></tr><tr><td><span lang="en">pointwise flux composed with the state</span><span lang="fr">flux ponctuel composé avec l'état</span></td><td><code>ConservationLawPDE.construct_F</code></td><td><a href="../abstract_conservative_pde.py"><code>physical_models/abstract_conservative_pde.py:174</code></a></td></tr><tr><td><span lang="en">the flux contracted with a face normal, F n</span><span lang="fr">le flux contracté avec une normale de face, F n</span></td><td><code>_normal_physical_flux</code></td><td><a href="../../linear_approximation/finite_volume/hyperbolic/flux.py"><code>scimba_jax/linear_approximation/finite_volume/hyperbolic/flux.py:18</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="laws">
+<div class="path">conservative_pde/euler.py · conservative_pde/shallow_water.py · classical_weakform/euler_weak_form.py</div>
+<h1 lang="en">3. The concrete laws</h1>
+<h1 lang="fr">3. Les lois concrètes</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Class</span><span lang="fr">Classe</span></th><th><span lang="en">State</span><span lang="fr">État</span></th><th><span lang="en">Flux and other terms</span><span lang="fr">Flux et autres termes</span></th></tr></thead>
+<tbody>
+<tr><td><code>EulerPDE(dim, gamma)</code></td><td>\((\rho,\rho\bv,E)\)</td><td><span lang="en">\(\bF_j=(\rho v_j,\ \rho\bv v_j + p\,\be_j,\ v_j(E+p))\), \(p=(\gamma-1)(E-\tfrac12\rho|\bv|^2)\); wall: normal momentum reversed</span><span lang="fr">\(\bF_j=(\rho v_j,\ \rho\bv v_j + p\,\be_j,\ v_j(E+p))\), \(p=(\gamma-1)(E-\tfrac12\rho|\bv|^2)\) ; paroi : quantité de mouvement normale inversée</span></td></tr>
+<tr><td><code>RadialEulerPDE(gamma)</code></td><td>\((\rho,\rho u,E)\), \(x=r\)</td><td><span lang="en">1D Euler plus \(\bR=\tfrac1r(\rho u,\ \rho u^2,\ u(E+p))\), the cylindrical geometric source</span><span lang="fr">Euler 1D plus \(\bR=\tfrac1r(\rho u,\ \rho u^2,\ u(E+p))\), la source géométrique cylindrique</span></td></tr>
+<tr><td><code>IsentropicEulerPDE(gamma)</code></td><td>\((\rho,q)\)</td><td>\((q,\ q^2/\rho+\rho^\gamma)\)</td></tr>
+<tr><td><code>LinearizedEulerPDE()</code></td><td>\((\rho,q)\)</td><td><span lang="en">\((q,\ \rho)\), acoustics</span><span lang="fr">\((q,\ \rho)\), acoustique</span></td></tr>
+<tr><td><code>ShallowWaterPDE(dim, g, Z, args)</code></td><td><span lang="en">\((h,\bq)\), 1D or 2D</span><span lang="fr">\((h,\bq)\), 1D ou 2D</span></td><td><span lang="en">\((\bq,\ \bq\otimes\bq/h + \tfrac12gh^2\bI)\); \(\bR=(0,\ g\,h\,\nabla Z)\), \(\nabla Z\) by autodiff of the bathymetry \(Z(x,\text{args})\)</span><span lang="fr">\((\bq,\ \bq\otimes\bq/h + \tfrac12gh^2\bI)\) ; \(\bR=(0,\ g\,h\,\nabla Z)\), \(\nabla Z\) par autodiff de la bathymétrie \(Z(x,\text{args})\)</span></td></tr>
+</tbody></table></div>
+<p lang="en">The pressure is computed as \((\gamma-1)(E-\tfrac12\,\rho\bv\cdot\bv)\) with products only (no power under <code>vmap</code>), and the shallow-water flux as \(q\,(q/h)+\tfrac12g\,(hh)\). The bathymetry and its arguments carry a leading underscore so that <code>get_fields</code> does not register a three-argument callable as a field; the arguments are arrays, so that a parametric study over bumps shares one compiled program. <code>euler_exact_riemann</code> is the exact 1D Riemann solution, a NumPy reference for tests.</p>
+<p lang="fr">La pression est calculée comme \((\gamma-1)(E-\tfrac12\,\rho\bv\cdot\bv)\) avec des produits seulement (pas de puissance sous <code>vmap</code>), et le flux des eaux peu profondes comme \(q\,(q/h)+\tfrac12g\,(hh)\). La bathymétrie et ses arguments portent un tiret bas initial afin que <code>get_fields</code> n'enregistre pas comme champ une fonction à trois arguments ; les arguments sont des tableaux, de sorte qu'une étude paramétrique sur des bosses partage un seul programme compilé. <code>euler_exact_riemann</code> est la solution de Riemann 1D exacte, une référence NumPy pour les tests.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Euler flux tensor</span><span lang="fr">tenseur flux d'Euler</span></td><td><code>euler_flux_tensor</code></td><td><a href="../classical_weakform/euler_weak_form.py"><code>physical_models/classical_weakform/euler_weak_form.py:204</code></a></td></tr><tr><td><span lang="en">primitives from the conserved state</span><span lang="fr">variables primitives à partir de l'état conservatif</span></td><td><code>euler_primitives / euler_conserved</code></td><td><a href="../classical_weakform/euler_weak_form.py"><code>physical_models/classical_weakform/euler_weak_form.py:183, 227</code></a></td></tr><tr><td><span lang="en">Euler law</span><span lang="fr">loi d'Euler</span></td><td><code>EulerPDE.flux</code></td><td><a href="../conservative_pde/euler.py"><code>physical_models/conservative_pde/euler.py:49</code></a></td></tr><tr><td><span lang="en">radial source</span><span lang="fr">source radiale</span></td><td><code>RadialEulerPDE.construct_R</code></td><td><a href="../conservative_pde/euler.py"><code>physical_models/conservative_pde/euler.py:103</code></a></td></tr><tr><td><span lang="en">isentropic and linearized Euler</span><span lang="fr">Euler isentropique et linéarisé</span></td><td><code>IsentropicEulerPDE.flux / LinearizedEulerPDE.flux</code></td><td><a href="../conservative_pde/euler.py"><code>physical_models/conservative_pde/euler.py:126, 145</code></a></td></tr><tr><td><span lang="en">shallow water flux and bathymetry source</span><span lang="fr">flux des eaux peu profondes et source de bathymétrie</span></td><td><code>ShallowWaterPDE.flux / ShallowWaterPDE.construct_R</code></td><td><a href="../conservative_pde/shallow_water.py"><code>physical_models/conservative_pde/shallow_water.py:65, 88</code></a></td></tr><tr><td><span lang="en">grad Z by autodiff</span><span lang="fr">grad Z par autodiff</span></td><td><code>bathymetry_gradient</code></td><td><a href="../conservative_pde/shallow_water.py"><code>physical_models/conservative_pde/shallow_water.py:19</code></a></td></tr><tr><td><span lang="en">exact Riemann solution</span><span lang="fr">solution de Riemann exacte</span></td><td><code>euler_exact_riemann</code></td><td><a href="../classical_weakform/euler_weak_form.py"><code>physical_models/classical_weakform/euler_weak_form.py:254</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="dg">
+<div class="path">classical_weakform/conservative_weak_form.py · conservation_law_fluxes.py · euler_weak_form.py · shallow_water_weak_form.py · advection_reaction_weak_form.py</div>
+<h1 lang="en">4. The DG volume form and the flux pairs</h1>
+<h1 lang="fr">4. La forme volumique DG et les paires de flux</h1>
+<p lang="en">Integrating the conservative PDE by parts once per component, the volume terms are</p>
+<p lang="fr">En intégrant par parties l'EDP conservative une fois par composante, les termes volumiques sont</p>
+<div class="math">\[ a(\bw,\bv) = -\bF(\bw):\nabla\bv + \big(\bA\nabla\bw\big):\nabla\bv + \bR(\bw)\cdot\bv, \qquad l(\bv) = \bf\cdot\bv, \]</div>
+<p lang="en">with \(\bF:\nabla\bv\) the row-wise contraction, one entry per conserved variable (\(\sum_jF_{ij}\,\partial_jv_i\)), and \(\nabla\bv\) taken in reverse mode. The face terms \([\hat{\bF}\cdot\bn\,\bv]\) left by the integration by parts come from the numerical flux of the DG scheme. <code>ConservationLawWeakForm1D</code>, <code>EulerWeakForm</code> (any dimension; <code>EulerWeakForm1D</code> is its historical name), <code>ShallowWaterWeakForm1D</code> and <code>ShallowWater2DWeakForm</code> are this form applied to <code>ConservationLawPDE(flux_fn)</code>, <code>EulerPDE</code> and <code>ShallowWaterPDE</code>.</p>
+<p lang="fr">avec \(\bF:\nabla\bv\) la contraction ligne par ligne, une entrée par variable conservée (\(\sum_jF_{ij}\,\partial_jv_i\)), et \(\nabla\bv\) pris en mode inverse. Les termes de face \([\hat{\bF}\cdot\bn\,\bv]\) laissés par l'intégration par parties proviennent du flux numérique du schéma DG. <code>ConservationLawWeakForm1D</code>, <code>EulerWeakForm</code> (toute dimension ; <code>EulerWeakForm1D</code> est son ancien nom), <code>ShallowWaterWeakForm1D</code> et <code>ShallowWater2DWeakForm</code> sont cette forme appliquée à <code>ConservationLawPDE(flux_fn)</code>, <code>EulerPDE</code> et <code>ShallowWaterPDE</code>.</p>
+<p lang="en">The numerical fluxes take plain pairs <code>(flux_fn, wave_speed_fn)</code>, written once next to each law:</p>
+<p lang="fr">Les flux numériques prennent de simples paires <code>(flux_fn, wave_speed_fn)</code>, écrites une fois à côté de chaque loi :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Builder</span><span lang="fr">Constructeur</span></th><th><span lang="en">Flux</span><span lang="fr">Flux</span></th><th><span lang="en">Wave-speed bound</span><span lang="fr">Borne de vitesse d'onde</span></th></tr></thead>
+<tbody>
+<tr><td><code>burgers_flux</code>, <code>dburgers_flux</code></td><td>\(\tfrac12u\,u\)</td><td>\(u\)</td></tr>
+<tr><td><code>make_linear_advection_flux_fns(a)</code></td><td>\(a\,u\)</td><td><span lang="en">\(a\) (the Rusanov flux is then exact upwind)</span><span lang="fr">\(a\) (le flux de Rusanov est alors le décentrage amont exact)</span></td></tr>
+<tr><td><code>make_advection_flux_fns(a)</code></td><td>\((\ba\cdot\bn)\,u\)</td><td>\(\max_i|a_i|\)</td></tr>
+<tr><td><code>make_euler_flux_fns(gamma)</code></td><td>\((m,\ mu+p,\ u(E+p))\)</td><td><span lang="en">\(|u|+c\), \(c=\sqrt{\gamma p/\rho}\), broadcast to the state's shape</span><span lang="fr">\(|u|+c\), \(c=\sqrt{\gamma p/\rho}\), diffusé à la forme de l'état</span></td></tr>
+<tr><td><code>make_shallow_water_flux_fns(g)</code></td><td>\((q,\ qu+\tfrac12gh^2)\)</td><td>\(|u|+\sqrt{gh}\)</td></tr>
+<tr><td><code>make_shallow_water_flux_fns_2d(g)</code></td><td>\(\bF(\bw)\,\bn\)</td><td>\(|\bq|/h+\sqrt{gh}\)</td></tr>
+</tbody></table></div>
+<p lang="en">A flux taking <code>(u, n)</code> selects the multi-dimensional branch of <code>LocalLaxFriedrichsFlux</code>. Fluxes written with <code>+ - * /</code> only work on arrays and on <code>ParamFunction</code>s alike, so the same callable is the face flux and the volume flux.</p>
+<p lang="fr">Un flux prenant <code>(u, n)</code> sélectionne la branche multidimensionnelle de <code>LocalLaxFriedrichsFlux</code>. Les flux écrits avec <code>+ - * /</code> seulement fonctionnent aussi bien sur des tableaux que sur des <code>ParamFunction</code>, si bien que la même fonction sert de flux de face et de flux volumique.</p>
+<p lang="en"><code>AdvectionReactionWeakForm(dim, speed, reaction)</code> is the form of \(\partial_tu+\nabla\cdot(\ba u) = \mathrm{reaction}(u)\) with a constant speed: \(a(u,v) = -u\,\ba\cdot\nabla v - \mathrm{reaction}(u)\,v\), \(l=0\). The reaction is a <code>ParamFunction</code> expression of \(u\) (for instance <code>lambda u: a * u + b * u * u</code>).</p>
+<p lang="fr"><code>AdvectionReactionWeakForm(dim, speed, reaction)</code> est la forme de \(\partial_tu+\nabla\cdot(\ba u) = \mathrm{reaction}(u)\) à vitesse constante : \(a(u,v) = -u\,\ba\cdot\nabla v - \mathrm{reaction}(u)\,v\), \(l=0\). La réaction est une expression <code>ParamFunction</code> de \(u\) (par exemple <code>lambda u: a * u + b * u * u</code>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>-F : grad v + (A grad W) : grad v + R . v</td><td><code>ConservativeWeakForm.bilinear_form</code></td><td><a href="../classical_weakform/conservative_weak_form.py"><code>physical_models/classical_weakform/conservative_weak_form.py:44</code></a></td></tr><tr><td><span lang="en">source</span><span lang="fr">source</span></td><td><code>ConservativeWeakForm.linear_form</code></td><td><a href="../classical_weakform/conservative_weak_form.py"><code>physical_models/classical_weakform/conservative_weak_form.py:82</code></a></td></tr><tr><td><span lang="en">row-wise contraction</span><span lang="fr">contraction ligne par ligne</span></td><td><code>_row_dot</code></td><td><a href="../classical_weakform/conservative_weak_form.py"><code>physical_models/classical_weakform/conservative_weak_form.py:20</code></a></td></tr><tr><td><span lang="en">scalar 1D law</span><span lang="fr">loi 1D scalaire</span></td><td><code>ConservationLawWeakForm1D</code></td><td><a href="../classical_weakform/conservation_law_weak_form.py"><code>physical_models/classical_weakform/conservation_law_weak_form.py:12</code></a></td></tr><tr><td><span lang="en">Burgers and linear advection pairs</span><span lang="fr">paires de Burgers et d'advection linéaire</span></td><td><code>burgers_flux / make_linear_advection_flux_fns</code></td><td><a href="../classical_weakform/conservation_law_fluxes.py"><code>physical_models/classical_weakform/conservation_law_fluxes.py:11, 35</code></a></td></tr><tr><td><span lang="en">Euler pair</span><span lang="fr">paire d'Euler</span></td><td><code>make_euler_flux_fns</code></td><td><a href="../classical_weakform/euler_weak_form.py"><code>physical_models/classical_weakform/euler_weak_form.py:41</code></a></td></tr><tr><td><span lang="en">shallow water pairs</span><span lang="fr">paires des eaux peu profondes</span></td><td><code>make_shallow_water_flux_fns / make_shallow_water_flux_fns_2d</code></td><td><a href="../classical_weakform/shallow_water_weak_form.py"><code>physical_models/classical_weakform/shallow_water_weak_form.py:19, 71</code></a></td></tr><tr><td><span lang="en">advection-reaction form and its flux pair</span><span lang="fr">forme d'advection-réaction et sa paire de flux</span></td><td><code>AdvectionReactionWeakForm.bilinear_form / make_advection_flux_fns</code></td><td><a href="../classical_weakform/advection_reaction_weak_form.py"><code>physical_models/classical_weakform/advection_reaction_weak_form.py:44, 74</code></a></td></tr><tr><td><span lang="en">Rusanov flux of DG</span><span lang="fr">flux de Rusanov du DG</span></td><td><code>LocalLaxFriedrichsFlux</code></td><td><a href="../../linear_approximation/galerkin/dg/flux.py"><code>scimba_jax/linear_approximation/galerkin/dg/flux.py:988</code></a></td></tr><tr><td><span lang="en">multi-wave solvers of the FV module used by DG</span><span lang="fr">solveurs multi-ondes du module FV utilisés par le DG</span></td><td><code>HyperbolicFluxDG</code></td><td><a href="../../linear_approximation/galerkin/dg/flux.py"><code>scimba_jax/linear_approximation/galerkin/dg/flux.py:1075</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="gray-scott">
+<div class="path">classical_weakform/gray_scott_weak_form.py · temporal_pde/gray_scott.py</div>
+<h1 lang="en">5. Gray-Scott</h1>
+<h1 lang="fr">5. Gray-Scott</h1>
+<div class="math">\[ \partial_tu = D_u\Delta u + b_1(1-u) - c_1uv^2, \qquad \partial_tv = D_v\Delta v - b_2v + c_2uv^2 , \]</div>
+<p lang="en">with \(b_1\) the feed rate and \(b_2\) feed plus kill. <code>GrayScottWeakForm</code> is a <code>DiagonalReactionDiffusionWeakForm</code> (page 3) in the convention \(\partial_tU+a(U,v)=0\): the diffusion \(D_i\nabla u_i\cdot\nabla v_i\) and the reaction with its sign flipped,</p>
+<p lang="fr">avec \(b_1\) le taux d'alimentation et \(b_2\) alimentation plus extinction. <code>GrayScottWeakForm</code> est une <code>DiagonalReactionDiffusionWeakForm</code> (page 3) dans la convention \(\partial_tU+a(U,v)=0\) : la diffusion \(D_i\nabla u_i\cdot\nabla v_i\) et la réaction au signe inversé,</p>
+<div class="math">\[ \mathrm{reaction}_1 = c_1uv^2\,\varphi_1 - b_1(1-u)\,\varphi_1, \qquad \mathrm{reaction}_2 = -c_2uv^2\,\varphi_2 + b_2v\,\varphi_2 , \]</div>
+<p lang="en">the cube written as products (\(u\,v\,v\)). <code>gray_scott_fd_reference</code> is an independent periodic finite-difference and RK4 solution used for validation. The residual side (<code>GrayScottResidual</code>) writes \(u_t-D_u\Delta u+c_uuv^2-F(1-u)\) and \(v_t-D_v\Delta v-c_vuv^2+(F+k)v\): the same system with \(b_1=F\), \(b_2=F+k\).</p>
+<p lang="fr">le cube étant écrit comme produits (\(u\,v\,v\)). <code>gray_scott_fd_reference</code> est une solution indépendante par différences finies périodiques et RK4 utilisée pour la validation. Côté résidu, <code>GrayScottResidual</code> écrit \(u_t-D_u\Delta u+c_uuv^2-F(1-u)\) et \(v_t-D_v\Delta v-c_vuv^2+(F+k)v\) : le même système avec \(b_1=F\), \(b_2=F+k\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">reaction tested against the test functions</span><span lang="fr">réaction testée contre les fonctions test</span></td><td><code>GrayScottWeakForm.reaction</code></td><td><a href="../classical_weakform/gray_scott_weak_form.py"><code>physical_models/classical_weakform/gray_scott_weak_form.py:51</code></a></td></tr><tr><td><span lang="en">finite-difference reference</span><span lang="fr">référence par différences finies</span></td><td><code>gray_scott_fd_reference</code></td><td><a href="../classical_weakform/gray_scott_weak_form.py"><code>physical_models/classical_weakform/gray_scott_weak_form.py:130</code></a></td></tr><tr><td><span lang="en">residual, two scalar networks</span><span lang="fr">résidu, deux réseaux scalaires</span></td><td><code>_gs_pde</code></td><td><a href="../temporal_pde/gray_scott.py"><code>physical_models/temporal_pde/gray_scott.py:30</code></a></td></tr><tr><td><span lang="en">residual, one network with two outputs</span><span lang="fr">résidu, un réseau à deux sorties</span></td><td><code>_gs_pde_vec</code></td><td><a href="../temporal_pde/gray_scott.py"><code>physical_models/temporal_pde/gray_scott.py:37</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="residuals">
+<div class="path">temporal_pde/</div>
+<h1 lang="en">6. Strong residuals of time-dependent equations</h1>
+<h1 lang="fr">6. Résidus forts des équations dépendant du temps</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Residual</span><span lang="fr">Résidu</span></th><th>\(\mathcal R(u)\)</th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><code>HeatResidual</code> (steady: <code>SteadyHeatResidual</code>)</span><span lang="fr"><code>HeatResidual</code> (stationnaire : <code>SteadyHeatResidual</code>)</span></td><td>\(\partial_tu-\Delta u\)</td></tr>
+<tr><td><code>AnisotropicHeatResidual</code></td><td><span lang="en">\(\partial_tu-\nabla\cdot(\bA\nabla u)\), \(\bA\) a function of \(t\) and \(x\)</span><span lang="fr">\(\partial_tu-\nabla\cdot(\bA\nabla u)\), \(\bA\) fonction de \(t\) et \(x\)</span></td></tr>
+<tr><td><code>CylindricalHeatResidual</code></td><td>\(\partial_tu-(u_{rr}+u_r/r+u_{\theta\theta}/r^2)\)</td></tr>
+<tr><td><code>AxisymmetricHeatResidual</code></td><td><span lang="en">\(r\,\partial_tu-(r\,u_{rr}+u_r+r\,u_{zz})\), source weighted by \(r\)</span><span lang="fr">\(r\,\partial_tu-(r\,u_{rr}+u_r+r\,u_{zz})\), source pondérée par \(r\)</span></td></tr>
+<tr><td><span lang="en"><code>AdvectionResidual</code> (steady: <code>SteadyAdvectionResidualND</code>)</span><span lang="fr"><code>AdvectionResidual</code> (stationnaire : <code>SteadyAdvectionResidualND</code>)</span></td><td>\(\partial_tu+\bv\cdot\nabla u\)</td></tr>
+<tr><td><code>SteadyAdvectionReactionResidualND</code></td><td>\(\bv\cdot\nabla u-\mathrm{reaction}(u,\dots)\)</td></tr>
+<tr><td><code>WaveResidual</code>, <code>InitialWaveResidual</code></td><td><span lang="en">\(\partial_{tt}u-\Delta u\); initial: \((u,\partial_tu)\) at \(t_0\)</span><span lang="fr">\(\partial_{tt}u-\Delta u\) ; initial : \((u,\partial_tu)\) en \(t_0\)</span></td></tr>
+<tr><td><code>KdVResidual</code></td><td>\(\partial_tu+\alpha\,u\,\partial_xu+\delta\,\partial_{xxx}u\) (\(\alpha=6\), \(\delta=1\))</td></tr>
+<tr><td><code>AllenCahnResidual</code></td><td>\(\partial_tu-\varepsilon^2\Delta u+\alpha(u^3-u)\)</td></tr>
+<tr><td><span lang="en"><code>ViscousBurgers1DResidual</code> (steady: <code>ViscousBurgersResidual</code>)</span><span lang="fr"><code>ViscousBurgers1DResidual</code> (stationnaire : <code>ViscousBurgersResidual</code>)</span></td><td>\(\partial_tu+(u^2/2)_x-\sigma u_{xx}\)</td></tr>
+<tr><td><code>SteadyShallowWaterResidual1D</code></td><td><span lang="en">\(\partial_x(q_0^2/h+\tfrac12gh^2)+g\,h\,Z'\), a prior on \(h\) at fixed discharge \(q_0\)</span><span lang="fr">\(\partial_x(q_0^2/h+\tfrac12gh^2)+g\,h\,Z'\), un a priori sur \(h\) à débit \(q_0\) fixé</span></td></tr>
+<tr><td><code>SteadyShallowWaterResidual2D</code></td><td>\(\nabla\cdot(\bq\,q_i/h)+\partial_i(\tfrac12gh^2)+g\,h\,\partial_iZ\), \(i=1,2\)</td></tr>
+</tbody></table></div>
+<p lang="en">Each equals the residual's <code>f_rhs</code>. The heat models add weak Dirichlet and initial residuals (<code>bc="weak"</code>, <code>ic="weak"</code>).</p>
+<p lang="fr">Chacun est égal au <code>f_rhs</code> du résidu. Les modèles de la chaleur ajoutent des résidus de Dirichlet et initiaux faibles (<code>bc="weak"</code>, <code>ic="weak"</code>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">variable-coefficient heat</span><span lang="fr">chaleur à coefficient variable</span></td><td><code>AnisotropicHeatResidual.construct_residual</code></td><td><a href="../temporal_pde/heat_equations.py"><code>physical_models/temporal_pde/heat_equations.py:244</code></a></td></tr><tr><td><span lang="en">curvilinear heat</span><span lang="fr">chaleur curviligne</span></td><td><code>CylindricalHeatResidual.construct_residual / AxisymmetricHeatResidual.construct_residual</code></td><td><a href="../temporal_pde/curvilinear_heat.py"><code>physical_models/temporal_pde/curvilinear_heat.py:61, 164</code></a></td></tr><tr><td><span lang="en">advection and advection-reaction</span><span lang="fr">advection et advection-réaction</span></td><td><code>AdvectionResidual.construct_residual / SteadyAdvectionReactionResidualND.construct_residual</code></td><td><a href="../temporal_pde/advection.py"><code>physical_models/temporal_pde/advection.py:258, 161</code></a></td></tr><tr><td><span lang="en">wave equation</span><span lang="fr">équation des ondes</span></td><td><code>WaveResidual.construct_residual / InitialWaveResidual.construct_residual</code></td><td><a href="../temporal_pde/wave_equations.py"><code>physical_models/temporal_pde/wave_equations.py:104, 61</code></a></td></tr><tr><td><span lang="en">KdV</span><span lang="fr">KdV</span></td><td><code>KdVResidual.construct_residual</code></td><td><a href="../temporal_pde/kdv.py"><code>physical_models/temporal_pde/kdv.py:61</code></a></td></tr><tr><td><span lang="en">Allen-Cahn</span><span lang="fr">Allen-Cahn</span></td><td><code>AllenCahnResidual.construct_residual</code></td><td><a href="../temporal_pde/allen_cahn.py"><code>physical_models/temporal_pde/allen_cahn.py:62</code></a></td></tr><tr><td><span lang="en">viscous Burgers</span><span lang="fr">Burgers visqueux</span></td><td><code>ViscousBurgersResidual.construct_residual / ViscousBurgers1DResidual.construct_residual</code></td><td><a href="../temporal_pde/viscous_burgers.py"><code>physical_models/temporal_pde/viscous_burgers.py:62, 159</code></a></td></tr><tr><td><span lang="en">steady shallow water</span><span lang="fr">eaux peu profondes stationnaires</span></td><td><code>SteadyShallowWaterResidual1D.construct_residual / SteadyShallowWaterResidual2D.construct_residual</code></td><td><a href="../temporal_pde/shallow_water.py"><code>physical_models/temporal_pde/shallow_water.py:63, 153</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="conservation-residual">
+<div class="path">temporal_pde/conservation_law.py · temporal_pde/linearized_euler.py · temporal_pde/isentropic_euler.py</div>
+<h1 lang="en">7. Conservation-law residuals</h1>
+<h1 lang="fr">7. Résidus de lois de conservation</h1>
+<p lang="en">The residual methods take the same <code>AbstractConservativePDE</code> as the finite volumes and DG. <code>conservative_operator</code> builds, from the terms that are not <code>None</code>,</p>
+<p lang="fr">Les méthodes à résidu prennent la même <code>AbstractConservativePDE</code> que les volumes finis et le DG. <code>conservative_operator</code> construit, à partir des termes qui ne sont pas <code>None</code>,</p>
+<div class="math">\[ \mathcal L(\bw) = \nabla\cdot\bF(\bw) - \nabla\cdot\big(\bA\nabla\bw\big) + \bR(\bw) - \bf(x), \]</div>
+<p lang="en">the divergence taken row by row on the \((n_\text{vars},d)\) tensor; <code>SteadyConservationLawResidual</code> returns it, <code>ConservationLawResidual</code> returns \(\partial_t\bw+\mathcal L(\bw)\), in any dimension. The source of <code>construct_rhs</code> is a function of \(x\) only; a source depending on \(t\) goes in <code>f_rhs</code>, which stays on the right-hand side as for every residual. <code>SteadyLinearizedEulerResidual</code>/<code>LinearizedEulerResidual</code> and <code>SteadyIsentropicEulerResidual</code> are these residuals with <code>LinearizedEulerPDE</code> and <code>IsentropicEulerPDE</code>.</p>
+<p lang="fr">la divergence étant prise ligne par ligne sur le tenseur \((n_\text{vars},d)\) ; <code>SteadyConservationLawResidual</code> le renvoie, <code>ConservationLawResidual</code> renvoie \(\partial_t\bw+\mathcal L(\bw)\), en toute dimension. La source de <code>construct_rhs</code> est une fonction de \(x\) seulement ; une source dépendant de \(t\) va dans <code>f_rhs</code>, qui reste au second membre comme pour tout résidu. <code>SteadyLinearizedEulerResidual</code>/<code>LinearizedEulerResidual</code> et <code>SteadyIsentropicEulerResidual</code> sont ces résidus avec <code>LinearizedEulerPDE</code> et <code>IsentropicEulerPDE</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>div F - div(A grad W) + R - f</td><td><code>conservative_operator</code></td><td><a href="../temporal_pde/conservation_law.py"><code>physical_models/temporal_pde/conservation_law.py:204</code></a></td></tr><tr><td><span lang="en">steady residual</span><span lang="fr">résidu stationnaire</span></td><td><code>SteadyConservationLawResidual.construct_residual</code></td><td><a href="../temporal_pde/conservation_law.py"><code>physical_models/temporal_pde/conservation_law.py:77</code></a></td></tr><tr><td><span lang="en">weak Dirichlet and initial residuals of the models</span><span lang="fr">résidus de Dirichlet faible et initial des modèles</span></td><td><code>add_dirichlet_and_initial_conditions</code></td><td><a href="../temporal_pde/conservation_law.py"><code>physical_models/temporal_pde/conservation_law.py:257</code></a></td></tr><tr><td><span lang="en">linearized Euler</span><span lang="fr">Euler linéarisé</span></td><td><code>SteadyLinearizedEulerResidual / LinearizedEulerResidual</code></td><td><a href="../temporal_pde/linearized_euler.py"><code>physical_models/temporal_pde/linearized_euler.py:21, 79</code></a></td></tr><tr><td><span lang="en">isentropic Euler</span><span lang="fr">Euler isentropique</span></td><td><code>SteadyIsentropicEulerResidual</code></td><td><a href="../temporal_pde/isentropic_euler.py"><code>physical_models/temporal_pde/isentropic_euler.py:21</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="euler-imex">
+<div class="path">temporal_pde/euler.py</div>
+<h1 lang="en">8. Low-Mach Euler and its IMEX splitting</h1>
+<h1 lang="fr">8. Euler bas Mach et son splitting IMEX</h1>
+<p lang="en">The residual-side Euler model is written with a reference Mach number \(M\) (\(M=1\) is the standard system). With \(\bw=(\rho,\bq,E)\), \(\bu=\bq/(\rho+\epsilon)\) (\(\epsilon\) a positivity floor):</p>
+<p lang="fr">Le modèle d'Euler côté résidu est écrit avec un nombre de Mach de référence \(M\) (\(M=1\) est le système standard). Avec \(\bw=(\rho,\bq,E)\), \(\bu=\bq/(\rho+\epsilon)\) (\(\epsilon\) un plancher de positivité) :</p>
+<div class="math">\[ \partial_t\rho+\nabla\cdot\bq=0,\qquad \partial_t\bq+\nabla\cdot(\rho\,\bu\otimes\bu)+\frac{1}{M^2}\nabla p=0,\qquad \partial_tE+\nabla\cdot\big(\bu\,(E+p)\big)+h_\text{bg}\,\nabla\cdot\bu=0, \]</div>
+<div class="math">\[ p=(\gamma-1)\Big(E-\frac{M^2}{2}\rho|\bu|^2\Big),\qquad h_\text{bg}=\frac{\gamma\,p_\text{background}}{\gamma-1}. \]</div>
+<p lang="en">With <code>p_background</code> \(\neq0\), \(E\) is the fluctuation around \(E_0=p_\text{background}/(\gamma-1)\): the physical energy is \(E+E_0\), the pressure gradient is unchanged, and the energy flux gains \(h_\text{bg}\nabla\cdot\bu\). The steady residuals return \(\mathcal L(\bw)\) (the flux divergence), size \(d+2\).</p>
+<p lang="fr">Avec <code>p_background</code> \(\neq0\), \(E\) est la fluctuation autour de \(E_0=p_\text{background}/(\gamma-1)\) : l'énergie physique est \(E+E_0\), le gradient de pression est inchangé, et le flux d'énergie gagne \(h_\text{bg}\nabla\cdot\bu\). Les résidus stationnaires renvoient \(\mathcal L(\bw)\) (la divergence du flux), de taille \(d+2\).</p>
+<p lang="en">For an IMEX scheme the flux splits into an explicit part (terms of order 1 or smaller as \(M\to0\)) and an implicit part (the \(1/M^2\) stiff terms), using</p>
+<p lang="fr">Pour un schéma IMEX, le flux se scinde en une partie explicite (termes d'ordre 1 ou moins quand \(M\to0\)) et une partie implicite (les termes raides en \(1/M^2\)), en utilisant</p>
+<div class="math">\[ \frac{1}{M^2}\nabla p = \frac{\gamma-1}{M^2}\nabla E - (\gamma-1)\nabla\Big(\frac{\rho|\bu|^2}{2}\Big), \qquad E+p = \gamma E - (\gamma-1)M^2\frac{\rho|\bu|^2}{2}. \]</div>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Equation</span><span lang="fr">Équation</span></th><th><span lang="en">Explicit</span><span lang="fr">Explicite</span></th><th><span lang="en">Implicit</span><span lang="fr">Implicite</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">momentum</span><span lang="fr">quantité de mouvement</span></td><td>\(\nabla\cdot(\rho\,\bu\otimes\bu)-(\gamma-1)\nabla(\tfrac12\rho|\bu|^2)\)</td><td>\(\tfrac{\gamma-1}{M^2}\nabla E\)</td></tr>
+<tr><td><span lang="en">energy</span><span lang="fr">énergie</span></td><td>\(-(\gamma-1)M^2\,\nabla\cdot(\bu\,\tfrac12\rho|\bu|^2)\)</td><td>\(\gamma\,\nabla\cdot(\bu E)+h_\text{bg}\nabla\cdot\bu\)</td></tr>
+<tr><td><span lang="en">density</span><span lang="fr">densité</span></td><td>1D: \(\partial_xq\)</td><td>2D: \(\nabla\cdot\bq\)</td></tr>
+</tbody></table></div>
+<p lang="en">Explicit plus implicit equals the full residual in both dimensions (<code>test_euler_imex.py</code>). The density flux sits in the explicit part in 1D and in the implicit part in 2D; the sum is the same.</p>
+<p lang="fr">Explicite plus implicite égale le résidu complet dans les deux dimensions (<code>test_euler_imex.py</code>). Le flux de densité est dans la partie explicite en 1D et dans la partie implicite en 2D ; la somme est la même.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">shared parameters and size</span><span lang="fr">paramètres partagés et taille</span></td><td><code>_SteadyEulerResidualBase</code></td><td><a href="../temporal_pde/euler.py"><code>physical_models/temporal_pde/euler.py:25</code></a></td></tr><tr><td><span lang="en">full flux divergence, 1D and 2D</span><span lang="fr">divergence complète du flux, 1D et 2D</span></td><td><code>SteadyEulerResidual1D.construct_residual / SteadyEulerResidual2D.construct_residual</code></td><td><a href="../temporal_pde/euler.py"><code>physical_models/temporal_pde/euler.py:99, 148</code></a></td></tr><tr><td><span lang="en">explicit part, 1D</span><span lang="fr">partie explicite, 1D</span></td><td><code>SteadyEulerResidualExplicit1D.construct_residual</code></td><td><a href="../temporal_pde/euler.py"><code>physical_models/temporal_pde/euler.py:206</code></a></td></tr><tr><td><span lang="en">implicit part, 1D</span><span lang="fr">partie implicite, 1D</span></td><td><code>SteadyEulerResidualImplicit1D.construct_residual</code></td><td><a href="../temporal_pde/euler.py"><code>physical_models/temporal_pde/euler.py:255</code></a></td></tr><tr><td><span lang="en">explicit and implicit parts, 2D</span><span lang="fr">parties explicite et implicite, 2D</span></td><td><code>SteadyEulerResidualExplicit2D.construct_residual / SteadyEulerResidualImplicit2D.construct_residual</code></td><td><a href="../temporal_pde/euler.py"><code>physical_models/temporal_pde/euler.py:304, 361</code></a></td></tr><tr><td><span lang="en">models of the IMEX pair</span><span lang="fr">modèles de la paire IMEX</span></td><td><code>SteadyExplicitMultiscaleEuler / SteadyImplicitMultiscaleEuler</code></td><td><a href="../temporal_pde/euler.py"><code>physical_models/temporal_pde/euler.py:472, 542</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="shock-fitting">
+<div class="path">temporal_pde/shock_fitting.py</div>
+<h1 lang="en">9. Shock fitting</h1>
+<h1 lang="fr">9. Ajustement de chocs</h1>
+<p lang="en">The non-diffusive neural network method (Lorin and Novruzi 2024, in the modified form of Pascal, Duvigneau and Monasse 2025) represents a 1D solution with \(K\) shock lines \(s_1(t),\dots,s_K(t)\) and one network \(N_i\) per cell between them. The residual has, \(n_\text{vars}\) components each:</p>
+<p lang="fr">La méthode de réseau de neurones non diffusive (Lorin et Novruzi 2024, sous la forme modifiée de Pascal, Duvigneau et Monasse 2025) représente une solution 1D par \(K\) lignes de choc \(s_1(t),\dots,s_K(t)\) et un réseau \(N_i\) par cellule entre elles. Le résidu a, de \(n_\text{vars}\) composantes chacun :</p>
+<ol>
+<li lang="en">the PDE in each cell, \(\sum_i\chi_i\,\big(\partial_tN_i+\mathcal L(N_i)\big)\), with \(\chi_i\) the cell indicators (a diffusion is refused: there would be no shock to fit; a reaction and a source are accepted);</li>
+<li lang="fr">l'EDP dans chaque cellule, \(\sum_i\chi_i\,\big(\partial_tN_i+\mathcal L(N_i)\big)\), avec \(\chi_i\) les indicatrices de cellule (une diffusion est refusée : il n'y aurait pas de choc à ajuster ; une réaction et une source sont acceptées) ;</li>
+<li>the Rankine-Hugoniot condition on each line, at \(x=s_i(t)\):
+<div class="math">\[ s_i'(t)\,\big(N_i-N_{i-1}\big) - \big(F(N_i)-F(N_{i-1})\big)\,\be_x = 0 ; \]</div></li>
+<li lang="en">for each attracted line, \((x-s_i(t))\,|\partial_xu|\), the weight frozen and restricted to the two cells next to \(s_i\), which pulls the line to a steep region before its shock forms.</li>
+<li lang="fr">pour chaque ligne attirée, \((x-s_i(t))\,|\partial_xu|\), le poids étant figé et restreint aux deux cellules voisines de \(s_i\), ce qui attire la ligne vers une région raide avant la formation de son choc.</li>
+</ol>
+<p lang="en">When two neighbouring lines cross, the gates \(H(s_{i+1}-s_i)\in\{0,1\}\) make the Rankine-Hugoniot residual of a line use the network beyond its neighbour. Only direct neighbours are checked: a line that has crossed two others gets a wrong state without any error.</p>
+<p lang="fr">Quand deux lignes voisines se croisent, les portes \(H(s_{i+1}-s_i)\in\{0,1\}\) font que le résidu de Rankine-Hugoniot d'une ligne utilise le réseau au-delà de son voisin. Seuls les voisins directs sont vérifiés : une ligne qui en a croisé deux autres obtient un état erroné sans aucune erreur.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">PDE per cell, RH per line, attraction</span><span lang="fr">EDP par cellule, RH par ligne, attraction</span></td><td><code>ShockFittingResidual.construct_residual</code></td><td><a href="../temporal_pde/shock_fitting.py"><code>physical_models/temporal_pde/shock_fitting.py:119</code></a></td></tr><tr><td><span lang="en">the flux through the line, F e_x</span><span lang="fr">le flux à travers la ligne, F e_x</span></td><td><code>_x_flux</code></td><td><a href="../temporal_pde/shock_fitting.py"><code>physical_models/temporal_pde/shock_fitting.py:57</code></a></td></tr><tr><td><span lang="en">gate selection</span><span lang="fr">sélection des portes</span></td><td><code>_select</code></td><td><a href="../temporal_pde/shock_fitting.py"><code>physical_models/temporal_pde/shock_fitting.py:50</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code>; the function names are the stable reference.<br>
+Design notes: <a href="../temporal_pde/NOTES.md">temporal_pde/NOTES.md</a>, <a href="../conservative_pde/NOTES.md">conservative_pde/NOTES.md</a>, <a href="../classical_weakform/NOTES.md">classical_weakform/NOTES.md</a>; tests in <code>tests/test_jax/physical_models/</code> (<code>test_euler_imex.py</code>, <code>test_conservation_law.py</code>).</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Notes de conception : <a href="../temporal_pde/NOTES.md">temporal_pde/NOTES.md</a>, <a href="../conservative_pde/NOTES.md">conservative_pde/NOTES.md</a>, <a href="../classical_weakform/NOTES.md">classical_weakform/NOTES.md</a> ; tests dans <code>tests/test_jax/physical_models/</code> (<code>test_euler_imex.py</code>, <code>test_conservation_law.py</code>).</span>
+</footer>
+</div>
+</html>

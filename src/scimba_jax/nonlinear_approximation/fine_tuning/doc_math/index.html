@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique du fine-tuning">
+<title>Fine-tuning math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · fine-tuning · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · fine-tuning · documentation mathématique</span></div>
+<h1 lang="en" class="site">Fine-tuning by adapters: mathematical documentation</h1>
+<h1 lang="fr" class="site">Fine-tuning par adaptateurs : documentation mathématique</h1>
+<p lang="en">The mathematics of <code>scimba_jax.nonlinear_approximation.fine_tuning</code>, page by page, with the files and functions that implement each formula. Open the pages in a browser from this folder; the links to the sources are relative.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.nonlinear_approximation.fine_tuning</code>, page par page, avec les fichiers et les fonctions qui implémentent chaque formule. Ouvrez les pages dans un navigateur depuis ce dossier ; les liens vers les sources sont relatifs.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab on" aria-current="page" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_adapters.html"><span lang="en">1 · Adapters: mechanism, LoRA, PiSSA</span><span lang="fr">1 · Adaptateurs : mécanisme, LoRA, PiSSA</span></a>
+<a class="tab" href="02_adapter_families.html"><span lang="en">2 · Families: DoRA, LoKr, SVF, VeRA, OFT, diag, bias</span><span lang="fr">2 · Familles : DoRA, LoKr, SVF, VeRA, OFT, diag, bias</span></a>
+<a class="tab" href="03_spectral_adapters.html"><span lang="en">3 · Adapters of the spectral weights (FNO)</span><span lang="fr">3 · Adaptateurs des poids spectraux (FNO)</span></a>
+<a class="tab" href="04_second_order.html"><span lang="en">4 · Second-order fine-tuning</span><span lang="fr">4 · Fine-tuning du second ordre</span></a>
+<a class="tab" href="05_test_cases.html"><span lang="en">5 · Test cases: unrolled ODE flow, FNO, 3D PINN transfer</span><span lang="fr">5 · Cas tests : flot d'EDO déroulé, FNO, transfert d'un PINN 3D</span></a>
+<a class="tab" href="06_parametric_pinn.html"><span lang="en">6 · Parametric PINN specialised at one parameter</span><span lang="fr">6 · PINN paramétrique spécialisé en un paramètre</span></a>
+<a class="tab" href="07_boundary_layer.html"><span lang="en">7 · Boundary layer: pre-train, then specialise</span><span lang="fr">7 · Couche limite : pré-entraîner puis spécialiser</span></a>
+</nav>
+<section>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_adapters.html">1 · Adapters: mechanism, LoRA, PiSSA</a></span><span lang="fr"><a href="01_adapters.html">1 · Adaptateurs : mécanisme, LoRA, PiSSA</a></span></td><td><span lang="en">the optional <code>Linear.adapter</code> and the per-instance freeze; low-rank parametrisation, parameter counts and gauge; the frozen residual (exact identity at initialisation); LoRA and PiSSA initialisation; merge; batching</span><span lang="fr">le champ optionnel <code>Linear.adapter</code> et le gel par instance ; paramétrage de faible rang, nombres de paramètres et jauge ; le résidu gelé (identité exacte à l'initialisation) ; initialisation de LoRA et de PiSSA ; fusion ; batching</span></td><td><code>api.py</code>, <code>adapter.py</code>, <code>low_rank.py</code>, <code>lora.py</code>, <code>pissa.py</code>, <code>networks/linear.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_adapter_families.html">2 · Families: DoRA, LoKr, SVF, VeRA, OFT, diag, bias</a></span><span lang="fr"><a href="02_adapter_families.html">2 · Familles : DoRA, LoKr, SVF, VeRA, OFT, diag, bias</a></span></td><td><span lang="en">the common interface; for each family the parametrisation, count, initialisation, identity, merge and gauge; stacked adapters of <code>ScannedMLP</code>; what the tests check</span><span lang="fr">l'interface commune ; pour chaque famille le paramétrage, le nombre, l'initialisation, l'identité, la fusion et la jauge ; adaptateurs empilés de <code>ScannedMLP</code> ; ce que vérifient les tests</span></td><td><code>dora.py</code>, <code>lokr.py</code>, <code>svf.py</code>, <code>vera.py</code>, <code>oft.py</code>, <code>diag.py</code>, <code>bias.py</code></td></tr>
+<tr><td><span lang="en"><a href="03_spectral_adapters.html">3 · Adapters of the spectral weights (FNO)</a></span><span lang="fr"><a href="03_spectral_adapters.html">3 · Adaptateurs des poids spectraux (FNO)</a></span></td><td><span lang="en">opt-in adapters on the FNO mode weights: real and complex spectra, shared low rank, Tucker, per-mode gain; identity, merge, gauge, Hermitian redundancy of the real FFT; the training path</span><span lang="fr">adaptateurs optionnels sur les poids de modes du FNO : spectres réels et complexes, faible rang partagé, Tucker, gain par mode ; identité, fusion, jauge, redondance hermitienne de la FFT réelle ; le chemin d'entraînement</span></td><td><code>spectral_adapter.py</code>, <code>spectral_lora.py</code>, <code>spectral_tucker.py</code>, <code>spectral_modescale.py</code>, <code>neural_operator/layers/grid_based/spectral_linear.py</code></td></tr>
+<tr><td><span lang="en"><a href="04_second_order.html">4 · Second-order fine-tuning</a></span><span lang="fr"><a href="04_second_order.html">4 · Fine-tuning du second ordre</a></span></td><td><span lang="en">audit of the optimizers on the flat adapter vector, gauge of the Gram, damping and initialisation measured, diagnostics, comparison Adam / SS-BFGS / ENG / ANaGRAM</span><span lang="fr">audit des optimiseurs sur le vecteur plat d&apos;adaptateurs, jauge de la Gram, amortissement et initialisation mesurés, diagnostics, comparaison Adam / SS-BFGS / ENG / ANaGRAM</span></td><td><code>diagnostics.py</code>, <code>second_order.py</code></td></tr>
+<tr><td><span lang="en"><a href="05_test_cases.html">5 · Test cases: unrolled ODE flow, FNO, 3D PINN transfer</a></span><span lang="fr"><a href="05_test_cases.html">5 · Cas tests : flot d&apos;EDO déroulé, FNO, transfert d&apos;un PINN 3D</a></span></td><td><span lang="en">adapters on a network trained through an unrolled ODE flow (regime and horizon shift) and physics fine-tuning of a pre-trained physics-informed FNO on one new input (versus a small PINN); setup, results, comparison with full retraining and training from scratch; transfer of a 3D Navier-Stokes PINN to a stretched aneurysm, full weights against PiSSA / LoRA</span><span lang="fr">adaptateurs sur un réseau entraîné à travers un flot d&apos;EDO déroulé (décalage de régime et d&apos;horizon) et fine-tuning par la physique d&apos;un FNO informé par la physique sur une nouvelle entrée (face à un petit PINN) ; dispositif, résultats, comparaison avec le réentraînement complet et l&apos;entraînement depuis zéro ; transfert d&apos;un PINN Navier-Stokes 3D vers un anévrisme étiré, poids complets contre PiSSA / LoRA</span></td><td><code>ode_flow_regime_shift.py</code>, <code>fno_pretrain_then_physics.py</code></td></tr>
+<tr><td><span lang="en"><a href="06_parametric_pinn.html">6 · Parametric PINN specialised at one parameter</a></span><span lang="fr"><a href="06_parametric_pinn.html">6 · PINN paramétrique spécialisé en un paramètre</a></span></td><td><span lang="en">a parametric PINN trained with ENG over a parameter box, then specialised at one value with 30 to 700 adapter weights; error and wall time against full fine-tuning and a small PINN from scratch, three seeds</span><span lang="fr">un PINN paramétrique entraîné avec ENG sur une boîte de paramètres, puis spécialisé en une valeur avec 30 à 700 poids d&apos;adaptateurs ; erreur et temps contre le fine-tuning complet et un petit PINN depuis zéro, trois graines</span></td><td><code>parametric_pinn_specialisation.py</code></td></tr><tr><td><span lang="en"><a href="07_boundary_layer.html">7 · Boundary layer: pre-train, then specialise</a></span><span lang="fr"><a href="07_boundary_layer.html">7 · Couche limite : pré-entraîner puis spécialiser</a></span></td><td><span lang="en">a convection-diffusion problem with a layer thinner than the pre-training range, where a small PINN from scratch is slow: parametric ENG pre-training, then adapters (PiSSA) against full fine-tuning and training from scratch</span><span lang="fr">un problème de convection-diffusion avec une couche plus fine que l&apos;intervalle de pré-entraînement, où un petit PINN depuis zéro est lent : pré-entraînement paramétrique par ENG, puis adaptateurs (PiSSA) contre fine-tuning complet et entraînement depuis zéro</span></td><td><code>boundary_layer_specialisation.py</code></td></tr></tbody></table></div>
+<p lang="en">Related: <a href="../../networks/doc_math/02_what_is_learned.html">what is learned (the <code>trainable</code> rule)</a>, <a href="../../optimizers/doc_math/index.html">optimizers</a>.</p>
+<p lang="fr">Voir aussi : <a href="../../networks/doc_math/02_what_is_learned.html">ce qui est appris (la règle <code>trainable</code>)</a>, <a href="../../optimizers/doc_math/index.html">optimiseurs</a>.</p>
+</section>
+</div>
+</html>

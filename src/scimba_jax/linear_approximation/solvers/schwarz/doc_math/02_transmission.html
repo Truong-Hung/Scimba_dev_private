@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Conditions de transmission">
+<title>Transmission conditions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · schwarz · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · schwarz · documentation mathématique</span></div>
+<h1 lang="en" class="site">Local Neumann and Robin problems, ORAS</h1>
+<h1 lang="fr" class="site">Problèmes locaux de Neumann et de Robin, ORAS</h1>
+<p lang="en">What replaces the Dirichlet extraction \(\bR_i\bA\bR_i^T\) when a transmission condition is given: the local Neumann problem assembled from the patch's own cells, the Robin term on the artificial boundary, the optimised restricted additive Schwarz (ORAS) of St-Cyr, Gander and Thomas, and how the local problems are built on Lagrange, DG, vector-element and conforming-container spaces. With measured counts from the NOTES.</p>
+<p lang="fr">Ce qui remplace l'extraction de Dirichlet \(\bR_i\bA\bR_i^T\) quand une condition de transmission est donnée : le problème local de Neumann assemblé à partir des cellules propres du patch, le terme de Robin sur la frontière artificielle, le Schwarz additif restreint optimisé (ORAS) de St-Cyr, Gander et Thomas, et la façon dont les problèmes locaux sont construits sur des espaces de Lagrange, DG, d'éléments vectoriels et de conteneurs conformes. Avec les nombres d'itérations mesurés des NOTES.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="../../doc_math/index.html"><span lang="en">← Solvers</span><span lang="fr">← Solveurs</span></a>
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_schwarz_methods.html"><span lang="en">1 · Patches and combinations</span><span lang="fr">1 · Patchs et combinaisons</span></a>
+<a class="tab on" href="02_transmission.html" aria-current="page"><span lang="en">2 · Transmission, ORAS</span><span lang="fr">2 · Transmission, ORAS</span></a>
+<a class="tab" href="03_coarse_spaces.html"><span lang="en">3 · Coarse spaces</span><span lang="fr">3 · Espaces grossiers</span></a>
+<a class="tab" href="04_modes_and_batches.html"><span lang="en">4 · Mode blocks, batches</span><span lang="fr">4 · Blocs de modes, lots</span></a>
+<a class="tab" href="05_singular_point_stars.html"><span lang="en">5 · Singular-point stars</span><span lang="fr">5 · Étoiles des points singuliers</span></a>
+<a class="tab" href="06_thin_cell_strips.html"><span lang="en">6 · Strips of thin cells</span><span lang="fr">6 · Bandes de mailles minces</span></a>
+<a class="tab" href="07_frequency_blocks.html"><span lang="en">7 · Frequency blocks</span><span lang="fr">7 · Blocs de fréquences</span></a>
+</nav>
+<section id="neumann">
+<div class="path">schwarz/neumann.py</div>
+<h1 lang="en">1. Local Neumann problems</h1>
+<h1 lang="fr">1. Problèmes locaux de Neumann</h1>
+<p lang="en">For a subdomain made of the cells \(\mathcal C_i\) (a <code>Subdomains</code> rule with the closure DOFs), the local Neumann problem is the assembly of the element matrices of its own cells only,</p>
+<p lang="fr">Pour un sous-domaine constitué des cellules \(\mathcal C_i\) (une règle <code>Subdomains</code> avec les DOFs de fermeture), le problème local de Neumann est l'assemblage des matrices élémentaires de ses seules cellules,</p>
+<div class="math">\[ \bA_i^{N} = \sum_{K\in\mathcal C_i}\bP_{K,i}^T\,\bA_K\,\bP_{K,i}, \]</div>
+<p lang="en">\(\bA_K\) the element matrix of cell \(K\) (of the lifted residual, so constrained columns are already zero) and \(\bP_{K,i}\) the map from the patch slots to the DOFs of \(K\). It differs from the Dirichlet block \(\bA_i=\bR_i\bA\bR_i^T\) on the DOFs of the artificial boundary \(\Gamma_i\): \(\bA_i\) also holds the contributions of the outer cells there, \(\bA_i^N\) does not (the natural condition of the variational form on \(\Gamma_i\)). The constrained rows (Dirichlet) and the padded slots are set to identity rows.</p>
+<p lang="fr">\(\bA_K\) la matrice élémentaire de la cellule \(K\) (du résidu relevé, donc les colonnes contraintes sont déjà nulles) et \(\bP_{K,i}\) l'application des emplacements du patch vers les DOFs de \(K\). Il diffère du bloc de Dirichlet \(\bA_i=\bR_i\bA\bR_i^T\) sur les DOFs de la frontière artificielle \(\Gamma_i\) : \(\bA_i\) y contient aussi les contributions des cellules extérieures, \(\bA_i^N\) non (la condition naturelle de la forme variationnelle sur \(\Gamma_i\)). Les lignes contraintes (Dirichlet) et les emplacements de remplissage sont mis en lignes d'identité.</p>
+<p lang="en">Checked (NOTES): the Neumann problems of a non-overlapping partition sum to \(\bA\) on the free DOFs. The index structure is numpy; the values are scattered in one operation for all the patches, so the problems can be built inside the solve's trace.</p>
+<p lang="fr">Vérifié (NOTES) : les problèmes de Neumann d'une partition sans recouvrement ont pour somme \(\bA\) sur les DOFs libres. La structure d'indices est en numpy ; les valeurs sont dispersées en une seule opération pour tous les patchs, de sorte que les problèmes peuvent être construits à l'intérieur de la trace de la résolution.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the local problems</span><span lang="fr">les problèmes locaux</span></td><td><code>local_problems</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:314</code></a></td></tr><tr><td><span lang="en">element matrices and their DOF table</span><span lang="fr">matrices élémentaires et leur table de DOFs</span></td><td><code>cell_blocks</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:30</code></a></td></tr><tr><td><span lang="en">scatter of cell blocks</span><span lang="fr">dispersion des blocs de cellules</span></td><td><code>_scatter_blocks</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:540</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="robin">
+<div class="path">schwarz/neumann.py</div>
+<h1 lang="en">2. The Robin term and the transmission matrix</h1>
+<h1 lang="fr">2. Le terme de Robin et la matrice de transmission</h1>
+<p lang="en">With <code>transmission=p</code>, the local problem is</p>
+<p lang="fr">Avec <code>transmission=p</code>, le problème local est</p>
+<div class="math">\[ \bA_i^{R} = \bA_i^{N} + \bM_{\Gamma_i}\otimes\bC, \qquad (\bM_{\Gamma_i})_{jl} = \sum_{F\subset\Gamma_i}\int_F\varphi_j\,\varphi_l\,ds , \]</div>
+<p lang="en">the faces \(F\) of \(\Gamma_i\) being those with exactly one side in the subdomain, integrated from the inside cell, and \(\bC\in\RR^{n_c\times n_c}\) the coupling of the \(n_c\) components: \(\bC=p\,\bI\) for a scalar \(p\), or a matrix. <code>complex_robin(β_re, β_im)</code> returns</p>
+<p lang="fr">les faces \(F\) de \(\Gamma_i\) étant celles qui ont exactement un côté dans le sous-domaine, intégrées depuis la cellule intérieure, et \(\bC\in\RR^{n_c\times n_c}\) le couplage des \(n_c\) composantes : \(\bC=p\,\bI\) pour un scalaire \(p\), ou une matrice. <code>complex_robin(β_re, β_im)</code> renvoie</p>
+<div class="math">\[ \bC = -\begin{bmatrix}\beta_{\mathrm{re}}&-\beta_{\mathrm{im}}\\ \beta_{\mathrm{im}}&\beta_{\mathrm{re}}\end{bmatrix}, \]</div>
+<p lang="en">the real form, on \((u_{\mathrm{Re}},u_{\mathrm{Im}})\), of multiplication by \(-\beta\) (the sign convention of <code>HelmholtzWeakForm</code>, \(-(\beta u)v\)). The impedance condition \(\partial_nu-iku\) of a Helmholtz ORAS is <code>complex_robin(0, -k)</code>, which adds the real form of \(+ik\int_{\Gamma_i}u\,v\). For a vector element the pairing is chosen by <code>trace</code>: <code>"normal"</code> \((\boldsymbol\varphi_j\cdot\bn)(\boldsymbol\varphi_l\cdot\bn)\) for H(div), <code>"tangential"</code> \((\boldsymbol\varphi_j\times\bn)\cdot(\boldsymbol\varphi_l\times\bn)\) for H(curl), <code>None</code> the whole vectors, with the cells' orientation signs. In 2D RT and Nédélec share their DOF layout, so the trace cannot be inferred and is an option.</p>
+<p lang="fr">la forme réelle, sur \((u_{\mathrm{Re}},u_{\mathrm{Im}})\), de la multiplication par \(-\beta\) (la convention de signe de <code>HelmholtzWeakForm</code>, \(-(\beta u)v\)). La condition d'impédance \(\partial_nu-iku\) d'un ORAS de Helmholtz est <code>complex_robin(0, -k)</code>, qui ajoute la forme réelle de \(+ik\int_{\Gamma_i}u\,v\). Pour un élément vectoriel, l'appariement est choisi par <code>trace</code> : <code>"normal"</code> \((\boldsymbol\varphi_j\cdot\bn)(\boldsymbol\varphi_l\cdot\bn)\) pour H(div), <code>"tangential"</code> \((\boldsymbol\varphi_j\times\bn)\cdot(\boldsymbol\varphi_l\times\bn)\) pour H(curl), <code>None</code> les vecteurs entiers, avec les signes d'orientation des cellules. En 2D, RT et Nédélec partagent la même disposition de DOFs, donc la trace ne peut pas être déduite et constitue une option.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">transmission matrix of an impedance</span><span lang="fr">matrice de transmission d'une impédance</span></td><td><code>complex_robin</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:234</code></a></td></tr><tr><td><span lang="en">face mass with its trace</span><span lang="fr">masse de face avec sa trace</span></td><td><code>_face_mass</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:256</code></a></td></tr><tr><td><span lang="en">masses of the cut faces</span><span lang="fr">masses des faces coupées</span></td><td><code>_cut_masses</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:508</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="oras">
+<div class="path">schwarz/schwarz.py</div>
+<h1 lang="en">3. ORAS</h1>
+<h1 lang="fr">3. ORAS</h1>
+<p lang="en"><code>Schwarz(patches=Subdomains(...), transmission=p, combine="restricted")</code> is the optimised restricted additive Schwarz:</p>
+<p lang="fr"><code>Schwarz(patches=Subdomains(...), transmission=p, combine="restricted")</code> est le Schwarz additif restreint optimisé :</p>
+<div class="math">\[ \bM^{-1}_{\mathrm{ORAS}} = \sum_i \bR_i^T\,\bD_i\,\big(\bA_i^{N}+\bM_{\Gamma_i}\otimes\bC\big)^{-1}\bR_i , \]</div>
+<p lang="en">\(\bD_i\) the owner partition of the non-overlapping split (<code>Subdomains.owners</code>). With <code>combine="multiplicative"</code> the same local problems are swept colour by colour. \(p=0\) (Neumann) leaves floating subdomains singular. \(p\) is explicit: the optimised value depends on \(h\), the overlap and the subdomain size (about 10 on the bench below). Singleton patches (DOFs no subdomain holds) keep the extraction's blocks. When every patch has its Robin problem and there is no coarse space, <code>freeze</code> does not assemble the operator at all.</p>
+<p lang="fr">\(\bD_i\) la partition des propriétaires du découpage sans recouvrement (<code>Subdomains.owners</code>). Avec <code>combine="multiplicative"</code>, les mêmes problèmes locaux sont balayés couleur par couleur. \(p=0\) (Neumann) laisse les sous-domaines flottants singuliers. \(p\) est explicite : la valeur optimisée dépend de \(h\), du recouvrement et de la taille des sous-domaines (environ 10 sur le banc d'essai ci-dessous). Les patchs singletons (DOFs qu'aucun sous-domaine ne contient) gardent les blocs de l'extraction. Quand chaque patch a son problème de Robin et qu'il n'y a pas d'espace grossier, <code>freeze</code> n'assemble pas du tout l'opérateur.</p>
+<h3 lang="en">Measured (NOTES)</h3>
+<h3 lang="fr">Mesuré (NOTES)</h3>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Case</span><span lang="fr">Cas</span></th><th><span lang="en">RAS (Dirichlet)</span><span lang="fr">RAS (Dirichlet)</span></th><th><span lang="en">ORAS</span><span lang="fr">ORAS</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">Q1 Poisson 32x32, stationary, 4x4 subdomains, overlap 1</span><span lang="fr">Poisson Q1 32x32, stationnaire, sous-domaines 4x4, recouvrement 1</span></td><td><span lang="en">129 sweeps</span><span lang="fr">129 balayages</span></td><td><span lang="en">74 / 60 / 101 / 153 for \(p=4/10/20/40\)</span><span lang="fr">74 / 60 / 101 / 153 pour \(p=4/10/20/40\)</span></td></tr>
+<tr><td><span lang="en">same, 8x8 subdomains</span><span lang="fr">idem, sous-domaines 8x8</span></td><td>238</td><td><span lang="en">108 (\(p=10\); \(p=4\) diverges)</span><span lang="fr">108 (\(p=10\) ; \(p=4\) diverge)</span></td></tr>
+<tr><td><span lang="en">Helmholtz Q1, BiCGStab, 4x4, \(k=20/40\)</span><span lang="fr">Helmholtz Q1, BiCGStab, 4x4, \(k=20/40\)</span></td><td><span lang="en">no convergence (local problems near resonance)</span><span lang="fr">pas de convergence (problèmes locaux proches de la résonance)</span></td><td><span lang="en">19 / 20; multiplicative 10 / 11</span><span lang="fr">19 / 20 ; multiplicatif 10 / 11</span></td></tr>
+<tr><td><span lang="en">Helmholtz, 8x8, \(k=20/40/80\)</span><span lang="fr">Helmholtz, 8x8, \(k=20/40/80\)</span></td><td><span lang="en">no convergence</span><span lang="fr">pas de convergence</span></td><td><span lang="en">50 / 44 / 49; multiplicative 19 / 22 / 22</span><span lang="fr">50 / 44 / 49 ; multiplicatif 19 / 22 / 22</span></td></tr>
+<tr><td><span lang="en">Maxwell scattering, Nédélec\(_2\), \(k_0=10\pi\), multiplicative ORAS + BiCGStab, disk 8 / 32 subdomains</span><span lang="fr">Diffraction de Maxwell, Nédélec\(_2\), \(k_0=10\pi\), ORAS multiplicatif + BiCGStab, disque 8 / 32 sous-domaines</span></td><td><span lang="en">does not move the residual</span><span lang="fr">ne fait pas bouger le résidu</span></td><td><span lang="en">15 / 51 (CSL multigrid + FGMRES: 558)</span><span lang="fr">15 / 51 (multigrille CSL + FGMRES : 558)</span></td></tr>
+</tbody></table></div>
+<p lang="en">For Maxwell the transmission is the absorbing condition of the scheme itself, <code>complex_robin(0, +k0)</code> on the tangential trace (with \(-k_0\) nothing converges, NOTES). The local solves of a complex problem use <code>local_solver="complex_inverse"</code> (<a href="01_schwarz_methods.html#local">page 1</a>).</p>
+<p lang="fr">Pour Maxwell, la transmission est la condition absorbante du schéma lui-même, <code>complex_robin(0, +k0)</code> sur la trace tangentielle (avec \(-k_0\) rien ne converge, NOTES). Les résolutions locales d'un problème complexe utilisent <code>local_solver="complex_inverse"</code> (<a href="01_schwarz_methods.html#local">page 1</a>).</p>
+<p lang="en"><strong>A transmission per batch member.</strong> The Robin masses are linear in the transmission, \(\bM_{\Gamma_i}\otimes(s\,\bC)=s\,(\bM_{\Gamma_i}\otimes\bC)\). <code>Schwarz(transmission=complex_robin(0, -1)).with_transmission_scale(k)</code> keeps the unit \(\bC\) in the static configuration and \(s=k\) as a leaf: the impedance \(\partial_n u-iku\) of every frequency of a survey is one batch and one program, and a new \(k\) compiles nothing (scimba-waves FWI, <code>ImpedanceSchwarz</code>).</p>
+<p lang="fr"><strong>Une transmission par membre d'un lot.</strong> Les masses de Robin sont linéaires en la transmission, \(\bM_{\Gamma_i}\otimes(s\,\bC)=s\,(\bM_{\Gamma_i}\otimes\bC)\). <code>Schwarz(transmission=complex_robin(0, -1)).with_transmission_scale(k)</code> garde l'unité \(\bC\) dans la configuration statique et \(s=k\) comme feuille : l'impédance \(\partial_n u-iku\) de chaque fréquence d'un relevé forme un seul lot et un seul programme, et un nouveau \(k\) ne compile rien (FWI de scimba-waves, <code>ImpedanceSchwarz</code>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">local problems of a set-up, Dirichlet or Robin</span><span lang="fr">problèmes locaux d'une mise en place, Dirichlet ou Robin</span></td><td><code>Schwarz._local_source</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:1137</code></a></td></tr><tr><td><span lang="en">owners of the split</span><span lang="fr">propriétaires du découpage</span></td><td><code>Subdomains.owners</code></td><td><a href="../patches.py"><code>schwarz/patches.py:590</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="dg">
+<div class="path">schwarz/neumann.py</div>
+<h1 lang="en">4. DG, vector elements and conforming containers</h1>
+<h1 lang="fr">4. DG, éléments vectoriels et conteneurs conformes</h1>
+<p lang="en"><strong>DG.</strong> A DG cell block holds the \(LL\) (or \(RR\)) block of each of its faces; the \(LR\), \(RL\) blocks are the couplings. The local problem takes away, on each face cut by \(\Gamma_i\), the diagonal block of the side inside (no flux through the artificial boundary), and adds the \(LR\), \(RL\) blocks of the faces inside the subdomain (<code>dg_face_blocks</code>). Exact: on a non-overlapping partition the Neumann problems plus the whole \(2\times2\) block of each face between subdomains sum to \(\bA\). The Dirichlet extraction of a DG patch already keeps the SIPG penalty \(\sigma/h\int uv\) of its cut faces, a Robin condition with \(p=\sigma/h\); measured, ORAS changes nothing for a DG Laplacian (RAS 11 / 14, ORAS \(p=30\) 13 / 13 at 16\(^2\) / 32\(^2\)) and is meant there for another transmission (an impedance).</p>
+<p lang="fr"><strong>DG.</strong> Un bloc de cellule DG contient le bloc \(LL\) (ou \(RR\)) de chacune de ses faces ; les blocs \(LR\), \(RL\) sont les couplages. Le problème local retire, sur chaque face coupée par \(\Gamma_i\), le bloc diagonal du côté intérieur (pas de flux à travers la frontière artificielle), et ajoute les blocs \(LR\), \(RL\) des faces à l'intérieur du sous-domaine (<code>dg_face_blocks</code>). Exact : sur une partition sans recouvrement, les problèmes de Neumann plus le bloc \(2\times2\) entier de chaque face entre sous-domaines ont pour somme \(\bA\). L'extraction de Dirichlet d'un patch DG garde déjà la pénalité SIPG \(\sigma/h\int uv\) de ses faces coupées, une condition de Robin avec \(p=\sigma/h\) ; d'après les mesures, ORAS ne change rien pour un laplacien DG (RAS 11 / 14, ORAS \(p=30\) 13 / 13 à 16\(^2\) / 32\(^2\)) et y est destiné à une autre transmission (une impédance).</p>
+<p lang="en"><strong>Vector elements.</strong> Their element matrices are in the global orientation, so the Neumann problems need nothing new. ORAS does not beat RAS on RT or Nédélec in the NOTES: the closure extraction of a patch keeps, on its boundary faces, the outer cell's share of the operator, a Robin-like term already scaled by the operator.</p>
+<p lang="fr"><strong>Éléments vectoriels.</strong> Leurs matrices élémentaires sont dans l'orientation globale, donc les problèmes de Neumann n'exigent rien de nouveau. ORAS ne bat pas RAS sur RT ou Nédélec dans les NOTES : l'extraction de fermeture d'un patch garde, sur ses faces de bord, la part de l'opérateur de la cellule extérieure, un terme de type Robin déjà mis à l'échelle par l'opérateur.</p>
+<p lang="en"><strong>Conforming containers.</strong> Patches glued through extraction matrices \(\bE_p\) have no face term between patches. The element matrix of a cell \(c\) of patch \(p\) in the global numbering is \(\bX_c^T\bA_c\bX_c\), \(\bX_c\) the cell's rows of \(\bE_p\); the Robin mass of a cut face (an interior face of a patch mesh, or an interface face) is computed on the inside cell's own patch and spread the same way, \(\bX_c^T\bM_F\bX_c\). Checked: on the four sectors of a C\(^1\) annulus without overlap, the Robin mass of the constant is the cut length 2, to rounding. On a Hermite-Bezier space the derivative DOFs enter the trace mass (\(\bc^T\bM\bc=\int u^2\) on the cut boundary for \(u=1\) and \(u=x\)).</p>
+<p lang="fr"><strong>Conteneurs conformes.</strong> Les patchs collés par des matrices d'extraction \(\bE_p\) n'ont pas de terme de face entre patchs. La matrice élémentaire d'une cellule \(c\) du patch \(p\) dans la numérotation globale est \(\bX_c^T\bA_c\bX_c\), \(\bX_c\) les lignes de \(\bE_p\) de la cellule ; la masse de Robin d'une face coupée (une face intérieure d'un maillage de patch, ou une face d'interface) est calculée sur le patch propre de la cellule intérieure et répartie de la même façon, \(\bX_c^T\bM_F\bX_c\). Vérifié : sur les quatre secteurs d'un anneau C\(^1\) sans recouvrement, la masse de Robin de la constante est la longueur coupée 2, aux arrondis près. Sur un espace d'Hermite-Bézier, les DOFs de dérivées entrent dans la masse de trace (\(\bc^T\bM\bc=\int u^2\) sur le bord coupé pour \(u=1\) et \(u=x\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">DG face blocks</span><span lang="fr">blocs de faces DG</span></td><td><code>dg_face_blocks</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:206</code></a></td></tr><tr><td><span lang="en">container cell blocks</span><span lang="fr">blocs de cellules de conteneur</span></td><td><code>_container_cell_blocks</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:113</code></a></td></tr><tr><td><span lang="en">spread through E</span><span lang="fr">répartition par E</span></td><td><code>_container_spread</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:75</code></a></td></tr><tr><td><span lang="en">container cut-face masses</span><span lang="fr">masses des faces coupées d'un conteneur</span></td><td><code>_container_cut_masses</code></td><td><a href="../neumann.py"><code>schwarz/neumann.py:141</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources: <a href="../neumann.py">neumann.py</a>, <a href="../schwarz.py">schwarz.py</a>; design notes in <a href="../NOTES.md">schwarz/NOTES.md</a> (sections "Local Neumann / Robin problems and ORAS", "Helmholtz: ORAS with the impedance transmission", "Neumann / Robin problems on a DG space", "Vector elements", "ORAS on conforming containers").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources : <a href="../neumann.py">neumann.py</a>, <a href="../schwarz.py">schwarz.py</a> ; notes de conception dans <a href="../NOTES.md">schwarz/NOTES.md</a> (sections "Local Neumann / Robin problems and ORAS", "Helmholtz: ORAS with the impedance transmission", "Neumann / Robin problems on a DG space", "Vector elements", "ORAS on conforming containers").</span>
+</footer>
+</div>
+</html>

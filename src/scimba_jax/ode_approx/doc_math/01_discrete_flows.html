@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Flots discrets">
+<title>Discrete flows</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · ode_approx · mathematical documentation</span><span lang="fr">scimba · jax · ode_approx · documentation mathématique</span></div>
+<h1 lang="en" class="site">Discrete flows</h1>
+<h1 lang="fr" class="site">Flots discrets</h1>
+<p lang="en">The one-step, multistep and structure-preserving integrators of <code>scimba_jax.ode_approx</code>: each one turns a vector field (a network, a vector-field space of page 2, or a callable) into the map \(u_n\mapsto u_{n+1}\) whose parameters are learned. Each section names the file and the function that implement it.</p>
+<p lang="fr">Les intégrateurs à un pas, multipas et préservant la structure de <code>scimba_jax.ode_approx</code> : chacun transforme un champ de vecteurs (un réseau, un espace de champs de vecteurs de la page 2, ou une fonction appelable) en l'application \(u_n\mapsto u_{n+1}\) dont les paramètres sont appris. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_discrete_flows.html" aria-current="page"><span lang="en">1 · Discrete flows</span><span lang="fr">1 · Flots discrets</span></a>
+<a class="tab" href="02_vector_fields_and_rollouts.html"><span lang="en">2 · Vector fields and rollouts</span><span lang="fr">2 · Champs de vecteurs et déroulements</span></a>
+<a class="tab" href="03_time_composition_benchmarks.html"><span lang="en">3 · Time composition and benchmarks</span><span lang="fr">3 · Composition en temps et benchmarks</span></a>
+<a class="tab" href="04_rollout_engine.html"><span lang="en">4 · Rollout engine</span><span lang="fr">4 · Moteur de déroulement</span></a>
+<a class="tab" href="05_neural_operator_flows.html"><span lang="en">5 · Neural operators in flows</span><span lang="fr">5 · Opérateurs neuronaux dans les flots</span></a>
+</nav>
+
+<section id="convention">
+<div class="path">ode_approx/basic_discrete_ode_nets.py · _make_paramfunc, _OneStepFlow</div>
+<h1 lang="en">1. What a flow is</h1>
+<h1 lang="fr">1. Ce qu'est un flot</h1>
+<p lang="en">For an ODE \(\dot u=F_\theta(t,u,\mu)\), \(u\in\RR^d\), a flow object holds the vector field and exposes <code>step</code>, a <code>ParamVecFunction</code> of \((t,u,\mu)\) (\(t\) only when <code>time_dependent</code>) computing one step of size \(\Delta t\) (<code>dt</code>, default 0.01):</p>
+<p lang="fr">Pour une EDO \(\dot u=F_\theta(t,u,\mu)\), \(u\in\RR^d\), un objet flot contient le champ de vecteurs et expose <code>step</code>, une <code>ParamVecFunction</code> de \((t,u,\mu)\) (\(t\) seulement si <code>time_dependent</code>) qui calcule un pas de taille \(\Delta t\) (<code>dt</code>, 0,01 par défaut) :</p>
+<div class="math">\[ \Phi^{\Delta t}_\theta:(t_n,u_n,\mu)\longmapsto u_{n+1}. \]</div>
+<p lang="en">The step is built once, at construction, by the algebra of parametric functions: <code>arg</code> (a variable as a function), <code>&lt;&lt;</code> and <code>substitute</code> (substitution of a variable), <code>pullback</code> (evaluation at other arguments), <code>gradient</code>, <code>jacobian</code>, <code>inverse</code> (a Newton solve), <code>cat</code>. It is called with the flow itself as its space, <code>step(flow, t, u, mu)</code>. The vector field is read at call time from the flow's attribute, so the gradient with respect to its trainable leaves flows through every step. The field may be an approximation space built with the step's <code>model_type</code>, a space exposing <code>create_variables</code> (the vector fields of page 2), or a callable \((t,u,\mu)\mapsto F\). The number of trainable reals of a flow, <code>ndof()</code>, is that of its declared trainable leaves.</p>
+<p lang="fr">Le pas est construit une seule fois, à la construction, par l'algèbre des fonctions paramétriques : <code>arg</code> (une variable vue comme fonction), <code>&lt;&lt;</code> et <code>substitute</code> (substitution d'une variable), <code>pullback</code> (évaluation en d'autres arguments), <code>gradient</code>, <code>jacobian</code>, <code>inverse</code> (une résolution de Newton), <code>cat</code>. Il est appelé avec le flot lui-même comme espace, <code>step(flow, t, u, mu)</code>. Le champ de vecteurs est lu à l'appel depuis l'attribut du flot, de sorte que le gradient par rapport à ses feuilles entraînables traverse chaque pas. Le champ peut être un espace d'approximation construit avec le <code>model_type</code> du pas, un espace exposant <code>create_variables</code> (les champs de vecteurs de la page 2), ou une fonction appelable \((t,u,\mu)\mapsto F\). Le nombre de réels entraînables d'un flot, <code>ndof()</code>, est celui de ses feuilles entraînables déclarées.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the field as a parametric function, read live</span><span lang="fr">le champ comme fonction paramétrique, lu à l'appel</span></td><td><code>_make_paramfunc</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:33</code></a></td></tr><tr><td><span lang="en">common one-step base, signature</span><span lang="fr">base commune à un pas, signature</span></td><td><code>_OneStepFlow</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:310</code></a></td></tr><tr><td><span lang="en">substitutions of a Runge-Kutta stage</span><span lang="fr">substitutions d'un étage de Runge-Kutta</span></td><td><code>_OneStepFlow._stage</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:348</code></a></td></tr><tr><td><span lang="en">trainable size</span><span lang="fr">taille entraînable</span></td><td><code>_Flow.ndof</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:301</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="explicit">
+<div class="path">ode_approx/basic_discrete_ode_nets.py</div>
+<h1 lang="en">2. Explicit one-step flows</h1>
+<h1 lang="fr">2. Flots explicites à un pas</h1>
+<div class="math" lang="en">\[ \text{Euler:}\quad u_{n+1}=u_n+\Delta t\,F(t_n,u_n,\mu). \]</div>
+<div class="math" lang="fr">\[ \text{Euler :}\quad u_{n+1}=u_n+\Delta t\,F(t_n,u_n,\mu). \]</div>
+<div class="math" lang="en">\[ \text{RK2 (midpoint):}\quad k_1=F(t_n,u_n),\quad k_2=F\big(t_n+\tfrac{\Delta t}2,\ u_n+\tfrac{\Delta t}2k_1\big),\quad u_{n+1}=u_n+\Delta t\,k_2 . \]</div>
+<div class="math" lang="fr">\[ \text{RK2 (point milieu) :}\quad k_1=F(t_n,u_n),\quad k_2=F\big(t_n+\tfrac{\Delta t}2,\ u_n+\tfrac{\Delta t}2k_1\big),\quad u_{n+1}=u_n+\Delta t\,k_2 . \]</div>
+<div class="math" lang="en">\[ \text{RK4:}\quad \begin{aligned} k_1&amp;=F(t_n,u_n), &amp; k_2&amp;=F\big(t_n+\tfrac{\Delta t}2,u_n+\tfrac{\Delta t}2k_1\big),\\ k_3&amp;=F\big(t_n+\tfrac{\Delta t}2,u_n+\tfrac{\Delta t}2k_2\big), &amp; k_4&amp;=F(t_n+\Delta t,u_n+\Delta t\,k_3),\end{aligned}\qquad u_{n+1}=u_n+\tfrac{\Delta t}6(k_1+2k_2+2k_3+k_4). \]</div>
+<div class="math" lang="fr">\[ \text{RK4 :}\quad \begin{aligned} k_1&amp;=F(t_n,u_n), &amp; k_2&amp;=F\big(t_n+\tfrac{\Delta t}2,u_n+\tfrac{\Delta t}2k_1\big),\\ k_3&amp;=F\big(t_n+\tfrac{\Delta t}2,u_n+\tfrac{\Delta t}2k_2\big), &amp; k_4&amp;=F(t_n+\Delta t,u_n+\Delta t\,k_3),\end{aligned}\qquad u_{n+1}=u_n+\tfrac{\Delta t}6(k_1+2k_2+2k_3+k_4). \]</div>
+<p lang="en">Each stage substitutes the state by the previous stage's value and, for a time-dependent field, \(t\) by \(t_n+c_i\Delta t\) (\(\mu\) omitted above).</p>
+<p lang="fr">Chaque étage substitue à l'état la valeur de l'étage précédent et, pour un champ dépendant du temps, \(t\) par \(t_n+c_i\Delta t\) (\(\mu\) omis ci-dessus).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Euler</span><span lang="fr">Euler</span></td><td><code>ExplicitEulerFlow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:394</code></a></td></tr><tr><td><span lang="en">RK2</span><span lang="fr">RK2</span></td><td><code>Rk2Flow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:684</code></a></td></tr><tr><td><span lang="en">RK4</span><span lang="fr">RK4</span></td><td><code>Rk4Flow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:715</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="implicit">
+<div class="path">ode_approx/basic_discrete_ode_nets.py · ImplicitEulerFlow, ImexEulerFlow</div>
+<h1 lang="en">3. Implicit and IMEX Euler</h1>
+<h1 lang="fr">3. Euler implicite et IMEX</h1>
+<p lang="en">The new state is the root of a nonlinear system, found by <code>newton_iter</code> (default 10) Newton iterations with the full Jacobian, \(x\leftarrow x-J_G(x)^{-1}\big(G(x)-b\big)\), in a <code>fori_loop</code> (a fixed count, no convergence test). The step is differentiated through the iterations.</p>
+<p lang="fr">Le nouvel état est la racine d'un système non linéaire, trouvée par <code>newton_iter</code> (10 par défaut) itérations de Newton avec la jacobienne complète, \(x\leftarrow x-J_G(x)^{-1}\big(G(x)-b\big)\), dans une <code>fori_loop</code> (nombre fixe d'itérations, sans test de convergence). Le pas est dérivé à travers les itérations.</p>
+<div class="math" lang="en">\[ \text{implicit Euler:}\quad G(x)=x-\Delta t\,F(t_n,x,\mu)=u_n,\quad x^{(0)}=u_n;\qquad \text{IMEX Euler:}\quad x-\Delta t\,F_I(t_n,x)=u_n+\Delta t\,F_E(t_n,u_n),\quad x^{(0)}=\text{right-hand side}. \]</div>
+<div class="math" lang="fr">\[ \text{Euler implicite :}\quad G(x)=x-\Delta t\,F(t_n,x,\mu)=u_n,\quad x^{(0)}=u_n;\qquad \text{Euler IMEX :}\quad x-\Delta t\,F_I(t_n,x)=u_n+\Delta t\,F_E(t_n,u_n),\quad x^{(0)}=\text{second membre}. \]</div>
+<p lang="en">Both read the fields at \(t_n\) (first order either way).</p>
+<p lang="fr">Les deux lisent les champs en \(t_n\) (ordre un dans les deux cas).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">implicit Euler</span><span lang="fr">Euler implicite</span></td><td><code>ImplicitEulerFlow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:435</code></a></td></tr><tr><td><span lang="en">IMEX Euler</span><span lang="fr">Euler IMEX</span></td><td><code>ImexEulerFlow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:493</code></a></td></tr><tr><td><span lang="en">Newton solve of \(f(\dots,x,\dots)=b\)</span><span lang="fr">résolution de Newton de \(f(\dots,x,\dots)=b\)</span></td><td><code>ParamVecFunction.inverse</code></td><td><a href="../../nonlinear_approximation/model_class/funcparam_matrix.py"><code>scimba_jax/nonlinear_approximation/model_class/funcparam_matrix.py:472</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="exponential">
+<div class="path">ode_approx/basic_discrete_ode_nets.py · ExponentialEulerFlow, ImexExponentialFlow</div>
+<h1 lang="en">4. Exponential flows</h1>
+<h1 lang="fr">4. Flots exponentiels</h1>
+<p lang="en">The field returns the coefficients of a linear relaxation, \(F=(a,\nu)\) (size \(2d\)), and the step is the exact solution of \(\dot u=a-\nu u\) with \(a\), \(\nu\) frozen over the step, component by component:</p>
+<p lang="fr">Le champ renvoie les coefficients d'une relaxation linéaire, \(F=(a,\nu)\) (de taille \(2d\)), et le pas est la solution exacte de \(\dot u=a-\nu u\) avec \(a\), \(\nu\) gelés sur le pas, composante par composante :</p>
+<div class="math">\[ u_{n+1}=u_n\,e^{-\nu\Delta t}+a\,\Delta t\,\varphi(-\nu\Delta t),\qquad \varphi(s)=\frac{e^{s}-1}{s},\quad\varphi(0)=1 , \]</div>
+<p lang="en">\(a\), \(\nu\) read at \((t_n+\vartheta\Delta t,\ u_n)\), \(\vartheta\) = <code>time_offset</code> (default 0.5, second order for smoothly varying coefficients; 0 reads them at \(t_n\)). No Newton; stable for \(\nu\ge0\); \(\varphi\) is evaluated with <code>expm1</code> and replaced by 1 when \(|s|\le10^{-12}\), so \(\nu=0\) gives the Euler step \(a\Delta t\). In the IMEX variant the field returns \((a,\nu,g)\) (size \(3d\)) and the step is a Lie splitting, an explicit Euler step on \(g\) then the exact affine step with \((a,\nu)\) read at \(u_n\):</p>
+<p lang="fr">\(a\), \(\nu\) lus en \((t_n+\vartheta\Delta t,\ u_n)\), \(\vartheta\) = <code>time_offset</code> (0,5 par défaut, d'ordre deux pour des coefficients variant régulièrement ; 0 les lit en \(t_n\)). Pas de Newton ; stable pour \(\nu\ge0\) ; \(\varphi\) est évaluée avec <code>expm1</code> et remplacée par 1 lorsque \(|s|\le10^{-12}\), de sorte que \(\nu=0\) donne le pas d'Euler \(a\Delta t\). Dans la variante IMEX, le champ renvoie \((a,\nu,g)\) (de taille \(3d\)) et le pas est un splitting de Lie, un pas d'Euler explicite sur \(g\) puis le pas affine exact avec \((a,\nu)\) lus en \(u_n\) :</p>
+<div class="math">\[ u^*=u_n+\Delta t\,g(t_n,u_n),\qquad u_{n+1}=u^*e^{-\nu\Delta t}+a\,\Delta t\,\varphi(-\nu\Delta t). \]</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">exact affine update, time offset</span><span lang="fr">mise à jour affine exacte, décalage en temps</span></td><td><code>_FrozenCoefficientsFlow._exact_affine_update</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:591</code></a></td></tr><tr><td><span lang="en">exponential Euler</span><span lang="fr">Euler exponentiel</span></td><td><code>ExponentialEulerFlow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:625</code></a></td></tr><tr><td><span lang="en">IMEX exponential</span><span lang="fr">exponentiel IMEX</span></td><td><code>ImexExponentialFlow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:655</code></a></td></tr><tr><td><span lang="en">\(\varphi\), the array version of the step</span><span lang="fr">\(\varphi\), la version tableau du pas</span></td><td><code>exponential_phi / exponential_euler_step</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:509, 522</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="multistep">
+<div class="path">ode_approx/basic_discrete_ode_nets.py · AdamsBashforth2Flow, AdamsBashforth3Flow</div>
+<h1 lang="en">5. Adams-Bashforth flows</h1>
+<h1 lang="fr">5. Flots d'Adams-Bashforth</h1>
+<p lang="en">One evaluation of \(F\) per step, at the cost of a window of past states. With the window \((u_n,u_{n-1},\dots)\), named <code>un</code>, <code>unm1</code>, <code>unm2</code>:</p>
+<p lang="fr">Une seule évaluation de \(F\) par pas, au prix d'une fenêtre d'états passés. Avec la fenêtre \((u_n,u_{n-1},\dots)\), nommée <code>un</code>, <code>unm1</code>, <code>unm2</code> :</p>
+<div class="math" lang="en">\[ u_{n+1}=u_n+\Delta t\sum_{i=0}^{k-1}\beta_i\,F(t_n-i\Delta t,\ u_{n-i},\ \mu),\qquad \text{AB2: }\beta=\big(\tfrac32,-\tfrac12\big),\qquad \text{AB3: }\beta=\big(\tfrac{23}{12},-\tfrac{16}{12},\tfrac5{12}\big). \]</div>
+<div class="math" lang="fr">\[ u_{n+1}=u_n+\Delta t\sum_{i=0}^{k-1}\beta_i\,F(t_n-i\Delta t,\ u_{n-i},\ \mu),\qquad \text{AB2 : }\beta=\big(\tfrac32,-\tfrac12\big),\qquad \text{AB3 : }\beta=\big(\tfrac{23}{12},-\tfrac{16}{12},\tfrac5{12}\big). \]</div>
+<p lang="en">The step returns \(u_{n+1}\) only; the multistep spaces of page 2 shift the window. The first window is built by \(k-1\) steps of a one-step flow (an <code>Rk4Flow</code> for instance), most recent first, \((u_{k-1},\dots,u_0)\).</p>
+<p lang="fr">Le pas ne renvoie que \(u_{n+1}\) ; les espaces multipas de la page 2 décalent la fenêtre. La première fenêtre est construite par \(k-1\) pas d'un flot à un pas (par exemple un <code>Rk4Flow</code>), le plus récent d'abord, \((u_{k-1},\dots,u_0)\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the window signature and the sum</span><span lang="fr">la signature de la fenêtre et la somme</span></td><td><code>_AdamsBashforthFlow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:788</code></a></td></tr><tr><td>\(\beta\)</td><td><code>AdamsBashforth2Flow / AdamsBashforth3Flow</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:818, 835</code></a></td></tr><tr><td><span lang="en">first window</span><span lang="fr">première fenêtre</span></td><td><code>bootstrap_multistep_window</code></td><td><a href="../basic_discrete_ode_nets.py"><code>ode_approx/basic_discrete_ode_nets.py:733</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="symplectic">
+<div class="path">ode_approx/symplec_discrete_ode_nets.py</div>
+<h1 lang="en">6. Symplectic flows</h1>
+<h1 lang="fr">6. Flots symplectiques</h1>
+<p lang="en">For a Hamiltonian system \(\dot q=\partial_pH\), \(\dot p=-\partial_qH\), \(q,p\in\RR^{d/2}\), these flows keep \(q\) and \(p\) as two variables of the step, \((t,q,p,\mu)\mapsto(q_{n+1},p_{n+1})\) (names <code>pos_var</code>, <code>vel_var</code>).</p>
+<p lang="fr">Pour un système hamiltonien \(\dot q=\partial_pH\), \(\dot p=-\partial_qH\), \(q,p\in\RR^{d/2}\), ces flots gardent \(q\) et \(p\) comme deux variables du pas, \((t,q,p,\mu)\mapsto(q_{n+1},p_{n+1})\) (noms <code>pos_var</code>, <code>vel_var</code>).</p>
+<h2 lang="en">6.1 Separable \(H=K(p)+U(q)\)</h2>
+<h2 lang="fr">6.1 Séparable \(H=K(p)+U(q)\)</h2>
+<p lang="en">One network with two outputs \([K,U]\); \(\nabla U\) is taken in \(q\) and \(\nabla K\) in \(p\).</p>
+<p lang="fr">Un réseau à deux sorties \([K,U]\) ; \(\nabla U\) est pris en \(q\) et \(\nabla K\) en \(p\).</p>
+<div class="math" lang="en">\[ \text{symplectic Euler:}\quad p_{n+1}=p_n-\Delta t\,\nabla U(q_n),\qquad q_{n+1}=q_n+\Delta t\,\nabla K(p_{n+1}); \]</div>
+<div class="math" lang="fr">\[ \text{Euler symplectique :}\quad p_{n+1}=p_n-\Delta t\,\nabla U(q_n),\qquad q_{n+1}=q_n+\Delta t\,\nabla K(p_{n+1}); \]</div>
+<div class="math" lang="en">\[ \text{Störmer-Verlet:}\quad p_{n+\frac12}=p_n-\tfrac{\Delta t}2\nabla U(q_n),\quad q_{n+1}=q_n+\Delta t\,\nabla K(p_{n+\frac12}),\quad p_{n+1}=p_{n+\frac12}-\tfrac{\Delta t}2\nabla U(q_{n+1}). \]</div>
+<div class="math" lang="fr">\[ \text{Störmer-Verlet :}\quad p_{n+\frac12}=p_n-\tfrac{\Delta t}2\nabla U(q_n),\quad q_{n+1}=q_n+\Delta t\,\nabla K(p_{n+\frac12}),\quad p_{n+1}=p_{n+\frac12}-\tfrac{\Delta t}2\nabla U(q_{n+1}). \]</div>
+<h2 lang="en">6.2 General \(H(q,p)\)</h2>
+<h2 lang="fr">6.2 \(H(q,p)\) général</h2>
+<p lang="en">One scalar network; the implicit equations are solved by Newton as in section 3.</p>
+<p lang="fr">Un réseau scalaire ; les équations implicites sont résolues par Newton comme à la section 3.</p>
+<div class="math" lang="en">\[ \text{symplectic Euler:}\quad p_{n+1}+\Delta t\,\partial_qH(q_n,p_{n+1})=p_n\ \ (\text{Newton in }p,\ \text{from }p_n),\qquad q_{n+1}=q_n+\Delta t\,\partial_pH(q_n,p_{n+1}). \]</div>
+<div class="math" lang="fr">\[ \text{Euler symplectique :}\quad p_{n+1}+\Delta t\,\partial_qH(q_n,p_{n+1})=p_n\ \ (\text{Newton en }p,\ \text{depuis }p_n),\qquad q_{n+1}=q_n+\Delta t\,\partial_pH(q_n,p_{n+1}). \]</div>
+<p lang="en">Generalised Störmer-Verlet (Hairer, Lubich and Wanner, VI.3), two half steps:</p>
+<p lang="fr">Störmer-Verlet généralisé (Hairer, Lubich et Wanner, VI.3), deux demi-pas :</p>
+<div class="math" lang="en">\[ \begin{aligned} p_{\frac12}&amp;=p_n-\tfrac{\Delta t}2\,\partial_qH(q_n,p_{\frac12}) &amp;&amp;\text{(implicit in }p)\\ q_{\frac12}&amp;=q_n+\tfrac{\Delta t}2\,\partial_pH(q_n,p_{\frac12})\\ q_{n+1}&amp;=q_{\frac12}+\tfrac{\Delta t}2\,\partial_pH(q_{n+1},p_{\frac12}) &amp;&amp;\text{(implicit in }q,\ p\text{ pinned at }p_{\frac12})\\ p_{n+1}&amp;=p_{\frac12}-\tfrac{\Delta t}2\,\partial_qH(q_{n+1},p_{\frac12}). \end{aligned} \]</div>
+<div class="math" lang="fr">\[ \begin{aligned} p_{\frac12}&amp;=p_n-\tfrac{\Delta t}2\,\partial_qH(q_n,p_{\frac12}) &amp;&amp;\text{(implicite en }p)\\ q_{\frac12}&amp;=q_n+\tfrac{\Delta t}2\,\partial_pH(q_n,p_{\frac12})\\ q_{n+1}&amp;=q_{\frac12}+\tfrac{\Delta t}2\,\partial_pH(q_{n+1},p_{\frac12}) &amp;&amp;\text{(implicite en }q,\ p\text{ fixé à }p_{\frac12})\\ p_{n+1}&amp;=p_{\frac12}-\tfrac{\Delta t}2\,\partial_qH(q_{n+1},p_{\frac12}). \end{aligned} \]</div>
+<p lang="en">The second Newton solve pins \(p\) to \(p_{1/2}\), evaluated once at the outer arguments: substituting the formula of \(p_{1/2}\), which depends on \(q\), would make it follow the Newton iterate. The fields are read at \(t_n\) in every half step.</p>
+<p lang="fr">La seconde résolution de Newton fixe \(p\) à \(p_{1/2}\), évalué une seule fois aux arguments extérieurs : substituer la formule de \(p_{1/2}\), qui dépend de \(q\), le ferait suivre l'itéré de Newton. Les champs sont lus en \(t_n\) à chaque demi-pas.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">separable symplectic Euler</span><span lang="fr">Euler symplectique séparable</span></td><td><code>SymplecticEulerFlowSep.scheme</code></td><td><a href="../symplec_discrete_ode_nets.py"><code>ode_approx/symplec_discrete_ode_nets.py:184</code></a></td></tr><tr><td><span lang="en">separable Verlet</span><span lang="fr">Verlet séparable</span></td><td><code>VerletFlowSep.scheme</code></td><td><a href="../symplec_discrete_ode_nets.py"><code>ode_approx/symplec_discrete_ode_nets.py:220</code></a></td></tr><tr><td><span lang="en">general symplectic Euler</span><span lang="fr">Euler symplectique général</span></td><td><code>SymplecticEulerFlowNonSep.scheme</code></td><td><a href="../symplec_discrete_ode_nets.py"><code>ode_approx/symplec_discrete_ode_nets.py:260</code></a></td></tr><tr><td><span lang="en">generalised Verlet</span><span lang="fr">Verlet généralisé</span></td><td><code>VerletFlowNonSep.scheme</code></td><td><a href="../symplec_discrete_ode_nets.py"><code>ode_approx/symplec_discrete_ode_nets.py:299</code></a></td></tr><tr><td><span lang="en">shared bases (\([K,U]\), \(H\))</span><span lang="fr">bases partagées (\([K,U]\), \(H\))</span></td><td><code>_SeparableFlow / _NonSeparableFlow</code></td><td><a href="../symplec_discrete_ode_nets.py"><code>ode_approx/symplec_discrete_ode_nets.py:47, 102</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="dvi">
+<div class="path">ode_approx/symplec_discrete_ode_nets.py · DegenerateVariationalIntegratorFlow</div>
+<h1 lang="en">7. A degenerate variational integrator</h1>
+<h1 lang="fr">7. Un intégrateur variationnel dégénéré</h1>
+<p lang="en">For the degenerate Lagrangian \(\mathcal L(q,p,\dot q)=\vartheta(q,p)\cdot\dot q-H(q,p)\), \(\vartheta\in\RR^{d/2}\) (the 1-form \(\phi=(0,\vartheta)\)), the discrete Euler-Lagrange equations (Franck, <em>Learning non-canonical Hamiltonian ODEs</em>, eq. (10)) give a two-step method with step \(h=\Delta t\):</p>
+<p lang="fr">Pour le lagrangien dégénéré \(\mathcal L(q,p,\dot q)=\vartheta(q,p)\cdot\dot q-H(q,p)\), \(\vartheta\in\RR^{d/2}\) (la 1-forme \(\phi=(0,\vartheta)\)), les équations d'Euler-Lagrange discrètes (Franck, <em>Learning non-canonical Hamiltonian ODEs</em>, éq. (10)) donnent une méthode à deux pas de pas \(h=\Delta t\) :</p>
+<div class="math">\[ \begin{aligned} z_{n+1}&amp;=\vartheta(q_n,p_n)+D_q\vartheta(q_n,p_n)^T(q_n-q_{n-1})-h\,\nabla_qH(q_n,p_n),\\ \vartheta(q_{n+1},p_{n+1})&amp;=z_{n+1},\\ D_p\vartheta(q_{n+1},p_{n+1})^T(q_{n+1}-q_n)&amp;=h\,\nabla_pH(q_{n+1},p_{n+1}). \end{aligned} \]</div>
+<p lang="en">The first line is explicit. The last two are solved jointly, as one \(d\times d\) Newton system in \((q_{n+1},p_{n+1})\) (<code>newton_iter</code>, default 20), from the explicit Euler step of the continuous field \(F=W^{-1}\nabla H\) of page 2, section 1.4, at \((q_n,p_n)\). The step reads \((t,q,p,q_m,p_m,\mu)\) (\(p_{n-1}\) unused) and returns \((q_{n+1},p_{n+1})\); the multistep phase-space space of page 2 shifts the window. \(\vartheta\) and \(H\) come from one space with two outputs.</p>
+<p lang="fr">La première ligne est explicite. Les deux dernières sont résolues conjointement, comme un seul système de Newton \(d\times d\) en \((q_{n+1},p_{n+1})\) (<code>newton_iter</code>, 20 par défaut), à partir du pas d'Euler explicite du champ continu \(F=W^{-1}\nabla H\) de la page 2, section 1.4, en \((q_n,p_n)\). Le pas lit \((t,q,p,q_m,p_m,\mu)\) (\(p_{n-1}\) inutilisé) et renvoie \((q_{n+1},p_{n+1})\) ; l'espace multipas de l'espace des phases de la page 2 décale la fenêtre. \(\vartheta\) et \(H\) proviennent d'un même espace à deux sorties.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class (\(\vartheta\), \(H\) read live)</span><span lang="fr">la classe (\(\vartheta\), \(H\) lus à l'appel)</span></td><td><code>DegenerateVariationalIntegratorFlow</code></td><td><a href="../symplec_discrete_ode_nets.py"><code>ode_approx/symplec_discrete_ode_nets.py:334</code></a></td></tr><tr><td><span lang="en">the three equations, initial guess, joint Newton</span><span lang="fr">les trois équations, estimation initiale, Newton conjoint</span></td><td><code>DegenerateVariationalIntegratorFlow.scheme</code></td><td><a href="../symplec_discrete_ode_nets.py"><code>ode_approx/symplec_discrete_ode_nets.py:407</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/ode_approx/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../basic_discrete_ode_nets.py">basic_discrete_ode_nets.py</a>, <a href="../symplec_discrete_ode_nets.py">symplec_discrete_ode_nets.py</a>; design notes in <a href="../NOTES.md">ode_approx/NOTES.md</a>; tests in <code>tests/test_jax/ode_approx/test_basic_discrete_ode_nets.py</code>, <code>test_affine_imex_flows.py</code>, <code>test_symplectic_flows.py</code>; examples in <code>examples/examples_jax/ode/</code>. Reference: Hairer, Lubich and Wanner, <em>Geometric Numerical Integration</em>, 2nd ed., chapter VI.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/ode_approx/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../basic_discrete_ode_nets.py">basic_discrete_ode_nets.py</a>, <a href="../symplec_discrete_ode_nets.py">symplec_discrete_ode_nets.py</a> ; notes de conception dans <a href="../NOTES.md">ode_approx/NOTES.md</a> ; tests dans <code>tests/test_jax/ode_approx/test_basic_discrete_ode_nets.py</code>, <code>test_affine_imex_flows.py</code>, <code>test_symplectic_flows.py</code> ; exemples dans <code>examples/examples_jax/ode/</code>. Référence : Hairer, Lubich et Wanner, <em>Geometric Numerical Integration</em>, 2e éd., chapitre VI.</span>
+</footer>
+</div>
+</html>

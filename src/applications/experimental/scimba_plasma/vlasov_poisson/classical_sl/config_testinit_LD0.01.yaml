@@ -1,0 +1,33 @@
+folder_for_saved_networks: "D_1X1V_VLASOV_INIT"
+VlasovPoisson:
+  type: "landau_damping"
+  nx: 128
+  nv: 256
+  ntime: 1000
+  xmin: 0.0
+  xmax: 12.566370614359172
+  vmin: -6.0
+  vmax: 6.0
+  tmax: 10.
+  Teq : 1.
+  epsilon: 0.01
+  kx: 0.5
+NN:
+  activation_type: "silu"
+  layer_sizes: [40,40]
+  epochs: 6000
+  n_collocation: 5000
+  n_data: 500
+  n_init_collocation: 5000
+  n_bc_collocation: 5000
+
+Trainer:
+  learning_rate: 1.5e-2
+  decay: 0.988
+  batch_size: 5000
+  switch_to_LBFGS: False
+  switch_to_LBFGS_after: 20000
+  w_data: 0.0
+  w_res: 0.
+  w_bc: 1.7
+  w_init: 20.

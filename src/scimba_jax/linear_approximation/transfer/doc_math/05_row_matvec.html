@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Produits creux à lignes remplies">
+<title>Row-padded sparse products</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · transfer · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · transfer · documentation mathématique</span></div>
+<h1 lang="en" class="site">Row-padded sparse products</h1>
+<h1 lang="fr" class="site">Produits creux à lignes remplies</h1>
+<p lang="en">An assembled matrix that is not a sum of cell blocks (a Galerkin coarse operator, a reduced operator \(\bS\) whose stencil reaches the neighbours of the neighbours) is applied by <code>RowMatvec</code>: each row's first \(k\) entries in a padded table, read by one gather and one sum, the rest of the longer rows by a scatter-add. <code>MatrixLevel</code> and <code>coo_operator</code> use it.</p>
+<p lang="fr">Une matrice assemblée qui n'est pas une somme de blocs de cellules (un opérateur grossier de Galerkin, un opérateur réduit \(\bS\) dont le stencil atteint les voisins des voisins) est appliquée par <code>RowMatvec</code> : les \(k\) premières entrées de chaque ligne dans une table remplie, lue par un gather et une somme, le reste des lignes plus longues par un scatter-add. <code>MatrixLevel</code> et <code>coo_operator</code> l'utilisent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_transfer_contract.html"><span lang="en">1 · The transfer contract</span><span lang="fr">1 · Le contrat de transfert</span></a>
+<a class="tab" href="02_continuous_transfers.html"><span lang="en">2 · Nodal, spline, Hermite-Bezier</span><span lang="fr">2 · Nodal, spline, Hermite-Bezier</span></a>
+<a class="tab" href="03_broken_vector_patch.html"><span lang="en">3 · Broken, vector-element, patch</span><span lang="fr">3 · Brisé, éléments vectoriels, patchs</span></a>
+<a class="tab" href="04_hierarchy.html"><span lang="en">4 · Levels and hierarchies</span><span lang="fr">4 · Niveaux et hiérarchies</span></a>
+<a class="tab on" href="05_row_matvec.html" aria-current="page"><span lang="en">5 · Row-padded products</span><span lang="fr">5 · Produits à lignes remplies</span></a>
+</nav>
+
+<section id="layout">
+<div class="path">transfer/sparse.py</div>
+<h1 lang="en">1. The layout</h1>
+<h1 lang="fr">1. La disposition</h1>
+<p lang="en">Let \(\mathbf A\in\RR^{n\times n}\) have \(L_i\) entries in row \(i\), columns \(j_{i,1}<\dots<j_{i,L_i}\). For a width \(k\), the head of row \(i\) is its first \(\min(L_i,k)\) entries and the tail the others:</p>
+<p lang="fr">Soit \(\mathbf A\in\RR^{n\times n}\) avec \(L_i\) entrées dans la ligne \(i\), de colonnes \(j_{i,1}<\dots<j_{i,L_i}\). Pour une largeur \(k\), la tête de la ligne \(i\) est faite de ses \(\min(L_i,k)\) premières entrées et la queue des autres :</p>
+<div class="math">\[ (\mathbf A\bv)_i=\sum_{s=1}^{k}V_{is}\,v_{C_{is}}+\sum_{t:\,r_t=i}a_t\,v_{c_t}, \]</div>
+<p lang="en">\(V,C\in\RR^{n\times k}\) the padded table (\(V_{is}=0\) beyond \(L_i\)), \((a_t,r_t,c_t)\) the tail triplets. A padded slot reads a column of its own row (the last one; an empty row its diagonal) with a zero value, so the triplets \((V,\,i,\,C)\cup(a,r,c)\) returned by <code>coo</code> have the pattern of \(\mathbf A\), some entries repeated; their sum is \(\mathbf A\). Every table is an array child of the pytree: a new set of values on the same pattern runs the same compiled program.</p>
+<p lang="fr">\(V,C\in\RR^{n\times k}\) la table remplie (\(V_{is}=0\) au-delà de \(L_i\)), \((a_t,r_t,c_t)\) les triplets de la queue. Une case de remplissage lit une colonne de sa propre ligne (la dernière ; une ligne vide sa diagonale) avec une valeur nulle : les triplets \((V,\,i,\,C)\cup(a,r,c)\) que rend <code>coo</code> ont le motif de \(\mathbf A\), certaines entrées répétées, et leur somme est \(\mathbf A\). Chaque table est un enfant tableau du pytree : de nouvelles valeurs sur le même motif exécutent le même programme compilé.</p>
+</section>
+
+<section id="width">
+<h1 lang="en">2. The width</h1>
+<h1 lang="fr">2. La largeur</h1>
+<p lang="en">A gathered entry costs one unit, a scattered one \(c=\) <code>OVERFLOW_COST</code> \(=4\) (a scatter-add on the CPU). The width minimises the model</p>
+<p lang="fr">Une entrée lue par gather coûte une unité, une entrée écrite par scatter \(c=\) <code>OVERFLOW_COST</code> \(=4\) (un scatter-add sur le CPU). La largeur minimise le modèle</p>
+<div class="math">\[ k^\star=\arg\min_{k\in\{L_i\}}\;n\,k+c\sum_i\max(L_i-k,0), \]</div>
+<p lang="en">the rule of the Schwarz local rows (<code>row_cost</code>, shared). It reads the row lengths only: no tuned constant. Every \(k\ge1\) costs less than the COO product (\(c\) per entry), whose cost the layout replaces. Measured on a linear MHD reduced operator, \(n=45\,504\), 248 entries per row on average, 550 at most: \(k^\star=320\) (fill 1.29), 8.0 ms against 42 ms for the COO scatter; a width scan gives 8.0 to 8.4 ms between 320 and 368, 12.5 ms at the full width.</p>
+<p lang="fr">la règle des lignes locales de Schwarz (<code>row_cost</code>, partagée). Elle ne lit que les longueurs de ligne : aucune constante réglée. Toute largeur \(k\ge1\) coûte moins que le produit COO (\(c\) par entrée), qu'elle remplace. Mesuré sur un opérateur réduit de MHD linéaire, \(n=45\,504\), 248 entrées par ligne en moyenne, 550 au plus : \(k^\star=320\) (remplissage 1.29), 8.0 ms contre 42 ms pour le scatter COO ; un balayage de la largeur donne 8.0 à 8.4 ms entre 320 et 368, 12.5 ms à la largeur pleine.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the product, the layout, the triplets</span><span lang="fr">le produit, la disposition, les triplets</span></td><td><code>RowMatvec / RowMatvec.from_matrix / RowMatvec.coo</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:124, 162, 205</code></a></td></tr><tr><td><span lang="en">the width</span><span lang="fr">la largeur</span></td><td><code>row_cost</code></td><td><a href="../../../utils/host_graph.py"><code>utils/host_graph.py:243</code></a></td></tr><tr><td><span lang="en">duplicates summed</span><span lang="fr">doublons sommés</span></td><td><code>canonical_csr</code></td><td><a href="../sparse.py"><code>transfer/sparse.py:35</code></a></td></tr><tr><td><span lang="en">the level of an assembled matrix (<code>layout="rows"</code> or <code>"coo"</code>)</span><span lang="fr">le niveau d'une matrice assemblée (<code>layout="rows"</code> ou <code>"coo"</code>)</span></td><td><code>MatrixLevel</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:335</code></a></td></tr><tr><td><span lang="en">the mode solvers' operator</span><span lang="fr">l'opérateur des solveurs de modes</span></td><td><code>coo_operator</code></td><td><a href="../../solvers/mode_solvers.py"><code>linear_approximation/solvers/mode_solvers.py:352</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="layouts">
+<h1 lang="en">3. The other layouts</h1>
+<h1 lang="fr">3. Les autres dispositions</h1>
+<p lang="en"><code>sparse.py</code> holds three more products of an assembled matrix, each with its own use. <code>CooMatvec</code> applies the triplets by one sorted segment sum (<code>rows_sorted</code>, measured 1.4 times faster on the CPU than an unsorted one, transfer NOTES); a caller that reads the triplets as arrays asks for it with <code>MatrixLevel(..., layout="coo")</code> (default <code>layout="rows"</code>, the layout above). <code>EllMatvec</code> pads every row to the longest one and applies it by a gather and a sum with no scatter; <code>MatrixLevel(..., ell=True)</code> takes it when the padded size is at most \(1.5\) times the number of nonzeros (<code>ELL_MAX_FILL</code>), that is for rows of about one length (the product of a cycle on a spline or Lagrange operator), and falls back to the row layout otherwise.</p>
+<p lang="fr"><code>sparse.py</code> contient trois autres produits d'une matrice assemblée, chacun avec son usage. <code>CooMatvec</code> applique les triplets par une somme par segments triée (<code>rows_sorted</code>, mesurée 1,4 fois plus rapide sur CPU qu'une somme non triée, NOTES de transfer) ; un appelant qui lit les triplets comme des tableaux la demande par <code>MatrixLevel(..., layout="coo")</code> (<code>layout="rows"</code> par défaut, la disposition ci-dessus). <code>EllMatvec</code> remplit chaque ligne à la longueur de la plus longue et l'applique par un gather et une somme sans scatter ; <code>MatrixLevel(..., ell=True)</code> la prend quand la taille remplie vaut au plus \(1.5\) fois le nombre d'éléments non nuls (<code>ELL_MAX_FILL</code>), c'est-à-dire pour des lignes d'une même longueur environ (le produit d'un cycle sur un opérateur spline ou Lagrange), et revient à la disposition par lignes sinon.</p>
+<p lang="en"><code>HybridEllMatvec</code> acts on \((n,k)\) arrays (a transfer applied to several columns): the rows are cut at the width that a share <code>quantile</code> (default 0.9) of the rows fit in, held as ELLPACK, and the remainder of the longer rows is a small scatter. Measured in its docstring on the finest transfer of a 96x96 O-grid (528 557 entries): the prolongation \(P\) takes 1.23 ms as a COO scatter, 0.86 ms as full ELLPACK and 0.46 ms cut at width 9 (2 456 entries left in the tail); \(P^T\) 1.75, 0.46 and 0.33 ms (cut at 25).</p>
+<p lang="fr"><code>HybridEllMatvec</code> agit sur des tableaux \((n,k)\) (un transfert appliqué à plusieurs colonnes) : les lignes sont coupées à la largeur qu'une part <code>quantile</code> (0,9 par défaut) des lignes ne dépasse pas, tenues en ELLPACK, et le reste des lignes plus longues est un petit scatter. Mesuré dans sa docstring sur le transfert le plus fin d'une O-grille 96x96 (528 557 entrées) : la prolongation \(P\) prend 1,23 ms en scatter COO, 0,86 ms en ELLPACK complet et 0,46 ms coupée à la largeur 9 (2 456 entrées en queue) ; \(P^T\) 1,75, 0,46 et 0,33 ms (coupée à 25).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">COO triplets, sorted segment sum</span><span lang="fr">triplets COO, somme par segments triée</span></td><td><code>CooMatvec</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:82</code></a></td></tr><tr><td><span lang="en">ELLPACK, a gather and no scatter</span><span lang="fr">ELLPACK, un gather et pas de scatter</span></td><td><code>EllMatvec</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:221</code></a></td></tr><tr><td><span lang="en">ELLPACK cut at a quantile, COO tail</span><span lang="fr">ELLPACK coupé à un quantile, queue COO</span></td><td><code>HybridEllMatvec</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:255</code></a></td></tr><tr><td><span lang="en">the choice of the layout</span><span lang="fr">le choix de la disposition</span></td><td><code>_ell / _row_or_coo</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:309, 321</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="levels">
+<div class="path">transfer/sparse.py</div>
+<h1 lang="en">4. A coarse level given by a sparse prolongation</h1>
+<h1 lang="fr">4. Un niveau grossier donné par une prolongation creuse</h1>
+<p lang="en">For a fine mesh that no coarse mesh refines (the hexahedra Gmsh makes by splitting tetrahedra), a coarse space can still be nested in the fine one: \(P_1\) on the tetrahedra is contained in isoparametric \(Q_1\) on their split, because an affine function is in the span of the trilinear shape functions of any trilinear map. The coarse level is then a matrix, \(A_c=P^TAP\), and the transfer a sparse \(P\) that acts the same on every component of a nodal space.</p>
+<p lang="fr">Pour un maillage fin qu'aucun maillage grossier ne raffine (les hexaèdres que Gmsh fabrique en découpant des tétraèdres), un espace grossier peut tout de même être emboîté dans le fin : \(P_1\) sur les tétraèdres est contenu dans le \(Q_1\) isoparamétrique de leur découpe, car une fonction affine est dans l'espace engendré par les fonctions de forme trilinéaires de toute application trilinéaire. Le niveau grossier est alors une matrice, \(A_c=P^TAP\), et le transfert un \(P\) creux qui agit de la même façon sur chaque composante d'un espace nodal.</p>
+<ul>
+<li lang="en"><code>simplex_coarse_transfer(variables, simplices)</code> builds \(P\): each fine cell lies in one simplex (Gmsh splits a tetrahedron into four hexahedra, each with one vertex and the centroid of its tetrahedron among its corners), and a fine node takes the barycentric coordinates of its position in its cell's simplex, clipped at zero and renormalised, so \(P\) interpolates the \(P_1\) function (exact for nodes on straight edges and faces; a node moved onto a curved boundary keeps clipped coordinates). The parent simplex of a cell is chosen among the nearest ones that have the cell's simplex-vertex corner, as the one holding the cell centre the deepest. The coarse nodes are the simplex vertices, read through the fine DOF map (a periodic map glues them too). The space must be \(Q_1\) on an order-1 mesh, else <code>ValueError</code>.</li>
+<li lang="fr"><code>simplex_coarse_transfer(variables, simplices)</code> construit \(P\) : chaque maille fine est dans un simplexe (Gmsh découpe un tétraèdre en quatre hexaèdres, chacun ayant un sommet et le centre de gravité de son tétraèdre parmi ses coins), et un nœud fin prend les coordonnées barycentriques de sa position dans le simplexe de sa maille, tronquées à zéro et renormalisées, de sorte que \(P\) interpole la fonction \(P_1\) (exact pour les nœuds sur des arêtes et faces droites ; un nœud ramené sur un bord courbe garde des coordonnées tronquées). Le simplexe parent d'une maille est choisi parmi les plus proches qui ont le coin sommet de simplexe de la maille, comme celui qui contient le centre de la maille le plus profondément. Les nœuds grossiers sont les sommets des simplexes, lus par la table de DDL fine (une table périodique les recolle aussi). L'espace doit être \(Q_1\) sur un maillage d'ordre 1, sinon <code>ValueError</code>.</li>
+<li lang="en"><code>SparseTransfer(rows, cols, values, coarse_shape, fine_shape)</code> is \(P\) as COO triplets on the nodes: \((Pu)_i=\sum_{k:\,r_k=i}v_k\,u_{c_k}\) on each column of the \((n_{\text{nodes}},n_{\text{components}})\) DOF array; the restriction of a residual is the exact \(P^T\), derived.</li>
+<li lang="fr"><code>SparseTransfer(rows, cols, values, coarse_shape, fine_shape)</code> est \(P\) en triplets COO sur les nœuds : \((Pu)_i=\sum_{k:\,r_k=i}v_k\,u_{c_k}\) sur chaque colonne du tableau de DDL \((n_{\text{nœuds}},n_{\text{composantes}})\) ; la restriction d'un résidu est le \(P^T\) exact, dérivé.</li>
+<li lang="en"><code>galerkin_matrix_level(fine_level, transfer)</code> assembles \(P^TAP\) on the host with \(P\otimes I_{n_{\text{comp}}}\) (DOF \((\text{node},\text{component})\) at \(\text{node}\cdot n_{\text{comp}}+\text{component}\)); it needs the fine level's triplets, hence a level with blocks, else <code>ValueError</code>. The coarse <code>MatrixLevel</code> is factorised by the multigrid and never smoothed nor relinearised.</li>
+<li lang="fr"><code>galerkin_matrix_level(fine_level, transfer)</code> assemble \(P^TAP\) sur l'hôte avec \(P\otimes I_{n_{\text{comp}}}\) (DDL \((\text{nœud},\text{composante})\) en \(\text{nœud}\cdot n_{\text{comp}}+\text{composante}\)) ; il lui faut les triplets du niveau fin, donc un niveau avec blocs, sinon <code>ValueError</code>. Le <code>MatrixLevel</code> grossier est factorisé par la multigrille, jamais lissé ni relinéarisé.</li>
+<li lang="en"><code>matrix_hierarchy(hierarchy, finest_only)</code> rewrites every level as a <code>MatrixLevel</code> (ELLPACK when the rows have about one length) for a cycle that is set up once and applied many times: the smoother states and coarse factors are built, and the schemes of the levels (per-quadrature-point tables of a container, about 10 times the matrix's nonzeros according to the docstring) are no longer read. The constrained DOFs are kept; the Galerkin projectors are dropped because a refresh needs the schemes.</li>
+<li lang="fr"><code>matrix_hierarchy(hierarchy, finest_only)</code> réécrit chaque niveau en <code>MatrixLevel</code> (ELLPACK quand les lignes ont à peu près une même longueur) pour un cycle mis en place une fois et appliqué de nombreuses fois : les états du lisseur et les facteurs grossiers sont construits, et les schémas des niveaux (tables par point de quadrature d'un conteneur, environ 10 fois les éléments non nuls de la matrice selon la docstring) ne sont plus lus. Les DDL contraints sont conservés ; les projecteurs de Galerkin sont abandonnés car un rafraîchissement a besoin des schémas.</li>
+<li lang="en"><code>symmetric_part(A)</code> returns \(\tfrac12(A+A^T)\), exactly symmetric (\(\tfrac12(a_{ij}+a_{ji})\) is the same float both ways), and the skew \(\max|A-A^T|/\max|A|\): for a preconditioner built on a nearly symmetric operator while the Krylov method keeps \(A\), so that the symmetric smoothers' paths (local residuals, Cholesky blocks) apply. It holds two temporaries of the matrix's size at a time.</li>
+<li lang="fr"><code>symmetric_part(A)</code> rend \(\tfrac12(A+A^T)\), exactement symétrique (\(\tfrac12(a_{ij}+a_{ji})\) est le même flottant dans les deux sens), et l'antisymétrie \(\max|A-A^T|/\max|A|\) : pour un préconditionneur construit sur un opérateur presque symétrique alors que la méthode de Krylov garde \(A\), de sorte que les chemins des lisseurs symétriques (résidus locaux, blocs de Cholesky) s'appliquent. Elle garde deux temporaires de la taille de la matrice à la fois.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(P\) from \(P_1\) on simplices to \(Q_1\) on their split</span><span lang="fr">\(P\) de \(P_1\) sur les simplexes vers \(Q_1\) sur leur découpe</span></td><td><code>simplex_coarse_transfer</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:604</code></a></td></tr><tr><td><span lang="en">\(P\) as triplets</span><span lang="fr">\(P\) en triplets</span></td><td><code>SparseTransfer</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:476</code></a></td></tr><tr><td><span lang="en">\(P^TAP\) on the host</span><span lang="fr">\(P^TAP\) sur l'hôte</span></td><td><code>galerkin_matrix_level</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:577</code></a></td></tr><tr><td><span lang="en">every level as a matrix level</span><span lang="fr">chaque niveau comme niveau matriciel</span></td><td><code>matrix_hierarchy</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:441</code></a></td></tr><tr><td><span lang="en">\(\tfrac12(A+A^T)\) and the skew</span><span lang="fr">\(\tfrac12(A+A^T)\) et l'antisymétrie</span></td><td><code>symmetric_part</code></td><td><a href="../sparse.py"><code>linear_approximation/transfer/sparse.py:55</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="simplex">
+<div class="path">transfer/sparse.py</div>
+<h1 lang="en">5. The P1 coarse level of a split mesh, cell by cell</h1>
+<h1 lang="fr">5. Le niveau grossier P1 d'un maillage découpé, cellule par cellule</h1>
+<p lang="en">A hexahedral mesh made by splitting tetrahedra \(T_s\) into four hexahedra has no coarse hexahedral mesh, but P1 on the tetrahedra lies inside Q1 on the split: the prolongation \(\mathbf P\) interpolates the P1 function at the fine nodes. Each fine cell \(c\) lies in one tetrahedron \(s(c)\), and the rows of \(\mathbf P\) for its nodes are the barycentric coordinates of those nodes in \(T_{s(c)}\): a local matrix \(\mathbf W_c\in\RR^{n_{\mathrm{loc}}\times(d+1)}\). With \(\mathbf A=\sum_c \mathbf R_c^T\mathbf A_c\mathbf R_c\) assembled from the element matrices,</p>
+<p lang="fr">Un maillage hexaédrique obtenu en découpant des tétraèdres \(T_s\) en quatre hexaèdres n'a pas de maillage hexaédrique grossier, mais P1 sur les tétraèdres est inclus dans Q1 sur le découpage : le prolongement \(\mathbf P\) interpole la fonction P1 aux nœuds fins. Chaque cellule fine \(c\) est dans un tétraèdre \(s(c)\), et les lignes de \(\mathbf P\) de ses nœuds sont leurs coordonnées barycentriques dans \(T_{s(c)}\) : une matrice locale \(\mathbf W_c\in\RR^{n_{\mathrm{loc}}\times(d+1)}\). Avec \(\mathbf A=\sum_c \mathbf R_c^T\mathbf A_c\mathbf R_c\) assemblée à partir des matrices élémentaires,</p>
+<div class="math">\[ \mathbf P^T\mathbf A\,\mathbf P=\sum_s \mathbf Q_s^T\Big(\sum_{c:\,s(c)=s}\mathbf W_c^T\mathbf A_c\mathbf W_c\Big)\mathbf Q_s, \]</div>
+<p lang="en">\(\mathbf Q_s\) the gather of the vertices of \(T_s\) (each component alike). The inner sum is the P1 element matrix of \(T_s\): one <code>einsum</code> over the fine element matrices and one <code>segment_sum</code> by parent, both traceable. A multigrid set up on every Newton Jacobian (<code>per_solve</code>) therefore projects its coarse level inside the solve, as the nested Galerkin levels do. The identity holds because \(\mathbf P\) restricted to cell \(c\) is \(\mathbf W_c\mathbf Q_{s(c)}\), which requires the split nodes at their affine positions (<code>split_simplices</code>).</p>
+<p lang="fr">\(\mathbf Q_s\) le gather des sommets de \(T_s\) (chaque composante de même). La somme intérieure est la matrice élémentaire P1 de \(T_s\) : un <code>einsum</code> sur les matrices élémentaires fines et un <code>segment_sum</code> par parent, tous deux traçables. Une multigrille construite à chaque jacobienne de Newton (<code>per_solve</code>) projette donc son niveau grossier dans la résolution, comme le font les niveaux de Galerkin emboîtés. L'identité tient parce que \(\mathbf P\) restreint à la cellule \(c\) vaut \(\mathbf W_c\mathbf Q_{s(c)}\), ce qui demande des nœuds de découpage à leurs positions affines (<code>split_simplices</code>).</p>
+<p lang="en">Dirichlet sides: a coarse node is held where its fine node is; its rows and columns are replaced by the identity. Off the held nodes the coarse operator equals the host product of <code>galerkin_matrix_level</code> (tested); near them it is the product of the element matrices before the Dirichlet rows, so it differs from the host product there. Measured on the linearised liver (28 701 DOFs, 1 740 coarse): 30 preconditioned iterations with a V(3,3) Chebyshev cycle, against 2 025 for CG alone.</p>
+<p lang="fr">Bords de Dirichlet : un nœud grossier est tenu là où son nœud fin l'est ; ses lignes et colonnes sont remplacées par l'identité. Hors des nœuds tenus, l'opérateur grossier est égal au produit sur l'hôte de <code>galerkin_matrix_level</code> (testé) ; près d'eux, c'est le produit des matrices élémentaires avant les lignes de Dirichlet, donc il diffère du produit sur l'hôte. Mesuré sur le foie linéarisé (28 701 DDL, 1 740 grossiers) : 30 itérations préconditionnées avec un cycle V(3,3) de Chebyshev, contre 2 025 pour le CG seul.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the local prolongations</span><span lang="fr">les prolongements locaux</span></td><td><code>simplex_coarse_transfer</code></td><td><a href="../sparse.py"><code>transfer/sparse.py:604</code></a></td></tr><tr><td><span lang="en">the cell-by-cell product</span><span lang="fr">le produit cellule par cellule</span></td><td><code>SimplexGalerkinProjector</code></td><td><a href="../sparse.py"><code>transfer/sparse.py:752</code></a></td></tr><tr><td><span lang="en">the coarse operator, held nodes</span><span lang="fr">l'opérateur grossier, nœuds tenus</span></td><td><code>SimplexMatvec</code></td><td><a href="../sparse.py"><code>transfer/sparse.py:789</code></a></td></tr><tr><td><span lang="en">the level</span><span lang="fr">le niveau</span></td><td><code>SimplexLevel</code></td><td><a href="../sparse.py"><code>transfer/sparse.py:856</code></a></td></tr><tr><td><span lang="en">the hierarchy</span><span lang="fr">la hiérarchie</span></td><td><code>simplex_galerkin_hierarchy</code></td><td><a href="../sparse.py"><code>transfer/sparse.py:939</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Sources: <a href="../sparse.py">transfer/sparse.py</a>; design notes in <a href="../NOTES.md">transfer/NOTES.md</a> (section "Row-padded products").</span>
+<span lang="fr">Sources : <a href="../sparse.py">transfer/sparse.py</a> ; notes de conception dans <a href="../NOTES.md">transfer/NOTES.md</a> (section "Row-padded products").</span>
+</footer>
+</div>
+</html>

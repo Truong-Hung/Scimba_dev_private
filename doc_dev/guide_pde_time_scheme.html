@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Guide : un nouveau schéma en temps pour les EDP">
+<title>Guide: a new PDE time scheme</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+
+table.api{table-layout:fixed}.api td:first-child,.api th:first-child{width:40%;white-space:normal;overflow-wrap:anywhere}.api td code{white-space:pre-wrap;overflow-wrap:anywhere}
+.guide-toc{max-width:70ch}
+details{max-width:78ch;margin:10px 0}
+summary{cursor:pointer;color:var(--accent);font-weight:500}
+.cap{font-size:12.5px;color:var(--ink-3);margin:14px 0 -8px;font-family:"IBM Plex Mono",ui-monospace,monospace}
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · developer guide · how-to</span><span lang="fr">scimba · guide développeur · pas à pas</span></div>
+<h1 lang="en" class="site">Adding a time scheme for PDEs</h1>
+<h1 lang="fr" class="site">Ajouter un schéma en temps pour les EDP</h1>
+<p lang="en">Three levels of extension, from the cheapest to the most general: a new Butcher tableau (every tableau-driven scheme takes it as is), a new classical time-scheme class written on the three hooks of the stage loop, and a new neural time scheme (discrete PINNs, or a class of the same family). The guide gives the mathematics, the exact contracts, three examples that run as tests, and the traps found in the notes and the history.</p>
+<p lang="fr">Trois niveaux d'extension, du moins coûteux au plus général : un nouveau tableau de Butcher (tout schéma piloté par un tableau le prend tel quel), une nouvelle classe classique de schéma en temps écrite sur les trois crochets de la boucle d'étages, et un nouveau schéma en temps neuronal (PINN discrets, ou une classe de la même famille). Le guide donne les mathématiques, les contrats exacts, trois exemples qui s'exécutent comme tests, et les pièges relevés dans les notes et l'historique.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="#scope"><span lang="en">0 · Map</span><span lang="fr">0 · Carte</span></a>
+<a class="tab" href="#maths"><span lang="en">1 · Maths</span><span lang="fr">1 · Maths</span></a>
+<a class="tab" href="#contract"><span lang="en">2 · Contract</span><span lang="fr">2 · Contrat</span></a>
+<a class="tab" href="#example"><span lang="en">3 · Worked examples</span><span lang="fr">3 · Exemples</span></a>
+<a class="tab" href="#plug"><span lang="en">4 · Where it plugs</span><span lang="fr">4 · Où ça se branche</span></a>
+<a class="tab" href="#checklist"><span lang="en">5 · Checklist</span><span lang="fr">5 · Liste de contrôle</span></a>
+<a class="tab" href="#pitfalls"><span lang="en">6 · Pitfalls</span><span lang="fr">6 · Pièges</span></a>
+</nav>
+
+<section id="scope">
+<div class="path">time_discrete/</div>
+<h1 lang="en">0. The map</h1>
+<h1 lang="fr">0. La carte</h1>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">Piece</span><span lang="fr">Pièce</span></th><th><span lang="en">File</span><span lang="fr">Fichier</span></th><th><span lang="en">Role</span><span lang="fr">Rôle</span></th></tr></thead>
+<tbody>
+<tr><td><code>ButcherTableau</code></td><td><code>time_discrete/butcher_tableau.py:6</code></td><td><span lang="en">coefficients of an explicit, diagonally implicit or IMEX Runge-Kutta method; <code>stage_terms</code>, <code>compute_a_imp_ii</code>, <code>compute_c_*</code> give the loop what it needs</span><span lang="fr">coefficients d'une méthode de Runge-Kutta explicite, diagonalement implicite ou IMEX ; <code>stage_terms</code>, <code>compute_a_imp_ii</code>, <code>compute_c_*</code> donnent à la boucle ce dont elle a besoin</span></td></tr>
+<tr><td><code>AbstractTimeDiscreteSolver</code></td><td><code>time_discrete/abstract_time_discrete_solver.py:16</code></td><td><span lang="en">two abstract methods: <code>initialize</code> and <code>solve</code></span><span lang="fr">deux méthodes abstraites : <code>initialize</code> et <code>solve</code></span></td></tr>
+<tr><td><code>AbstractTimeDiscreteLinearSolver</code></td><td><code>time_discrete/abstract_time_discrete_linear_solver.py:65</code></td><td><span lang="en">the classical stage loop and the compiled time loop; three hooks. Subclasses: <code>TimeDiscreteCollocationScheme</code>, <code>TimeDiscreteGalerkinScheme</code> (then <code>TimeDiscreteFEscheme</code> and <code>TimeDiscreteDGscheme</code>), <code>TimeDiscreteFVscheme</code></span><span lang="fr">la boucle d'étages classique et la boucle en temps compilée ; trois crochets. Sous-classes : <code>TimeDiscreteCollocationScheme</code>, <code>TimeDiscreteGalerkinScheme</code> (puis <code>TimeDiscreteFEscheme</code> et <code>TimeDiscreteDGscheme</code>), <code>TimeDiscreteFVscheme</code></span></td></tr>
+<tr><td><code>AbstractTimeAdjoint</code></td><td><code>time_discrete/time_adjoint.py:19</code></td><td><span lang="en">how <code>solve</code> is differentiated: autodiff of the scan, or the discrete adjoint with warm starts</span><span lang="fr">comment <code>solve</code> est dérivé : autodiff du scan, ou adjoint discret avec démarrages à chaud</span></td></tr>
+<tr><td><code>AbstractTimeDiscreteNonlinearSolver</code></td><td><code>time_discrete/abstract_time_discrete_nonlinear_solver.py:31</code></td><td><span lang="en">the neural family: fits the initial condition; subclasses <code>DiscretePINN</code> and <code>NeuralSemiLagrangian</code> write <code>solve</code></span><span lang="fr">la famille neuronale : ajuste la condition initiale ; les sous-classes <code>DiscretePINN</code> et <code>NeuralSemiLagrangian</code> écrivent <code>solve</code></span></td></tr>
+</tbody></table></div>
+<p lang="en">There is no package <code>time_dependent</code> with sources: the directory <code>src/scimba_jax/time_dependent/</code> only holds a <code>__pycache__</code>. The neural time schemes live in <code>nonlinear_approximation/numerical_solvers/</code>.</p>
+<p lang="fr">Il n'existe pas de paquet <code>time_dependent</code> avec des sources : le répertoire <code>src/scimba_jax/time_dependent/</code> ne contient qu'un <code>__pycache__</code>. Les schémas en temps neuronaux sont dans <code>nonlinear_approximation/numerical_solvers/</code>.</p>
+</section>
+
+<section id="maths">
+<div class="path">time_discrete/butcher_tableau.py · galerkin/time_discrete_galerkin_scheme.py</div>
+<h1 lang="en">1. The mathematics</h1>
+<h1 lang="fr">1. Les mathématiques</h1>
+<h2 lang="en">1.1 Stages in value form</h2>
+<h2 lang="fr">1.1 Étages sous forme de valeurs</h2>
+<p lang="en">The semi-discrete problem is \(\mathbf M\,\dot{\bu}+\mathbf A(\bu,t)=0\), with \(\mathbf M\) the mass pairing and \(\mathbf A(\bu,t)=a(\bu,\cdot\,;t)-\ell(\cdot\,;t)\) the spatial operator minus the source (strong form for collocation and PINNs: \(\partial_tu+\mathcal L u=f\)). A tableau \((A,b,c)\) gives the stage values \(\bU_i\) (the slot \(\bU_0=\bu_n\)), \(t_i=t_n+c_i\,\Delta t\):</p>
+<p lang="fr">Le problème semi-discret est \(\mathbf M\,\dot{\bu}+\mathbf A(\bu,t)=0\), avec \(\mathbf M\) l'appariement de masse et \(\mathbf A(\bu,t)=a(\bu,\cdot\,;t)-\ell(\cdot\,;t)\) l'opérateur spatial moins la source (forme forte pour la collocation et les PINN : \(\partial_tu+\mathcal L u=f\)). Un tableau \((A,b,c)\) donne les valeurs d'étage \(\bU_i\) (l'emplacement \(\bU_0=\bu_n\)), \(t_i=t_n+c_i\,\Delta t\) :</p>
+<div class="math">\[ \mathbf M\,\bU_i+a_{ii}\Delta t\,\mathbf A(\bU_i,t_i)\;=\;\mathbf M\,\bu_n-\Delta t\sum_{j&lt;i}a_{ij}\,\mathbf A(\bU_j,t_j),\qquad \bu_{n+1}=\bU_s. \]</div>
+<p lang="en">This is the residual <code>GalerkinStage.assembly</code> evaluates: \(R(\bU)=\mathbf M(\bU)-\mathbf M(\bu_n)+a_{ii}\Delta t\,\mathbf A_i(\bU)+\Delta t\sum_j w_j\mathbf A_j(\bU_j)\), each operator the assembly of its own spatial scheme. When \(b\) differs from the last row of \(A\) the loop adds a <em>final stage</em>, purely explicit (\(a_{ii}=0\)), with weights \(b\): \(\mathbf M\,\bu_{n+1}=\mathbf M\,\bu_n-\Delta t\sum_j b_j\mathbf A(\bU_j,t_j)\). Stage solves are linear for a linear problem (one linear solve) and Newton solves otherwise. IMEX tableaux (two coefficient sets) are rejected by the classical schemes; <code>DiscretePINN</code> accepts them.</p>
+<p lang="fr">C'est le résidu qu'évalue <code>GalerkinStage.assembly</code> : \(R(\bU)=\mathbf M(\bU)-\mathbf M(\bu_n)+a_{ii}\Delta t\,\mathbf A_i(\bU)+\Delta t\sum_j w_j\mathbf A_j(\bU_j)\), chaque opérateur étant l'assemblage de son propre schéma spatial. Quand \(b\) diffère de la dernière ligne de \(A\), la boucle ajoute un <em>étage final</em> purement explicite (\(a_{ii}=0\)) de poids \(b\) : \(\mathbf M\,\bu_{n+1}=\mathbf M\,\bu_n-\Delta t\sum_j b_j\mathbf A(\bU_j,t_j)\). Les résolutions d'étage sont linéaires pour un problème linéaire (une résolution linéaire) et de Newton sinon. Les tableaux IMEX (deux jeux de coefficients) sont refusés par les schémas classiques ; <code>DiscretePINN</code> les accepte.</p>
+<h2 lang="en">1.2 DAEs: mass weights</h2>
+<h2 lang="fr">1.2 EAD : poids de masse</h2>
+<p lang="en">With \(\mathbf M=\mathrm{diag}(m_c)\) per component (<code>mass_weights</code> in FE, <code>mass</code> in <code>DiscretePINN</code>), a component with \(m_c=0\) is algebraic: its row of the stage equation reads \(a_{ii}\Delta t\,A_c(\bU_i)=-\Delta t\sum_j w_j A_c(\bU_j)\). If \(\bu_n\) and the earlier stages satisfy the constraint, this reduces to \(A_c(\bU_i)=0\). An explicit stage (\(a_{ii}=0\)) would read \(0=\mathrm{rhs}\) on that row, so the FE scheme refuses it with a <code>ValueError</code>: use an implicit tableau. The initial state must be consistent with the constraint. A weight may also be a field \(x\mapsto m(x)\) (a porosity), which gives the field-weighted mass pairing.</p>
+<p lang="fr">Avec \(\mathbf M=\mathrm{diag}(m_c)\) par composante (<code>mass_weights</code> en EF, <code>mass</code> dans <code>DiscretePINN</code>), une composante avec \(m_c=0\) est algébrique : sa ligne de l'équation d'étage s'écrit \(a_{ii}\Delta t\,A_c(\bU_i)=-\Delta t\sum_j w_j A_c(\bU_j)\). Si \(\bu_n\) et les étages précédents vérifient la contrainte, cela se réduit à \(A_c(\bU_i)=0\). Un étage explicite (\(a_{ii}=0\)) donnerait \(0=\mathrm{second\ membre}\) sur cette ligne : le schéma EF le refuse par une <code>ValueError</code> ; employer un tableau implicite. L'état initial doit être compatible avec la contrainte. Un poids peut aussi être un champ \(x\mapsto m(x)\) (une porosité), ce qui donne l'appariement de masse pondéré par champ.</p>
+<h2 lang="en">1.3 The kept iteration matrix</h2>
+<h2 lang="fr">1.3 La matrice d'itération conservée</h2>
+<p lang="en">The Newton matrix of an implicit stage is \(\mathbf J_i=\mathbf M'(\bU)+a_{ii}\Delta t\,\mathbf A'(\bU)\). A tableau with one diagonal value \(\gamma\) (an SDIRK) has one such matrix per step, and for a slowly varying problem it can be kept (chord iteration): \(\bU^{k+1}=\bU^k-\mathbf J_{\mathrm{ref}}^{-1}R(\bU^k)\), linearly convergent with ratio \(\|\mathbf I-\mathbf J_{\mathrm{ref}}^{-1}\mathbf J(\bU)\|\). The residual stays exact, so the converged stage is the same one. <code>jacobian_steps</code> (check period), <code>jacobian_tol</code> (reassemble only if the relative drift of one matrix-free product exceeds it) and <code>jacobian_newton</code> (iterations on the kept matrix before a fresh one) control it. For a <em>linear autonomous</em> problem, \(\mathbf M\), \(\mathbf A\) and the source are assembled once and the stage matrices \(\mathbf M+a_{ii}\Delta t\,\mathbf A\) formed by an axpy, once per distinct \(a_{ii}\) (<code>linear_operator=True</code>).</p>
+<p lang="fr">La matrice de Newton d'un étage implicite est \(\mathbf J_i=\mathbf M'(\bU)+a_{ii}\Delta t\,\mathbf A'(\bU)\). Un tableau à une seule valeur diagonale \(\gamma\) (un SDIRK) a une telle matrice par pas, et pour un problème qui varie lentement elle peut être conservée (itération à corde) : \(\bU^{k+1}=\bU^k-\mathbf J_{\mathrm{ref}}^{-1}R(\bU^k)\), de convergence linéaire de rapport \(\|\mathbf I-\mathbf J_{\mathrm{ref}}^{-1}\mathbf J(\bU)\|\). Le résidu reste exact : l'étage convergé est le même. <code>jacobian_steps</code> (période de contrôle), <code>jacobian_tol</code> (ne réassembler que si la dérive relative d'un produit sans matrice la dépasse) et <code>jacobian_newton</code> (itérations sur la matrice conservée avant une neuve) la pilotent. Pour un problème <em>linéaire autonome</em>, \(\mathbf M\), \(\mathbf A\) et la source sont assemblés une fois et les matrices d'étage \(\mathbf M+a_{ii}\Delta t\,\mathbf A\) formées par un axpy, une fois par valeur distincte de \(a_{ii}\) (<code>linear_operator=True</code>).</p>
+<h2 lang="en">1.4 The two example tableaux</h2>
+<h2 lang="fr">1.4 Les deux tableaux de l'exemple</h2>
+<p lang="en">Ralston and the 2-stage SDIRK of the ODE guide (<a href="guide_ode_time_scheme.html#maths">its section 1.2</a>) are order-2 methods: \(\sum b_i=1\), \(\sum b_ic_i=\tfrac12\). On the heat equation \(\dot u=-\lambda u\) per Fourier mode the stability function \(R(z)\), \(z=-\Delta t\lambda\), has \(|R|\le1\) up to \(z=-2\) for the explicit method (\(\Delta t\le 2/\lambda_{\max}\)) and \(|R(z)|<1\) for every \(z<0\) for the L-stable SDIRK.</p>
+<p lang="fr">Ralston et le SDIRK à 2 étages du guide EDO (<a href="guide_ode_time_scheme.html#maths">sa section 1.2</a>) sont d'ordre 2 : \(\sum b_i=1\), \(\sum b_ic_i=\tfrac12\). Sur l'équation de la chaleur \(\dot u=-\lambda u\) par mode de Fourier, la fonction de stabilité \(R(z)\), \(z=-\Delta t\lambda\), vérifie \(|R|\le1\) jusqu'à \(z=-2\) pour la méthode explicite (\(\Delta t\le 2/\lambda_{\max}\)) et \(|R(z)|<1\) pour tout \(z<0\) pour le SDIRK L-stable.</p>
+<h2 lang="en">1.5 Differentiating the time loop</h2>
+<h2 lang="fr">1.5 Dériver la boucle en temps</h2>
+<p lang="en">Each stage solve carries its own implicit adjoint (<a href="guide_fem_optimiser.html#maths">optimiser guide, 1.2</a>). Over the loop \(\bu_{n+1}=\Phi(\bu_n;\theta)\), the autodiff of the scan keeps every stage's residuals and starts each stage adjoint from zero. <code>DiscreteTimeAdjoint</code> stores only \(\bu_0,\dots,\bu_{N-1}\), then sweeps from the last step: for each step it recomputes the step from the stored \(\bu_n\) with \(\bu_{n+1}\) as every stage's first iterate (an exact start for implicit Euler), pulls the cotangent back, and hands each stage solve the adjoint of the same stage one step later as <code>adjoint_init</code>:</p>
+<p lang="fr">Chaque résolution d'étage porte son adjoint implicite (<a href="guide_fem_optimiser.html#maths">guide optimiseur, 1.2</a>). Sur la boucle \(\bu_{n+1}=\Phi(\bu_n;\theta)\), l'autodiff du scan garde les résidus de chaque étage et fait partir chaque adjoint d'étage de zéro. <code>DiscreteTimeAdjoint</code> ne stocke que \(\bu_0,\dots,\bu_{N-1}\), puis balaie depuis le dernier pas : pour chaque pas il recalcule le pas depuis le \(\bu_n\) stocké avec \(\bu_{n+1}\) comme premier itéré de chaque étage (départ exact pour Euler implicite), rétropropage la cotangente et donne à chaque résolution d'étage l'adjoint du même étage un pas plus tard comme <code>adjoint_init</code> :</p>
+<div class="math">\[ \bar{\bu}_n=\Big(\tfrac{\partial\Phi}{\partial\bu_n}\Big)^{T}(\bar{\bu}_{n+1}+g_{n+1}),\qquad \bar\theta\mathrel{+}=\Big(\tfrac{\partial\Phi}{\partial\theta}\Big)^{T}(\bar{\bu}_{n+1}+g_{n+1}). \]</div>
+<p lang="en">Measured (FEM Q2, implicit Euler, learned \(k(x)\), CG stage solves): the discrete adjoint is never slower than autodiff and saves memory, a modest gain, and it stays opt-in. Gradients agree to the CG tolerance.</p>
+<p lang="fr">Mesuré (EF Q2, Euler implicite, \(k(x)\) appris, résolutions d'étage par CG) : l'adjoint discret n'est jamais plus lent que l'autodiff et économise de la mémoire, un gain modeste, et il reste optionnel. Les gradients coïncident à la tolérance de CG près.</p>
+<h2 lang="en">1.6 The neural stage</h2>
+<h2 lang="fr">1.6 L'étage neuronal</h2>
+<p lang="en">A discrete PINN replaces the stage solve by a training. For stage \(i\) it minimises, over the network \(\rho_\vartheta\), the collocation loss of the strong residual</p>
+<p lang="fr">Un PINN discret remplace la résolution d'étage par un entraînement. Pour l'étage \(i\), il minimise, sur le réseau \(\rho_\vartheta\), la perte de collocation du résidu fort</p>
+<div class="math">\[ \mathcal R_i[\rho]=m\,\rho+a_{ii}\Delta t\,\mathcal L\rho\;-\;\Big(m\,u_n-\Delta t\sum_{j&lt;i}a_{ij}\big(\mathcal L u_j-f_j\big)+a_{ii}\Delta t\,f_i\Big),\qquad \min_\vartheta\ \tfrac1{N_c}\sum_k|\mathcal R_i[\rho_\vartheta](x_k)|^2+\text{BC}, \]</div>
+<p lang="en">where \(u_j\) are the networks already trained for the earlier stages and the next stage starts from the previous network (a warm start). Within one stage the unknown is a function, and the optimiser of the <a href="guide_fem_optimiser.html">optimiser guide</a> does the solve.</p>
+<p lang="fr">où \(u_j\) sont les réseaux déjà entraînés pour les étages précédents et l'étage suivant démarre du réseau précédent (démarrage à chaud). Dans un étage, l'inconnue est une fonction, et l'optimiseur du <a href="guide_fem_optimiser.html">guide optimiseur</a> fait la résolution.</p>
+</section>
+
+<section id="contract">
+<div class="path">time_discrete/abstract_time_discrete_*.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+<h2 lang="en">2.1 Level 1: a <code>ButcherTableau</code></h2>
+<h2 lang="fr">2.1 Niveau 1 : un <code>ButcherTableau</code></h2>
+<p lang="en"><code>ButcherTableau(name, A_exp, b_exp, c_exp, A_imp, b_imp, c_imp)</code> takes lists, explicit part, implicit part or both. Rules:</p>
+<p lang="fr"><code>ButcherTableau(name, A_exp, b_exp, c_exp, A_imp, b_imp, c_imp)</code> prend des listes, partie explicite, partie implicite ou les deux. Règles :</p>
+<ul>
+<li lang="en">Give the full \(s\times s\) matrix with its zero first row when there is one. A zero first row is dropped (<code>skipped_first_*_stage</code>): stage 0 is \(\bu_n\), already known. Without it (an SDIRK, with \(a_{11}\neq0\), or Euler's <code>[[1]]</code>) every row is a real stage and <code>c[k]</code> is the node of stored row \(k\).</li>
+<li lang="fr">Donner la matrice \(s\times s\) complète avec sa première ligne nulle s'il y en a une. Une première ligne nulle est supprimée (<code>skipped_first_*_stage</code>) : l'étage 0 est \(\bu_n\), déjà connu. Sans elle (un SDIRK, avec \(a_{11}\neq0\), ou le <code>[[1]]</code> d'Euler) chaque ligne est un vrai étage et <code>c[k]</code> est le nœud de la ligne stockée \(k\).</li>
+<li lang="en">If \(b\) differs from the last stored row of \(A\), one explicit final stage is appended (<code>has_final_stage</code>) and <code>c</code> gets a trailing 1. <code>n_stages</code> counts it.</li>
+<li lang="fr">Si \(b\) diffère de la dernière ligne stockée de \(A\), un étage final explicite est ajouté (<code>has_final_stage</code>) et <code>c</code> reçoit un 1 final. <code>n_stages</code> le compte.</li>
+<li lang="en">Only entries on and below the diagonal are read. The class builds a fully implicit \(A\) (Gauss) but records <code>implicit_is_dirk</code> and <code>explicit_is_strictly_lower</code>; the PDE time schemes call <code>require_dirk</code> and raise <code>ValueError</code> on such a tableau (before 2026-11-13 it was misread silently).</li>
+<li lang="fr">Seules les entrées sur et sous la diagonale sont lues. La classe construit un \(A\) complètement implicite (Gauss) mais enregistre <code>implicit_is_dirk</code> et <code>explicit_is_strictly_lower</code> ; les schémas en temps EDP appellent <code>require_dirk</code> et lèvent <code>ValueError</code> sur un tel tableau (avant le 2026-11-13 il était mal lu silencieusement).</li>
+<li lang="en">The loop uses the helpers, never the arrays: <code>stage_terms(stage) -> (explicit_terms, implicit_terms)</code>, lists of <code>(weight, known_slot, node_slot)</code> with zero weights dropped; <code>compute_a_imp_ii(stage)</code> (Python float); <code>compute_c_imp(stage)</code>, <code>compute_c_exp(stage)</code> (stage time as a fraction of \(\Delta t\)); <code>slot_node_exp(slot)</code>, <code>slot_node_imp(slot)</code>. Stages are 1-indexed; slot 0 is \(\bu_n\).</li>
+<li lang="fr">La boucle emploie les aides, jamais les tableaux : <code>stage_terms(stage) -> (termes_explicites, termes_implicites)</code>, listes de <code>(poids, emplacement_connu, emplacement_nœud)</code> sans les poids nuls ; <code>compute_a_imp_ii(stage)</code> (flottant Python) ; <code>compute_c_imp(stage)</code>, <code>compute_c_exp(stage)</code> (temps d'étage en fraction de \(\Delta t\)) ; <code>slot_node_exp(slot)</code>, <code>slot_node_imp(slot)</code>. Les étages sont indexés à partir de 1 ; l'emplacement 0 est \(\bu_n\).</li>
+<li lang="en">The tableau is hashed and compared by value (<code>_eq_key</code>), so two builds of the same method share one compiled program. Everything the loop reads is a Python number computed in <code>__init__</code>.</li>
+<li lang="fr">Le tableau est haché et comparé par valeur (<code>_eq_key</code>), donc deux constructions de la même méthode partagent un programme compilé. Tout ce que la boucle lit est un nombre Python calculé dans <code>__init__</code>.</li>
+</ul>
+<h2 lang="en">2.2 Level 2: <code>AbstractTimeDiscreteLinearSolver</code></h2>
+<h2 lang="fr">2.2 Niveau 2 : <code>AbstractTimeDiscreteLinearSolver</code></h2>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Signature and meaning</span><span lang="fr">Signature et sens</span></th><th><span lang="en">Rule</span><span lang="fr">Règle</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">class</span><span lang="fr">classe</span></td><td><code>class S(AbstractTimeDiscreteLinearSolver, ScimbaPytree)</code></td><td><span lang="en">must be a <code>ScimbaPytree</code>: <code>solve</code> passes <code>self</code> to a jitted function. Array fields (jnp) are children, Python numbers, strings, the tableau and callables are static.</span><span lang="fr">doit être un <code>ScimbaPytree</code> : <code>solve</code> passe <code>self</code> à une fonction jittée. Les champs tableaux (jnp) sont des enfants, nombres Python, chaînes, tableau et callables sont statiques.</span></td></tr>
+<tr><td><span lang="en">attributes set in <code>__init__</code></span><span lang="fr">attributs posés dans <code>__init__</code></span></td><td><code>butcher_tableau</code>, <code>dt</code> (Python float), <code>is_implicit</code> (bool), <code>variables</code></td><td><span lang="en"><code>variables</code> is read and written by the base class: it needs a writable <code>.dofsl</code>, and <code>solve</code> stores the final DOFs there after the scan. Optional: <code>stage_transforms</code>, <code>stage_initial_guess</code>, <code>time_adjoint</code>.</span><span lang="fr"><code>variables</code> est lu et écrit par la classe de base : il lui faut un <code>.dofsl</code> modifiable, et <code>solve</code> y range les DDL finaux après le scan. Facultatifs : <code>stage_transforms</code>, <code>stage_initial_guess</code>, <code>time_adjoint</code>.</span></td></tr>
+<tr><td><code>initialize</code></td><td><code>(self, u0, ...) -> dofsl</code></td><td><span lang="en">abstract (from <code>AbstractTimeDiscreteSolver</code>): the initial DOFs, arguments are the subclass's.</span><span lang="fr">abstraite (de <code>AbstractTimeDiscreteSolver</code>) : les DDL initiaux, arguments propres à la sous-classe.</span></td></tr>
+<tr><td><code>_stage_data</code></td><td><code>(self, t, ctx) -> data</code></td><td><span lang="en">abstract. The spatial operator at time \(t\): whatever <code>_solve_stage</code> needs to evaluate \(\mathbf A\) at that stage, now and later as a <em>known</em> term. FEM: the weak form at \(t\); DG: the stage scheme; dense toy: the source vector. Called once per stage plus once for slot 0; <code>t</code> is a Python float or a traced scalar.</span><span lang="fr">abstraite. L'opérateur spatial au temps \(t\) : ce dont <code>_solve_stage</code> a besoin pour évaluer \(\mathbf A\) à cet étage, maintenant et plus tard comme terme <em>connu</em>. EF : la forme faible en \(t\) ; DG : le schéma d'étage ; jouet dense : le vecteur source. Appelée une fois par étage plus une fois pour l'emplacement 0 ; <code>t</code> est un flottant Python ou un scalaire tracé.</span></td></tr>
+<tr><td><code>_solve_stage</code></td><td><code>(self, known, dofsl_n, a_ii, t_i, data_i, ctx, guess, adjoint_init=None) -> U_i</code></td><td><span lang="en">abstract. <code>known = [(w_j, U_j, data_j)]</code> for the earlier slots with nonzero weight (slot 0 is \(\bu_n\)); <code>a_ii</code> a Python float (0 for explicit stages and the final stage, a static branch); <code>guess</code> the first iterate for an implicit solve; <code>adjoint_init</code> the start of this stage's adjoint, honoured by implicit solves that have one and ignored otherwise. Must solve the stage equation of 1.1 and return the DOFs with the shape of <code>dofsl_n</code>.</span><span lang="fr">abstraite. <code>known = [(w_j, U_j, data_j)]</code> pour les emplacements précédents de poids non nul (l'emplacement 0 est \(\bu_n\)) ; <code>a_ii</code> un flottant Python (0 pour les étages explicites et l'étage final, branche statique) ; <code>guess</code> le premier itéré d'une résolution implicite ; <code>adjoint_init</code> le départ de l'adjoint de cet étage, respecté par les résolutions implicites qui en ont un et ignoré sinon. Doit résoudre l'équation d'étage de 1.1 et rendre les DDL à la forme de <code>dofsl_n</code>.</span></td></tr>
+<tr><td><code>_step_context</code></td><td><code>(self, dofsl_n) -> ctx</code></td><td><span lang="en">optional. Per-step data derived from \(\bu_n\) and shared by the stages (DG: artificial-viscosity flags and the mass of \(\bu_n\)). Default <code>None</code>.</span><span lang="fr">facultative. Données par pas dérivées de \(\bu_n\) et partagées par les étages (DG : drapeaux de viscosité artificielle et masse de \(\bu_n\)). Défaut <code>None</code>.</span></td></tr>
+<tr><td><code>_before_solve</code></td><td><code>(self, dofsl_init, t0) -> None</code></td><td><span lang="en">optional host hook run once, eagerly, before the scan. Build and cache here whatever must not be created for the first time inside the trace (FEM boundary geometry, DG templates): a structure that changes during the first solve recompiles the second one.</span><span lang="fr">crochet hôte facultatif exécuté une fois, à vide, avant le scan. Construire et mettre en cache ici ce qui ne doit pas être créé pour la première fois dans la trace (géométrie de bord EF, gabarits DG) : une structure qui change pendant la première résolution recompile la seconde.</span></td></tr>
+<tr><td><code>_pde_at</code></td><td><code>(self, t) -> pde</code></td><td><span lang="en">optional. The physical model at \(t\), handed to <code>stage_transforms</code> hooks through <code>StepTransformContext.pde</code>.</span><span lang="fr">facultative. Le modèle physique en \(t\), donné aux crochets <code>stage_transforms</code> par <code>StepTransformContext.pde</code>.</span></td></tr>
+<tr><td><code>step</code>, <code>solve</code></td><td><code>step(dofsl_n, t_n, adjoint_seeds=None, guess=None)</code>, <code>solve(dofsl_init, t0, nt, verbose=False, no_tqdm=False, keep_history=True) -> (dofsl_final, history|None)</code></td><td><span lang="en">provided; do not override unless you also take over the time loop (as <code>TimeDiscreteFEscheme.solve</code> does for the kept matrix). <code>solve</code> is one jitted <code>lax.scan</code>, cached per class and per <code>(nt, verbose, no_tqdm, keep_history)</code>; <code>history</code> is <code>(nt+1, *dofsl.shape)</code> with <code>history[0]</code> the initial state.</span><span lang="fr">fournies ; ne pas redéfinir sauf à reprendre aussi la boucle en temps (comme <code>TimeDiscreteFEscheme.solve</code> pour la matrice conservée). <code>solve</code> est un seul <code>lax.scan</code> jitté, mis en cache par classe et par <code>(nt, verbose, no_tqdm, keep_history)</code> ; <code>history</code> vaut <code>(nt+1, *dofsl.shape)</code> avec <code>history[0]</code> l'état initial.</span></td></tr>
+<tr><td><code>stage_transforms</code></td><td><code>{position: hook(dofsl, ctx) -> dofsl}</code></td><td><span lang="en">position 0 before stage 1 (before <code>_step_context</code>), \(i\) after stage \(i\), negative counts from the end. Validated by <code>validate_stage_transforms</code>. Used for a learned correction or a projection between stages.</span><span lang="fr">position 0 avant l'étage 1 (avant <code>_step_context</code>), \(i\) après l'étage \(i\), négatif compte depuis la fin. Validé par <code>validate_stage_transforms</code>. Sert à une correction apprise ou une projection entre étages.</span></td></tr>
+<tr><td><code>stage_initial_guess</code></td><td><code>(dofsl_n, ctx) -> dofsl</code></td><td><span lang="en">first iterate of an implicit stage; <code>previous_stage_guess</code> starts each stage from the last solved one.</span><span lang="fr">premier itéré d'un étage implicite ; <code>previous_stage_guess</code> démarre chaque étage du dernier résolu.</span></td></tr>
+<tr><td><code>time_adjoint</code></td><td><code>AbstractTimeAdjoint.run(scheme, run_fn, dofsl_init, t0, nt, keep_history) -> (dofsl_final, history_tail)</code></td><td><span lang="en">default <code>AutodiffTimeAdjoint</code> returns <code>run_fn(scheme, dofsl_init, t0)</code>. An adjoint is stateless and equal by class. Override <code>run</code> for a continuous or checkpointed adjoint.</span><span lang="fr">le défaut <code>AutodiffTimeAdjoint</code> rend <code>run_fn(scheme, dofsl_init, t0)</code>. Un adjoint est sans état et égal par classe. Redéfinir <code>run</code> pour un adjoint continu ou à points de contrôle.</span></td></tr>
+</tbody></table></div>
+<p lang="en"><b>Galerkin family.</b> <code>TimeDiscreteGalerkinScheme</code> already implements the constructor, <code>initialize</code> (projection), <code>_pde_at</code> and the template cache. Its two children differ by <code>_solve_stage</code>: FEM builds the stage weak form <code>_RKStageWeakForm</code> (mass, \(a_{ii}\Delta t\) spatial form, known fields) and solves it with an elliptic scheme copied from a prepared template; DG combines whole stage operators in <code>GalerkinStage</code> and solves with <code>solve_with_implicit_diff</code>. A new spatial method (finite volume, a new element family) subclasses one of these or <code>AbstractTimeDiscreteLinearSolver</code> directly and writes the three hooks.</p>
+<p lang="fr"><b>Famille Galerkin.</b> <code>TimeDiscreteGalerkinScheme</code> implémente déjà le constructeur, <code>initialize</code> (projection), <code>_pde_at</code> et le cache de gabarits. Ses deux enfants diffèrent par <code>_solve_stage</code> : l'EF construit la forme faible d'étage <code>_RKStageWeakForm</code> (masse, forme spatiale \(a_{ii}\Delta t\), champs connus) et la résout avec un schéma elliptique copié d'un gabarit préparé ; le DG combine des opérateurs d'étage entiers dans <code>GalerkinStage</code> et résout par <code>solve_with_implicit_diff</code>. Une nouvelle méthode spatiale (volumes finis, nouvelle famille d'éléments) sous-classe l'un d'eux ou directement <code>AbstractTimeDiscreteLinearSolver</code> et écrit les trois crochets.</p>
+<h2 lang="en">2.3 Level 3: <code>AbstractTimeDiscreteNonlinearSolver</code> (neural)</h2>
+<h2 lang="fr">2.3 Niveau 3 : <code>AbstractTimeDiscreteNonlinearSolver</code> (neuronal)</h2>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Signature and meaning</span><span lang="fr">Signature et sens</span></th><th><span lang="en">Rule</span><span lang="fr">Règle</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">attributes</span><span lang="fr">attributs</span></td><td><code>main_domain</code>, <code>sampler</code>, <code>out_size</code>, <code>model_type</code>; <code>space</code>, <code>losses</code> (set by <code>initialize</code>)</td><td><span lang="en"><code>initialize</code> reads the first four; set them in <code>__init__</code>. Not a pytree: it is a host object, and <code>solve</code> returns a new instance.</span><span lang="fr"><code>initialize</code> lit les quatre premiers ; les poser dans <code>__init__</code>. Ce n'est pas un pytree : c'est un objet hôte, et <code>solve</code> rend une nouvelle instance.</span></td></tr>
+<tr><td><code>initialize</code></td><td><code>(key, space, f_init, n_epochs, n_colloc, file_name=None, retrain=True, n_bc_colloc=..., **kwargs) -> (key, new_self)</code></td><td><span lang="en">provided: trains the network on \(u_0\) with a <code>Projector</code> (<code>kwargs</code> are its optimiser settings), optionally saves or loads.</span><span lang="fr">fournie : entraîne le réseau sur \(u_0\) avec un <code>Projector</code> (<code>kwargs</code> sont ses réglages d'optimiseur), sauvegarde ou charge en option.</span></td></tr>
+<tr><td><code>solve</code></td><td><code>(key, space, n_epochs, n_colloc, n_bc_colloc=..., **kwargs) -> (key, new_self)</code></td><td><span lang="en">abstract; write it. The key is threaded through every <code>project_scan</code> call. Return <code>self._with_space(space)</code> (a shallow copy) with <code>losses</code> set.</span><span lang="fr">abstraite ; à écrire. La clé est passée à chaque appel de <code>project_scan</code>. Rendre <code>self._with_space(space)</code> (copie superficielle) avec <code>losses</code> posé.</span></td></tr>
+<tr><td><span lang="en">stage problem</span><span lang="fr">problème d'étage</span></td><td><code>Projector(pde, space, sampler, **kwargs).project_scan(key, space, n_epochs, n_colloc, n_bc_colloc) -> (key, projector)</code></td><td><span lang="en">the stage's PDE is a modified deep copy of the user's model: replace <code>pde.physical_residuals[label].construct_residual</code> (a function of ParamFunctions) and <code>.f_rhs</code> (right-hand side, called with the sample points). <code>projector.space</code> is the trained network, <code>projector.losses.losses_history["total"]</code> the epochs.</span><span lang="fr">la EDP de l'étage est une copie profonde modifiée du modèle de l'utilisateur : remplacer <code>pde.physical_residuals[label].construct_residual</code> (une fonction de ParamFunctions) et <code>.f_rhs</code> (second membre, appelé avec les points d'échantillonnage). <code>projector.space</code> est le réseau entraîné, <code>projector.losses.losses_history["total"]</code> les époques.</span></td></tr>
+</tbody></table></div>
+<p lang="en">For a tableau-driven scheme do not rewrite the stage algebra: <code>DiscretePINN.build_implicit_pde_for_stage(stage, t)</code> and <code>build_rhs_general_rk(spaces, t, stage)</code> already build the residual and right-hand side of 1.6 for any tableau, IMEX included, with a diagonal <code>mass</code> for algebraic components. <code>DiscretePINN.solve</code> runs the time loop as a <code>lax.scan</code> with <code>(key, space)</code> as carry, so the space returned by each step must have the same pytree structure as the one received, and the PDE factories are called inside the trace.</p>
+<p lang="fr">Pour un schéma piloté par un tableau, ne pas réécrire l'algèbre d'étage : <code>DiscretePINN.build_implicit_pde_for_stage(stage, t)</code> et <code>build_rhs_general_rk(spaces, t, stage)</code> construisent déjà le résidu et le second membre de 1.6 pour n'importe quel tableau, IMEX compris, avec une <code>mass</code> diagonale pour les composantes algébriques. <code>DiscretePINN.solve</code> exécute la boucle en temps comme un <code>lax.scan</code> avec <code>(key, space)</code> pour porteur : l'espace rendu par chaque pas doit donc avoir la même structure de pytree que celui reçu, et les fabriques d'EDP sont appelées dans la trace.</p>
+</section>
+
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py</div>
+<h1 lang="en">3. Worked examples (they run)</h1>
+<h1 lang="fr">3. Exemples complets (ils s'exécutent)</h1>
+<h2 lang="en">3.1 Level 1: two tableaux, tried on a FEM heat equation</h2>
+<h2 lang="fr">3.1 Niveau 1 : deux tableaux, essayés sur une équation de la chaleur EF</h2>
+<div class="cap">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py : tableaux</div><pre><code>from scimba_jax.time_discrete.butcher_tableau import ButcherTableau
+
+
+def build_ralston_tableau() -&gt; ButcherTableau:
+    &quot;&quot;&quot;Ralston&#x27;s explicit RK2 (minimal truncation error among 2-stage methods).&quot;&quot;&quot;
+    return ButcherTableau(
+        &quot;Ralston (2nd order, 2 stage explicit RK)&quot;,
+        A_exp=[[0, 0], [2 / 3, 0]],  # the zero first row is dropped by the class
+        b_exp=[1 / 4, 3 / 4],
+        c_exp=[0, 2 / 3],
+    )
+
+
+def build_sdirk2_tableau() -&gt; ButcherTableau:
+    &quot;&quot;&quot;Alexander&#x27;s 2-stage L-stable SDIRK, ``gamma = 1 - 1/sqrt(2)`` (order 2).&quot;&quot;&quot;
+    g = 1.0 - 1.0 / 2.0**0.5
+    return ButcherTableau(
+        &quot;SDIRK2 (2nd order, 2 stage, L-stable)&quot;,
+        A_imp=[[g, 0], [1 - g, g]],  # no zero first row: all rows are real stages
+        b_imp=[1 - g, g],  # b equals the last row: stiffly accurate, no final stage
+        c_imp=[g, 1.0],
+    )</code></pre>
+<p lang="en">Both are used by passing them to the scheme, here the CG-FEM heat equation \(u_t-u_{xx}=0\), \(u_0=\sin\pi x\), P1 on 3 cells:</p>
+<p lang="fr">Les deux s'emploient en les passant au schéma, ici l'équation de la chaleur EF continue \(u_t-u_{xx}=0\), \(u_0=\sin\pi x\), P1 sur 3 mailles :</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py : fe_heat</div><pre><code>scheme = TimeDiscreteFEscheme(
+    spatial_weak_form_factory=LaplacianWeakForm(  # a(u, v) = (grad u, grad v)
+        dim=1, f=lambda x: scimba.xp.zeros(())
+    ),
+    variables=VariablesFE(basis=basis, nb_variables=1),
+    butcher_tableau=tableau,  # the new tableau: nothing else to write
+    dt=dt,
+    dirichlet=lambda x: scimba.xp.zeros(1),
+    **options,
+)
+u0 = scheme.initialize(lambda x: scimba.xp.sin(scimba.xp.pi * x))
+final, _ = scheme.solve(u0, 0.0, round(0.04 / dt), no_tqdm=True, keep_history=False)</code></pre>
+<p lang="en">Measured on this problem (error against the same scheme at \(\Delta t/16\), halving the step): Ralston ratio 4.22, SDIRK2 ratio 4.07, both order 2. Tests: <code>test_tableau_bookkeeping</code> (skipped row, final stage, <code>stage_terms</code> by hand, equality by value, the order conditions, the rejection of a Gauss tableau by <code>require_dirk</code> and by the scheme), <code>test_new_tableau_on_a_fem_heat_equation</code>, and <code>test_linear_operator_and_kept_matrix_options_agree_with_the_default</code> (<code>linear_operator=True</code> gives the same DOFs to 1e-10 with the new SDIRK tableau).</p>
+<p lang="fr">Mesuré sur ce problème (erreur contre le même schéma à \(\Delta t/16\), pas divisé par deux) : rapport 4,22 pour Ralston, 4,07 pour SDIRK2, ordre 2 dans les deux cas. Tests : <code>test_tableau_bookkeeping</code> (ligne supprimée, étage final, <code>stage_terms</code> à la main, égalité par valeur, conditions d'ordre, refus d'un tableau de Gauss par <code>require_dirk</code> et par le schéma), <code>test_new_tableau_on_a_fem_heat_equation</code>, et <code>test_linear_operator_and_kept_matrix_options_agree_with_the_default</code> (<code>linear_operator=True</code> donne les mêmes DDL à 1e-10 avec le nouveau tableau SDIRK).</p>
+<h2 lang="en">3.2 Level 2: a new scheme class on a dense heat equation</h2>
+<h2 lang="fr">3.2 Niveau 2 : une nouvelle classe de schéma sur une équation de la chaleur dense</h2>
+<p lang="en">The smallest possible scheme: the semi-discrete system \(\mathbf M\dot{\bu}+\mathbf K\bu=\mathbf b(t)\) with dense matrices. It shows the three hooks without any mesh. <code>_stage_data</code> returns the source at the stage time; <code>_solve_stage</code> assembles the right-hand side from <code>known</code> and solves \((\mathbf M+a_{ii}\Delta t\,\mathbf K)\bU=\mathrm{rhs}\) (a linear problem: no Newton, no adjoint seed).</p>
+<p lang="fr">Le plus petit schéma possible : le système semi-discret \(\mathbf M\dot{\bu}+\mathbf K\bu=\mathbf b(t)\) à matrices denses. Il montre les trois crochets sans maillage. <code>_stage_data</code> rend la source au temps d'étage ; <code>_solve_stage</code> assemble le second membre à partir de <code>known</code> et résout \((\mathbf M+a_{ii}\Delta t\,\mathbf K)\bU=\mathrm{second\ membre}\) (problème linéaire : pas de Newton, pas de graine d'adjoint).</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py : dense_imports</div><pre><code>from scimba_jax.time_discrete.abstract_time_discrete_linear_solver import (
+    AbstractTimeDiscreteLinearSolver,
+)
+from scimba_jax.utils.scimba_pytree import ScimbaPytree</code></pre>
+<div class="cap">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py : dense_heat</div><pre><code>class _State:
+    &quot;&quot;&quot;Where ``solve`` leaves the last DOFs (the base class writes ``.dofsl``).&quot;&quot;&quot;
+
+    dofsl = None
+
+
+class DenseHeatScheme(AbstractTimeDiscreteLinearSolver, ScimbaPytree):
+    &quot;&quot;&quot;``M u&#x27; + K u = b(t)`` stepped by any explicit or diagonally implicit tableau.
+
+    Stage ``i`` (value form, ``A(u, t) = K u - b(t)``):
+
+        M U_i + a_ii dt A(U_i, t_i) = M u_n - dt sum_j w_j A(U_j, t_j).
+
+    Args:
+        mass: ``M``, shape ``(n, n)``.
+        stiffness: ``K``, shape ``(n, n)``.
+        source: ``t -&gt; b(t)``, shape ``(n,)``.
+        butcher_tableau: Purely explicit or purely implicit tableau.
+        dt: The fixed time step (a Python float: a compile-time constant).
+    &quot;&quot;&quot;
+
+    def __init__(self, mass, stiffness, source, butcher_tableau, dt):
+        self._reject_imex_tableau(butcher_tableau)
+        self.mass = scimba.xp.asarray(mass)  # jnp leaves: pytree children
+        self.stiffness = scimba.xp.asarray(stiffness)
+        self.source = source  # a callable: a static field
+        self.butcher_tableau = butcher_tableau  # equal by value: static field
+        self.dt = float(dt)
+        self.is_implicit = not butcher_tableau.no_implicit
+        self.variables = _State()  # read by solve() and by the hook contexts
+
+    # -- hooks ---------------------------------------------------------------
+    def _stage_data(self, t, ctx):
+        &quot;&quot;&quot;What a stage needs later as a *known* term: the source at its own time.&quot;&quot;&quot;
+        return self.source(t)
+
+    def _solve_stage(
+        self, known, dofsl_n, a_ii, t_i, data_i, ctx, guess, adjoint_init=None
+    ):
+        &quot;&quot;&quot;``U_i``; ``known = [(w_j, U_j, data_j)]`` (``u_n`` is slot 0).&quot;&quot;&quot;
+        rhs = self.mass @ dofsl_n
+        for w, dofsl_j, b_j in known:
+            rhs = rhs - self.dt * w * (self.stiffness @ dofsl_j - b_j)
+        lhs = self.mass
+        if a_ii != 0.0:  # a Python float: this branch is resolved at trace time
+            rhs = rhs + a_ii * self.dt * data_i
+            lhs = self.mass + a_ii * self.dt * self.stiffness
+        return scimba.xp.linalg.solve(lhs, rhs)  # linear: no Newton, no adjoint seed
+
+    # -- the second abstract method of AbstractTimeDiscreteSolver ---------------
+    def initialize(self, u0):
+        &quot;&quot;&quot;The initial DOFs (already nodal here).&quot;&quot;&quot;
+        self.variables.dofsl = scimba.xp.asarray(u0)
+        return self.variables.dofsl</code></pre>
+<div class="cap">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py : dense_run</div><pre><code>final, history = scheme.solve(scheme.variables.dofsl, 0.0, nt, no_tqdm=True)
+# final: (n,), history: (nt + 1, n), history[0] = u0</code></pre>
+<p lang="en">Tests (finite-difference Laplacian, \(n=20\), compared with \(e^{-\mathbf Kt}\mathbf u_0\) by eigendecomposition): <code>test_dense_scheme_converges_at_order_two</code> for Ralston (\(\Delta t=4,2,1\cdot10^{-4}\), measured orders 2.002 and 2.001) and for SDIRK2 (2.0003, 2.0001); <code>test_dense_scheme_with_a_time_dependent_source</code> (the stage time reaches <code>_stage_data</code>: second order against a fine reference); <code>test_dense_scheme_is_differentiable_through_the_time_loop</code> (<code>scimba.grad</code> with respect to the stiffness scale agrees with a finite difference to 1e-6, through the autodiff adjoint); <code>test_imex_tableau_is_rejected_by_the_contract</code> (<code>AssertionError</code>).</p>
+<p lang="fr">Tests (laplacien aux différences finies, \(n=20\), comparé à \(e^{-\mathbf Kt}\mathbf u_0\) par diagonalisation) : <code>test_dense_scheme_converges_at_order_two</code> pour Ralston (\(\Delta t=4,2,1\cdot10^{-4}\), ordres mesurés 2,002 et 2,001) et pour SDIRK2 (2,0003, 2,0001) ; <code>test_dense_scheme_with_a_time_dependent_source</code> (le temps d'étage atteint <code>_stage_data</code> : second ordre contre une référence fine) ; <code>test_dense_scheme_is_differentiable_through_the_time_loop</code> (<code>scimba.grad</code> par rapport à l'échelle de raideur coïncide avec une différence finie à 1e-6, par l'adjoint d'autodiff) ; <code>test_imex_tableau_is_rejected_by_the_contract</code> (<code>AssertionError</code>).</p>
+<h2 lang="en">3.3 Level 3: a minimal neural scheme (implicit Euler discrete PINN)</h2>
+<h2 lang="fr">3.3 Niveau 3 : un schéma neuronal minimal (PINN discret en Euler implicite)</h2>
+<p lang="en">One stationary PINN per step: \(\rho+\Delta t\,\mathcal L\rho=u_n\) on the domain, trained from the network that represents \(u_n\).</p>
+<p lang="fr">Un PINN stationnaire par pas : \(\rho+\Delta t\,\mathcal L\rho=u_n\) sur le domaine, entraîné depuis le réseau qui représente \(u_n\).</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py : pinn_imports</div><pre><code>import copy
+
+from scimba_jax.nonlinear_approximation.integration.monte_carlo import (
+    DEFAULT_N_BC_COLLOC,
+)
+from scimba_jax.nonlinear_approximation.numerical_solvers.evaluators import Evaluator
+from scimba_jax.nonlinear_approximation.numerical_solvers.projectors import Projector
+from scimba_jax.time_discrete.abstract_time_discrete_nonlinear_solver import (
+    AbstractTimeDiscreteNonlinearSolver,
+)</code></pre>
+<div class="cap">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py : minimal_pinn</div><pre><code>class MinimalImplicitEulerPINN(AbstractTimeDiscreteNonlinearSolver):
+    &quot;&quot;&quot;Implicit Euler for ``u_t + L u = f``: one stationary PINN per time step.
+
+    Step ``n``: find ``rho`` with ``rho + dt (L rho - f) = u_n`` on the domain
+    (and the boundary conditions of ``pde``), by training the network that
+    already represents ``u_n``.
+
+    Args:
+        main_domain: Spatial domain (labels the interior residual).
+        time_domain: ``(t0, t1)``.
+        sampler: ``TensorizedSampler`` of the spatial points.
+        out_size: Number of components of the field.
+        nt: Number of time steps.
+        pde: A stationary model whose interior residual is ``L u - f``.
+        model_type: ``&quot;x&quot;`` here (no time input: time is the scheme&#x27;s business).
+    &quot;&quot;&quot;
+
+    def __init__(self, main_domain, time_domain, sampler, out_size, nt, pde,
+                 model_type=&quot;x&quot;):  # fmt: skip
+        # AbstractTimeDiscreteNonlinearSolver.initialize() reads these four
+        self.main_domain = main_domain
+        self.sampler = sampler
+        self.out_size = out_size
+        self.model_type = model_type
+        self.time_domain, self.nt, self.pde = time_domain, nt, pde
+        self.dt = (time_domain[1] - time_domain[0]) / nt
+
+    def _stage_pde(self, space):
+        &quot;&quot;&quot;The stationary problem of one step, a deep copy of ``pde`` modified.&quot;&quot;&quot;
+        pde = copy.deepcopy(self.pde)
+        interior = pde.physical_residuals[self.main_domain.get_label()]
+        old, dt = interior.construct_residual, self.dt
+        # residual(rho) = rho + dt L(rho): a function of ParamFunctions (algebra)
+        interior.construct_residual = lambda *v, _old=old: v[0] + dt * _old(*v)
+        # right-hand side u_n(x): the current network, evaluated at the points
+        u_n = Evaluator.construct_pointwise_evaluation(space.create_variables())
+        interior.f_rhs = lambda *args, _space=space: u_n(_space, *args)
+        return pde
+
+    def solve(self, key, space, n_epochs, n_colloc, n_bc_colloc=DEFAULT_N_BC_COLLOC,
+              **kwargs):  # fmt: skip
+        &quot;&quot;&quot;``nt`` implicit-Euler steps; returns ``(key, new instance)``.&quot;&quot;&quot;
+        histories = []
+        for _ in range(self.nt):
+            pde = self._stage_pde(space)
+            proj = Projector(pde, space, self.sampler, **kwargs)  # kwargs: optimiser
+            key, proj = proj.project_scan(key, space, n_epochs, n_colloc, n_bc_colloc)
+            space = proj.space  # the new u_{n+1}, immutable update
+            histories.append(proj.losses.losses_history[&quot;total&quot;])
+        solved = self._with_space(space)  # shallow copy carrying the new space
+        solved.losses = proj.losses.set_losses_history(
+            {&quot;total&quot;: scimba.xp.concatenate(histories)}
+        )
+        return key, solved</code></pre>
+<div class="cap">tests/test_jax/dev_guides/test_guide_pde_time_scheme.py : pinn_run</div><pre><code>mine = MinimalImplicitEulerPINN(dom_x, (0.0, 0.2), sampler, 1, 2, pde)
+key, solved = mine.solve(scimba.random.key(0), space, n_epochs=3, n_colloc=16)
+# solved.space: the network at the final time; solved.losses: every epoch</code></pre>
+<p lang="en">The oracle is the library: <code>test_minimal_neural_scheme_matches_the_library_discrete_pinn</code> runs <code>DiscretePINN</code> with <code>build_implicit_euler_tableau()</code> from the same key and checks that the trained weights agree to 1e-8, that the network moved, and that the loss history has <code>nt * n_epochs</code> entries. <code>test_a_new_tableau_goes_through_discrete_pinn_unchanged</code> passes the SDIRK2 tableau to <code>DiscretePINN</code> (2 stages, 2 epochs, history of 4 entries): a new tableau needs no neural code.</p>
+<p lang="fr">L'oracle est la bibliothèque : <code>test_minimal_neural_scheme_matches_the_library_discrete_pinn</code> exécute <code>DiscretePINN</code> avec <code>build_implicit_euler_tableau()</code> depuis la même clé et vérifie que les poids entraînés coïncident à 1e-8, que le réseau a bougé, et que l'historique de perte a <code>nt * n_epochs</code> entrées. <code>test_a_new_tableau_goes_through_discrete_pinn_unchanged</code> passe le tableau SDIRK2 à <code>DiscretePINN</code> (2 étages, 2 époques, historique de 4 entrées) : un nouveau tableau n'exige aucun code neuronal.</p>
+<p lang="en">Run: <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_pde_time_scheme.py</code> (11 tests, about 7 s). On torch (<code>SCIMBA_BACKEND=torch</code>) the file passes too.</p>
+<p lang="fr">Exécution : <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_pde_time_scheme.py</code> (11 tests, environ 7 s). Sur torch (<code>SCIMBA_BACKEND=torch</code>) le fichier passe aussi.</p>
+</section>
+
+<section id="plug">
+<div class="path">where to register</div>
+<h1 lang="en">4. Where it plugs</h1>
+<h1 lang="fr">4. Où ça se branche</h1>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Where</span><span lang="fr">Où</span></th><th><span lang="en">What to do</span><span lang="fr">Que faire</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">New tableau</span><span lang="fr">Nouveau tableau</span></td><td><code>time_discrete/butcher_tableau.py:391</code> and its neighbours</td><td><span lang="en">add <code>build_xxx_tableau()</code> next to the others and its <code>print</code> in the <code>__main__</code> block. There is no registry: users call the builder and pass the object (<code>TimeDiscreteFEscheme(..., butcher_tableau=)</code>, <code>TimeDiscreteDGscheme</code>, <code>TimeDiscreteCollocationScheme</code>, <code>TimeDiscreteFVscheme</code>, <code>DiscretePINN(butcher_tableau=)</code>).</span><span lang="fr">ajouter <code>build_xxx_tableau()</code> près des autres et son <code>print</code> dans le bloc <code>__main__</code>. Il n'y a pas de registre : l'utilisateur appelle le constructeur et passe l'objet (<code>TimeDiscreteFEscheme(..., butcher_tableau=)</code>, <code>TimeDiscreteDGscheme</code>, <code>TimeDiscreteCollocationScheme</code>, <code>TimeDiscreteFVscheme</code>, <code>DiscretePINN(butcher_tableau=)</code>).</span></td></tr>
+<tr><td><span lang="en">Stage loop</span><span lang="fr">Boucle d'étages</span></td><td><code>time_discrete/abstract_time_discrete_linear_solver.py:197</code></td><td><span lang="en">reads <code>stage_terms</code>, <code>compute_a_imp_ii</code> and <code>compute_c_*</code>, calls the three hooks, applies transforms. Nothing to edit for a new tableau.</span><span lang="fr">lit <code>stage_terms</code>, <code>compute_a_imp_ii</code> et <code>compute_c_*</code>, appelle les trois crochets, applique les transformations. Rien à modifier pour un nouveau tableau.</span></td></tr>
+<tr><td><span lang="en">Compiled time loop</span><span lang="fr">Boucle en temps compilée</span></td><td><code>time_discrete/abstract_time_discrete_linear_solver.py:271</code></td><td><span lang="en">memoised per class and static arguments; nothing to edit.</span><span lang="fr">mémoïsée par classe et arguments statiques ; rien à modifier.</span></td></tr>
+<tr><td><span lang="en">FEM stage</span><span lang="fr">Étage EF</span></td><td><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:665</code>, <code>_RKStageWeakForm</code></td><td><span lang="en">the stage weak form (mass, \(a_{ii}\Delta t\,a\), known stages). A new weak-form feature (a new mass weighting) is added to <code>_RKStageWeakForm</code> and to its multi-space variant.</span><span lang="fr">la forme faible d'étage (masse, \(a_{ii}\Delta t\,a\), étages connus). Une nouvelle fonctionnalité de forme faible (une nouvelle pondération de masse) s'ajoute à <code>_RKStageWeakForm</code> et à sa variante multi-espaces.</span></td></tr>
+<tr><td><span lang="en">DG stage, stage solves with implicit diff</span><span lang="fr">Étage DG, résolutions d'étage avec dérivation implicite</span></td><td><code>linear_approximation/galerkin/time_discrete_galerkin_scheme.py:111</code>, <code>galerkin/dg/time_discrete_dg_scheme.py</code></td><td><span lang="en">a stage is a residual: <code>GalerkinStage.solve(solver, initial, adjoint_init)</code> calls <code>solve_with_implicit_diff</code> (see the <a href="guide_fem_optimiser.html">optimiser guide</a> for the solver contract).</span><span lang="fr">un étage est un résidu : <code>GalerkinStage.solve(solver, initial, adjoint_init)</code> appelle <code>solve_with_implicit_diff</code> (voir le <a href="guide_fem_optimiser.html">guide optimiseur</a> pour le contrat de solveur).</span></td></tr>
+<tr><td><span lang="en">Time adjoint</span><span lang="fr">Adjoint en temps</span></td><td><code>time_discrete/time_adjoint.py:88</code></td><td><span lang="en">set <code>scheme.time_adjoint = DiscreteTimeAdjoint()</code> (class attribute default <code>AutodiffTimeAdjoint()</code>). A new adjoint is a subclass of <code>AbstractTimeAdjoint</code> overriding <code>run</code>.</span><span lang="fr">poser <code>scheme.time_adjoint = DiscreteTimeAdjoint()</code> (défaut d'attribut de classe <code>AutodiffTimeAdjoint()</code>). Un nouvel adjoint est une sous-classe d'<code>AbstractTimeAdjoint</code> qui redéfinit <code>run</code>.</span></td></tr>
+<tr><td><span lang="en">Learned geometry or basis through the loop</span><span lang="fr">Géométrie ou base apprise à travers la boucle</span></td><td><code>nonlinear_approximation/approximation_spaces/time_discrete_collocation_approximation_spaces.py</code></td><td><span lang="en">a space whose <code>get_intermediate_values</code> runs <code>initialize</code> and <code>solve</code>, so a <code>Projector</code> trains through the whole trajectory (<code>RKStageConsistencyResidual</code> gives a self-supervised signal).</span><span lang="fr">un espace dont <code>get_intermediate_values</code> exécute <code>initialize</code> et <code>solve</code>, de sorte qu'un <code>Projector</code> entraîne à travers toute la trajectoire (<code>RKStageConsistencyResidual</code> donne un signal auto-supervisé).</span></td></tr>
+<tr><td><span lang="en">Neural schemes</span><span lang="fr">Schémas neuronaux</span></td><td><code>nonlinear_approximation/numerical_solvers/discrete_pinns.py:42</code>, <code>neural_semi_lagrangian.py</code></td><td><span lang="en">a new file or class in <code>numerical_solvers/</code> deriving from <code>AbstractTimeDiscreteNonlinearSolver</code>; no registry.</span><span lang="fr">un nouveau fichier ou une classe dans <code>numerical_solvers/</code> dérivant d'<code>AbstractTimeDiscreteNonlinearSolver</code> ; pas de registre.</span></td></tr>
+<tr><td><span lang="en">Documentation pages</span><span lang="fr">Pages de documentation</span></td><td><code>time_discrete/doc_math/01_butcher_tableaux.html</code>, <code>02_stage_loop.html</code>, <code>03_time_adjoint.html</code></td><td><span lang="en">add the tableau coefficients, order conditions and stability function to page 1.</span><span lang="fr">ajouter les coefficients, conditions d'ordre et fonction de stabilité du tableau à la page 1.</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="checklist">
+<div class="path">checklist</div>
+<h1 lang="en">5. Checklist</h1>
+<h1 lang="fr">5. Liste de contrôle</h1>
+<h3 lang="en">New tableau</h3><h3 lang="fr">Nouveau tableau</h3>
+<ul>
+<li lang="en">Builder in <code>butcher_tableau.py</code>, docstring with order and stability, name string; <code>implicit_is_dirk</code> / <code>explicit_is_strictly_lower</code> asserted in its test (the schemes enforce them).</li>
+<li lang="fr">Constructeur dans <code>butcher_tableau.py</code>, docstring avec ordre et stabilité, chaîne de nom ; <code>implicit_is_dirk</code> / <code>explicit_is_strictly_lower</code> vérifiés dans son test (les schémas les imposent).</li>
+<li lang="en">Tests: <code>sum b = 1</code>, <code>sum b c = 1/2</code> (and the order-3 and 4 conditions that apply); bookkeeping (<code>n_stages</code>, <code>stage_terms</code> by hand); order of convergence on the heat equation with a source that depends on \(t\) (<code>test_explicit_stage_times.py</code> is the model: a time-dependent datum exposes a wrong node); stability on a stiff problem for an implicit method.</li>
+<li lang="fr">Tests : <code>sum b = 1</code>, <code>sum b c = 1/2</code> (et les conditions d'ordre 3 et 4 qui s'appliquent) ; comptabilité (<code>n_stages</code>, <code>stage_terms</code> à la main) ; ordre de convergence sur la chaleur avec une source dépendant de \(t\) (<code>test_explicit_stage_times.py</code> sert de modèle : une donnée dépendante du temps révèle un mauvais nœud) ; stabilité sur un problème raide pour une méthode implicite.</li>
+<li lang="en">One run through <code>DiscretePINN</code> and one through a DG or FEM scheme, since both read the same tableau.</li>
+<li lang="fr">Un passage par <code>DiscretePINN</code> et un par un schéma DG ou EF, puisque tous deux lisent le même tableau.</li>
+</ul>
+<h3 lang="en">New classical scheme class</h3><h3 lang="fr">Nouvelle classe de schéma classique</h3>
+<ul>
+<li lang="en">A <code>ScimbaPytree</code> with the attributes of 2.2; hooks written; fields classified on purpose (jnp arrays that can differ between two schemes of a batch are children, everything else static); objects that land in <code>aux_data</code> have value equality and a hash.</li>
+<li lang="fr">Un <code>ScimbaPytree</code> avec les attributs de 2.2 ; crochets écrits ; champs classés volontairement (les tableaux jnp qui peuvent différer entre deux schémas d'un lot sont des enfants, tout le reste est statique) ; les objets qui atterrissent dans l'<code>aux_data</code> ont une égalité par valeur et un hash.</li>
+<li lang="en">Tests: constructor validation (IMEX rejected, conflicting options), <code>initialize</code>, order of convergence for an explicit and an implicit tableau, a time-dependent datum, <code>scimba.grad</code> through <code>solve</code> against a finite difference, and the compiled loop: <code>solve</code> twice on equal schemes compiles once (see <code>test_time_discrete_compiled_loop.py</code>).</li>
+<li lang="fr">Tests : validation du constructeur (IMEX refusé, options en conflit), <code>initialize</code>, ordre de convergence pour un tableau explicite et un implicite, une donnée dépendante du temps, <code>scimba.grad</code> à travers <code>solve</code> contre une différence finie, et la boucle compilée : <code>solve</code> deux fois sur des schémas égaux compile une fois (voir <code>test_time_discrete_compiled_loop.py</code>).</li>
+<li lang="en">Performance rules: no Python loop per cell or patch in <code>_solve_stage</code> or <code>_stage_data</code> (one <code>vmap</code> over cells); structure built once on the host in <code>_before_solve</code>; the iteration matrix kept when the problem allows; <code>keep_history=False</code> when only the final state is read; warm starts (<code>guess</code>, <code>adjoint_init</code>) honoured.</li>
+<li lang="fr">Règles de performance : pas de boucle Python par maille ou par patch dans <code>_solve_stage</code> ou <code>_stage_data</code> (un <code>vmap</code> sur les mailles) ; structure construite une fois sur l'hôte dans <code>_before_solve</code> ; matrice d'itération conservée quand le problème le permet ; <code>keep_history=False</code> quand seul l'état final est lu ; démarrages à chaud (<code>guess</code>, <code>adjoint_init</code>) respectés.</li>
+<li lang="en">Torch smoke: run the test file with <code>SCIMBA_BACKEND=torch</code>. Documentation: <code>time_discrete/NOTES.md</code> and the bilingual pages of <code>time_discrete/doc_math</code>.</li>
+<li lang="fr">Fumée torch : lancer le fichier de test avec <code>SCIMBA_BACKEND=torch</code>. Documentation : <code>time_discrete/NOTES.md</code> et les pages bilingues de <code>time_discrete/doc_math</code>.</li>
+</ul>
+<h3 lang="en">New neural scheme</h3><h3 lang="fr">Nouveau schéma neuronal</h3>
+<ul>
+<li lang="en">Compare with the library scheme on the same key (as the example does) before trusting new stage algebra; test <code>errors_over_time</code> and <code>losses</code> shapes; keep the training key stream independent of the error evaluation (<code>DiscretePINN</code> folds a separate key for the errors).</li>
+<li lang="fr">Comparer au schéma de la bibliothèque sur la même clé (comme l'exemple) avant de se fier à une nouvelle algèbre d'étage ; tester les formes de <code>errors_over_time</code> et <code>losses</code> ; garder le flux de clés d'entraînement indépendant de l'évaluation des erreurs (<code>DiscretePINN</code> replie une clé séparée pour les erreurs).</li>
+<li lang="en">Compile cost: stage problems must not capture concrete arrays in closures when the time loop is a Python loop (each step recompiles); inside a <code>lax.scan</code> the previous space is a tracer and the closure is safe, which is why <code>DiscretePINN.solve</code> is a scan.</li>
+<li lang="fr">Coût de compilation : les problèmes d'étage ne doivent pas capturer de tableaux concrets dans des fermetures quand la boucle en temps est une boucle Python (chaque pas recompile) ; dans un <code>lax.scan</code> l'espace précédent est un tracer et la fermeture est sûre, d'où le scan de <code>DiscretePINN.solve</code>.</li>
+</ul>
+</section>
+
+<section id="pitfalls">
+<div class="path">time_discrete/NOTES.md · CLAUDE.md · git history · checked while writing</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<ul>
+<li lang="en"><b>Stage time.</b> Always <code>compute_c_imp</code> or <code>compute_c_exp</code>, which apply the dropped-row offset. An inline <code>c[stage-1]</code> read Crank-Nicolson's source at \(t_n\) and converged at order 1.00; RK4's inner stages were mistimed the same way. Autonomous data hides it.</li>
+<li lang="fr"><b>Temps d'étage.</b> Toujours <code>compute_c_imp</code> ou <code>compute_c_exp</code>, qui appliquent le décalage de la ligne supprimée. Un <code>c[stage-1]</code> en ligne lisait la source de Crank-Nicolson en \(t_n\) et convergeait à l'ordre 1,00 ; les étages internes de RK4 étaient mal datés de la même façon. Une donnée autonome le masque.</li>
+<li lang="en"><b>Euler's node.</b> Explicit Euler was written <code>c_exp=[0]</code>, the node of \(\bu_n\) rather than of its stored row \(\bu_{n+1}\): a time-dependent Dirichlet datum was read one step late in CG-FEM and collocation (3.6e-3 on \(u=(1+x)t\)). Now <code>[1]</code>. In the compressed explicit half of ARS(2,2,2) the discrete PINN had evaluated the \(\bu_n\) term at \(\gamma\) and the first stage at 1; <code>slot_node_exp</code> fixed both. Use slot nodes, not <code>c[j]</code>.</li>
+<li lang="fr"><b>Nœud d'Euler.</b> Euler explicite était écrit <code>c_exp=[0]</code>, nœud de \(\bu_n\) et non de sa ligne stockée \(\bu_{n+1}\) : une donnée de Dirichlet dépendante du temps était lue avec un pas de retard en EF continus et en collocation (3,6e-3 sur \(u=(1+x)t\)). Maintenant <code>[1]</code>. Dans la moitié explicite compressée d'ARS(2,2,2), le PINN discret évaluait le terme \(\bu_n\) en \(\gamma\) et le premier étage en 1 ; <code>slot_node_exp</code> a corrigé les deux. Employer les nœuds d'emplacement et non <code>c[j]</code>.</li>
+<li lang="en"><b>Silent misreading of a full \(A\).</b> <code>ButcherTableau</code> asserts only that the matrices are square and consistent. For the 2-stage Gauss method it builds 3 stages, reads an empty term list for stage 1 and one weight for stage 2 (checked 2026-11-13). Fully implicit Runge-Kutta methods are not supported; since 2026-11-13 the schemes say so (<code>ValueError</code> from <code>ButcherTableau.require_dirk</code>, via <code>_reject_imex_tableau</code> and the discrete PINNs).</li>
+<li lang="fr"><b>Mauvaise lecture silencieuse d'une \(A\) pleine.</b> <code>ButcherTableau</code> vérifie seulement que les matrices sont carrées et cohérentes. Pour la méthode de Gauss à 2 étages il construit 3 étages, lit une liste de termes vide pour l'étage 1 et un poids pour l'étage 2 (vérifié le 2026-11-13). Les méthodes de Runge-Kutta complètement implicites ne sont pas gérées ; depuis le 2026-11-13 les schémas le disent (<code>ValueError</code> de <code>ButcherTableau.require_dirk</code>, via <code>_reject_imex_tableau</code> et les PINNs discrets).</li>
+<li lang="en"><b>Undocumented base-class requirements.</b> <code>solve</code> writes <code>self.variables.dofsl</code> after the scan, so every subclass needs a <code>variables</code> object with a writable <code>dofsl</code>; <code>initialize</code> is abstract even for a scheme that has no projection to do. The toy of 3.2 carries a <code>_State</code> holder for this. A mutable object in <code>aux_data</code> compares by identity, so every new scheme instance is a new treedef and recompiles: give the real holder a value equality, or keep it out of the pytree (<code>StaticRef</code>).</li>
+<li lang="fr"><b>Exigences non documentées de la classe de base.</b> <code>solve</code> écrit <code>self.variables.dofsl</code> après le scan : toute sous-classe a besoin d'un objet <code>variables</code> avec un <code>dofsl</code> modifiable ; <code>initialize</code> est abstraite même pour un schéma sans projection à faire. Le jouet de 3.2 porte un conteneur <code>_State</code> pour cela. Un objet modifiable dans l'<code>aux_data</code> se compare par identité : chaque nouvelle instance de schéma est un nouveau treedef et recompile ; donner au vrai conteneur une égalité par valeur, ou le garder hors du pytree (<code>StaticRef</code>).</li>
+<li lang="en"><b>Tracers in shared caches.</b> A scheme made a <code>ScimbaPytree</code> exposed its private caches to the automatic classification (a cache of <code>_HashableArray</code> was unwrapped one level too early: "'numpy.ndarray' object has no attribute 'array'"). A cache that belongs to another class's private pytree protocol must stay an opaque block. Templates are shared by every copy (<code>StaticRef</code>) and built from a stand-in of the PDE (<code>stand_in</code>), so they hold no tracer, and are prepared at once: a stage scheme built unprepared inside the traced loop comes out of its adjoint prepared, a different structure.</li>
+<li lang="fr"><b>Tracers dans les caches partagés.</b> Rendre un schéma <code>ScimbaPytree</code> a exposé ses caches privés à la classification automatique (un cache de <code>_HashableArray</code> était déballé un niveau trop tôt : « 'numpy.ndarray' object has no attribute 'array' »). Un cache qui appartient au protocole pytree privé d'une autre classe doit rester un bloc opaque. Les gabarits sont partagés par toutes les copies (<code>StaticRef</code>) et construits à partir d'un substitut de l'EDP (<code>stand_in</code>), ils ne contiennent donc aucun tracer, et sont préparés tout de suite : un schéma d'étage construit non préparé dans la boucle tracée sort de son adjoint préparé, une autre structure.</li>
+<li lang="en"><b>Template prepared on the wrong stage.</b> The fast-assembly plan is read off the form it is prepared on; a mass-only stage (\(a_{ii}=0\)) has fewer terms, and a plan prepared on it dropped the spatial couplings of every later stage. <code>_template_stage_pde</code> prepares on the first implicit stage.</li>
+<li lang="fr"><b>Gabarit préparé sur le mauvais étage.</b> Le plan d'assemblage rapide se lit sur la forme sur laquelle il est préparé ; un étage de masse seule (\(a_{ii}=0\)) a moins de termes, et un plan préparé dessus perdait les couplages spatiaux de tous les étages suivants. <code>_template_stage_pde</code> prépare sur le premier étage implicite.</li>
+<li lang="en"><b>Value equality for static objects.</b> Anything in <code>aux_data</code> needs <code>__eq__</code> and <code>__hash__</code> of value: two builds of the same tableau, a <code>_ConstantFactory</code> wrapping the same data, an equal flux. Without it no executable is ever shared and every rebuild recompiles. <code>dt</code> is a Python float: a new step is a new program.</li>
+<li lang="fr"><b>Égalité par valeur des objets statiques.</b> Tout ce qui est dans l'<code>aux_data</code> a besoin d'<code>__eq__</code> et <code>__hash__</code> par valeur : deux constructions du même tableau, une <code>_ConstantFactory</code> enveloppant les mêmes données, un flux égal. Sans cela aucun exécutable n'est jamais partagé et chaque reconstruction recompile. <code>dt</code> est un flottant Python : un nouveau pas est un nouveau programme.</li>
+<li lang="en"><b>Declared, not checked.</b> <code>linear_operator=True</code> trusts the user that \(a(u,v)\) does not depend on \(u\) and needs <code>linearization="blocks"</code> and an autonomous weak form; a wrong declaration solves the wrong system. <code>mass_lumping</code> changes the accuracy of the scheme (off by default) and is refused with a weak form that has its own <code>mass_form</code>. <code>mass_weights</code> and <code>mass_lumping</code> are exclusive.</li>
+<li lang="fr"><b>Déclaré, non vérifié.</b> <code>linear_operator=True</code> fait confiance à l'utilisateur sur le fait que \(a(u,v)\) ne dépend pas de \(u\), et demande <code>linearization="blocks"</code> et une forme faible autonome ; une mauvaise déclaration résout un autre système. <code>mass_lumping</code> change la précision du schéma (désactivé par défaut) et est refusé avec une forme faible qui a sa propre <code>mass_form</code>. <code>mass_weights</code> et <code>mass_lumping</code> sont exclusifs.</li>
+<li lang="en"><b>Kept matrix and scans.</b> <code>jacobian_steps &gt; 1</code> runs the loop as scans of <code>jacobian_steps</code> steps, each after one eager assembly, so the time loop is no longer one compiled program. It is a checking period: the residual stays exact.</li>
+<li lang="fr"><b>Matrice conservée et scans.</b> <code>jacobian_steps &gt; 1</code> exécute la boucle en scans de <code>jacobian_steps</code> pas, chacun après un assemblage à vide, donc la boucle en temps n'est plus un seul programme compilé. C'est une période de contrôle : le résidu reste exact.</li>
+<li lang="en"><b>History memory.</b> <code>keep_history=True</code> stores \(N_t+1\) states; for an explicit method on a fine mesh \(N_t\) is CFL-bound (about 2e5 on a 10 060-cell 2D disk) and that array, not the solve, exhausted the memory. Pass <code>keep_history=False</code>.</li>
+<li lang="fr"><b>Mémoire de l'historique.</b> <code>keep_history=True</code> stocke \(N_t+1\) états ; pour une méthode explicite sur un maillage fin \(N_t\) est borné par la CFL (environ 2e5 sur un disque 2D de 10 060 mailles) et c'est ce tableau, non la résolution, qui épuisait la mémoire. Passer <code>keep_history=False</code>.</li>
+<li lang="en"><b>Jit closures.</b> The scan body is <code>functools.partial(_scan_body, scheme, ...)</code>, the scheme an argument. A closure over <code>self</code> made a new <code>Jaxpr</code> at every call and retraced and recompiled the whole scan, Newton and Krylov graph each time; on torch a closed-over scheme made dynamo trace the real object.</li>
+<li lang="fr"><b>Fermetures dans le jit.</b> Le corps du scan est <code>functools.partial(_scan_body, scheme, ...)</code>, le schéma en argument. Une fermeture sur <code>self</code> créait un nouveau <code>Jaxpr</code> à chaque appel et retraçait et recompilait tout le graphe de scan, Newton et Krylov ; sur torch un schéma capturé faisait tracer l'objet réel à dynamo.</li>
+<li lang="en"><b>Classical IMEX is out of scope, neural IMEX is in.</b> <code>_reject_imex_tableau</code> asserts in all classical schemes; <code>DiscretePINN</code> takes <code>explicit_pde</code> and <code>implicit_pde</code> and an IMEX tableau, filling the missing half with a zero-residual copy.</li>
+<li lang="fr"><b>L'IMEX classique est hors périmètre, l'IMEX neuronal y est.</b> <code>_reject_imex_tableau</code> lève une assertion dans tous les schémas classiques ; <code>DiscretePINN</code> prend <code>explicit_pde</code> et <code>implicit_pde</code> et un tableau IMEX, en remplissant la moitié manquante par une copie à résidu nul.</li>
+<li lang="en"><b>Neural: the stage PDE is rebuilt per stage.</b> <code>pde_factory(t)</code> must be called at the stage's own time (<code>t_n + c*dt</code>) and the deep copy must not be shared between stages (<code>test_each_stage_gets_its_own_implicit_pde</code>). The training key stream and the error key stream are separate so that giving an exact solution does not change the training.</li>
+<li lang="fr"><b>Neuronal : la EDP d'étage est reconstruite à chaque étage.</b> <code>pde_factory(t)</code> doit être appelée au temps propre de l'étage (<code>t_n + c*dt</code>) et la copie profonde ne doit pas être partagée entre étages (<code>test_each_stage_gets_its_own_implicit_pde</code>). Les flux de clés d'entraînement et d'erreur sont séparés pour que fournir une solution exacte ne change pas l'entraînement.</li>
+<li lang="en"><b>The example's Python loop.</b> <code>MinimalImplicitEulerPINN.solve</code> loops in Python over <code>nt</code> steps and closes over the concrete previous space, which is baked as constants into the right-hand side: each step compiles its own program. Fine for <code>nt=2</code>; write the loop as a <code>lax.scan</code> with <code>(key, space)</code> as carry, as <code>DiscretePINN.solve</code> does, for any real run.</li>
+<li lang="fr"><b>La boucle Python de l'exemple.</b> <code>MinimalImplicitEulerPINN.solve</code> boucle en Python sur <code>nt</code> pas et ferme sur l'espace précédent concret, figé en constantes dans le second membre : chaque pas compile son propre programme. Acceptable pour <code>nt=2</code> ; écrire la boucle en <code>lax.scan</code> avec <code>(key, space)</code> pour porteur, comme <code>DiscretePINN.solve</code>, pour tout vrai calcul.</li>
+</ul>
+</section>
+
+<footer>
+<span lang="en">Sources: <code>time_discrete/butcher_tableau.py</code>, <code>time_discrete/abstract_time_discrete_*.py</code>, <code>time_discrete/time_adjoint.py</code>, <code>linear_approximation/galerkin/time_discrete_galerkin_scheme.py</code>, <code>galerkin/fem/time_discrete_fe_scheme.py</code>, <code>nonlinear_approximation/numerical_solvers/discrete_pinns.py</code>; design notes in <code>time_discrete/NOTES.md</code> and <code>time_discrete/doc_math</code>. The code blocks are copied from <code>tests/test_jax/dev_guides/test_guide_pde_time_scheme.py</code>.</span>
+<span lang="fr">Sources : <code>time_discrete/butcher_tableau.py</code>, <code>time_discrete/abstract_time_discrete_*.py</code>, <code>time_discrete/time_adjoint.py</code>, <code>linear_approximation/galerkin/time_discrete_galerkin_scheme.py</code>, <code>galerkin/fem/time_discrete_fe_scheme.py</code>, <code>nonlinear_approximation/numerical_solvers/discrete_pinns.py</code> ; notes de conception dans <code>time_discrete/NOTES.md</code> et <code>time_discrete/doc_math</code>. Les blocs de code sont copiés de <code>tests/test_jax/dev_guides/test_guide_pde_time_scheme.py</code>.</span>
+</footer>
+</div>
+</html>

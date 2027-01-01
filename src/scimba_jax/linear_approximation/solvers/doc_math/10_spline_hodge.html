@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Masses et Hodge splines">
+<title>Spline masses and Hodge</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Masses and Hodge operators of the spline de Rham sequence</h1>
+<h1 lang="fr" class="site">Masses et opérateurs de Hodge de la suite de de Rham spline</h1>
+<p lang="en">The derivatives of the multipatch spline sequence are integer matrices; the metric, the coefficients and the axisymmetric measure enter only through the masses \(\bM_k[w]\) and the Hodge operators built on them. This page describes the weighted and mixed masses of the four members (H1, H(curl), H(div), L2), the patchwise Kronecker inverse adjusted to the weight, the CONGA (broken FEEC) Hodge operators with their per-patch solves and the conforming Galerkin version, and how a batch of coefficient fields runs as one compiled program.</p>
+<p lang="fr">Les dérivées de la suite spline multipatch sont des matrices entières ; la métrique, les coefficients et la mesure axisymétrique n'entrent que par les masses \(\bM_k[w]\) et les opérateurs de Hodge construits dessus. Cette page décrit les masses pondérées et mixtes des quatre membres (H1, H(rot), H(div), L2), l'inverse de Kronecker par patch ajusté au poids, les opérateurs de Hodge CONGA (FEEC brisé) avec leurs résolutions par patch et la version de Galerkin conforme, et la façon dont un lot de champs de coefficients s'exécute en un seul programme compilé.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="09_spline_auxiliary_space.html"><span lang="en">9 · Spline auxiliary space</span><span lang="fr">9 · Espace auxiliaire spline</span></a>
+<a class="tab on" href="10_spline_hodge.html" aria-current="page"><span lang="en">10 · Spline masses and Hodge</span><span lang="fr">10 · Masses et Hodge splines</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+
+<section id="masses">
+<div class="path">physical_models/classical_weakform/hodge_weak_form.py · solvers/spline_hodge.py</div>
+<h1 lang="en">1. Weighted and axisymmetric masses</h1>
+<h1 lang="fr">1. Masses pondérées et axisymétriques</h1>
+<p lang="en">One weak form serves the four members and the Hodge-Laplacians:</p>
+<p lang="fr">Une seule forme faible sert les quatre membres et les Laplaciens de Hodge :</p>
+<div class="math">\[ a(u, v) = (\alpha\, d u, d v) + (\tau\, u, v), \qquad d = \nabla,\ \mathrm{curl},\ \mathrm{div},\ 0 \ \text{(H1, H(curl), H(div), L2)}. \]</div>
+<p lang="en">\(\alpha\) and \(\tau\) are a number (a compile constant), a function of \(x\), or a <code>ParametricField</code> whose parameters are pytree leaves. With \(\alpha\) absent the form is the weighted mass \(\bM_k[w]\), \(w = \tau\): a density, a resistivity, or the axisymmetric measure. For a field of the tokamak poloidal plane \((R, Z)\) that does not depend on the toroidal angle, \(\int_\Omega f\,dV = 2\pi\int f\,R\,dR\,dZ\): the mass weight is \(w = R\) (<code>axisymmetric_weight(1)</code>), and \(1/R\) for the toroidal-field metric (<code>axisymmetric_weight(-1)</code>). The assembly is the container's, glued by \(\bE_k\) (\(\bM_k = \bE_k^T\bM_k^{pw}\bE_k\)), or broken: the same patch schemes with the identity extraction (<code>broken_extraction</code>), which assembles the block-diagonal \(\bM_k^{pw}\) in the numbering of the patches' concatenation, the numbering of the rows of \(\bE_k\).</p>
+<p lang="fr">\(\alpha\) et \(\tau\) sont un nombre (une constante de compilation), une fonction de \(x\), ou un <code>ParametricField</code> dont les paramètres sont des feuilles du pytree. Sans \(\alpha\), la forme est la masse pondérée \(\bM_k[w]\), \(w = \tau\) : une densité, une résistivité ou la mesure axisymétrique. Pour un champ du plan poloïdal d'un tokamak \((R, Z)\) indépendant de l'angle toroïdal, \(\int_\Omega f\,dV = 2\pi\int f\,R\,dR\,dZ\) : le poids de masse est \(w = R\) (<code>axisymmetric_weight(1)</code>), et \(1/R\) pour la métrique du champ toroïdal (<code>axisymmetric_weight(-1)</code>). L'assemblage est celui du conteneur, collé par \(\bE_k\) (\(\bM_k = \bE_k^T\bM_k^{pw}\bE_k\)), ou brisé : les mêmes schémas de patch avec l'extraction identité (<code>broken_extraction</code>), qui assemble la matrice diagonale par blocs \(\bM_k^{pw}\) dans la numérotation de la concaténation des patchs, celle des lignes de \(\bE_k\).</p>
+<p lang="en">Checked on the affine T-junction (three patches, one turned, p = 2): \(c^T\bM_k[w]c = \int w|f|^2\) for a constant field \(f\) of every member, \(w = 1\) and \(w = R\), to \(10^{-13}\); \(\bE^T\bM^{pw}\bE = \bM\) to \(10^{-14}\).</p>
+<p lang="fr">Vérifié sur la jonction en T affine (trois patchs, dont un tourné, p = 2) : \(c^T\bM_k[w]c = \int w|f|^2\) pour un champ constant \(f\) de chaque membre, \(w = 1\) et \(w = R\), à \(10^{-13}\) ; \(\bE^T\bM^{pw}\bE = \bM\) à \(10^{-14}\).</p>
+</section>
+
+<section id="mixed">
+<div class="path">solvers/spline_hodge.py</div>
+<h1 lang="en">2. The mixed mass through the quarter turn</h1>
+<h1 lang="fr">2. La masse mixte par le quart de tour</h1>
+<p lang="en">The H(div) to H(curl) Hodge map (\(B\) to \(H\)) needs \(\bM_{curl,div}[w]_{ij} = \int w\,\varphi_i\cdot\psi_j\), between two spaces. In 2D, with \(R\) the rotation by a quarter turn, \(J^{-T} = R J R^T/\det J\); so the covariant field of logical coefficients \(w\) turned by \(R^T\) is the contravariant field of \(R^T w\). Component 0 of H(div) has the factors of component 1 of H(curl) (both reduced on axis 1), so on each patch</p>
+<p lang="fr">L'application de Hodge de H(div) vers H(rot) (\(B\) vers \(H\)) demande \(\bM_{rot,div}[w]_{ij} = \int w\,\varphi_i\cdot\psi_j\), entre deux espaces. En 2D, avec \(R\) la rotation d'un quart de tour, \(J^{-T} = R J R^T/\det J\) ; le champ covariant de coefficients logiques \(w\) tourné par \(R^T\) est donc le champ contravariant de \(R^T w\). La composante 0 de H(div) a les facteurs de la composante 1 de H(rot) (toutes deux réduites sur l'axe 1), donc sur chaque patch</p>
+<div class="math">\[ \psi(c) = R^T\varphi(\bT c), \qquad \bT^{pw}_q = s_q\begin{pmatrix} 0 & -\bI \\ \bI & 0\end{pmatrix}, \qquad \bT = \bR_{curl}\,\bT^{pw}\,\bE_{div}, \]</div>
+<p lang="en">\(s_q\) the orientation of patch \(q\). \(\bT^{pw}\) maps conforming fields to conforming ones (a tangential trace turned is a normal trace), so the global \(\bT\) is exact: \(\bE_{curl}\bT = \bT^{pw}\bE_{div}\). The mixed mass is then the container of one form on H(curl), \(\bK_{ik} = \int w\,(R^T\varphi_k)\cdot\varphi_i\) (<code>TurnedMassWeakForm</code>, skew), times the signed permutation: \(\bM_{curl,div}[w] = \bK\bT\). No two-space assembly is needed. Checked: \(\bT^T\bM_{curl}\bT = \bM_{div}\) to \(10^{-14}\), \(\bK = -\bK^T\) to \(10^{-15}\), \(\Pi f\cdot\bM_{curl,div}[R]\,\Pi g = \int R\,f\cdot g\) for constants to \(10^{-13}\). In 2D the pairs of a scalar and a vector member have no mixed mass; \((V_0, V_2)\) is a mass between two scalar spaces of different degrees and is not built (no operator of the plan needs it).</p>
+<p lang="fr">\(s_q\) l'orientation du patch \(q\). \(\bT^{pw}\) envoie un champ conforme sur un champ conforme (une trace tangentielle tournée est une trace normale), donc le \(\bT\) global est exact : \(\bE_{rot}\bT = \bT^{pw}\bE_{div}\). La masse mixte est alors le conteneur d'une seule forme sur H(rot), \(\bK_{ik} = \int w\,(R^T\varphi_k)\cdot\varphi_i\) (<code>TurnedMassWeakForm</code>, antisymétrique), multiplié par la permutation signée : \(\bM_{rot,div}[w] = \bK\bT\). Aucun assemblage à deux espaces n'est nécessaire. Vérifié : \(\bT^T\bM_{rot}\bT = \bM_{div}\) à \(10^{-14}\), \(\bK = -\bK^T\) à \(10^{-15}\), \(\Pi f\cdot\bM_{rot,div}[R]\,\Pi g = \int R\,f\cdot g\) pour des constantes à \(10^{-13}\). En 2D, les paires d'un membre scalaire et d'un membre vectoriel n'ont pas de masse mixte ; \((V_0, V_2)\) serait une masse entre deux espaces scalaires de degrés différents et n'est pas construite (aucun opérateur du plan n'en a besoin).</p>
+</section>
+
+<section id="kronecker">
+<div class="path">solvers/spline_hodge.py</div>
+<h1 lang="en">3. The weight-adjusted Kronecker inverse</h1>
+<h1 lang="fr">3. L'inverse de Kronecker ajusté au poids</h1>
+<p lang="en">Per patch and component \(b\), the parametric mass is a Kronecker product \(\hat\bM_b = \bM_{b,0}\otimes\bM_{b,1}\) of 1D Grams (B-splines, D-splines on the reduced axes), inverted axis by axis. The weight and the metric are taken into account by a diagonal scaling (Chan and Evans 2018, Gao et al. 2014, used on page 9 for \(w = 1\)):</p>
+<p lang="fr">Par patch et composante \(b\), la masse paramétrique est un produit de Kronecker \(\hat\bM_b = \bM_{b,0}\otimes\bM_{b,1}\) de Grams 1D (B-splines, D-splines sur les axes réduits), inversé axe par axe. Le poids et la métrique sont pris en compte par un changement d'échelle diagonal (Chan et Evans 2018, Gao et al. 2014, utilisé en page 9 pour \(w = 1\)) :</p>
+<div class="math">\[ \bB = \mathrm{blockdiag}_b\big(\bD_b\,\hat\bM_b^{-1}\,\bD_b\big), \qquad (\bD_b)_{ii}^2 = \frac{\int w\,g_{cc}\,\hat\varphi_i^2\,du}{(\hat\bM_b)_{ii}}, \]</div>
+<p lang="en">with \(g_{cc}\) the diagonal of the pulled-back metric: \(|\det J|\) (H1), \(|\det J|(J^{-1}J^{-T})_{cc}\) (H(curl)), \((J^TJ)_{cc}/|\det J|\) (H(div)), \(1/|\det J|\) (L2). It is exact when \(w\,g_{cc}\) is constant per patch and the metric diagonal (an affine patch with orthogonal axes), and a preconditioner otherwise. Broken, \(\bB\) acts on the patches' own coefficients (what CONGA inverts); glued, \(\bR_{avg}\bB\bR_{avg}^T\). The structure (1D inverses, the Gauss grid of each block, \(\hat\varphi_i^2\) weights, \(g_{cc}\) and the physical points) is computed once on the host; the weight enters only \(\bD\), recomputed by one jitted program (<code>PatchMassInverse.refreshed</code>) that evaluates \(w\) at the stored points and contracts with the stored tables.</p>
+<p lang="fr">avec \(g_{cc}\) la diagonale de la métrique tirée en arrière : \(|\det J|\) (H1), \(|\det J|(J^{-1}J^{-T})_{cc}\) (H(rot)), \((J^TJ)_{cc}/|\det J|\) (H(div)), \(1/|\det J|\) (L2). Il est exact quand \(w\,g_{cc}\) est constant par patch et la métrique diagonale (un patch affine à axes orthogonaux), et sinon c'est un préconditionneur. Brisé, \(\bB\) agit sur les coefficients propres des patchs (ce que CONGA inverse) ; collé, \(\bR_{avg}\bB\bR_{avg}^T\). La structure (inverses 1D, grille de Gauss de chaque bloc, poids \(\hat\varphi_i^2\), \(g_{cc}\) et points physiques) est calculée une fois sur l'hôte ; le poids n'entre que dans \(\bD\), recalculé par un seul programme compilé (<code>PatchMassInverse.refreshed</code>) qui évalue \(w\) aux points stockés et contracte avec les tables stockées.</p>
+</section>
+
+<section id="conga">
+<div class="path">solvers/spline_hodge.py</div>
+<h1 lang="en">4. CONGA and conforming Hodge operators</h1>
+<h1 lang="fr">4. Opérateurs de Hodge CONGA et conformes</h1>
+<p lang="en">CONGA (decision D3 of the plan, as in Psydac and Struphy) works in the broken spaces \(V_k^{pw}\) with the conforming projections \(\bP_k = \bE_k\bR_{avg,k}\). The derivative of a broken field is \(\bD_k^{pw}\bP_k\) (conforming image, \((\bD^{pw}\bP)(\bD^{pw}\bP) = 0\)), and its weak adjoint, the dual derivative, is</p>
+<p lang="fr">CONGA (décision D3 du plan, comme dans Psydac et Struphy) travaille dans les espaces brisés \(V_k^{pw}\) avec les projections conformes \(\bP_k = \bE_k\bR_{avg,k}\). La dérivée d'un champ brisé est \(\bD_k^{pw}\bP_k\) (image conforme, \((\bD^{pw}\bP)(\bD^{pw}\bP) = 0\)), et son adjoint faible, la dérivée duale, est</p>
+<div class="math">\[ \tilde\bD_k = (\bM_k^{pw})^{-1}(\bD_k^{pw}\bP_k)^T\bM_{k+1}^{pw}, \qquad H = \bP_{curl}(\bM_{curl}^{pw})^{-1}\bM_{curl,div}^{pw}\bP_{div}\,b. \]</div>
+<p lang="en">\(\bM^{pw}\) is block diagonal per patch, so each inverse decouples into independent patch solves: PCG on the broken weighted mass with the broken \(\bB\) of section 3, no global solve, all patches in one program. The conforming option uses the global coefficients, \(\tilde\bD_k = \bM_k^{-1}\bD_k^T\bM_{k+1}\) and \(H = \bM_{curl}^{-1}\bM_{curl,div}b\), with the glued \(\bB\) (the Galerkin oracle). <code>SplineHodge(seq, weight, conforming)</code> holds the masses of the members asked, their inverses, the mixed mass, \(\bP_k\), \(\bD_k^{pw}\) and \(\bD_k\).</p>
+<p lang="fr">\(\bM^{pw}\) est diagonale par blocs de patchs, donc chaque inverse se découple en résolutions indépendantes par patch : un PCG sur la masse pondérée brisée avec le \(\bB\) brisé de la section 3, sans résolution globale, tous les patchs dans un seul programme. L'option conforme utilise les coefficients globaux, \(\tilde\bD_k = \bM_k^{-1}\bD_k^T\bM_{k+1}\) et \(H = \bM_{rot}^{-1}\bM_{rot,div}b\), avec le \(\bB\) collé (l'oracle de Galerkin). <code>SplineHodge(seq, weight, conforming)</code> porte les masses des membres demandés, leurs inverses, la masse mixte, \(\bP_k\), \(\bD_k^{pw}\) et \(\bD_k\).</p>
+<p lang="en">Checked (affine T-junction, \(w = R\), both versions): the map of a constant field \(B\) is the same constant \(H\) to \(10^{-10}\) in 8 PCG iterations; \((\bM_s\tilde\bD v)\cdot u = (\bM_t v)\cdot(\bD u)\) on random fields for \((V_0, V_{curl})\), \((V_0, V_{div})\), \((V_{curl}, V_2)\), with \(\bD = \bD^{pw}\bP\) (CONGA) or the global \(\bD\).</p>
+<p lang="fr">Vérifié (jonction en T affine, \(w = R\), les deux versions) : l'image d'un champ \(B\) constant est le même \(H\) constant à \(10^{-10}\) en 8 itérations de PCG ; \((\bM_s\tilde\bD v)\cdot u = (\bM_t v)\cdot(\bD u)\) sur des champs aléatoires pour \((V_0, V_{rot})\), \((V_0, V_{div})\), \((V_{rot}, V_2)\), avec \(\bD = \bD^{pw}\bP\) (CONGA) ou le \(\bD\) global.</p>
+</section>
+
+<section id="batches">
+<div class="path">solvers/spline_hodge.py</div>
+<h1 lang="en">5. A batch of coefficient fields</h1>
+<h1 lang="fr">5. Un lot de champs de coefficients</h1>
+<p lang="en">With a <code>ParametricField</code> weight, every value that depends on it is a leaf: the forms of the mass containers and of the mixed mass, and the scaling \(\bD\) of the inverses. Where its parameters sit among the leaves of <code>SplineHodge</code> is found once on the host (<code>weight_leaves</code>; the identity of a shared leaf does not survive a jit boundary). <code>with_weight_params(params)</code> replaces those leaves and refreshes \(\bD\); it is traceable, so</p>
+<p lang="fr">Avec un poids <code>ParametricField</code>, chaque valeur qui en dépend est une feuille : les formes des conteneurs de masse et de la masse mixte, et l'échelle \(\bD\) des inverses. L'emplacement de ses paramètres parmi les feuilles de <code>SplineHodge</code> est trouvé une fois sur l'hôte (<code>weight_leaves</code> ; l'identité d'une feuille partagée ne survit pas à une frontière de jit). <code>with_weight_params(params)</code> remplace ces feuilles et rafraîchit \(\bD\) ; elle se trace, donc</p>
+<pre><code>@jax.jit
+def batched(operators, batch, b):
+    return jax.vmap(lambda q: operators.with_weight_params(q).div_to_curl(b))(batch)</code></pre>
+<p lang="en">assembles the weighted masses and runs the patch PCGs of every member of the batch in one program. Checked: a batch of two weights equals two separate set-ups to \(10^{-9}\), and a second batch of new values compiles 0 programs.</p>
+<p lang="fr">assemble les masses pondérées et exécute les PCG par patch de chaque membre du lot en un seul programme. Vérifié : un lot de deux poids est égal à deux mises en place séparées à \(10^{-9}\), et un second lot de nouvelles valeurs compile 0 programme.</p>
+</section>
+<section id="counts">
+<div class="path">benchmarks/benchmarks_jax/spline_derham_preconditioners (solver hodge)</div>
+<h1 lang="en">6. Per-patch PCG iterations</h1>
+<h1 lang="fr">6. Itérations des PCG par patch</h1>
+<p lang="en">PCG on the broken weighted masses, relative \(10^{-8}\), random right-hand side, the broken weight-adjusted Kronecker inverse; members H1 / H(curl) / H(div) / L2, largest count over \(n\) = 8, 16, 32 unless the three are listed; \(w = R\) is \(x + 2\) (a domain off the axis).</p>
+<p lang="fr">PCG sur les masses pondérées brisées, \(10^{-8}\) relatif, second membre aléatoire, inverse de Kronecker brisé ajusté au poids ; membres H1 / H(rot) / H(div) / L2, plus grand nombre sur \(n\) = 8, 16, 32 sauf quand les trois sont donnés ; \(w = R\) vaut \(x + 2\) (un domaine hors de l'axe).</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">layout</span><span lang="fr">disposition</span></th><th>\(p\)</th><th>\(w = 1\)</th><th>\(w = R\)</th></tr></thead>
+<tbody>
+<tr><td><span lang="en">unit square</span><span lang="fr">carré unité</span></td><td>2, 3, 5</td><td>1 / 1 / 1 / 1</td><td>3-5 / 3-5 / 3-5 / 3-4</td></tr>
+<tr><td rowspan="3"><span lang="en">curved patch</span><span lang="fr">patch courbe</span></td><td>2</td><td>4 / 17 / 17 / 4</td><td>4 / 17 / 17 / 4</td></tr>
+<tr><td>3</td><td>4 / 18 / 17 / 4</td><td>5 / 18 / 17 / 4</td></tr>
+<tr><td>5</td><td>5 / 18 / 18 / 5</td><td>6 / 18 / 18 / 4</td></tr>
+<tr><td rowspan="3"><span lang="en">T-junction</span><span lang="fr">jonction en T</span></td><td>2</td><td>4 / 10 / 10 / 4</td><td>4 / 10 / 10 / 4</td></tr>
+<tr><td>3</td><td>4 / 10 / 10 / 4</td><td>5 / 11 / 10 / 4</td></tr>
+<tr><td>5 (n = 8, 16)</td><td></td><td>5 / 11 / 11 / 5</td></tr>
+<tr><td rowspan="3"><span lang="en">O-grid</span><span lang="fr">grille en O</span></td><td>2</td><td>5 / 16, 18, 20 / 16, 18, 20 / 5</td><td>5 / 17, 18, 20 / 17, 18, 20 / 5</td></tr>
+<tr><td>3</td><td></td><td>6 / 18, 20, 20 / 19, 20, 20 / 5</td></tr>
+<tr><td>5 (n = 8, 16)</td><td></td><td>7 / 21, 22 / 21, 22 / 7</td></tr>
+</tbody></table></div>
+<p lang="en">Exact on the affine square with \(w = 1\); flat in \(h\) and \(p\) on the curved patch and the T-junction; a mild growth for the vector members on the O-grid, whose transition patches are the most sheared maps. The vector members take more iterations than the scalar ones because the blocks are one per component: the off-diagonal metric term \((J^{-1}J^{-T})_{01}\) that couples the two components inside a patch is left out. A 2 x 2 block per pair of DOFs would remove it; it is not done while the counts stay this low. The set-up compiles 16 / 18 / 24 programs (p = 2 / 3 / 5) on one patch and 29 / 32 on the T-junction, the same at n = 8, 16 and 32.</p>
+<p lang="fr">Exact sur le carré affine avec \(w = 1\) ; plat en \(h\) et en \(p\) sur le patch courbe et la jonction en T ; une croissance modérée pour les membres vectoriels sur la grille en O, dont les patchs de transition sont les applications les plus cisaillées. Les membres vectoriels demandent plus d'itérations que les membres scalaires parce que les blocs sont un par composante : le terme hors diagonale de la métrique \((J^{-1}J^{-T})_{01}\), qui couple les deux composantes dans un patch, est omis. Un bloc 2 x 2 par paire de degrés de liberté le supprimerait ; ce n'est pas fait tant que les nombres restent aussi bas. La mise en place compile 16 / 18 / 24 programmes (p = 2 / 3 / 5) sur un patch et 29 / 32 sur la jonction en T, les mêmes à n = 8, 16 et 32.</p>
+</section>
+
+<section id="code">
+<div class="path">solvers/spline_hodge.py</div>
+<h1 lang="en">In the code</h1>
+<h1 lang="fr">Dans le code</h1>
+<div class="code-ref"><div class="tablewrap refs"><table><tbody>
+<tr><td><span lang="en">the weak form of every member</span><span lang="fr">la forme faible de chaque membre</span></td><td><code>HodgeWeakForm</code></td><td><a href="../../../physical_models/classical_weakform/hodge_weak_form.py"><code>physical_models/classical_weakform/hodge_weak_form.py:55</code></a></td></tr>
+<tr><td><span lang="en">the axisymmetric weight</span><span lang="fr">le poids axisymétrique</span></td><td><code>axisymmetric_weight</code></td><td><a href="../../../physical_models/classical_weakform/hodge_weak_form.py"><code>physical_models/classical_weakform/hodge_weak_form.py:33</code></a></td></tr>
+<tr><td><span lang="en">the broken extraction</span><span lang="fr">l'extraction brisée</span></td><td><code>broken_extraction</code></td><td><a href="../spline_hodge.py"><code>solvers/spline_hodge.py:66</code></a></td></tr>
+<tr><td><span lang="en">the weighted masses</span><span lang="fr">les masses pondérées</span></td><td><code>spline_mass</code></td><td><a href="../spline_hodge.py"><code>solvers/spline_hodge.py:105</code></a></td></tr>
+<tr><td><span lang="en">the quarter turn</span><span lang="fr">le quart de tour</span></td><td><code>turn_matrix</code></td><td><a href="../spline_hodge.py"><code>solvers/spline_hodge.py:168</code></a></td></tr>
+<tr><td><span lang="en">the mixed mass</span><span lang="fr">la masse mixte</span></td><td><code>MixedMass</code></td><td><a href="../spline_hodge.py"><code>solvers/spline_hodge.py:214</code></a></td></tr>
+<tr><td><span lang="en">the weight-adjusted Kronecker inverse</span><span lang="fr">l'inverse de Kronecker ajusté au poids</span></td><td><code>PatchMassInverse</code></td><td><a href="../spline_hodge.py"><code>solvers/spline_hodge.py:321</code></a></td></tr>
+<tr><td><span lang="en">the Hodge operators</span><span lang="fr">les opérateurs de Hodge</span></td><td><code>SplineHodge</code></td><td><a href="../spline_hodge.py"><code>solvers/spline_hodge.py:456</code></a></td></tr>
+</tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">References: J. Chan, J. A. Evans, Multi-patch discontinuous Galerkin isogeometric analysis for wave propagation: explicit time-stepping and efficient mass matrix inversion, CMAME 333 (2018); L. Gao, V. M. Calo, Fast isogeometric solvers for explicit dynamics, CMAME 274 (2014); Y. Güçlü, S. Hadjout, A. Ratnani, A broken FEEC framework for electromagnetic problems on mapped multipatch domains, J. Sci. Comput. 97 (2023). Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Design notes: solvers/notes/spline_auxiliary_space.md (section "Masses and Hodge operators").</span>
+<span lang="fr">Références : J. Chan, J. A. Evans, Multi-patch discontinuous Galerkin isogeometric analysis for wave propagation: explicit time-stepping and efficient mass matrix inversion, CMAME 333 (2018) ; L. Gao, V. M. Calo, Fast isogeometric solvers for explicit dynamics, CMAME 274 (2014) ; Y. Güçlü, S. Hadjout, A. Ratnani, A broken FEEC framework for electromagnetic problems on mapped multipatch domains, J. Sci. Comput. 97 (2023). Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Notes de conception : solvers/notes/spline_auxiliary_space.md (section « Masses and Hodge operators »).</span>
+</footer>
+</div>
+</html>

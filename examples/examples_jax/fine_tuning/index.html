@@ -1,0 +1,231 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba fine-tuning examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · fine-tuning examples</div>
+<h1 class="site">Fine-tuning examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#fine_tuning" data-key="fine_tuning">fine tuning<span class="count">5</span></a>
+</nav>
+<main>
+<section id="fine_tuning" class="folder"><div class="path">examples/examples_jax/fine_tuning/</div><h1>Fine-tuning examples</h1><p>Pre-train a model once, then adapt it to a new situation by training a few adapter weights only (<code>fine_tune</code>, <code>src/scimba_jax/nonlinear_approximation/fine_tuning/api.py</code>): LoRA, PiSSA, DoRA and the spectral adapters of the FNO leave the pre-trained weights frozen, <code>second_order_options(&quot;ENG&quot;)</code> gives the damping that second-order optimizers need on adapters, <code>adapter_summary</code> prints what is adapted and the gauge of the Gram matrix, <code>merge_adapters</code> gives back a classic space. The mathematics is in <code>src/scimba_jax/nonlinear_approximation/fine_tuning/doc_math/</code> (pages 1 to 7, English and French).</p>
+<p>Every script prints its results (no figure), runs on CPU in float64 with one seed, and is meant to be run alone (<code>python &lt;script&gt;.py</code>). The wall times below are those of one run on a laptop CPU (JAX, 1 process, compilation included).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>pre-trained</th>
+<th>fine-tuned</th>
+<th>adapter</th>
+<th>wall time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="boundary_layer_specialisation.py"><code>boundary_layer_specialisation.py</code></a></td>
+<td>parametric PINN on convection-diffusion with layers of width \(\varepsilon \in [0.03, 0.3]\) (ENG)</td>
+<td>one thinner layer, \(\varepsilon^* = 0.015\)</td>
+<td>PiSSA \(r = 2\) and \(r = 4\) (ENG)</td>
+<td>167 s</td>
+</tr>
+<tr>
+<td><a href="parametric_pinn_specialisation.py"><code>parametric_pinn_specialisation.py</code></a></td>
+<td>parametric PINN for Poisson with an oscillating solution, \(\mu = (k, c, a)\) (ENG)</td>
+<td>one value \(\mu^*\) (2 cases)</td>
+<td>PiSSA \(r = 1\) and \(r = 4\) (ENG)</td>
+<td>112 s</td>
+</tr>
+<tr>
+<td><a href="ode_flow_regime_shift.py"><code>ode_flow_regime_shift.py</code></a></td>
+<td>explicit Euler flow of a pendulum, regime \(\mu \in [0.8, 1.2]\), 2 unrolled steps</td>
+<td>regime \(\mu \in [1.4, 1.8]\), 10 unrolled steps</td>
+<td>PiSSA \(r = 1, 2, 4, 8\) (ENG)</td>
+<td>57 s</td>
+</tr>
+<tr>
+<td><a href="fno_pretrain_then_physics.py"><code>fno_pretrain_then_physics.py</code></a></td>
+<td>physics-informed FNO on 128 (source, solution) pairs (data loss, Adam)</td>
+<td>one new source, physics loss only</td>
+<td>spectral Tucker (ENG, SS-BFGS)</td>
+<td>62 s</td>
+</tr>
+<tr>
+<td><a href="api_tour_pinn.py"><code>api_tour_pinn.py</code></a></td>
+<td>PINN for Poisson (Adam)</td>
+<td>same problem</td>
+<td>PiSSA (SS-BFGS, then ENG)</td>
+<td>8 s</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Which example to read first</h2>
+<ul>
+<li><a href="api_tour_pinn.py"><code>api_tour_pinn.py</code></a> is a tour of the API on a Poisson PINN: <code>fine_tune</code>, the optimizer on the adapter vector only, <code>adapter_summary</code>, <code>merge_adapters</code>. It is not a use case (same problem before and after), and it is kept because it is the shortest script that runs every call of the package.</li>
+<li><a href="boundary_layer_specialisation.py"><code>boundary_layer_specialisation.py</code></a> is the use case where pre-training and fine-tuning pay: a PINN from scratch on a thin boundary layer is slow, the specialisation of a pre-trained parametric PINN is not.</li>
+<li>The others are the settings where the adapted weights live in a different object: a parametric PINN (<a href="parametric_pinn_specialisation.py"><code>parametric_pinn_specialisation.py</code></a>), an unrolled ODE flow (<a href="ode_flow_regime_shift.py"><code>ode_flow_regime_shift.py</code></a>), a neural operator (<a href="fno_pretrain_then_physics.py"><code>fno_pretrain_then_physics.py</code></a>).</li>
+</ul>
+<p>A remark on the Poisson-type examples: a PINN from scratch is easy on Poisson problems, so the specialisation there saves little (see the table of <a href="parametric_pinn_specialisation.py"><code>parametric_pinn_specialisation.py</code></a> below, where the small PINN from scratch is as good as the adapters). The boundary layer is the case where a PINN from scratch is hard.</p>
+<h2><a href="boundary_layer_specialisation.py"><code>boundary_layer_specialisation.py</code></a></h2>
+<p><span class="mdisp">\[-\varepsilon\Delta u + \partial_{x_1} u = f\]</span> on \((-1,1)^2\), \(u = 0\) on the boundary (weak), manufactured solution <span class="mdisp">\[u = \cos(\pi x_2/2)\, g_\varepsilon(x_1)\]</span> with a layer of width \(\varepsilon\) at \(x_1 = 1\), parameter \(\mu = \log_{10}\varepsilon\). The residual is <code>GeneralElliptic</code> (<code>A</code>, <code>b</code>). Pre-training: MLP \(3 \to 32^3 \to 1\) (2273 weights), 500 epochs of ENG on \(\varepsilon \in [0.03, 0.3]\) (73 s). Specialisation at \(\varepsilon^* = 0.015\) (a layer twice thinner than the thinnest of the range) for 100 epochs of ENG on the same points; the references are all the weights trained and a small non-parametric PINN (957 weights, same ENG) trained from scratch for 100 and for 500 epochs.</p>
+<p>Output (relative \(L^2\) error at \(\varepsilon^*\); the pre-trained parametric network has \(6.9 \cdot 10^{-2}\) there and \(10^{-3}\) or less inside the range):</p>
+<pre><code>row                                   n_theta   err @20 ep    err final    run [s]  comp [s]
+PiSSA r=2 (layers 1, 2)                   256      7.6e-03      5.0e-04       1.75      0.99
+PiSSA r=4 (all layers)                    650      8.8e-04      1.1e-04       3.10      1.04
+all weights, same start                  2273      5.8e-04      1.1e-04      15.21      1.25
+small PINN from scratch, 100 epochs       957      9.7e-01      9.7e-01       3.75      0.79
+small PINN from scratch, 500 epochs       957      9.7e-01      1.3e-04      16.10      0.70
+</code></pre>
+<p>In 100 epochs the adapters reach \(10^{-4}\) to \(5 \cdot 10^{-4}\), as the full fine-tuning does in 5 times the run time; the small PINN from scratch is still at 0.97 after 100 epochs and needs 500 epochs (5 times the epochs and run time of the 650-weight adapters) to reach \(1.3 \cdot 10^{-4}\). The pre-training (73 s) is paid once for the whole range. One seed: the epoch at which the scratch network leaves its plateau depends on the seed, so only the order of magnitude counts. Details in <code>doc_math/07_boundary_layer.html</code>.</p>
+<h2><a href="parametric_pinn_specialisation.py"><code>parametric_pinn_specialisation.py</code></a></h2>
+<p>Poisson with the solution <span class="mdisp">\[\sin(\pi x_1)\sin(\pi x_2)(1 + a \sin(k\pi(x_1 - c)))\,,\]</span> \(\mu = (k, c, a)\); parametric MLP of 2337 weights pre-trained 500 epochs (77 s, error 8.1e-3 on average over 20 random \(\mu\)), then 100 epochs at two values \(\mu^*\) (error of the parametric network before: 6.9e-3 and 2.3e-2). Final errors after 100 epochs:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>row</th>
+<th>\(\mu^*\) interior: n_theta, error, run time</th>
+<th>\(\mu^*\) near the edge: n_theta, error, run time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PiSSA \(r=1\) (layers 1, 2)</td>
+<td>128, 7.5e-4, 0.63 s</td>
+<td>128, 1.4e-2, 0.44 s</td>
+</tr>
+<tr>
+<td>PiSSA \(r=4\) (all layers)</td>
+<td>693, 2.1e-4, 1.47 s</td>
+<td>693, 5.1e-4, 1.37 s</td>
+</tr>
+<tr>
+<td>all weights, same start</td>
+<td>2337, 2.1e-4, 7.98 s</td>
+<td>2337, 3.0e-4, 8.01 s</td>
+</tr>
+<tr>
+<td>small PINN from scratch</td>
+<td>957, 4.4e-4, 1.63 s</td>
+<td>957, 4.4e-4, 1.64 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>On Poisson the small PINN from scratch is as accurate as the adapters at the same budget, and the adapters only win on the time to reach \(10^{-3}\) at the interior point (0.11 s against 0.65 s); a rank 1 is not enough near the edge of the box. This is why the boundary layer example above exists. Statistics over three seeds: <code>doc_math/06_parametric_pinn.html</code>.</p>
+<h2><a href="ode_flow_regime_shift.py"><code>ode_flow_regime_shift.py</code></a></h2>
+<p>Explicit Euler flow with an MLP vector field, trained by unrolling on pendulum trajectories. The pre-trained model (regime A, 2 unrolled calls, 590 weights, 4.8 s) has a rollout error 6.2e-2 on regime B; the fine-tuning uses a loss five times more expensive (10 unrolled calls):</p>
+<pre><code>method                                n_theta      loss  ep&lt;=1e-6  time[s]     error
+full retraining from pre-trained          590  4.32e-07        62     11.8  2.98e-04
+adapters only (pissa r=1)                  89  6.29e-05      None      3.3  2.48e-03
+adapters only (pissa r=2)                 178  6.90e-07        82      4.6  2.87e-04
+adapters only (pissa r=4)                 286  1.09e-07        20      6.4  1.38e-04
+adapters only (pissa r=8)                 454  1.03e-07        21      8.4  1.33e-04
+from scratch                              590  4.64e-07        79     10.0  3.76e-04
+pre-trained space untouched: True
+</code></pre>
+<p>The adapters of rank 4 and 8 reach the threshold in 20 epochs, against 62 (full) and 79 (scratch), and end at half the error. Details in <code>doc_math/05_test_cases.html</code>.</p>
+<h2><a href="fno_pretrain_then_physics.py"><code>fno_pretrain_then_physics.py</code></a></h2>
+<p>A physics-informed FNO (16 878 weights, sine basis) is pre-trained on 128 (source, solution) pairs of \(-\Delta u = f\) (600 Adam epochs), then fine-tuned on ONE new source with the strong residual only (30 epochs, 200 collocation points) through <code>PhysicNOProjector</code>, training the 320 spectral Tucker adapters with ENG (<code>second_order_options(&quot;ENG&quot;)</code>) and, for contrast, with SS-BFGS. Two inputs: one out of the distribution (modes 3 to 5) and one in it (modes 1 to 3). The comparison rows (small PINN, FNO from scratch, full fine-tuning with Adam and L-BFGS, other adapters, three seeds) are not run by this script: the numbers of an earlier, longer version (700 s) are in <code>doc_math/05_test_cases.html</code> and in <code>optimizers/doc_math/05_physics_neural_operators.html</code>; there the ENG rows on the adapters reached machine precision on both inputs, SS-BFGS on the adapters \(3 \cdot 10^{-4}\) in distribution and was unreliable out of it, and a PINN from scratch needed about 85 epochs to reach \(10^{-2}\) out of distribution.</p>
+<p>Output (one run, 62 s wall clock on a laptop CPU with a load average of about 12, so read the times as upper bounds; pre-training 42 s; &quot;time&quot; is the wall clock of the 30 epochs, &quot;compile&quot; the first step):</p>
+<pre><code>pre-training: 128 PDEs, 600 Adam epochs, 42s, n_theta = 16878
+n_theta (active) = 320 of 19256 reals, 4 adapted layer(s), nominal gauge 64
+
+### OUT of distribution (modes (3, 4, 5)), 30 epochs, 200 points
+pre-trained FNO error: 1.83e+00
+row                        n_theta  compile  time[s]     error
+spectral_tucker, ENG           320     1.2s     2.96  9.40e-15
+spectral_tucker, SS-BFGS       320     1.7s     1.22  4.43e-01
+
+### IN distribution (modes (1, 2, 3)), 30 epochs, 200 points
+pre-trained FNO error: 1.34e-01
+row                        n_theta  compile  time[s]     error
+spectral_tucker, ENG           320     1.2s     2.80  2.17e-16
+spectral_tucker, SS-BFGS       320     1.9s     1.03  3.20e-03
+
+pre-trained FNO untouched: True
+merge (OUT, ENG): n_theta 320 -&gt; 16878, error 9.40e-15 vs 9.40e-15
+</code></pre>
+<p>ENG reaches machine precision on the single input in 30 epochs (the problem is exactly representable by the sine basis), SS-BFGS does not in that budget. The pre-trained network is not modified by <code>fine_tune</code> or <code>project</code>, and <code>merge_adapters</code> gives back a classic space with the same output.</p>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

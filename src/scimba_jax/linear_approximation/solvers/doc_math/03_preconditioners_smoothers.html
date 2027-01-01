@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Préconditionneurs et lisseurs">
+<title>Preconditioners and smoothers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Point and block preconditioners, smoothers</h1>
+<h1 lang="fr" class="site">Préconditionneurs ponctuels et par blocs, lisseurs</h1>
+<p lang="en">The preconditioners a Krylov method applies as \(\br\mapsto\bM^{-1}\br\) (point Jacobi by colouring, symmetric Gauss-Seidel by colours, DG block Jacobi) and the smoothers a multigrid cycle sweeps with (damped Jacobi, Chebyshev, block Gauss-Seidel, Hiptmair, Schwarz block rules, global and patchwise fast diagonalisation), with the default choice per space.</p>
+<p lang="fr">Les préconditionneurs qu'une méthode de Krylov applique comme \(\br\mapsto\bM^{-1}\br\) (Jacobi ponctuel par coloration, Gauss-Seidel symétrique par couleurs, Jacobi par blocs DG) et les lisseurs avec lesquels balaie un cycle multigrille (Jacobi amorti, Tchebychev, Gauss-Seidel par blocs, Hiptmair, règles de blocs de Schwarz, diagonalisation rapide globale et par patch), avec le choix par défaut selon l'espace.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_nonlinear_solves.html"><span lang="en">1 · Nonlinear solves</span><span lang="fr">1 · Résolutions non linéaires</span></a>
+<a class="tab" href="02_krylov_and_adjoints.html"><span lang="en">2 · Krylov methods, adjoints</span><span lang="fr">2 · Méthodes de Krylov, adjoints</span></a>
+<a class="tab on" href="03_preconditioners_smoothers.html" aria-current="page"><span lang="en">3 · Preconditioners, smoothers</span><span lang="fr">3 · Préconditionneurs, lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab" href="05_block_schur.html"><span lang="en">5 · Coupled systems, Schur</span><span lang="fr">5 · Systèmes couplés, Schur</span></a>
+<a class="tab" href="06_batches.html"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab" href="../schwarz/doc_math/index.html"><span lang="en">Schwarz →</span><span lang="fr">Schwarz →</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+<section id="contract">
+<div class="path">solvers/preconditioners.py</div>
+<h1 lang="en">1. The preconditioner contract</h1>
+<h1 lang="fr">1. Le contrat de préconditionneur</h1>
+<p lang="en">An <code>AbstractPreconditioner</code> is built inside the solve: <code>build(scheme, dofsl, residual_fn, jvp_fn)</code> returns the action \(\br\mapsto\bM^{-1}\br\) on flat vectors. A preconditioner may also declare:</p>
+<p lang="fr">Un <code>AbstractPreconditioner</code> est construit à l'intérieur de la résolution : <code>build(scheme, dofsl, residual_fn, jvp_fn)</code> renvoie l'action \(\br\mapsto\bM^{-1}\br\) sur des vecteurs aplatis. Un préconditionneur peut aussi déclarer :</p>
+<ul>
+<li lang="en"><code>wants_operator</code>: <code>build</code> takes one more argument, the solver's linearised operator, so it does not trace the residual again (a multigrid reads its finest level from it, a Schwarz its COO triplets, a coloured Jacobi its diagonal).</li>
+<li lang="fr"><code>wants_operator</code> : <code>build</code> prend un argument de plus, l'opérateur linéarisé du solveur, de sorte qu'il ne trace pas le résidu une seconde fois (un multigrille y lit son niveau le plus fin, un Schwarz ses triplets COO, un Jacobi coloré sa diagonale).</li>
+<li lang="en"><code>build_data</code>: the action as <code>(factory, data, sizes)</code> instead of a closure; a smoother built on it carries the arrays as pytree children, which lets a multigrid travel as a <code>jit</code> argument. The factories are module-level functions holding no array.</li>
+<li lang="fr"><code>build_data</code> : l'action sous la forme <code>(factory, data, sizes)</code> au lieu d'une fermeture ; un lisseur construit dessus porte les tableaux comme enfants du pytree, ce qui permet à un multigrille de voyager comme argument de <code>jit</code>. Les fabriques sont des fonctions de niveau module qui ne contiennent aucun tableau.</li>
+<li lang="en"><code>sets_up_on_solved_scheme</code> and <code>on_scheme</code>: how it follows each member of a batch of solves (<a href="06_batches.html">page 6</a>).</li>
+<li lang="fr"><code>sets_up_on_solved_scheme</code> et <code>on_scheme</code> : comment il suit chaque membre d'un lot de résolutions (<a href="06_batches.html">page 6</a>).</li>
+</ul>
+<p lang="en">The operator a linearisation in blocks hands over is a <code>BlockMatvec</code>: \(\bv\mapsto\bJ\bv\) from the element matrices, which also gives its COO triplets (<code>coo</code>), its inverted diagonal (<code>inverse_diagonal</code>, eager or on traced blocks) and, on factorised tensor spaces, the data of a fast diagonalisation.</p>
+<p lang="fr">L'opérateur que fournit une linéarisation par blocs est un <code>BlockMatvec</code> : \(\bv\mapsto\bJ\bv\) à partir des matrices élémentaires, qui donne aussi ses triplets COO (<code>coo</code>), sa diagonale inversée (<code>inverse_diagonal</code>, immédiate ou sur des blocs tracés) et, sur les espaces tensoriels factorisés, les données d'une diagonalisation rapide.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">interface</span><span lang="fr">interface</span></td><td><code>AbstractPreconditioner</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:291</code></a></td></tr><tr><td><span lang="en">action at a linearisation point</span><span lang="fr">action en un point de linéarisation</span></td><td><code>AbstractPreconditioner.build</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:355</code></a></td></tr><tr><td><span lang="en">data instead of a closure</span><span lang="fr">données au lieu d'une fermeture</span></td><td><code>AbstractPreconditioner.build_data</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:338</code></a></td></tr><tr><td><span lang="en">operator from blocks</span><span lang="fr">opérateur à partir de blocs</span></td><td><code>BlockMatvec</code></td><td><a href="../../transfer/hierarchy.py"><code>transfer/hierarchy.py:58</code></a></td></tr><tr><td><span lang="en">its triplets / its inverted diagonal</span><span lang="fr">ses triplets / sa diagonale inversée</span></td><td><code>BlockMatvec.coo / BlockMatvec.inverse_diagonal</code></td><td><a href="../../transfer/hierarchy.py"><code>transfer/hierarchy.py:87, 216</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="jacobi">
+<div class="path">solvers/preconditioners.py</div>
+<h1 lang="en">2. Point Jacobi by colouring</h1>
+<h1 lang="fr">2. Jacobi ponctuel par coloration</h1>
+<p lang="en">\(\bM=\operatorname{diag}(\bJ)\). Matrix-free, the diagonal is obtained by <em>probing</em>. Let \(c:\{1..N\}\to\{1..n_c\}\) be a colouring of the coupling graph: \(J_{ij}\neq0\) with \(i\neq j\) implies \(c(i)\neq c(j)\). With \(\bo_c\) the indicator of colour \(c\),</p>
+<p lang="fr">\(\bM=\operatorname{diag}(\bJ)\). Sans matrice, la diagonale s'obtient par <em>sondage</em>. Soit \(c:\{1..N\}\to\{1..n_c\}\) une coloration du graphe de couplage : \(J_{ij}\neq0\) avec \(i\neq j\) implique \(c(i)\neq c(j)\). Avec \(\bo_c\) l'indicatrice de la couleur \(c\),</p>
+<div class="math" lang="en">\[ (\bJ\,\bo_c)_i = \sum_{j:\,c(j)=c} J_{ij} = J_{ii}\qquad\text{for every } i \text{ with } c(i)=c , \]</div>
+<div class="math" lang="fr">\[ (\bJ\,\bo_c)_i = \sum_{j:\,c(j)=c} J_{ij} = J_{ii}\qquad\text{pour tout } i \text{ avec } c(i)=c , \]</div>
+<p lang="en">so \(n_c\) products give the exact diagonal, \(n_c\) being set by the stencil (18 to 36 on the six benchmark geometries of the NOTES) and independent of the mesh size. The probes run in one vmapped, compiled call (<code>_probed_columns</code>).</p>
+<p lang="fr">donc \(n_c\) produits donnent la diagonale exacte, \(n_c\) étant fixé par le stencil (18 à 36 sur les six géométries de référence des NOTES) et indépendant de la taille du maillage. Les sondages s'exécutent en un seul appel compilé et vectorisé par vmap (<code>_probed_columns</code>).</p>
+<p lang="en"><strong>The colouring</strong> is greedy in DOF order over a CSR adjacency (<code>greedy_colours</code>), on the pairs the Jacobian can couple (<code>coupling_edges</code>): two DOFs of one cell, of two face-adjacent cells (the interior flux of DG), and of the two sides of a patch interface. A scheme declaring <code>JACOBIAN_COUPLES_FACES = False</code> (CG-FEM) is coloured on "share a cell" only, from the pattern of \(\bC^T\bC\), \(\bC\) the cell-DOF incidence. Any valid colouring gives the same diagonal bit for bit; only the cost changes. The colouring is topological and memoised on the mesh (<code>cached_colours</code>); a multi-space scheme gets colours disjoint between spaces (<code>multi_space_colours</code>), which guarantees that probes do not mix spaces whatever the cross coupling.</p>
+<p lang="fr"><strong>La coloration</strong> est gloutonne dans l'ordre des DOFs sur une adjacence CSR (<code>greedy_colours</code>), sur les paires que la jacobienne peut coupler (<code>coupling_edges</code>) : deux DOFs d'une même cellule, de deux cellules voisines par une face (le flux intérieur du DG), et des deux côtés d'une interface de patch. Un schéma déclarant <code>JACOBIAN_COUPLES_FACES = False</code> (EF continus) est coloré seulement sur « partager une cellule », d'après le motif de \(\bC^T\bC\), \(\bC\) l'incidence cellule-DOF. Toute coloration valide donne la même diagonale au bit près ; seul le coût change. La coloration est topologique et mémoïsée sur le maillage (<code>cached_colours</code>) ; un schéma à plusieurs espaces reçoit des couleurs disjointes entre espaces (<code>multi_space_colours</code>), ce qui garantit que les sondages ne mélangent pas les espaces quel que soit le couplage croisé.</p>
+<p lang="en"><strong>Read instead of probed.</strong> A scheme that linearises in blocks is not probed: its diagonal is read off the element matrices (entries with row \(=\) column, summed), and the residual assembled at the same time can be handed to the solve (<code>ColouredJacobi.finest_linearisation</code>, for <code>LinearKrylov(operator_source="preconditioner")</code>).</p>
+<p lang="fr"><strong>Lue au lieu de sondée.</strong> Un schéma qui linéarise par blocs n'est pas sondé : sa diagonale est lue dans les matrices élémentaires (entrées de ligne \(=\) colonne, sommées), et le résidu assemblé en même temps peut être transmis à la résolution (<code>ColouredJacobi.finest_linearisation</code>, pour <code>LinearKrylov(operator_source="preconditioner")</code>).</p>
+<p lang="en"><strong>At which point.</strong> <code>coloured_jacobi(scheme, dofsl, matvec)</code> probes at <code>dofsl</code> (zero by default, exact only for a linear problem) and probes <code>matvec</code> when given: a Galerkin coarse level sweeps \(\bP^T\bA_h\bP\), whose diagonal is not the scheme's. The NOTES measure what a mismatch costs: \(\bD(0)^{-1}\) on \(\bJ(\bu_k)\) makes the Krylov plateau on \(-\nabla\cdot((1+10u^2)\nabla u)\), and the diagonal of the scheme on a Galerkin level amplified the RT\(_0\) cycle by \(2.8\cdot10^6\).</p>
+<p lang="fr"><strong>En quel point.</strong> <code>coloured_jacobi(scheme, dofsl, matvec)</code> sonde en <code>dofsl</code> (zéro par défaut, exact seulement pour un problème linéaire) et sonde <code>matvec</code> quand il est fourni : un niveau grossier de Galerkin balaie \(\bP^T\bA_h\bP\), dont la diagonale n'est pas celle du schéma. Les NOTES mesurent ce que coûte un désaccord : \(\bD(0)^{-1}\) sur \(\bJ(\bu_k)\) fait plafonner le Krylov sur \(-\nabla\cdot((1+10u^2)\nabla u)\), et la diagonale du schéma sur un niveau de Galerkin a amplifié le cycle RT\(_0\) d'un facteur \(2.8\cdot10^6\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">setup of the Jacobi</span><span lang="fr">initialisation du Jacobi</span></td><td><code>coloured_jacobi</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:1390</code></a></td></tr><tr><td><span lang="en">the preconditioner</span><span lang="fr">le préconditionneur</span></td><td><code>ColouredJacobi</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:1037</code></a></td></tr><tr><td><span lang="en">probes in one call</span><span lang="fr">sondages en un seul appel</span></td><td><code>_probed_columns</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:1380</code></a></td></tr><tr><td><span lang="en">coupling pairs</span><span lang="fr">paires de couplage</span></td><td><code>coupling_edges</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:999</code></a></td></tr><tr><td><span lang="en">greedy colouring</span><span lang="fr">coloration gloutonne</span></td><td><code>greedy_colours / greedy_from_csr</code></td><td><a href="../../../utils/host_graph.py"><code>utils/host_graph.py:40, 15</code></a></td></tr><tr><td><span lang="en">colouring of the Jacobian's pattern</span><span lang="fr">coloration du motif de la jacobienne</span></td><td><code>_jacobian_colours</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:978</code></a></td></tr><tr><td><span lang="en">memoised colouring</span><span lang="fr">coloration mémoïsée</span></td><td><code>cached_colours</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:941</code></a></td></tr><tr><td><span lang="en">disjoint colours per space</span><span lang="fr">couleurs disjointes par espace</span></td><td><code>multi_space_colours</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:844</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="sgs">
+<h1 lang="en">3. Symmetric Gauss-Seidel by colours (removed)</h1>
+<h1 lang="fr">3. Gauss-Seidel symétrique par couleurs (supprimé)</h1>
+<p lang="en"><code>ColouredGaussSeidel</code> was removed on 2026-11-18 (factorisation audit, D1): matrix-free, one application costs \(2C-1\) matvecs for \(C\) colours, and sweeping pays inside a multigrid smoother (<code>Schwarz</code>, block Gauss-Seidel), not as a Krylov preconditioner (NOTES).</p>
+<p lang="fr"><code>ColouredGaussSeidel</code> a été supprimé le 2026-11-18 (audit de factorisation, D1) : sans matrice, une application coûte \(2C-1\) produits pour \(C\) couleurs, et le balayage paie dans un lisseur de multigrille (<code>Schwarz</code>, Gauss-Seidel par blocs), pas comme préconditionneur de Krylov (NOTES).</p>
+</section>
+
+<section id="block-jacobi">
+<div class="path">solvers/preconditioners.py</div>
+<h1 lang="en">4. Block Jacobi on DG cells</h1>
+<h1 lang="fr">4. Jacobi par blocs sur les cellules DG</h1>
+<p lang="en">A DG cell \(K\) owns its DOFs, so the block-diagonal part of the Jacobian is a set of dense cell blocks</p>
+<p lang="fr">Une cellule DG \(K\) possède ses DOFs, donc la partie bloc diagonale de la jacobienne est un ensemble de blocs denses par cellule</p>
+<div class="math" lang="en">\[ \bA_{KK} = \frac{\partial \bF_K}{\partial \bu_K}\quad(\text{volume terms and the faces of }K),\qquad \bM^{-1} = \operatorname{diag}\big(\bA_{KK}^{-1}\big)_K . \]</div>
+<div class="math" lang="fr">\[ \bA_{KK} = \frac{\partial \bF_K}{\partial \bu_K}\quad(\text{termes de volume et faces de }K),\qquad \bM^{-1} = \operatorname{diag}\big(\bA_{KK}^{-1}\big)_K . \]</div>
+<p lang="en">Where the blocks come from, in order: the caller (a multigrid level's <code>BlockMatvec</code>), the solver's operator, and the scheme's own block assembly (the <code>cells</code> part of its element matrices, boundary faces included, whatever its <code>linearization</code>). A scheme without cell blocks is refused: the probing by <code>jacfwd</code> of the local terms or of the full residual, slower by 260x, was removed on 2026-11-18 (no test, example or benchmark reached it).</p>
+<p lang="fr">D'où viennent les blocs, dans l'ordre : l'appelant (le <code>BlockMatvec</code> d'un niveau de multigrille), l'opérateur du solveur, et l'assemblage par blocs propre au schéma (la partie <code>cells</code> de ses matrices élémentaires, faces de bord comprises, quelle que soit sa <code>linearization</code>). Un schéma sans blocs de cellule est refusé : le sondage par <code>jacfwd</code> des termes locaux ou du résidu complet, 260 fois plus lent, a été supprimé le 2026-11-18 (aucun test, exemple ni benchmark ne l'atteignait).</p>
+<ul>
+<li lang="en"><code>uniform_mesh=True</code> inverts one interior block and replicates it: exact on a uniform Cartesian mesh with coefficients constant in space. It is not used, even when asked, when the model holds a functional field (<code>has_functional_field</code>) or, with assembled blocks, inside a batch of solves; one block per cell is taken then (<a href="06_batches.html">page 6</a>).</li>
+<li lang="fr"><code>uniform_mesh=True</code> inverse un bloc intérieur et le réplique : exact sur un maillage cartésien uniforme avec des coefficients constants en espace. Il n'est pas utilisé, même s'il est demandé, quand le modèle contient un champ fonctionnel (<code>has_functional_field</code>) ou, avec des blocs assemblés, à l'intérieur d'un lot de résolutions ; un bloc par cellule est alors pris (<a href="06_batches.html">page 6</a>).</li>
+<li lang="en">On a block-structured container (<code>_build_container</code>): one exact block per cell of every patch over the container's global DOF layout, read from its triplets or probed on a distance-1 colouring of the cell graph.</li>
+<li lang="fr">Sur un conteneur structuré en blocs (<code>_build_container</code>) : un bloc exact par cellule de chaque patch sur la numérotation globale des DOFs du conteneur, lu dans ses triplets ou sondé sur une coloration à distance 1 du graphe des cellules.</li>
+</ul>
+<p lang="en"><code>BlockGaussSeidelPreconditioner</code> is a cell-block Gauss-Seidel (since 2026-11-01): the cells are coloured so that two cells of a colour share no face, and a sweep visits the colours in turn,</p>
+<p lang="fr"><code>BlockGaussSeidelPreconditioner</code> est un Gauss-Seidel par blocs de cellules (depuis le 2026-11-01) : les cellules sont colorées de sorte que deux cellules d'une même couleur ne partagent aucune face, et un balayage visite les couleurs tour à tour,</p>
+<div class="math">\[ \bu\leftarrow\bu+\omega\,\bo_c\odot\bM^{-1}\big(\bb-\bJ\bu\big),\qquad c=1,\dots,n_c, \]</div>
+<p lang="en">with \(\bM^{-1}\) the block-diagonal inverse of block Jacobi. As a smoother (<code>PreconditionerSmoother</code>) <code>smooth</code> runs the colours forward and <code>post_smooth</code> in reverse, the adjoint for the \(\bJ\) inner product, so the V-cycle is symmetric. As a preconditioner, \(\bM^{-1}\bv\) is <code>n_sweeps</code> times a forward then a backward sweep from zero: symmetric positive definite, usable in CG at \(\omega=1\). Before, <code>build_data</code> returned the block diagonal alone and the smoother was a block Jacobi without sweep.</p>
+<p lang="fr">avec \(\bM^{-1}\) l'inverse bloc diagonal du Jacobi par blocs. Comme lisseur (<code>PreconditionerSmoother</code>), <code>smooth</code> parcourt les couleurs en avant et <code>post_smooth</code> en sens inverse, l'adjoint pour le produit scalaire de \(\bJ\), de sorte que le cycle en V est symétrique. Comme préconditionneur, \(\bM^{-1}\bv\) vaut <code>n_sweeps</code> fois un balayage avant puis arrière depuis zéro : symétrique défini positif, utilisable dans CG à \(\omega=1\). Auparavant, <code>build_data</code> renvoyait la seule diagonale par blocs et le lisseur était un Jacobi par blocs sans balayage.</p>
+<div lang="en" class="warn">Fixed (2026-10-31, user decision). <code>BlockGaussSeidelPreconditioner.build</code> called the strategy chosen at construction (<code>_build_fn</code>) directly, so it skipped the block reading of <code>build_data</code> and its functional-field and batch guards, which <code>BlockJacobiPreconditioner.build</code> goes through. It now goes through <code>build_data</code> too (<code>test_block_gauss_seidel_goes_through_the_block_reading_and_its_guards</code>).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, décision de l'utilisateur). <code>BlockGaussSeidelPreconditioner.build</code> appelait directement la stratégie choisie à la construction (<code>_build_fn</code>), donc il sautait la lecture par blocs de <code>build_data</code> et ses garde-fous de champ fonctionnel et de lot, que <code>BlockJacobiPreconditioner.build</code> traverse. Il passe désormais lui aussi par <code>build_data</code> (<code>test_block_gauss_seidel_goes_through_the_block_reading_and_its_guards</code>).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">block inverses as data</span><span lang="fr">inverses de blocs comme données</span></td><td><code>BlockJacobiPreconditioner.build_data</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:403</code></a></td></tr><tr><td><span lang="en">one block replicated / one per cell</span><span lang="fr">un bloc répliqué / un par cellule</span></td><td><code>_block_diag_factory / _block_diag_general_factory</code></td><td><a href="../preconditioners.py"><code>linear_approximation/solvers/preconditioners.py:66, 72</code></a></td></tr><tr><td><span lang="en">the cell blocks read from the level or the scheme (never probed)</span><span lang="fr">les blocs de cellule lus sur le niveau ou le schéma (jamais sondés)</span></td><td><code>BlockJacobiPreconditioner._level_blocks / BlockJacobiPreconditioner._diagonal_blocks</code></td><td><a href="../preconditioners.py"><code>linear_approximation/solvers/preconditioners.py:458, 473</code></a></td></tr><tr><td><span lang="en">container</span><span lang="fr">conteneur</span></td><td><code>BlockJacobiPreconditioner._build_container</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:483</code></a></td></tr><tr><td><span lang="en">symmetric block Gauss-Seidel</span><span lang="fr">Gauss-Seidel par blocs symétrique</span></td><td><code>BlockGaussSeidelPreconditioner.build</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:718</code></a></td></tr><tr><td><span lang="en">functional field test</span><span lang="fr">test de champ fonctionnel</span></td><td><code>has_functional_field</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:175</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="poly">
+<div class="path">solvers/preconditioners.py</div>
+<h1 lang="en">5. Polynomial and low-rank preconditioners</h1>
+<h1 lang="fr">5. Préconditionneurs polynomiaux et de petit rang</h1>
+<p lang="en">Removed (2026-11-18, factorisation audit): <code>ChebyshevPreconditioner</code> (Richardson steps at the Chebyshev roots) and <code>RandomizedNystromPreconditioner</code> (Frangella et al. 2023) had no caller. The Chebyshev smoother (section 7) and <code>ChebyshevInverse</code> (page 5) use the three-term recurrence.</p>
+<p lang="fr">Supprimés (2026-11-18, audit de factorisation) : <code>ChebyshevPreconditioner</code> (pas de Richardson aux racines de Tchebychev) et <code>RandomizedNystromPreconditioner</code> (Frangella et al. 2023) n'avaient aucun appelant. Le lisseur de Tchebychev (section 7) et <code>ChebyshevInverse</code> (page 5) utilisent la récurrence à trois termes.</p>
+</section>
+
+<section id="smoothers">
+<div class="path">solvers/smoothers.py</div>
+<h1 lang="en">6. Smoothers</h1>
+<h1 lang="fr">6. Lisseurs</h1>
+<p lang="en">A smoother starts from an iterate and applies \(\nu\) sweeps; it is its own abstraction because FAS needs nonlinear sweeps, which no \(\bv\mapsto\bM^{-1}\bv\) signature expresses. With \(R\) the level's operator, \(R(\bu)=\bA\bu\) in a linear cycle and \(R(\bu)=\bF(\bu)\) under FAS (<code>nonlinear=True</code>), the shared sweep is</p>
+<p lang="fr">Un lisseur part d'un itéré et applique \(\nu\) balayages ; c'est une abstraction à part parce que FAS exige des balayages non linéaires, qu'aucune signature \(\bv\mapsto\bM^{-1}\bv\) n'exprime. Avec \(R\) l'opérateur du niveau, \(R(\bu)=\bA\bu\) dans un cycle linéaire et \(R(\bu)=\bF(\bu)\) sous FAS (<code>nonlinear=True</code>), le balayage commun est</p>
+<div class="math" lang="en">\[ \bu \leftarrow \bu + \omega\,\bM^{-1}\big(\bb-R(\bu)\big)\qquad(\nu\ \text{times}). \]</div>
+<div class="math" lang="fr">\[ \bu \leftarrow \bu + \omega\,\bM^{-1}\big(\bb-R(\bu)\big)\qquad(\nu\ \text{fois}). \]</div>
+<p lang="en">What distinguishes two smoothers is \(\bM^{-1}\), built once per level at <code>setup</code> (at the level's linearisation point) and stored in a <code>SmootherState</code> whose arrays are pytree children and whose action is rebuilt by a module-level factory. A smoother whose sweep differs (a multiplicative sweep over colours) overrides <code>smooth</code>.</p>
+<p lang="fr">Ce qui distingue deux lisseurs est \(\bM^{-1}\), construit une fois par niveau à l'<code>setup</code> (au point de linéarisation du niveau) et stocké dans un <code>SmootherState</code> dont les tableaux sont des enfants du pytree et dont l'action est reconstruite par une fabrique de niveau module. Un lisseur dont le balayage diffère (un balayage multiplicatif sur les couleurs) redéfinit <code>smooth</code>.</p>
+<p lang="en"><strong>Fused residual.</strong> The cycle needs the residual after the pre-sweeps. <code>smooth_and_residual</code> runs \(\nu+1\) passes from one traced operator, the last update multiplied by zero, and returns \((\bu,\bb-R(\bu))\); asked separately, the level's residual appears twice in the graph (NOTES: the compilation of a cycle goes from \((1+3(L-1))T\) to \((1+2(L-1))T\), \(T\) one trace of the residual). It is a knob (<code>fuse_residual</code>): the last pass still evaluates \(\bM^{-1}\br\).</p>
+<p lang="fr"><strong>Résidu fusionné.</strong> Le cycle a besoin du résidu après les pré-balayages. <code>smooth_and_residual</code> exécute \(\nu+1\) passes à partir d'un seul opérateur tracé, la dernière mise à jour multipliée par zéro, et renvoie \((\bu,\bb-R(\bu))\) ; demandé séparément, le résidu du niveau apparaît deux fois dans le graphe (NOTES : la compilation d'un cycle passe de \((1+3(L-1))T\) à \((1+2(L-1))T\), \(T\) une trace du résidu). C'est un réglage (<code>fuse_residual</code>) : la dernière passe évalue encore \(\bM^{-1}\br\).</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Smoother</span><span lang="fr">Lisseur</span></th><th>\(\bM^{-1}\)</th><th><span lang="en">Default \(\omega\)</span><span lang="fr">\(\omega\) par défaut</span></th><th><span lang="en">Notes</span><span lang="fr">Remarques</span></th></tr></thead>
+<tbody>
+<tr><td><code>DampedJacobiSmoother</code></td><td><span lang="en">\(\bD^{-1}\), the coloured diagonal of this level's operator</span><span lang="fr">\(\bD^{-1}\), la diagonale colorée de l'opérateur de ce niveau</span></td><td>\(2/3\)</td><td><span lang="en">CG-FEM and DG</span><span lang="fr">EF continus et DG</span></td></tr>
+<tr><td><code>BlockJacobiSmoother</code></td><td><span lang="en">DG cell blocks, one per cell</span><span lang="fr">blocs de cellule DG, un par cellule</span></td><td>\(0.8\)</td><td><span lang="en">DG only; <code>uniform_mesh=False</code> by default (boundary cells differ)</span><span lang="fr">DG seulement ; <code>uniform_mesh=False</code> par défaut (les cellules de bord diffèrent)</span></td></tr>
+<tr><td><code>BlockGaussSeidelSmoother</code></td><td><span lang="en">DG cell blocks, colour by colour</span><span lang="fr">blocs de cellule DG, couleur par couleur</span></td><td>\(1\)</td><td><span lang="en">a cell sees its neighbours updated (Kanschat)</span><span lang="fr">une cellule voit ses voisines mises à jour (Kanschat)</span></td></tr>
+<tr><td><code>PreconditionerSmoother</code></td><td><span lang="en">any preconditioner</span><span lang="fr">tout préconditionneur</span></td><td>\(1\)</td><td><span lang="en">adapter: rebuilds the scheme-shaped residual and JVP</span><span lang="fr">adaptateur : reconstruit le résidu et le JVP de la forme du schéma</span></td></tr>
+<tr><td><code>ChebyshevSmoother</code></td><td><span lang="en">a polynomial in \(\bM_0^{-1}\bA\) (section 7)</span><span lang="fr">un polynôme en \(\bM_0^{-1}\bA\) (section 7)</span></td><td>\(1\)</td><td><span lang="en">\(\nu\) is the degree</span><span lang="fr">\(\nu\) est le degré</span></td></tr>
+<tr><td><code>HiptmairSmoother</code></td><td><span lang="en">point relaxation plus a potential-space one (section 8)</span><span lang="fr">relaxation ponctuelle plus une relaxation dans l'espace des potentiels (section 8)</span></td><td>\(0.25\)</td><td><span lang="en">H(div), H(curl)</span><span lang="fr">H(div), H(curl)</span></td></tr>
+<tr><td><code>Schwarz</code></td><td><span lang="en">exact solves on overlapping patches (section 9)</span><span lang="fr">résolutions exactes sur des patchs avec recouvrement (section 9)</span></td><td>\(1\)</td><td><span lang="en">see the <a href="../schwarz/doc_math/index.html">Schwarz pages</a></span><span lang="fr">voir les <a href="../schwarz/doc_math/index.html">pages Schwarz</a></span></td></tr>
+<tr><td><code>FastDiagonalisationSmoother</code></td><td><span lang="en">a Kronecker model inverted (sections 10, 11)</span><span lang="fr">un modèle de Kronecker inversé (sections 10, 11)</span></td><td>\(1\)</td><td><span lang="en">inner preconditioner of a Chebyshev</span><span lang="fr">préconditionneur interne d'un Tchebychev</span></td></tr>
+</tbody></table></div>
+<p lang="en"><code>BlockGaussSeidelSmoother</code> colours the cells so that two cells of a colour share no face; a visit applies the block-diagonal inverse to the current residual and keeps the colour's part, \(\bu\leftarrow\bu+\omega\,\bo_c\odot\bM^{-1}(\bb-R(\bu))\): one product per colour (two colours on a Cartesian mesh). For an advection-dominated problem the ordering should follow the flow; a colouring is orderless, so this is the elliptic-limit smoother.</p>
+<p lang="fr"><code>BlockGaussSeidelSmoother</code> colore les cellules de sorte que deux cellules d'une même couleur ne partagent aucune face ; une visite applique l'inverse bloc diagonal au résidu courant et conserve la partie de la couleur, \(\bu\leftarrow\bu+\omega\,\bo_c\odot\bM^{-1}(\bb-R(\bu))\) : un produit par couleur (deux couleurs sur un maillage cartésien). Pour un problème dominé par l'advection l'ordre devrait suivre l'écoulement ; une coloration n'a pas d'ordre, c'est donc le lisseur de la limite elliptique.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">base sweep</span><span lang="fr">balayage de base</span></td><td><code>AbstractSmoother.smooth</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:239</code></a></td></tr><tr><td><span lang="en">fused residual</span><span lang="fr">résidu fusionné</span></td><td><code>AbstractSmoother.smooth_and_residual</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:344</code></a></td></tr><tr><td><span lang="en">setup of one level</span><span lang="fr">initialisation d'un niveau</span></td><td><code>AbstractSmoother.setup</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:165</code></a></td></tr><tr><td><span lang="en">state (data and factory)</span><span lang="fr">état (données et fabrique)</span></td><td><code>SmootherState</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:50</code></a></td></tr><tr><td><span lang="en">damped Jacobi</span><span lang="fr">Jacobi amorti</span></td><td><code>DampedJacobiSmoother.build_inverse</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:545</code></a></td></tr><tr><td><span lang="en">adapter</span><span lang="fr">adaptateur</span></td><td><code>PreconditionerSmoother.build_inverse</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:471</code></a></td></tr><tr><td><span lang="en">DG block Jacobi</span><span lang="fr">Jacobi par blocs DG</span></td><td><code>BlockJacobiSmoother</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1222</code></a></td></tr><tr><td><span lang="en">DG block Gauss-Seidel</span><span lang="fr">Gauss-Seidel par blocs DG</span></td><td><code>block_gauss_seidel_sweeps</code></td><td><a href="../preconditioners.py"><code>solvers/preconditioners.py:556</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="chebyshev">
+<div class="path">solvers/smoothers.py</div>
+<h1 lang="en">7. The Chebyshev smoother</h1>
+<h1 lang="fr">7. Le lisseur de Tchebychev</h1>
+<p lang="en">Damped Jacobi applies one factor to every eigenvalue and is limited by the largest; where the spectrum is stretched (an interface penalty in \(\sigma/h\)) the stable \(\omega\) leaves almost no damping. A Chebyshev polynomial fitted to an interval damps the whole upper part of it. Per level, at setup:</p>
+<p lang="fr">Le Jacobi amorti applique un même facteur à toutes les valeurs propres et est limité par la plus grande ; là où le spectre est étiré (une pénalité d'interface en \(\sigma/h\)) l'\(\omega\) stable ne laisse presque aucun amortissement. Un polynôme de Tchebychev ajusté à un intervalle amortit toute la partie haute de celui-ci. Par niveau, à l'initialisation :</p>
+<ol>
+<li lang="en">\(\bM_0^{-1}\): the coloured diagonal (Jacobi), or the inner smoother's linear symmetric operator (<code>inner</code>: an additive Schwarz, a fast diagonalisation).</li>
+<li lang="fr">\(\bM_0^{-1}\) : la diagonale colorée (Jacobi), ou l'opérateur linéaire symétrique du lisseur interne (<code>inner</code> : un Schwarz additif, une diagonalisation rapide).</li>
+<li lang="en">\(\lambda_{\max}\): <code>power_iterations</code> (20) steps of the power method on \(\bM_0^{-1}\bA\) from a fixed random vector, times <code>safety</code> (1.1). The interval is \([f\lambda_{\max},\lambda_{\max}]\), \(f=\) <code>lower_fraction</code> (0.3 by default; with <code>None</code>, the inner smoother's <code>chebyshev_fraction</code> for that level). The bounds are arrays in the state (children), so a relinearised cycle is not a new program.</li>
+<li lang="fr">\(\lambda_{\max}\) : <code>power_iterations</code> (20) pas de la méthode de la puissance sur \(\bM_0^{-1}\bA\) depuis un vecteur aléatoire fixé, multiplié par <code>safety</code> (1.1). L'intervalle est \([f\lambda_{\max},\lambda_{\max}]\), \(f=\) <code>lower_fraction</code> (0.3 par défaut ; avec <code>None</code>, le <code>chebyshev_fraction</code> du lisseur interne pour ce niveau). Les bornes sont des tableaux dans l'état (des enfants), donc un cycle relinéarisé n'est pas un nouveau programme.</li>
+</ol>
+<p lang="en">The smoothing is the three-term recurrence (Saad, Iterative Methods, alg. 12.1), \(\theta=(\lambda_{\max}+\lambda_{\min})/2\), \(\delta=(\lambda_{\max}-\lambda_{\min})/2\), \(\sigma=\theta/\delta\):</p>
+<p lang="fr">Le lissage est la récurrence à trois termes (Saad, Iterative Methods, alg. 12.1), \(\theta=(\lambda_{\max}+\lambda_{\min})/2\), \(\delta=(\lambda_{\max}-\lambda_{\min})/2\), \(\sigma=\theta/\delta\) :</p>
+<div class="math">\[ \br_0=\bb-\bA\bu_0,\quad \bd_0=\frac{1}{\theta}\bM_0^{-1}\br_0,\quad \rho_0=\frac1\sigma;\qquad \bu_{k+1}=\bu_k+\bd_k,\quad \br_{k+1}=\br_k-\bA\bd_k,\quad \rho_{k+1}=\frac{1}{2\sigma-\rho_k},\quad \bd_{k+1}=\rho_{k+1}\rho_k\,\bd_k+\frac{2\rho_{k+1}}{\delta}\bM_0^{-1}\br_{k+1}. \]</div>
+<p lang="en">The degree \(\nu\) costs \(\nu\) products of \(\bA\), as many as \(\nu\) Jacobi sweeps. The fused residual is off by default here (NOTES: measured slower at run time, +58 % per cycle on a DG-SIPG Q2 case). Nonlinear (FAS) Chebyshev is refused: a polynomial needs an operator.</p>
+<p lang="fr">Le degré \(\nu\) coûte \(\nu\) produits par \(\bA\), autant que \(\nu\) balayages de Jacobi. Le résidu fusionné est désactivé par défaut ici (NOTES : mesuré plus lent à l'exécution, +58 % par cycle sur un cas DG-SIPG Q2). Le Tchebychev non linéaire (FAS) est refusé : un polynôme a besoin d'un opérateur.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">setup and spectral bound</span><span lang="fr">initialisation et borne spectrale</span></td><td><code>ChebyshevSmoother.setup</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1008</code></a></td></tr><tr><td><span lang="en">power method</span><span lang="fr">méthode de la puissance</span></td><td><code>ChebyshevSmoother._estimate_lambda_max / _power_norm</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1089, 901</code></a></td></tr><tr><td><span lang="en">three-term recurrence</span><span lang="fr">récurrence à trois termes</span></td><td><code>ChebyshevSmoother._recursion</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1160</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="hiptmair">
+<div class="path">solvers/smoothers.py</div>
+<h1 lang="en">8. Hiptmair's smoother for H(div) and H(curl)</h1>
+<h1 lang="fr">8. Le lisseur de Hiptmair pour H(div) et H(curl)</h1>
+<p lang="en">On RT or Nédélec elements point relaxation does not smooth the kernel of the divergence (curl), where the operator reduces to its mass term. Hiptmair adds a relaxation in a potential space whose discrete gradient \(\bG\) (rot or curl, <code>local_discrete_gradient</code>) spans that kernel, where the error is an ordinary field a nodal relaxation sees:</p>
+<p lang="fr">Sur des éléments RT ou de Nédélec, la relaxation ponctuelle ne lisse pas le noyau de la divergence (du rotationnel), où l'opérateur se réduit à son terme de masse. Hiptmair ajoute une relaxation dans un espace de potentiels dont le gradient discret \(\bG\) (rot ou curl, <code>local_discrete_gradient</code>) engendre ce noyau, où l'erreur est un champ ordinaire qu'une relaxation nodale voit :</p>
+<div class="math" lang="en">\[ \bM^{-1}\br = \bD_f^{-1}\br + \omega_{\mathrm{aux}}\,\bG\,\bD_a^{-1}\,\bG^T\br,\qquad \bD_a=\text{node blocks of }\bG^T\bA\bG, \]</div>
+<div class="math" lang="fr">\[ \bM^{-1}\br = \bD_f^{-1}\br + \omega_{\mathrm{aux}}\,\bG\,\bD_a^{-1}\,\bG^T\br,\qquad \bD_a=\text{blocs nodaux de }\bG^T\bA\bG, \]</div>
+<p lang="en">used in the shared sweep with \(\omega\) in front (so the auxiliary correction is \(\omega\,\omega_{\mathrm{aux}}\)). Details of the code:</p>
+<p lang="fr">utilisée dans le balayage commun avec \(\omega\) devant (donc la correction auxiliaire est \(\omega\,\omega_{\mathrm{aux}}\)). Détails du code :</p>
+<ul>
+<li lang="en">The potential space is a factory <code>mesh -> space</code>, called per level: \(Q_{k+1}\) under Nédélec and 2D RT, \(N_k\) under 3D RT.</li>
+<li lang="fr">L'espace des potentiels est une fabrique <code>mesh -> space</code>, appelée par niveau : \(Q_{k+1}\) sous Nédélec et RT 2D, \(N_k\) sous RT 3D.</li>
+<li lang="en">Columns of \(\bG\) touching a constrained row are dropped: the gradient of a nodal function on a PEC wall is not curl-free as the eliminated operator sees it (NOTES, Maxwell).</li>
+<li lang="fr">Les colonnes de \(\bG\) touchant une ligne contrainte sont supprimées : le gradient d'une fonction nodale sur une paroi PEC n'est pas à rotationnel nul tel que l'opérateur éliminé le voit (NOTES, Maxwell).</li>
+<li lang="en">With several fields per node (Re and Im) both diagonals are \((n_f\times n_f)\) node blocks (<code>node_block_inverse</code>), probed one field at a time on a colouring of the nodal graph; \(\bD_a\) is probed through \(\bp\mapsto\bG^T\bA\bG\bp\), never assembled.</li>
+<li lang="fr">Avec plusieurs champs par nœud (Re et Im) les deux diagonales sont des blocs de nœud \((n_f\times n_f)\) (<code>node_block_inverse</code>), sondés un champ à la fois sur une coloration du graphe nodal ; \(\bD_a\) est sondé via \(\bp\mapsto\bG^T\bA\bG\bp\), jamais assemblé.</li>
+<li lang="en">\(\omega\) must stay below \(2/\lambda_{\max}(\bD^{-1}\bA)\): 0.25 by default, \(\omega_{\mathrm{aux}}=0.5\).</li>
+<li lang="fr">\(\omega\) doit rester inférieur à \(2/\lambda_{\max}(\bD^{-1}\bA)\) : 0.25 par défaut, \(\omega_{\mathrm{aux}}=0.5\).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the two relaxations</span><span lang="fr">les deux relaxations</span></td><td><code>HiptmairSmoother.build_inverse</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:745</code></a></td></tr><tr><td><span lang="en">the action</span><span lang="fr">l'action</span></td><td><code>_hiptmair_apply</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:590</code></a></td></tr><tr><td><span lang="en">node blocks, probed</span><span lang="fr">blocs de nœud, sondés</span></td><td><code>node_block_inverse</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:635</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="rules">
+<div class="path">solvers/smoothers.py</div>
+<h1 lang="en">9. Schwarz block rules</h1>
+<h1 lang="fr">9. Règles de blocs de Schwarz</h1>
+<p lang="en">A cell-diagonal smoother leaves whatever couples two cells (the SIPG penalty \(\sigma/h\), a Nitsche interface term) to the off-diagonal part it never sees. A Schwarz smoother inverts overlapping blocks that contain the coupling; the method is <code>Schwarz</code> (<a href="../schwarz/doc_math/01_schwarz_methods.html">Schwarz page 1</a>), the blocks a rule \(\text{scheme}\mapsto\) tuple of DOF arrays:</p>
+<p lang="fr">Un lisseur diagonal par cellule laisse tout ce qui couple deux cellules (la pénalité SIPG \(\sigma/h\), un terme d'interface de Nitsche) dans la partie hors diagonale qu'il ne voit jamais. Un lisseur de Schwarz inverse des blocs avec recouvrement qui contiennent le couplage ; la méthode est <code>Schwarz</code> (<a href="../schwarz/doc_math/01_schwarz_methods.html">page 1 de Schwarz</a>), les blocs étant une règle \(\text{scheme}\mapsto\) n-uplet de tableaux de DOFs :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Rule</span><span lang="fr">Règle</span></th><th><span lang="en">One block per</span><span lang="fr">Un bloc par</span></th><th><span lang="en">For</span><span lang="fr">Pour</span></th></tr></thead>
+<tbody>
+<tr><td><code>face_patches</code></td><td><span lang="en">face: the DOFs of its two cells (patch interfaces included)</span><span lang="fr">face : les DOFs de ses deux cellules (interfaces de patchs comprises)</span></td><td><span lang="en">SIPG, Nitsche containers</span><span lang="fr">SIPG, conteneurs de Nitsche</span></td></tr>
+<tr><td><code>cell_patches</code></td><td><span lang="en">cell and its face neighbours</span><span lang="fr">cellule et ses voisines par une face</span></td><td><span lang="en">stronger, dearer</span><span lang="fr">plus fort, plus cher</span></td></tr>
+<tr><td><code>cell_closure_patches</code></td><td><span lang="en">cell, its own DOFs</span><span lang="fr">cellule, ses propres DOFs</span></td><td><span lang="en">Hermite-Bezier, splines</span><span lang="fr">Hermite-Bezier, splines</span></td></tr>
+<tr><td><code>StridedCellClosures</code></td><td><span lang="en">every \(s\)-th cell per axis, its closure</span><span lang="fr">une cellule sur \(s\) par axe, sa fermeture</span></td><td><span lang="en">smooth splines (less overlap)</span><span lang="fr">splines lisses (moins de recouvrement)</span></td></tr>
+<tr><td><code>line_patches</code></td><td><span lang="en">line of cells, every direction</span><span lang="fr">ligne de cellules, chaque direction</span></td><td><span lang="en">anisotropy (PML): alternating line relaxation</span><span lang="fr">anisotropie (PML) : relaxation de lignes alternée</span></td></tr>
+<tr><td><code>vanka_star_patches</code></td><td><span lang="en">node of the centre space and the unknowns of the cells around it</span><span lang="fr">nœud de l'espace central et inconnues des cellules qui l'entourent</span></td><td><span lang="en">Taylor-Hood (Stokes, Navier-Stokes FAS)</span><span lang="fr">Taylor-Hood (Stokes, Navier-Stokes FAS)</span></td></tr>
+</tbody></table></div>
+<p lang="en">Measured on Poisson SIPG Q1, V(2,2) (NOTES): contraction 0.524 (block Jacobi), 0.354 (block Gauss-Seidel), 0.116 (Schwarz face), 0.027 (Schwarz cell) on two levels, and the four land within a factor 1.4 in products to \(10^{-10}\): Schwarz buys iterations, not products.</p>
+<p lang="fr">Mesuré sur Poisson SIPG Q1, V(2,2) (NOTES) : contraction 0.524 (Jacobi par blocs), 0.354 (Gauss-Seidel par blocs), 0.116 (Schwarz par faces), 0.027 (Schwarz par cellules) sur deux niveaux, et les quatre arrivent à un facteur 1.4 près en produits jusqu'à \(10^{-10}\) : Schwarz achète des itérations, pas des produits.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">face blocks</span><span lang="fr">blocs de faces</span></td><td><code>face_patches</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1285</code></a></td></tr><tr><td><span lang="en">cell and neighbours</span><span lang="fr">cellule et voisines</span></td><td><code>cell_patches</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1354</code></a></td></tr><tr><td><span lang="en">cell closures, strided</span><span lang="fr">fermetures de cellules, avec pas</span></td><td><code>cell_closure_patches / StridedCellClosures</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1394, 1445</code></a></td></tr><tr><td><span lang="en">lines</span><span lang="fr">lignes</span></td><td><code>line_patches</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1376</code></a></td></tr><tr><td><span lang="en">Vanka</span><span lang="fr">Vanka</span></td><td><code>vanka_star_patches</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1302</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="fd">
+<div class="path">solvers/smoothers.py · galerkin/fem/sum_factorisation.py</div>
+<h1 lang="en">10. Global fast diagonalisation (smooth tensor spaces)</h1>
+<h1 lang="fr">10. Diagonalisation rapide globale (espaces tensoriels lisses)</h1>
+<p lang="en">On a scalar tensor space (B-splines, Hermite-Bezier, Lagrange \(Q_k\) on a structured mesh) the operator of a first-order form is modelled by a Kronecker sum of the 1D mass and stiffness matrices \(\bM_a\), \(\bK_a\) of the axes,</p>
+<p lang="fr">Sur un espace tensoriel scalaire (B-splines, Hermite-Bezier, Lagrange \(Q_k\) sur un maillage structuré) l'opérateur d'une forme du premier ordre est modélisé par une somme de Kronecker des matrices de masse et de rigidité 1D \(\bM_a\), \(\bK_a\) des axes,</p>
+<div class="math">\[ \bK = c_0\,\bigotimes_{a}\bM_a + \sum_{a=0}^{d-1} c_{a+1}\,\bM_0\otimes\cdots\otimes\bK_a\otimes\cdots\otimes\bM_{d-1}, \]</div>
+<p lang="en">and inverted on the whole grid by fast diagonalisation (Lynch, Rice and Thomas; Sangalli and Tani for IGA). Per axis, the generalised eigenproblem \(\bK_a\bV_a=\bM_a\bV_a\boldsymbol\Lambda_a\), \(\bV_a^T\bM_a\bV_a=\bI\), gives</p>
+<p lang="fr">et inversé sur toute la grille par diagonalisation rapide (Lynch, Rice et Thomas ; Sangalli et Tani pour l'IGA). Par axe, le problème aux valeurs propres généralisé \(\bK_a\bV_a=\bM_a\bV_a\boldsymbol\Lambda_a\), \(\bV_a^T\bM_a\bV_a=\bI\), donne</p>
+<div class="math">\[ \bK^{-1} = \Big(\bigotimes_a\bV_a\Big)\,\operatorname{diag}\!\Big(\frac{1}{c_0+\sum_a c_{a+1}\lambda_{a,i_a}}\Big)\Big(\bigotimes_a\bV_a\Big)^{T}, \]</div>
+<p lang="en">applied with \(2d\) dense contractions of the grid (\(O(d\,N^{1+1/d})\) work, \(\sum_a N_a^2\) memory). Where the model is not the operator (a variable coefficient, a mapped geometry), the coefficients are the means of the tangent's diagonal or a least-squares fit of the dense element matrices, and the diagonal scaling of Montardini, Sangalli and Tani puts the operator's diagonal back:</p>
+<p lang="fr">appliquée avec \(2d\) contractions denses de la grille (\(O(d\,N^{1+1/d})\) opérations, \(\sum_a N_a^2\) de mémoire). Là où le modèle n'est pas l'opérateur (un coefficient variable, une géométrie transformée), les coefficients sont les moyennes de la diagonale de la tangente ou un ajustement aux moindres carrés des matrices élémentaires denses, et la mise à l'échelle diagonale de Montardini, Sangalli et Tani remet la diagonale de l'opérateur en place :</p>
+<div class="math" lang="en">\[ \bM^{-1} = \bS\,\bK^{-1}\bS \ \text{on the free DOFs},\qquad \bS^2=\operatorname{diag}(\bK)\,/\operatorname{diag}(\bA), \qquad \bM^{-1}=\bI\ \text{on the held ones}. \]</div>
+<div class="math" lang="fr">\[ \bM^{-1} = \bS\,\bK^{-1}\bS \ \text{sur les DOFs libres},\qquad \bS^2=\operatorname{diag}(\bK)\,/\operatorname{diag}(\bA), \qquad \bM^{-1}=\bI\ \text{sur les DOFs imposés}. \]</div>
+<p lang="en">Held DOFs (Dirichlet) must be whole lines of the grid; the held 1D indices are decoupled with eigenvalue \(-1\), below the free spectrum (with \(+1\) a free eigenvalue near 1 mixed with them in <code>eigh</code>, NOTES). The model must be positive (\(c_{a\ge1}>0\), denominator positive) and the setup concrete; otherwise the level takes the fallback.</p>
+<p lang="fr">Les DOFs imposés (Dirichlet) doivent être des lignes entières de la grille ; les indices 1D imposés sont découplés avec la valeur propre \(-1\), sous le spectre libre (avec \(+1\), une valeur propre libre proche de 1 se mélangeait avec eux dans <code>eigh</code>, NOTES). Le modèle doit être positif (\(c_{a\ge1}>0\), dénominateur positif) et l'initialisation concrète ; sinon le niveau prend le recours.</p>
+<p lang="en">The smoother is the inner preconditioner of a <code>ChebyshevSmoother</code> (<code>fast_diagonalisation_chebyshev</code>), lower fraction 0.5 over it (<code>FD_CHEBYSHEV_FRACTION</code>); levels without a model take the additive strided cell-closure Schwarz (fraction 0.05) or Jacobi (0.3). On boxes with a constant diagonal coefficient the model is the operator and the multigrid preconditioned CG takes 2 iterations whatever \(h\) and the degree (NOTES).</p>
+<p lang="fr">Le lisseur est le préconditionneur interne d'un <code>ChebyshevSmoother</code> (<code>fast_diagonalisation_chebyshev</code>), de fraction basse 0.5 par-dessus (<code>FD_CHEBYSHEV_FRACTION</code>) ; les niveaux sans modèle prennent le Schwarz additif par fermetures de cellules avec pas (fraction 0.05) ou Jacobi (0.3). Sur des boîtes à coefficient diagonal constant le modèle est l'opérateur et le CG préconditionné par multigrille prend 2 itérations quels que soient \(h\) et le degré (NOTES).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the smoother</span><span lang="fr">le lisseur</span></td><td><code>FastDiagonalisationSmoother.setup</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1717</code></a></td></tr><tr><td><span lang="en">its Chebyshev interval</span><span lang="fr">son intervalle de Tchebychev</span></td><td><code>FastDiagonalisationSmoother.chebyshev_fraction</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1822</code></a></td></tr><tr><td><span lang="en">Chebyshev over it</span><span lang="fr">Tchebychev par-dessus</span></td><td><code>fast_diagonalisation_chebyshev</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1850</code></a></td></tr><tr><td><span lang="en">eigenvectors, denominator, scaling</span><span lang="fr">vecteurs propres, dénominateur, mise à l'échelle</span></td><td><code>_global_fd_data</code></td><td><a href="../../galerkin/fem/sum_factorisation.py"><code>galerkin/fem/sum_factorisation.py:2207</code></a></td></tr><tr><td><span lang="en">checks and data</span><span lang="fr">vérifications et données</span></td><td><code>global_fast_diagonalisation</code></td><td><a href="../../galerkin/fem/sum_factorisation.py"><code>galerkin/fem/sum_factorisation.py:2502</code></a></td></tr><tr><td><span lang="en">the action</span><span lang="fr">l'action</span></td><td><code>global_fd_apply</code></td><td><a href="../../galerkin/fem/sum_factorisation.py"><code>galerkin/fem/sum_factorisation.py:2558</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="patch-fd">
+<div class="path">solvers/patch_fast_diagonalisation.py</div>
+<h1 lang="en">11. Fast diagonalisation per patch (conforming containers)</h1>
+<h1 lang="fr">11. Diagonalisation rapide par patch (conteneurs conformes)</h1>
+<p lang="en">A conforming container (patches glued through extraction matrices \(\bE_p\)) has no global tensor grid, but each patch is a tensor space. The global DOFs are split in two:</p>
+<p lang="fr">Un conteneur conforme (des patchs recollés par des matrices d'extraction \(\bE_p\)) n'a pas de grille tensorielle globale, mais chaque patch est un espace tensoriel. Les DOFs globaux se répartissent en deux :</p>
+<ul>
+<li lang="en"><strong>patch interiors</strong>: the global DOFs read by one row of one \(\bE_p\) with a single entry (\(\pm1\) or a frame weight \(w\)), not Dirichlet. There \(\bA=\bW\bA_p[L,L]\bW\), inverted approximately by the patch's fast diagonalisation (section 10), \(\bW=\operatorname{diag}(w)\): \(B_{\mathrm{int}}\);</li>
+<li lang="fr"><strong>intérieurs de patchs</strong> : les DOFs globaux lus par une ligne d'un \(\bE_p\) avec une seule entrée (\(\pm1\) ou un poids de repère \(w\)), non Dirichlet. Là \(\bA=\bW\bA_p[L,L]\bW\), inversé approximativement par la diagonalisation rapide du patch (section 10), \(\bW=\operatorname{diag}(w)\) : \(B_{\mathrm{int}}\) ;</li>
+<li lang="en"><strong>the rest</strong> (interface strips, vertices, Dirichlet DOFs): dense blocks, one per interface strip by default (<code>closure="strips"</code>; a strip above 400 DOFs is cut in chunks with one layer of overlap): \(B_\Gamma\).</li>
+<li lang="fr"><strong>le reste</strong> (bandes d'interface, sommets, DOFs de Dirichlet) : blocs denses, un par bande d'interface par défaut (<code>closure="strips"</code> ; une bande de plus de 400 DOFs est coupée en morceaux avec une couche de recouvrement) : \(B_\Gamma\).</li>
+</ul>
+<p lang="en">Each part is damped by \(\omega_i=1/\lambda_{\max}(B_i\bA)\) when that exceeds 1 (12 power iterations, safety 1.05). With the dampings folded into \(B_{\mathrm{int}}\) and \(B_\Gamma\), the parts combine additively, \(B=B_{\mathrm{int}}+B_\Gamma\), or (the default) as the symmetric product</p>
+<p lang="fr">Chaque partie est amortie par \(\omega_i=1/\lambda_{\max}(B_i\bA)\) quand celui-ci dépasse 1 (12 itérations de puissance, sécurité 1.05). Les amortissements étant intégrés dans \(B_{\mathrm{int}}\) et \(B_\Gamma\), les parties se combinent de façon additive, \(B=B_{\mathrm{int}}+B_\Gamma\), ou (le défaut) comme le produit symétrique</p>
+<div class="math">\[ \bz=B_{\mathrm{int}}\br,\qquad \bz\leftarrow\bz+B_\Gamma(\br-\bA\bz),\qquad \bz\leftarrow\bz+B_{\mathrm{int}}(\br-\bA\bz), \]</div>
+<p lang="en">two more products per application; either is the inner preconditioner of a Chebyshev with lower fraction 0.5 (multiplicative) or 0.3 (additive). On product patches (a section times a 1D factor) the factor axis is taken in global coordinates, \(\bF^T\bM\bF\), \(\bF^T\bK\bF\), so a periodic seam is solved with the patch. Measured (NOTES, Poisson MG-CG V(2,2) to \(10^{-8}\)): annulus in four sectors, cubic B-splines at 32 cells per side, 26 / 13 / 4 iterations for Jacobi-Chebyshev / cell closures / patchwise; on the polar disk it takes fewer iterations but more time, so a container with a pole keeps Jacobi-Chebyshev.</p>
+<p lang="fr">deux produits de plus par application ; l'un ou l'autre est le préconditionneur interne d'un Tchebychev de fraction basse 0.5 (multiplicatif) ou 0.3 (additif). Sur des patchs produits (une section fois un facteur 1D) l'axe du facteur est pris en coordonnées globales, \(\bF^T\bM\bF\), \(\bF^T\bK\bF\), de sorte qu'une couture périodique est résolue avec le patch. Mesuré (NOTES, Poisson MG-CG V(2,2) jusqu'à \(10^{-8}\)) : anneau en quatre secteurs, B-splines cubiques à 32 cellules par côté, 26 / 13 / 4 itérations pour Jacobi-Tchebychev / fermetures de cellules / par patch ; sur le disque polaire il prend moins d'itérations mais plus de temps, donc un conteneur avec un pôle garde Jacobi-Tchebychev.</p>
+<p lang="en">Batch rule: the topology (interior sets, held lines, closure blocks) is numpy, cached by the container's structure; every value (models, eigenvectors, scalings, closure inverses, dampings) is computed in the trace from the level's blocks.</p>
+<p lang="fr">Règle de lot : la topologie (ensembles intérieurs, lignes imposées, blocs de fermeture) est en numpy, mise en cache selon la structure du conteneur ; toute valeur (modèles, vecteurs propres, mises à l'échelle, inverses de fermetures, amortissements) est calculée dans la trace à partir des blocs du niveau.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">state of a container level</span><span lang="fr">état d'un niveau de conteneur</span></td><td><code>patch_fd_state</code></td><td><a href="../patch_fast_diagonalisation.py"><code>solvers/patch_fast_diagonalisation.py:711</code></a></td></tr><tr><td><span lang="en">topology</span><span lang="fr">topologie</span></td><td><code>build_plan</code></td><td><a href="../patch_fast_diagonalisation.py"><code>solvers/patch_fast_diagonalisation.py:173</code></a></td></tr><tr><td><span lang="en">values from the blocks</span><span lang="fr">valeurs à partir des blocs</span></td><td><code>setup_data</code></td><td><a href="../patch_fast_diagonalisation.py"><code>solvers/patch_fast_diagonalisation.py:571</code></a></td></tr><tr><td><span lang="en">additive or symmetric product</span><span lang="fr">produit additif ou symétrique</span></td><td><code>make_apply</code></td><td><a href="../patch_fast_diagonalisation.py"><code>solvers/patch_fast_diagonalisation.py:657</code></a></td></tr><tr><td><span lang="en">patch solves of a group</span><span lang="fr">résolutions de patchs d'un groupe</span></td><td><code>_apply_group</code></td><td><a href="../patch_fast_diagonalisation.py"><code>solvers/patch_fast_diagonalisation.py:631</code></a></td></tr><tr><td><span lang="en">damping by a power iteration</span><span lang="fr">amortissement par itération de puissance</span></td><td><code>_damping</code></td><td><a href="../patch_fast_diagonalisation.py"><code>solvers/patch_fast_diagonalisation.py:688</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="default">
+<div class="path">solvers/smoothers.py</div>
+<h1 lang="en">12. The default smoother</h1>
+<h1 lang="fr">12. Le lisseur par défaut</h1>
+<p lang="en"><code>MG(hierarchy)</code> without a smoother takes <code>default_smoother(finest scheme)</code>:</p>
+<p lang="fr"><code>MG(hierarchy)</code> sans lisseur prend <code>default_smoother(finest scheme)</code> :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Space of the finest scheme</span><span lang="fr">Espace du schéma le plus fin</span></th><th><span lang="en">Smoother</span><span lang="fr">Lisseur</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">smooth tensor space (<code>high_continuity</code>: B-splines of regularity \(\ge1\), Hermite-Bezier), container of C\(^1\) Hermite patches without tensor models</span><span lang="fr">espace tensoriel lisse (<code>high_continuity</code> : B-splines de régularité \(\ge1\), Hermite-Bezier), conteneur de patchs d'Hermite C\(^1\) sans modèles tensoriels</span></td><td><span lang="en">Jacobi-Chebyshev</span><span lang="fr">Jacobi-Tchebychev</span></td></tr>
+<tr><td><span lang="en">the same, container with a polar point</span><span lang="fr">idem, conteneur avec un point polaire</span></td><td><span lang="en">Jacobi-Chebyshev</span><span lang="fr">Jacobi-Tchebychev</span></td></tr>
+<tr><td><span lang="en">the same, otherwise</span><span lang="fr">idem, sinon</span></td><td><span lang="en">Chebyshev over the fast diagonalisation, fallback the cell-closure Schwarz</span><span lang="fr">Tchebychev sur la diagonalisation rapide, recours au Schwarz par fermetures de cellules</span></td></tr>
+<tr><td><span lang="en">factorised scalar Lagrange of degree \(\ge2\) (<code>_scalar_tensor_plan</code>)</span><span lang="fr">Lagrange scalaire factorisé de degré \(\ge2\) (<code>_scalar_tensor_plan</code>)</span></td><td><span lang="en">Chebyshev over the fast diagonalisation, fallback Jacobi</span><span lang="fr">Tchebychev sur la diagonalisation rapide, recours à Jacobi</span></td></tr>
+<tr><td><span lang="en">anything else (Q1, DG, vector fields, unstructured)</span><span lang="fr">tout le reste (Q1, DG, champs vectoriels, non structuré)</span></td><td><span lang="en">Jacobi-Chebyshev</span><span lang="fr">Jacobi-Tchebychev</span></td></tr>
+</tbody></table></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the choice</span><span lang="fr">le choix</span></td><td><code>default_smoother</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1959</code></a></td></tr><tr><td><span lang="en">smooth tensor space test</span><span lang="fr">test d'espace tensoriel lisse</span></td><td><code>high_continuity</code></td><td><a href="../smoothers.py"><code>solvers/smoothers.py:1524</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Sources: <a href="../preconditioners.py">preconditioners.py</a>, <a href="../smoothers.py">smoothers.py</a>, <a href="../patch_fast_diagonalisation.py">patch_fast_diagonalisation.py</a>; design notes in <a href="../NOTES.md">solvers/NOTES.md</a> (sections "Preconditioners", "Smoothers", "Smooth tensor spaces", "Containers: fast diagonalisation per patch").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Sources : <a href="../preconditioners.py">preconditioners.py</a>, <a href="../smoothers.py">smoothers.py</a>, <a href="../patch_fast_diagonalisation.py">patch_fast_diagonalisation.py</a> ; notes de conception dans <a href="../NOTES.md">solvers/NOTES.md</a> (sections "Preconditioners", "Smoothers", "Smooth tensor spaces", "Containers: fast diagonalisation per patch").</span>
+</footer>
+</div>
+</html>

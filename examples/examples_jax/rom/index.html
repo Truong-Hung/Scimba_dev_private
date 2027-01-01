@@ -1,0 +1,1409 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba reduced-order model examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · reduced-order model examples</div>
+<h1 class="site">Reduced-order model examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#linear_rom" data-key="linear_rom">linear rom<span class="count">14</span></a>
+</nav>
+<main>
+<section id="linear_rom" class="folder"><div class="path">examples/examples_jax/rom/</div><h1>Reduced-order models</h1><h2>Quick examples</h2>
+<p>Each script is the minimal workflow of the reduced model of a problem linear in \(u\) (<code>LinearROM</code>, <code>src/scimba_jax/rom/linear.py</code>), readable top to bottom in five steps: (1) the PDE, written as <code>build(space, mu)</code> returning an unsolved scimba scheme, with \(\mu\) a <code>jnp</code> leaf of the model; (2) the space (mesh, basis, variables), the FOM solver and the <code>ParametricProblem</code>; (3) the snapshot matrix \(S\) from one batched FOM solve over the training parameters; (4) one basis built from \(S\) and one <code>LinearROM</code>; (5) one batched reduced solve over new parameters, compared with a batched FOM solve on the same parameters. Every mesh has 20x20 cells (20x10 for the Stokes channel); the FOM solver is a matrix-free Krylov method (<code>LinearKrylov</code>) whose preconditioner is set up in each solve on that parameter's own scheme (<code>per_solve(...)</code>, inside the batched program): CG with a multigrid V-cycle (3 levels, Galerkin coarse operators of each \(\mu\)) for the thermal block and the elasticity, BiCGStab with a DG multigrid (rediscretised coarse levels of each \(\mu\), cell block-Jacobi smoother) for the advection-diffusion, MINRES with the block-diagonal \(\mathrm{diag}(K_\nu^{-1},\nu M_p^{-1})\) (a V-cycle on each \(\mu\)'s velocity block, the pressure mass scaled by each viscosity) for the Stokes saddle point; CG with the Jacobi diagonal of one scheme for the non-affine reaction. The hyper-reduction is an argument of <code>LinearROM.build</code> (<code>hyper_reduction=</code>): <code>None</code> for the exact affine decomposition, <code>OperatorEIM(m=...)</code> (the default when the problem is not affine in \(\mu\)), <code>EmpiricalQuadrature(n_entities=...)</code> for a weighted subset of the cells and faces (ECSW).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>what it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="thermal_block.py"><code>thermal_block.py</code></a></td>
+<td>thermal block, 3x3 conductivities, \(\mathbb Q_2\) FEM (1681 DOFs)</td>
+<td>POD of 16 modes, Galerkin ROM, online time, figure</td>
+</tr>
+<tr>
+<td><a href="elasticity.py"><code>elasticity.py</code></a></td>
+<td>plane elasticity, \((E,\nu)\), \(\mathbb Q_1\) vector FEM (882 DOFs)</td>
+<td>shared basis (one scalar basis for both components; <code>structure=&quot;monolithic&quot;</code> gives vector modes), figure</td>
+</tr>
+<tr>
+<td><a href="stokes_supremizers.py"><code>stokes_supremizers.py</code></a></td>
+<td>Stokes channel, Taylor-Hood \(\mathbb Q_2/\mathbb Q_1\), \((\nu,U,c)\) (1953 DOFs)</td>
+<td>one POD block per space, velocity enriched with supremizers</td>
+</tr>
+<tr>
+<td><a href="dg_advection_diffusion.py"><code>dg_advection_diffusion.py</code></a></td>
+<td>DG \(\mathbb P_1\) advection-diffusion, velocity angle and speed (1600 DOFs)</td>
+<td>LSPG projection (<code>projection=&quot;lspg&quot;</code>)</td>
+</tr>
+<tr>
+<td><a href="nonaffine_reaction_eim.py"><code>nonaffine_reaction_eim.py</code></a></td>
+<td>reaction \(1/\lvert x-\mu\rvert\), \(\mathbb Q_1\) FEM (441 DOFs)</td>
+<td>non-affine coefficient, operator EIM with <code>m=</code> terms</td>
+</tr>
+<tr>
+<td><a href="nonlinear_diffusion.py"><code>nonlinear_diffusion.py</code></a></td>
+<td>\(-\nabla\cdot((1+\mu_0u^2)\nabla u)=f_{\mu_1}\), parametric Dirichlet data, \(\mathbb Q_1\) FEM (441 DOFs)</td>
+<td><code>NonlinearROM</code>: reduced Newton on a few cells, ECSW against DEIM of the residual</td>
+</tr>
+<tr>
+<td><a href="tp_closure_preconditioned_residual.py"><code>tp_closure_preconditioned_residual.py</code></a></td>
+<td>the TP's nonlinear 1D diffusion with a moving source, closure manifold \(u=\Psi_r a+\Psi_s g(a)\), P1 FEM (257 cells)</td>
+<td>LSPG in a residual metric (<code>residual_metric=</code>): \(Y=I\) against \(P=L_0^{-1}\), with and without DEIM, \(P\) applied offline</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last script is a problem nonlinear in \(u\) (<code>NonlinearROM</code>, <code>src/scimba_jax/rom/nonlinear.py</code>): the same five steps, the snapshots passed to <code>NonlinearROM.build(problem, basis, train_mus, snapshots=S, hyper_reduction=...)</code>, where the hyper-reduction is <code>EmpiricalQuadrature(n_entities=...)</code> (ECSW: nonnegative weights on cells and faces fitted by NNLS on the contributions to the reduced residual and Jacobian at training states) or <code>ResidualDEIM(m=..., method=&quot;deim&quot; | &quot;qdeim&quot;)</code> (the residual interpolated at \(m\) magic DOFs, computed from the cells and faces around them). Every Newton iterate reads the sampled cells only (their DOFs from \(\Phi\) and the Dirichlet data of \(\mu\)). Its FOM is Newton with matrix-free BiCGStab steps (<code>NewtonKrylov</code>) preconditioned by a multigrid V-cycle set up on each parameter's scheme and rebuilt at every Newton iterate (<code>per_solve(MG(...))</code>, <code>rebuild_preconditioner=True</code>): 17 BiCGStab iterations per Newton solve on average, against 295 without preconditioner. A third DEIM, <code>NonlinearTermDEIM(m=...)</code> (the classical one: the nonlinear term interpolated from its values at the FOM solutions, the linearisation at the lifting kept exact), is compared in the validation. Shortcuts: <code>hyper_reduction=&quot;ecsw&quot;</code> (or None, the default) is <code>EmpiricalQuadrature()</code>; <code>&quot;deim&quot;</code> is <code>NonlinearTermDEIM()</code> for Galerkin and <code>ResidualDEIM(oversampling=2.0)</code> (oversampled points) for LSPG.</p>
+<p>The typical flow (from <a href="thermal_block.py"><code>thermal_block.py</code></a>):</p>
+<pre><code class="language-python">hierarchy = build_hierarchy_structured(lambda n: build(q2_space(n), mu_ref), (20, 20), 3)
+solver = LinearKrylov(tol=1e-12, preconditioner=per_solve(MG(hierarchy, setup=False)))
+problem = ParametricProblem(build, shared=space, solver=solver)
+S = problem.snapshots(train_mus)                    # one batched FOM solve
+basis = POD(r=16, space=space).build(S)             # orthonormal in the L2 mass
+rom = LinearROM.build(problem, basis, train_mus)    # offline: reduced terms
+
+u_rom = rom.field(rom.solve_batch(test_mus), test_mus).dofs()   # online
+u_fom, report = problem.solve_batch(test_mus)
+l2 = basis.full_inner_product()
+error = l2.norm((u_rom - u_fom).T) / l2.norm(u_fom.T)
+</code></pre>
+<p><code>rom.field(...)</code> is a <code>ReducedField</code> (\(\Phi\mathbf a\) plus the Dirichlet lifting): <code>.dofs()</code> gives the FOM DOFs, <code>.evaluate(points)</code> and <code>.gradient(points)</code> the values at points, <code>.variables()</code> a copy of the space holding the DOFs (unbatched field). The error is the \(L^2\) norm of the difference of the two finite-element fields (consistent mass).</p>
+<p>Printed output (CPU, two threads, <code>nice -n 19</code>; wall time of the whole script, compilation included):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>output</th>
+<th>time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="thermal_block.py"><code>thermal_block.py</code></a></td>
+<td><code>ROM solutions (20, 1681), max relative L2 error 1.09e-01</code>&lt;br&gt;<code>20 solves: FOM 41.0 ms, ROM 0.37 ms</code></td>
+<td>12 s</td>
+</tr>
+<tr>
+<td><a href="elasticity.py"><code>elasticity.py</code></a></td>
+<td><code>ROM solutions (10, 882), max relative L2 error 1.24e-03</code></td>
+<td>10 s</td>
+</tr>
+<tr>
+<td><a href="stokes_supremizers.py"><code>stokes_supremizers.py</code></a></td>
+<td><code>ROM solutions (8, 1953), max relative L2 error velocity 6.15e-04, pressure 2.32e-04</code></td>
+<td>25 s</td>
+</tr>
+<tr>
+<td><a href="dg_advection_diffusion.py"><code>dg_advection_diffusion.py</code></a></td>
+<td><code>ROM solutions (10, 1600), max relative L2 error 2.44e-02</code></td>
+<td>14 s</td>
+</tr>
+<tr>
+<td><a href="nonaffine_reaction_eim.py"><code>nonaffine_reaction_eim.py</code></a></td>
+<td><code>ROM solutions (10, 441), max relative L2 error 6.75e-04</code></td>
+<td>7 s</td>
+</tr>
+<tr>
+<td><a href="nonlinear_diffusion.py"><code>nonlinear_diffusion.py</code></a></td>
+<td><code>ECSW: ROM solutions (20, 441), 48 cells, max Newton iterations 6, max relative L2 error 1.37e-03</code>&lt;br&gt;<code>DEIM: ROM solutions (20, 441), 86 cells, max Newton iterations 6, max relative L2 error 8.57e-04</code>&lt;br&gt;<code>20 solves: FOM 66.72 ms, ECSW 2.14 ms, DEIM 2.78 ms</code> (first line: <code>FOM: Newton iterations max 7, BiCGStab iterations per solve mean 17</code>)</td>
+<td>12 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The times compare a batch of 20 compiled solves, after a warm-up call: the FOM (multigrid-preconditioned CG under <code>vmap</code>, 12 iterations on average) against the reduced model (9 magic cells and a \(16\times16\) system per parameter). The thermal block error is that of 16 modes for 9 independent conductivities with a contrast up to 100 (the validation below gives it against \(r\)).</p>
+<p>Thermal block, first test parameter (<code>thermal_block.png</code>): conductivity, FOM, ROM and pointwise error.</p>
+<p><img src="thermal_block.png" alt="thermal block" /></p>
+<p>Elasticity, first test parameter (<code>elasticity.png</code>): FOM and ROM on the deformed domain, coloured by \(|u|\), and the pointwise error.</p>
+<p><img src="elasticity.png" alt="elasticity" /></p>
+<h2>Time-dependent reduced models</h2>
+<p>Four scripts for the time-dependent models of <code>src/scimba_jax/rom/</code> (<code>TimeProblem</code>, <code>TimeSnapshots</code>, <code>ReducedModel</code>; notes in <code>src/scimba_jax/rom/notes/time_roms_t1.md</code> and <code>time_roms_t2.md</code>). Time is one more entry of the parameter: the snapshots are FOM trajectories (a batched program, the FOM stepped by an <code>ode_approx</code> flow), the reduced field \(\mathbf z&#x27;=f(t,\mathbf z,\mu)\) is stepped by the same flows (<code>rom.flow(flow_cls, dt)</code>, <code>rom.trajectories(flow, mus, t0, dt, n)</code>): no integrator is written in the scripts. Each script prints a short table and saves a PNG next to it; the FOM and the ROM use the same flow, so the error is the reduction's.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>what it shows</th>
+<th>time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="heat_time_pod.py"><code>heat_time_pod.py</code></a></td>
+<td>2D heat, \(\mu=(\kappa,s)\), \(\mathbb Q_1\) (81 DOFs)</td>
+<td><code>TimePOD</code>, <code>PODGreedy</code>, <code>NestedPOD</code>: error vs \(r\) on unseen \(\mu\), ROM = projection, vmap = loop</td>
+<td>12 s</td>
+</tr>
+<tr>
+<td><a href="allen_cahn_gradient_flow.py"><code>allen_cahn_gradient_flow.py</code></a></td>
+<td>Allen-Cahn 2D, \(\mu=(\varepsilon,a)\)</td>
+<td><code>structure=&quot;gradient_flow&quot;</code>: reduced energy decreasing at every step, error vs \(r\)</td>
+<td>14 s</td>
+</tr>
+<tr>
+<td><a href="wave_symplectic.py"><code>wave_symplectic.py</code></a></td>
+<td>nonlinear wave \((q,p)\) 1D, \(\mu=(c,a)\)</td>
+<td><code>SymplecticPOD</code> + Verlet: bounded energy drift; plain POD + RK4; non-canonical = Hamiltonian</td>
+<td>13 s</td>
+</tr>
+<tr>
+<td><a href="burgers_reduced_time_scheme.py"><code>burgers_reduced_time_scheme.py</code></a></td>
+<td>viscous Burgers 1D, \(\mu=(a,\nu)\)</td>
+<td><code>ReducedTimeScheme</code> Galerkin = continuous ROM + implicit Euler; LSPG vs Galerkin</td>
+<td>12 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Printed output (CPU, <code>MPLBACKEND=Agg</code>; wall time includes compilation):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="heat_time_pod.py"><code>heat_time_pod.py</code></a></td>
+<td><code>TimePOD</code> error at \(r=2,4,6,8\): 1.46e-02, 1.29e-03, 1.53e-04, 3.58e-05 (greedy 9.57e-03 ... 4.09e-05, nested 1.46e-02 ... 3.83e-05); \(r=6\): ROM 1.53e-04, projection 1.15e-04; vmap against loop 6.9e-18</td>
+</tr>
+<tr>
+<td><a href="allen_cahn_gradient_flow.py"><code>allen_cahn_gradient_flow.py</code></a></td>
+<td>error at \(r=2,4,6\): 2.56e-03, 1.29e-04, 8.83e-06 (10 entities); largest energy increment per step -1.32e-05 (explicit Euler and RK4: always negative); \(-\nabla E_r\) against the Galerkin field 6.3e-16</td>
+</tr>
+<tr>
+<td><a href="wave_symplectic.py"><code>wave_symplectic.py</code></a></td>
+<td>drift \(\max\lvert H-H_0\rvert/H_0\) over \(T=10\), first / last quarter: symplectic + Verlet 1.44e-03 / 1.65e-03; symplectic + RK4 3.23e-06 / 1.47e-05; plain POD + RK4 4.33e-03 / 1.11e-02 (x760 the symplectic basis, same flow); non-canonical vs Hamiltonian 0.0; error at \(r=2,4,6\): 7.46e-01, 1.38e-02, 9.53e-03</td>
+</tr>
+<tr>
+<td><a href="burgers_reduced_time_scheme.py"><code>burgers_reduced_time_scheme.py</code></a></td>
+<td>Galerkin scheme vs continuous ROM: 1.0e-15 (1 Newton), 1.1e-16 (5); error at \(r=3,6,9\): LSPG (1 Gauss-Newton) 3.31e-03, 3.00e-05, 1.31e-05, Galerkin ECSW 3.29e-03, 2.81e-05, 3.26e-07; vmap against loop 1.1e-16</td>
+</tr>
+</tbody>
+</table></div>
+<p>The LSPG floor at \(r=9\) is the DEIM of the residual (<code>ResidualDEIM</code>), not the basis. The validation scripts add a finer sweep in \(r\), the energy decrease check and the compilation counter (0 compilation for a new \(\mu\), \(dt\), \(t_0\) or new ECSW weights): <a href="validation/heat_time_pod.py"><code>validation/heat_time_pod.py</code></a> (17 s) and <a href="validation/allen_cahn_gradient_flow.py"><code>validation/allen_cahn_gradient_flow.py</code></a> (16 s), PASS / FAIL lines, exit code 1 on a failure.</p>
+<p>Heat (<code>heat_time_pod.png</code>), Allen-Cahn (<code>allen_cahn_gradient_flow.png</code>), wave (<code>wave_symplectic.png</code>), Burgers (<code>burgers_reduced_time_scheme.png</code>):</p>
+<p><img src="heat_time_pod.png" alt="heat" />
+<img src="allen_cahn_gradient_flow.png" alt="Allen-Cahn" />
+<img src="wave_symplectic.png" alt="wave" />
+<img src="burgers_reduced_time_scheme.png" alt="Burgers" /></p>
+<h2>A trained autoencoder against POD</h2>
+<p><a href="burgers_trained_autoencoder.py"><code>burgers_trained_autoencoder.py</code></a> (phase L, notes <code>src/scimba_jax/rom/notes/training_l.md</code>): the Burgers problem above, \(r=3\) (the solution set has three coordinates \(a,\nu,t\)). The manifold is \(\mathbf u=\mathbf B\,\phi(\mathbf z)\) with \(\mathbf B\) the first 12 POD modes (fixed), \(\phi:\mathbb R^3\to\mathbb R^{12}\) and the encoder \(E:\mathbb R^{12}\to\mathbb R^3\) two tanh MLPs of one hidden layer of 32 (<code>FeatureManifold(decoder, modes, r=3, encoder=encoder)</code>). Both networks are trained together by the <code>Projector</code> (ENG), on the reconstruction of the 808 training states in POD coefficients, <span class="mdisp">\[\sum_j\|\phi(E(\mathbf c_j))-\mathbf c_j\|^2\,,\]</span> <span class="mdisp">\[\mathbf c_j=\mathbf B^T\mathbf X\mathbf u_j\]</span> (the \(\mathbf X\)-norm of the decoded error):</p>
+<pre><code class="language-python">manifold = FeatureManifold(decoder, modes, r=3, encoder=encoder)
+projector = coder_projector(manifold, coder_data(manifold, train))   # rom/training.py
+trained, projector = project_learned(projector, 200)                 # ENG, one compiled scan
+rom = ReducedModel.build(problem, None, train, manifold=trained, time_stride=2)   # ECSW on B
+z = ReducedTimeScheme(rom, dt, &quot;galerkin&quot;, 3).trajectories(test_mus, 0.0, 100)
+</code></pre>
+<p>The time model is the projected one of the manifold (Galerkin implicit Euler, 3 Newton iterations, ECSW fitted on \(\mathbf B\)); the POD ROM of 3 modes uses the same scheme and hyper-reduction. Output (CPU, <code>MPLBACKEND=Agg</code>, 29 s wall in all):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>training</td>
+<td>1039 weights, 200 ENG epochs in 10.4 s (52 ms/epoch), loss 8.28e-01 -&gt; 2.55e-08; 3 programs compiled at the first call (10.8 s), 0 at the second</td>
+</tr>
+<tr>
+<td>error on unseen \(\mu\), \(r=3\)</td>
+<td>POD 3.29e-03, autoencoder 4.93e-04 (6.7 times smaller)</td>
+</tr>
+<tr>
+<td>online, 3 \(\mu\) x 100 steps + decode</td>
+<td>POD 1.73 ms, autoencoder 9.50 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>The online cost of this route is that of a POD of \(n=12\) modes (4.74 ms for one Newton iteration, against 0.68 ms at \(r=3\)): the hyper-reduced system is assembled in the 12 features and pulled back by <span class="mdisp">\[\mathbf T=\partial\phi/\partial\mathbf z\,;\]</span> the network itself costs little (the same at 4 or 128 hidden units). The notes give the lever.</p>
+<p><img src="burgers_trained_autoencoder.png" alt="autoencoder" /></p>
+<h2>Training through the neural operator: a learned closure, an autoencoder ROM</h2>
+<p>Two scripts train a reduced model over several simulations as a neural operator: <code>ReducedPhysicNO</code> (<code>src/scimba_jax/rom/physic_no.py</code>; encoder = FOM initial state then ROM encode, propagator = the reduced flow, decoder = ROM decode then the FE space), whose <code>discrete_operator(keep=&quot;all&quot;)</code> returns the decoded rollout, trained by the <code>DiscreteBatchedProjector</code> on FOM trajectories: the loss is the error of the whole decoded ROM trajectory, and its gradient goes through the reduced time integration. The stages switch the <code>trainable=</code> gate of the slots (<code>encoder</code>, <code>propagator</code>, <code>decoder</code>); the stages outside the operator go through the <code>Projector</code> of <code>learned_rom_projector</code>. Both use the Burgers problem above with \(\nu\in[0.003,0.01]\) (a steepening front), P1 on 128 cells, 10 training and 4 held-out \(\mu\), the FOM by implicit Euler (\(\Delta t=0.005\), 160 steps), the ROM with a step four times larger (\(0.02\), 40 steps). Notes: <code>src/scimba_jax/rom/notes/training_l.md</code> (last section); doc_math page 12, section 2.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>model</th>
+<th>stages</th>
+<th>time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="burgers_learned_closure.py"><code>burgers_learned_closure.py</code></a></td>
+<td>POD \(r=4\) (ECSW), Galerkin field \(F_r\) + MLP closure \(c_\theta(\mathbf z,\mu)\) (<code>LearnedClosure</code>), implicit Euler</td>
+<td>(1) offline: \(c_\theta\) on the projected missing term \(E(F(\mathbf u_j))-F_r(E(\mathbf u_j))\) (<code>&quot;derivative&quot;</code> loss, ENG); (2) end to end in the NO, <code>trainable={&quot;propagator&quot;: True}</code> (ENG)</td>
+<td>80 s</td>
+</tr>
+<tr>
+<td><a href="burgers_cnn_autoencoder_rom.py"><code>burgers_cnn_autoencoder_rom.py</code></a></td>
+<td>convolutional autoencoder on the 129 nodes, \(r=3\) (<code>conv_autoencoder</code>), MLP latent field \(F_\theta(\mathbf z,\mu)\) + RK4 (<code>LearnedReducedField</code>)</td>
+<td>(1) autoencoder in the NO, <code>use_propagator=False</code>, encoder + decoder open (Adam); (2) latent field outside, coders frozen, \(k\)-step latent rollouts, \(k=4,10,20\) (ENG); (3) end to end in the NO, every slot open (Adam)</td>
+<td>3.5 min</td>
+</tr>
+</tbody>
+</table></div>
+<p>Relative \(L^2\) error over the trajectories, worst \(\mu\) (CPU, <code>MPLBACKEND=Agg</code>; <code>--quick</code> runs a smaller case):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th><a href="burgers_learned_closure.py"><code>burgers_learned_closure.py</code></a></th>
+<th>train</th>
+<th>held-out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POD-Galerkin</td>
+<td>3.89e-02</td>
+<td>3.91e-02</td>
+</tr>
+<tr>
+<td>offline closure (stage 1)</td>
+<td>1.46e-02</td>
+<td>1.70e-02</td>
+</tr>
+<tr>
+<td>fine-tuned closure (stage 2)</td>
+<td>9.40e-03</td>
+<td>1.63e-02</td>
+</tr>
+<tr>
+<td>POD projection (floor)</td>
+<td>1.00e-02</td>
+<td>1.64e-02</td>
+</tr>
+</tbody>
+</table></div>
+<p>Stage 1: 356 weights, 200 ENG epochs, loss 7.36e-01 -&gt; 1.33e-05, 1.0 s; stage 2: 100 ENG epochs on the decoded trajectories, loss 5.50e-05 -&gt; 3.75e-05, 65 s.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th><a href="burgers_cnn_autoencoder_rom.py"><code>burgers_cnn_autoencoder_rom.py</code></a></th>
+<th>train</th>
+<th>held-out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>autoencoder reconstruction (stage 1)</td>
+<td>1.04e-02</td>
+<td>1.66e-02</td>
+</tr>
+<tr>
+<td>latent rollout against the encoded data (stage 2)</td>
+<td>1.91e-05</td>
+<td>4.16e-03</td>
+</tr>
+<tr>
+<td>decoded rollout (stage 2)</td>
+<td>1.04e-02</td>
+<td>1.70e-02</td>
+</tr>
+<tr>
+<td>decoded rollout (stage 3)</td>
+<td>7.59e-03</td>
+<td>1.33e-02</td>
+</tr>
+</tbody>
+</table></div>
+<p>Stage 1: 6040 weights, 8000 Adam epochs (cosine decay), loss 4.17e-01 -&gt; 2.75e-05, 110 s; stage 2: 1347 weights, 3 x 100 ENG epochs, 44 s; stage 3: 7387 weights, 3000 Adam epochs, loss 1.60e-04 -&gt; 1.22e-05, 38 s.</p>
+<p>The offline closure closes the continuous reduced dynamics on the true reduced states: it cannot see the reduced time step. The end-to-end stage sees it, and on the training parameters it reaches the projection error of the basis, the floor of any model in that subspace. With the ROM step equal to the FOM step the offline closure is already at that floor and the end-to-end stage has nothing to gain (measured). Each script saves a figure next to it (error against time; snapshots of the FOM and of the ROM rollout).</p>
+<p>For the autoencoder ROM, a discrete learned step (<code>LearnedReducedFlow</code>, an MLP increment) fitted on 4-step windows drifted over the 40 steps (decoded error 1.06e-01 on the training \(\mu\)), and ENG diverged on 10- or 20-step windows started from an untrained step. The continuous latent field advanced by RK4, fitted on growing windows, is the setting kept.</p>
+<hr />
+<h2>Validation</h2>
+<p>The scripts in <code>validation/</code> validate the reduced model of problems linear in \(u\) (<code>LinearROM</code>, <code>src/scimba_jax/rom/linear.py</code>), and <a href="validation/nonlinear_diffusion.py"><code>validation/nonlinear_diffusion.py</code></a> the hyper-reduced model of a nonlinear problem (<code>NonlinearROM</code>, section 7). Each script builds a <code>ParametricProblem</code> from a scimba scheme, runs <code>detect</code>, builds a POD (or greedy) basis from batched FOM solves, builds the reduced model offline and solves it online, then prints its measured tables and PASS/FAIL lines (exit code 1 on a failure). The numbers below are copied from the scripts' output (CPU, two threads, <code>nice -n 19</code>). The meshes are those of the quick examples (20x20 cells, 20x10 for Stokes), with the same matrix-free FOM solvers; the 1D case keeps its own constants.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>what it validates</th>
+<th>time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="validation/thermal_block.py"><code>validation/thermal_block.py</code></a></td>
+<td>thermal block, 3x3 conductivities, \(\mathbb Q_2\) FEM</td>
+<td>detect, POD decay, Galerkin vs projection, full basis, online time, weak greedy vs POD</td>
+<td>55 s</td>
+</tr>
+<tr>
+<td><a href="validation/elasticity.py"><code>validation/elasticity.py</code></a></td>
+<td>plane elasticity, \((E,\nu)\), \(\mathbb Q_1\) FEM</td>
+<td>shared vs monolithic bases at equal reduced unknowns</td>
+<td>19 s</td>
+</tr>
+<tr>
+<td><a href="validation/stokes_supremizers.py"><code>validation/stokes_supremizers.py</code></a></td>
+<td>Stokes channel, Taylor-Hood, \((\nu,U,c)\)</td>
+<td>supremizers, reduced inf-sup constant</td>
+<td>70 s</td>
+</tr>
+<tr>
+<td><a href="validation/dg_advection_diffusion.py"><code>validation/dg_advection_diffusion.py</code></a></td>
+<td>DG advection-diffusion, velocity angle and speed</td>
+<td>Galerkin vs LSPG, residual norms</td>
+<td>47 s</td>
+</tr>
+<tr>
+<td><a href="validation/nonaffine_reaction_eim.py"><code>validation/nonaffine_reaction_eim.py</code></a></td>
+<td>reaction \(1/\lvert x-\mu\rvert\), \(\mathbb Q_1\) FEM</td>
+<td>detect (not affine), operator EIM error vs \((r,m)\)</td>
+<td>40 s</td>
+</tr>
+<tr>
+<td><a href="validation/nonlinear_diffusion.py"><code>validation/nonlinear_diffusion.py</code></a></td>
+<td>nonlinear diffusion, \(\mathbb Q_1\) FEM</td>
+<td><code>NonlinearROM</code>: error vs \(r\) and sample size (ECSW, DEIM, Q-DEIM, oversampled points, nonlinear-term DEIM), LSPG, online time vs \(N\), learned weights, <code>tol</code> + <code>r_max</code></td>
+<td>260 s</td>
+</tr>
+<tr>
+<td><a href="validation/1d_diffusion_advection_prom.py"><code>validation/1d_diffusion_advection_prom.py</code></a></td>
+<td>1D \(-\mu u&#x27;&#x27;+u&#x27;=\sin\pi x\)</td>
+<td>converged FOM, <code>LinearROM</code> = reduced Galerkin solve</td>
+<td>16 s</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Common setting</h3>
+<p><strong>Parametric problem.</strong> <code>build(shared, mu)</code> returns an unsolved scheme (<code>EllipticFEscheme</code>, <code>EllipticSaddleScheme</code>, <code>EllipticDGscheme</code>) whose model carries \(\mu\) as a <code>jnp</code> leaf, so a batch of parameters is one traced program. The residual is affine in the DOFs:</p>
+<div class="math">\[
+\mathbf R_\mu(\mathbf u)=\mathbf A(\mu)\,\mathbf u+\mathbf r(\mu),
+\]</div>
+<p>with \(\mathbf A\) assembled from the pointwise tangent \(\mathbf D(\mu)\) and \(\mathbf r\) from the flux \(\mathbf N_0(\mu)\) at the zero DOFs (the Dirichlet lifting inside), both read at the quadrature points of the cells and faces.</p>
+<p><strong>Detection.</strong> <code>detect(problem, mus)</code> decides, and verifies by exact identities: linear in \(u\) (\(\mathbf D\) does not move with \(\mathbf u\)), \(\mu\) in the operator, the right-hand side or the lifting, and per entity kind whether \(\mathbf D\) and \(\mathbf N_0\) are affine in \(\mu\) (spectrum at round-off, held-out parameter interpolated to \(10^{-8}\)).</p>
+<p><strong>Reduced model.</strong> Snapshots \(\mathbf u(\mu_j)-\mathbf u_g(\mu_j)\), a basis \(\Phi\) orthonormal in the \(L^2\) mass. Kind by kind the tangents are interpolated, exactly when affine:</p>
+<div class="math">\[
+\mathbf D(\mu)\approx\mathbf D^0+\sum_{q=1}^{m}\theta_q(\mu)\,\Xi_q,\qquad
+\mathbf N_0(\mu)\approx\mathbf N^0+\sum_{l=1}^{m&#x27;}\eta_l(\mu)\,Z_l ,
+\]</div>
+<p>so offline <span class="mdisp">\[\mathbf A_q^r=\Phi^T\mathbf A(\Xi_q)\Phi\]</span> and <span class="mdisp">\[\mathbf b_l^r=\Phi^T\mathbf r(Z_l)\,,\]</span> and online \(\theta(\mu)\), \(\eta(\mu)\) are read at the magic points and</p>
+<div class="math">\[
+\Big(\sum_q\theta_q(\mu)\mathbf A_q^r\Big)\mathbf a=-\sum_l\eta_l(\mu)\,\mathbf b_l^r
+\]</div>
+<p>is solved (Galerkin). LSPG minimises \(\|\mathbf R(\Phi\mathbf a)\|_{\mathbf M^{-1}}\) through reduced normal equations summed from offline Gram tensors. The reduced field is \(\mathbf u_g(\mu)+\Phi\mathbf a\).</p>
+<p><strong>Errors.</strong> &quot;ROM&quot; is <span class="mdisp">\[\max_\mu\|\mathbf u_{\mathrm{rom}}-\mathbf u\|_{L^2}/\|\mathbf u\|_{L^2}\]</span> over the test parameters (FOM \(\mathbf u\)), &quot;projection&quot; the same for the \(L^2\) projection of \(\mathbf u\) on the span (the best possible). For a symmetric coercive problem the Galerkin solution is the best approximation of the span in the energy norm \(\|\cdot\|_\mu\) of each parameter, so the &quot;energy ratio&quot; <span class="mdisp">\[\|\mathbf u-\mathbf u_{\mathrm{rom}}\|_\mu/\|\mathbf u-P\mathbf u\|_\mu\]</span> is at most 1 by theory: the scripts check it.</p>
+<p>Mathematical documentation: <a href="../../../src/scimba_jax/rom/doc_math/01_reduced_bases.html">reduced bases</a>, <a href="../../../src/scimba_jax/rom/doc_math/02_basis_construction.html">basis construction</a>, <a href="../../../src/scimba_jax/rom/doc_math/03_hyper_reduction.html">hyper-reduction</a>, <a href="../../../src/scimba_jax/rom/doc_math/04_reduced_models.html">reduced models</a>.</p>
+<hr />
+<h3>1. Thermal block</h3>
+<p><span class="label">Problem</span> The classical thermal block on \((0,1)^2\) split into \(3\times3\) subdomains \(\Omega_b\):</p>
+<div class="math">\[
+-\nabla\cdot(\mu_b\nabla u)=0\ \text{in }\Omega_b,\qquad \mu\,\partial_n u=1\ \text{(south)},\qquad u=0\ \text{(north)},\qquad \mu\,\partial_n u=0\ \text{(east, west)},
+\]</div>
+<p>with the 9 conductivities \(\mu_b\in[0.1,10]\), log-uniform; 60 training and 20 test parameters.</p>
+<p><span class="label">Method</span> \(\mathbb Q_2\) Lagrange on \(20\times20\) cells (1681 DOFs, 1640 free), <code>EllipticFEscheme</code>, <code>LinearKrylov</code> (CG preconditioned by a multigrid V-cycle on \(20\times20\), \(10\times10\), \(5\times5\) cells set up in each solve on that parameter's scheme, <code>per_solve(MG(hierarchy, setup=False))</code>: 12 iterations on average; 241 with the Jacobi diagonal of each scheme, 673 with the diagonal at \(\mu_b=1\), and the multigrid of \(\mu_b=1\) for every parameter does not converge). POD in the \(L^2\) mass up to \(r=24\); Galerkin <code>LinearROM</code>; a weak greedy (<code>WeakGreedy</code>, estimator \(\|\mathbf R(\Phi\mathbf a)\|_{\mathbf M^{-1}}\) from the FOM residuals) of 16 modes.</p>
+<p><span class="label">Results</span> <code>detect</code>: linear, \(\mu\) in the operator only, the cells' tangent affine with 9 terms (20000 of 90000 entries move, held-out parameter \(2.0\cdot10^{-12}\), exact checks \(3.9\cdot10^{-15}\)). POD \(s_i/s_0\): 1, 0.15, 0.13, 0.091, ..., \(2.9\cdot10^{-3}\) (\(i=16\)), \(9.8\cdot10^{-4}\) (\(i=23\)).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(r\)</th>
+<th>ROM</th>
+<th>projection</th>
+<th>\(L^2\) ratio</th>
+<th>energy ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>7.89e-01</td>
+<td>4.70e-01</td>
+<td>1.68</td>
+<td>0.903</td>
+</tr>
+<tr>
+<td>2</td>
+<td>7.68e-01</td>
+<td>4.40e-01</td>
+<td>1.75</td>
+<td>0.898</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5.62e-01</td>
+<td>2.00e-01</td>
+<td>2.81</td>
+<td>0.926</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2.20e-01</td>
+<td>7.12e-02</td>
+<td>3.10</td>
+<td>0.919</td>
+</tr>
+<tr>
+<td>12</td>
+<td>9.78e-02</td>
+<td>2.56e-02</td>
+<td>3.82</td>
+<td>0.964</td>
+</tr>
+<tr>
+<td>16</td>
+<td>7.84e-02</td>
+<td>1.67e-02</td>
+<td>4.70</td>
+<td>0.937</td>
+</tr>
+<tr>
+<td>24</td>
+<td>3.75e-02</td>
+<td>6.92e-03</td>
+<td>5.42</td>
+<td>0.946</td>
+</tr>
+</tbody>
+</table></div>
+<p>The energy ratio stays below 1 (Galerkin is the energy projection); the \(L^2\) ratio is a constant of the contrast (up to 100). A full basis (\(r=1640\)) reproduces the FOM to \(8.8\cdot10^{-12}\).</p>
+<p>Online, \(r=16\), \(N=1681\), compiled, best of 5: one FOM solve (CG) 2.95 ms, one ROM solve 0.141 ms (21 times faster); a batch of 20, FOM 35.1 ms, ROM 0.139 ms (252 times faster). With the Jacobi diagonal of each scheme: FOM 3.76 ms and 72.4 ms; before it and the light online pytree: FOM 7.11 ms and 227 ms, ROM 0.236 ms and 0.211 ms. The ROM cost (9 magic cells and a \(16\times16\) system) does not grow with \(N\); under <code>vmap</code> the batched CG runs until its slowest member has converged.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(r\)</th>
+<th>greedy ROM</th>
+<th>greedy projection</th>
+<th>POD ROM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>9.73e-01</td>
+<td>5.70e-01</td>
+<td>7.89e-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9.69e-01</td>
+<td>5.21e-01</td>
+<td>7.68e-01</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8.26e-01</td>
+<td>3.43e-01</td>
+<td>5.62e-01</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4.63e-01</td>
+<td>1.39e-01</td>
+<td>2.20e-01</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1.87e-01</td>
+<td>5.04e-02</td>
+<td>9.78e-02</td>
+</tr>
+<tr>
+<td>16</td>
+<td>1.32e-01</td>
+<td>4.08e-02</td>
+<td>7.84e-02</td>
+</tr>
+</tbody>
+</table></div>
+<p>The weak greedy (16 distinct picks, no FOM solve beyond the candidates') stays within a factor 2 of POD. 8/8 checks pass.</p>
+<hr />
+<h3>2. Linear elasticity: shared against monolithic bases</h3>
+<p><span class="label">Problem</span> A cantilever, <span class="mdisp">\[-\nabla\cdot\sigma(\mathbf u)=\mathbf f\,,\]</span> <span class="mdisp">\[\sigma=2\mu_L\varepsilon(\mathbf u)+\lambda_L\operatorname{tr}\varepsilon(\mathbf u)I\,,\]</span> clamped on the west side, traction \((0.2,-1)\) on the east side, free elsewhere, \(\mathbf f=(0,-0.5)\); \(E\in[1,10]\), \(\nu\in[0.05,0.45]\), 20 training and 10 test parameters.</p>
+<p><span class="label">Method</span> \(\mathbb Q_1\) &quot;field&quot; space on \(20\times20\) cells (882 DOFs, 840 free), <code>LinearKrylov</code> (CG preconditioned by a multigrid V-cycle set up in each solve on that parameter's scheme: 16 iterations on average, 222 with the Jacobi diagonal at \((E,\nu)=(5,0.25)\)). Shared basis (default for a vector space): one scalar basis of \(r\) modes for both components, \(n=2r\) unknowns; monolithic (<code>structure=&quot;monolithic&quot;</code>): \(n\) vector modes.</p>
+<p><span class="label">Results</span> <code>detect</code>: affine with 2 terms (\(\mu_L\), \(\lambda_L\)), held-out \(7.2\cdot10^{-12}\), fixed right-hand side. The monolithic POD has numerical rank 7 (\(s_6/s_0=4.6\cdot10^{-8}\), then at the \(\sqrt{\varepsilon}\) floor): \(\mathbf u=E^{-1}g(\nu)\) up to the FOM accuracy.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(n\)</th>
+<th>shared ROM</th>
+<th>shared proj.</th>
+<th>E ratio</th>
+<th>mono ROM</th>
+<th>mono proj.</th>
+<th>E ratio</th>
+<th>training energy left, shared / mono</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>7.30e-01</td>
+<td>3.36e-01</td>
+<td>0.643</td>
+<td>2.49e-03</td>
+<td>2.40e-03</td>
+<td>0.998</td>
+<td>2.9e+05</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2.17e-01</td>
+<td>3.51e-02</td>
+<td>0.999</td>
+<td>1.26e-05</td>
+<td>6.29e-06</td>
+<td>0.846</td>
+<td>9.0e+06</td>
+</tr>
+<tr>
+<td>6</td>
+<td>3.49e-02</td>
+<td>1.17e-02</td>
+<td>0.980</td>
+<td>9.22e-07</td>
+<td>3.06e-07</td>
+<td>0.717</td>
+<td>6.1e+09</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2.55e-03</td>
+<td>1.64e-03</td>
+<td>0.949</td>
+<td>not built (\(n&gt;7\))</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>12</td>
+<td>1.45e-04</td>
+<td>8.74e-05</td>
+<td>0.969</td>
+<td>not built</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>At equal \(n\) the monolithic basis is the optimal \(n\)-dimensional space of the training set (Eckart-Young) and is orders of magnitude better here; the shared one keeps the component structure and costs half the modes. Galerkin is optimal in the energy norm for both (ratio \(\le0.999\)), within 6.2 of the projection in \(L^2\) (\(\nu\) up to 0.45). A full monolithic basis (\(n=840\)) reproduces the FOM to \(3.3\cdot10^{-13}\). 6/6 checks pass.</p>
+<hr />
+<h3>3. Stokes channel: supremizers</h3>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+-\nu\Delta\mathbf u+\nabla p=\mathbf f,\quad\nabla\cdot\mathbf u=0,\qquad \mathbf u=(4Uy(1-y),0)\ \text{(west)},\quad\mathbf u=0\ \text{(south, north)},\quad(\nu\nabla\mathbf u-pI)\mathbf n=0\ \text{(east)},
+\]</div>
+<p><span class="mdisp">\[\mathbf f=(0,5e^{-((x-c)^2+(y-1/2)^2)/0.02})\,,\]</span> <span class="mdisp">\[(\nu,U,c)\in[0.5,2]\times[0.5,2]\times[0.2,0.8]\,,\]</span> 24 training and 8 test parameters.</p>
+<p><span class="label">Method</span> Taylor-Hood \(\mathbb Q_2/\mathbb Q_1\) on \(20\times10\) cells (1722 velocity and 231 pressure DOFs), <code>EllipticSaddleScheme</code>, <code>LinearKrylov</code> (MINRES with the block-diagonal preconditioner \(\mathrm{diag}((\nu K)^{-1},\nu M_p^{-1})\): set up in each solve on that parameter's scheme, <code>per_solve(BlockSchurPreconditioner(...))</code>: one multigrid V-cycle on that parameter's velocity block, read off the solved operator, and eight Chebyshev steps on the pressure mass scaled by its viscosity; 92 iterations on average, 2204 without preconditioner). One POD block per space \((r_u,r_p)\); enrichment of the velocity block with the components of the supremizers \(\mathbf X^{-1}B^T\psi\) of the pressure modes (<code>supremizer_enrichment</code>, \(\mathbf X\) the energy product of the velocity block); reduced inf-sup constant \(\beta_r\) (<code>inf_sup_constant</code>, minimum over 3 test parameters).</p>
+<p><span class="label">Results</span> <code>detect</code>: viscosity 1 affine operator term, inflow in the lifting, bump in the right-hand side; the bump's quadrature-point values span 18 dimensions to round-off over the training set (held-out verified), so the right-hand side takes 19 exact terms (with its constant part).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>pair</th>
+<th>basis</th>
+<th>\(n_u\)</th>
+<th>\(\beta_r\)</th>
+<th>error \(u\)</th>
+<th>error \(p\)</th>
+<th>proj. \(u\)</th>
+<th>proj. \(p\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(2, 4)</td>
+<td>plain</td>
+<td>2</td>
+<td>2.35e-04</td>
+<td>2.67e+00</td>
+<td>8.68e+03</td>
+<td>2.77e-02</td>
+<td>6.37e-03</td>
+</tr>
+<tr>
+<td>(2, 4)</td>
+<td>supremizers</td>
+<td>10</td>
+<td>2.98e-01</td>
+<td>6.15e-03</td>
+<td>6.47e-03</td>
+<td>5.56e-03</td>
+<td>6.37e-03</td>
+</tr>
+<tr>
+<td>(4, 4)</td>
+<td>plain</td>
+<td>4</td>
+<td>1.83e-01</td>
+<td>2.37e-02</td>
+<td>2.38e-02</td>
+<td>1.99e-02</td>
+<td>6.37e-03</td>
+</tr>
+<tr>
+<td>(4, 4)</td>
+<td>supremizers</td>
+<td>12</td>
+<td>2.98e-01</td>
+<td>5.86e-03</td>
+<td>6.47e-03</td>
+<td>4.72e-03</td>
+<td>6.37e-03</td>
+</tr>
+<tr>
+<td>(6, 6)</td>
+<td>plain</td>
+<td>6</td>
+<td>1.04e-02</td>
+<td>2.27e-02</td>
+<td>9.25e-01</td>
+<td>8.82e-03</td>
+<td>3.23e-04</td>
+</tr>
+<tr>
+<td>(6, 6)</td>
+<td>supremizers</td>
+<td>18</td>
+<td>2.98e-01</td>
+<td>3.02e-03</td>
+<td>3.26e-04</td>
+<td>2.56e-03</td>
+<td>3.23e-04</td>
+</tr>
+<tr>
+<td>(8, 8)</td>
+<td>plain</td>
+<td>8</td>
+<td>5.72e-04</td>
+<td>2.10e-02</td>
+<td>1.70e+01</td>
+<td>2.74e-03</td>
+<td>6.91e-05</td>
+</tr>
+<tr>
+<td>(8, 8)</td>
+<td>supremizers</td>
+<td>24</td>
+<td>2.98e-01</td>
+<td>8.45e-04</td>
+<td>6.94e-05</td>
+<td>7.12e-04</td>
+<td>6.91e-05</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without supremizers \(\beta_r\) collapses for most pairs and the pressure error explodes; with them \(\beta_r=0.30\) for every pair and the errors are within 1.24 of the projection errors. 4/4 checks pass.</p>
+<hr />
+<h3>4. DG advection-diffusion: Galerkin against LSPG</h3>
+<p><span class="label">Problem</span> <span class="mdisp">\[-\nabla\cdot(0.05\nabla u)+\mathbf b\cdot\nabla u=1\,,\]</span> \(u=0\) weakly on the boundary, \(\mathbf b=s(\cos\theta,\sin\theta)\), \(\theta\in[0,\pi]\), \(s\in[0.2,1]\); 32 training and 10 test parameters.</p>
+<p><span class="label">Method</span> DG \(\mathbb P_1\) on \(20\times20\) cells (1600 DOFs), SIPG (\(\sigma=6\)) plus upwind flux, <code>EllipticDGscheme</code>, <code>LinearKrylov</code> (BiCGStab preconditioned by a DG multigrid V-cycle set up in each solve on that parameter's scheme, rediscretised coarse levels, cell block-Jacobi smoother: 10 iterations on average, 118 with the uniform block Jacobi, 16 with the multigrid of one parameter; BiCGStab is three times faster than GMRES with restart 30 on a batch). The same POD basis for Galerkin and LSPG (\(\min\|\mathbf R(\Phi\mathbf a)\|_{\mathbf M^{-1}}\)); the residual norm of both read online from the Gram tensors.</p>
+<p><span class="label">Results</span> <code>detect</code>: affine on every kind, cells 2 terms, interior faces 3, boundary faces 3 (the upwind \(\tfrac12|\mathbf b\cdot\mathbf n|\) is affine in \(s\cos\theta\), \(s\sin\theta\), \(s|\cos\theta|\) on a Cartesian mesh).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(r\)</th>
+<th>Galerkin</th>
+<th>LSPG</th>
+<th>projection</th>
+<th>residual, Galerkin</th>
+<th>residual, LSPG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>8.64e-01</td>
+<td>7.66e-01</td>
+<td>4.72e-01</td>
+<td>1.51e+00</td>
+<td>7.46e-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>5.68e-01</td>
+<td>5.39e-01</td>
+<td>2.65e-01</td>
+<td>8.96e-01</td>
+<td>6.08e-01</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1.98e-01</td>
+<td>3.29e-01</td>
+<td>1.34e-01</td>
+<td>4.51e-01</td>
+<td>3.46e-01</td>
+</tr>
+<tr>
+<td>8</td>
+<td>5.21e-02</td>
+<td>9.41e-02</td>
+<td>3.50e-02</td>
+<td>1.71e-01</td>
+<td>1.22e-01</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1.75e-02</td>
+<td>4.55e-02</td>
+<td>1.35e-02</td>
+<td>7.49e-02</td>
+<td>5.41e-02</td>
+</tr>
+<tr>
+<td>16</td>
+<td>1.02e-02</td>
+<td>1.88e-02</td>
+<td>7.70e-03</td>
+<td>3.83e-02</td>
+<td>3.01e-02</td>
+</tr>
+<tr>
+<td>24</td>
+<td>2.10e-03</td>
+<td>4.60e-03</td>
+<td>1.65e-03</td>
+<td>1.22e-02</td>
+<td>9.24e-03</td>
+</tr>
+</tbody>
+</table></div>
+<p>(errors: max over the test parameters; residuals: mean.) LSPG has the smaller residual norm at every \(r\) and every test parameter (70 pairs), as it minimises it; it minimises the residual, so from \(r=4\) on its \(L^2\) error is above Galerkin's (up to a factor 2.6). A full basis (\(r=1600\)) reproduces the FOM to \(9.2\cdot10^{-11}\) with both, close to the \(10^{-10}\) threshold (it was \(7.4\cdot10^{-13}\) at \(8\times8\) against a dense FOM solve). 4/4 checks pass.</p>
+<hr />
+<h3>5. Non-affine coefficient: operator EIM and empirical quadrature</h3>
+<p><span class="label">Problem</span> <span class="mdisp">\[-\nabla\cdot((1+0.3y)\nabla u)+c(\mathbf x;\mu)u=1\,,\]</span> \(u=0\) on the boundary, with the EIM benchmark coefficient (Grepl, Maday, Nguyen and Patera, 2007)</p>
+<div class="math">\[
+c(\mathbf x;\mu)=\frac{1}{\sqrt{(x-\mu_0)^2+(y-\mu_1)^2}},\qquad\mu\in[-1,-0.01]^2,
+\]</div>
+<p>40 training and 10 test parameters.</p>
+<p><span class="label">Method</span> \(\mathbb Q_1\) on \(20\times20\) cells (441 DOFs, 361 free), <code>LinearKrylov</code> (CG, Jacobi diagonal at \(\mu=(-0.5,-0.5)\)). The cells' tangent is interpolated with \(m\) terms (<code>hyper_reduction=OperatorEIM(m=m)</code>: POD of the training tangents, DEIM points, \(m\) cells evaluated online). The empirical quadrature (<code>EmpiricalQuadrature(n_entities=...)</code>, ECSW): a subset of the cells with weights \(w_e\ge0\) from a nonnegative least-squares fit of the reduced operator and right-hand side over the training parameters, the sampled cells evaluated online. Reference: the Galerkin ROM on the exact operator (<code>reduced_galerkin_solve</code>, no interpolation). &quot;ROM&quot; is the error against the FOM, &quot;EIM&quot; the distance to that reference.</p>
+<p><span class="label">Results</span> <code>detect</code>: linear, the cells' tangent not affine (\(s_i/s_0\): 1, 0.19, 0.047, 0.026, ..., \(3.1\cdot10^{-5}\) at \(i=11\)).</p>
+<p>ROM error against the FOM:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(r\)</th>
+<th>exact operator</th>
+<th>\(m=1\)</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>12</th>
+<th>16</th>
+<th>24</th>
+<th>32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>6.46e-04</td>
+<td>1.65e-02</td>
+<td>6.65e-03</td>
+<td>8.92e-04</td>
+<td>6.45e-04</td>
+<td>6.47e-04</td>
+<td>6.46e-04</td>
+<td>6.46e-04</td>
+<td>6.46e-04</td>
+</tr>
+<tr>
+<td>4</td>
+<td>3.55e-05</td>
+<td>1.68e-02</td>
+<td>6.87e-03</td>
+<td>6.87e-04</td>
+<td>1.02e-04</td>
+<td>3.52e-05</td>
+<td>3.55e-05</td>
+<td>3.55e-05</td>
+<td>3.55e-05</td>
+</tr>
+<tr>
+<td>8</td>
+<td>7.30e-07</td>
+<td>1.68e-02</td>
+<td>6.89e-03</td>
+<td>6.98e-04</td>
+<td>9.76e-05</td>
+<td>2.79e-06</td>
+<td>7.38e-07</td>
+<td>7.31e-07</td>
+<td>7.30e-07</td>
+</tr>
+<tr>
+<td>12</td>
+<td>4.80e-08</td>
+<td>1.68e-02</td>
+<td>6.89e-03</td>
+<td>6.99e-04</td>
+<td>9.76e-05</td>
+<td>2.69e-06</td>
+<td>1.76e-07</td>
+<td>4.79e-08</td>
+<td>4.80e-08</td>
+</tr>
+</tbody>
+</table></div>
+<p>Interpolation error (against the exact-operator ROM):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(r\)</th>
+<th>\(m=1\)</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>12</th>
+<th>16</th>
+<th>24</th>
+<th>32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>1.65e-02</td>
+<td>6.66e-03</td>
+<td>6.57e-04</td>
+<td>9.63e-05</td>
+<td>1.68e-06</td>
+<td>1.53e-07</td>
+<td>1.56e-08</td>
+<td>8.91e-10</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1.68e-02</td>
+<td>6.87e-03</td>
+<td>6.90e-04</td>
+<td>9.76e-05</td>
+<td>2.56e-06</td>
+<td>1.61e-07</td>
+<td>1.64e-08</td>
+<td>9.43e-10</td>
+</tr>
+<tr>
+<td>8</td>
+<td>1.68e-02</td>
+<td>6.89e-03</td>
+<td>6.98e-04</td>
+<td>9.76e-05</td>
+<td>2.65e-06</td>
+<td>1.65e-07</td>
+<td>1.68e-08</td>
+<td>9.54e-10</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1.68e-02</td>
+<td>6.89e-03</td>
+<td>6.99e-04</td>
+<td>9.76e-05</td>
+<td>2.69e-06</td>
+<td>1.67e-07</td>
+<td>1.70e-08</td>
+<td>9.78e-10</td>
+</tr>
+</tbody>
+</table></div>
+<p>The interpolation error decreases with \(m\) for every \(r\) and hardly depends on \(r\); the ROM error is the larger of the basis and interpolation errors, so \(m\) has to grow with \(r\).</p>
+<p>Empirical quadrature, \(r=8\), distance to the exact-operator ROM (one entity program per sampled cell, as one per magic point for the EIM):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>sampled cells</th>
+<th>16</th>
+<th>32</th>
+<th>64</th>
+<th>128</th>
+<th>256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ECSW</td>
+<td>5.81e-01</td>
+<td>2.09e-02</td>
+<td>2.33e-06</td>
+<td>3.15e-09</td>
+<td>3.52e-09</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fit stops at about 120 cells (relative residual \(2\cdot10^{-9}\)). At the same number of entity programs the operator EIM is more accurate here (\(1.7\cdot10^{-7}\) with 16, \(9.5\cdot10^{-10}\) with 32): it interpolates one field, whereas the quadrature reproduces the 72 entries of the reduced operator and right-hand side; the quadrature needs no interpolable dependence on \(\mu\), which a nonlinear problem requires. 4/4 checks pass.</p>
+<p class="warn">A smooth coefficient such as \(e^{\mu(x+y)}\), \(\mu\in[0,3]\), is found numerically affine by <code>detect</code> (measured on \(8\times8\) cells: spectrum at \(10^{-10}\) after 9 terms over 20 parameters, held-out verified): it does not exercise the truncated interpolation.</p>
+<hr />
+<h3>6. 1D diffusion-advection</h3>
+<p><span class="label">Problem</span> <span class="mdisp">\[-\mu u&#x27;&#x27;+u&#x27;=\sin(\pi x)\]</span> on \((0,1)\), \(u(0)=u(1)=0\), exact solution known; <span class="mdisp">\[\mu_{\mathrm{train}}=\{0.01,0.05,0.1,0.2,0.5,1\}\,,\]</span> <span class="mdisp">\[\mu_{\mathrm{test}}=\{0.03,0.07,0.3\}\]</span> (the former devel example, constants unchanged).</p>
+<p><span class="label">Method</span> \(\mathbb P_1\) on 100 cells. FOM with the dense Jacobian (<code>matrix_free=False</code>): the default matrix-free Newton-Krylov (CG) does not converge for \(\mu=0.01\) and \(0.05\) on this non-symmetric system (\(L^2\) errors \(9.7\cdot10^{32}\) and \(2.0\cdot10^{5}\), <code>converged=False</code> without raising). POD in the lumped \(L^2\) mass, <code>LinearROM</code> (1 affine term), compared with <code>reduced_galerkin_solve</code> on the scheme's residual. One scheme constructor, <code>build(space, mu)</code> with <code>shared=variables</code>: the error against the exact solution is <code>l2_error</code> on <code>build(with_dofs(variables, dofs), mu)</code>, the scheme rebuilt on a copy of the variables holding the FOM DOFs.</p>
+<p><span class="label">Results</span> Every FOM solve converges (training and test, both batched through <code>ParametricProblem.solve_batch</code>; residuals \(8\cdot10^{-16}\) to \(10^{-14}\)); errors against the exact solution \(7.9\cdot10^{-3}\) (\(\mu=0.01\)) to \(8.8\cdot10^{-5}\) (\(\mu=1\)). <code>LinearROM</code> equals the reduced Galerkin solve to \(1.9\cdot10^{-15}\).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(N_r\)</th>
+<th>proj. \(\mu=0.03\)</th>
+<th>ROM</th>
+<th>proj. \(\mu=0.07\)</th>
+<th>ROM</th>
+<th>proj. \(\mu=0.3\)</th>
+<th>ROM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1.30e-01</td>
+<td>4.33e-01</td>
+<td>6.34e-02</td>
+<td>3.64e-01</td>
+<td>3.32e-01</td>
+<td>7.58e-01</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4.12e-02</td>
+<td>4.05e-01</td>
+<td>5.84e-02</td>
+<td>3.64e-01</td>
+<td>8.00e-02</td>
+<td>2.97e-01</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3.06e-02</td>
+<td>1.69e-01</td>
+<td>4.00e-03</td>
+<td>1.23e-02</td>
+<td>7.68e-03</td>
+<td>2.71e-02</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1.34e-02</td>
+<td>8.80e-02</td>
+<td>3.93e-03</td>
+<td>1.63e-02</td>
+<td>3.48e-03</td>
+<td>6.69e-03</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7.11e-03</td>
+<td>4.13e-02</td>
+<td>1.07e-03</td>
+<td>3.87e-03</td>
+<td>6.09e-04</td>
+<td>9.72e-04</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4.67e-03</td>
+<td>2.36e-02</td>
+<td>4.14e-04</td>
+<td>1.08e-03</td>
+<td>4.40e-05</td>
+<td>5.82e-05</td>
+</tr>
+</tbody>
+</table></div>
+<p>The ratio ROM / projection reaches 9.8 at \(\mu=0.03\): the Galerkin constant of this advection-dominated operator grows like \(1/\mu\). The script saves <code>prom_1d_results.png</code> in the working directory. 5/5 checks pass.</p>
+<hr />
+<h3>7. Nonlinear diffusion: ECSW and DEIM of the residual</h3>
+<p><span class="label">Problem</span></p>
+<div class="math">\[
+-\nabla\cdot\big((1+\mu_0u^2)\nabla u\big)=10\,\mu_1e^{-|x-(0.6,0.4)|^2/0.1}\ \text{in }(0,1)^2,\qquad u=\mu_2y\ \text{(west)},\quad u=0\ \text{(east)},\quad\partial_nu=0\ \text{(south, north)},
+\]</div>
+<p>\(\mu\in[0.5,5]\times[0.5,2]\times[0,1]\), 32 training and 20 test parameters.</p>
+<p><span class="label">Method</span> \(\mathbb Q_1\) on \(20\times20\) cells (441 DOFs), <code>NLEllipticWeakForm</code>, FOM by Newton with matrix-free BiCGStab steps (<code>NewtonKrylov</code>; with the assembled Jacobian the batched FOM went over 3 GB at \(30\times30\) cells), preconditioned by a multigrid V-cycle (Galerkin coarse operators of each parameter's scheme, <code>per_solve</code>) rebuilt at every Newton iterate. Mean (max) BiCGStab iterations per solve and 20 warm solves: \(20\times20\), none 295 (398) 93 ms, coloured Jacobi rebuilt 223 (296) 78 ms, multigrid set up once 35 (64) 93 ms, rebuilt 17 (23) 66 ms; \(40\times40\), none 573 (821) 496 ms, multigrid rebuilt 17 (23) 222 ms; 7 Newton iterations in every case. POD of the lifted snapshots; <code>NonlinearROM</code> with the training states (per parameter the projected snapshot and 3 unreduced Newton iterates from \(\mathbf a=0\): 128 states). &quot;unreduced&quot; is the Galerkin ROM assembled on the whole mesh at every Newton iterate (the limit of every hyper-reduction).</p>
+<p><span class="label">Results</span> POD \(s_i/s_0\): 1, 0.10, 1.7e-2, 5.2e-3, 2.3e-3, 1.0e-3, 2.6e-4, 2.0e-4 (\(i=7\)), 8.9e-6 (\(i=12\)).</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(r\)</th>
+<th>projection</th>
+<th>unreduced</th>
+<th>ECSW \(8r\) cells</th>
+<th>DEIM \(m=3r\)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>4.32e-02</td>
+<td>4.53e-02</td>
+<td>4.53e-02</td>
+<td>6.21e-02</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1.27e-02</td>
+<td>1.39e-02</td>
+<td>1.39e-02</td>
+<td>1.41e-02</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8.18e-04</td>
+<td>8.62e-04</td>
+<td>9.09e-04</td>
+<td>8.57e-04</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1.97e-04</td>
+<td>2.57e-04</td>
+<td>2.61e-04</td>
+<td>2.58e-04</td>
+</tr>
+</tbody>
+</table></div>
+<p>At \(r=8\), against the sample size (distance to the unreduced ROM and error to the FOM; ECSW with every cell is the unreduced ROM to \(1.2\cdot10^{-13}\)):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ECSW cells</th>
+<th>NNLS residual</th>
+<th>distance</th>
+<th>error</th>
+<th>Newton its</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>1.2e-01</td>
+<td>1.2e-01</td>
+<td>2.23e-01</td>
+<td>7</td>
+</tr>
+<tr>
+<td>24</td>
+<td>2.3e-02</td>
+<td>1.0e-02</td>
+<td>2.45e-02</td>
+<td>6</td>
+</tr>
+<tr>
+<td>48</td>
+<td>1.3e-03</td>
+<td>5.5e-04</td>
+<td>1.37e-03</td>
+<td>6</td>
+</tr>
+<tr>
+<td>96</td>
+<td>6.7e-06</td>
+<td>7.1e-06</td>
+<td>8.62e-04</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(m\)</th>
+<th>DEIM cells</th>
+<th>distance</th>
+<th>error</th>
+<th>its</th>
+<th>Q-DEIM cells</th>
+<th>distance</th>
+<th>error</th>
+<th>its</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>57</td>
+<td>2.2e+00</td>
+<td>2.56e+00</td>
+<td>30</td>
+<td>52</td>
+<td>9.5e-03</td>
+<td>2.29e-02</td>
+<td>8</td>
+</tr>
+<tr>
+<td>24</td>
+<td>86</td>
+<td>1.3e-04</td>
+<td>8.57e-04</td>
+<td>6</td>
+<td>82</td>
+<td>1.8e-04</td>
+<td>8.65e-04</td>
+<td>6</td>
+</tr>
+<tr>
+<td>32</td>
+<td>112</td>
+<td>6.3e-06</td>
+<td>8.61e-04</td>
+<td>6</td>
+<td>106</td>
+<td>1.6e-05</td>
+<td>8.62e-04</td>
+<td>6</td>
+</tr>
+<tr>
+<td>48</td>
+<td>162</td>
+<td>2.8e-07</td>
+<td>8.62e-04</td>
+<td>6</td>
+<td>155</td>
+<td>3.1e-07</td>
+<td>8.62e-04</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
+<p>With \(m=2r\) the Galerkin DEIM system has spurious roots for some test parameters (DEIM: Newton stops at 30 iterations, error 2.6); from \(m=3r\) every variant converges in 6 iterations. Two remedies, both options:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>\(r=8\)</th>
+<th>entity programs</th>
+<th>distance</th>
+<th>error</th>
+<th>max Newton its</th>
+<th>all converged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>residual DEIM, \(m=8\)</td>
+<td>32</td>
+<td>4.6e+00</td>
+<td>7.69e+00</td>
+<td>30</td>
+<td>no (2 of 20)</td>
+</tr>
+<tr>
+<td>residual DEIM, \(m=16\)</td>
+<td>57</td>
+<td>2.9e+00</td>
+<td>1.19e+01</td>
+<td>30</td>
+<td>no (2 of 20)</td>
+</tr>
+<tr>
+<td>residual DEIM, \(m=8\), 16 points (<code>n_points</code>)</td>
+<td>57</td>
+<td>4.2e-03</td>
+<td>1.13e-02</td>
+<td>9</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>residual DEIM, \(m=16\), 32 points</td>
+<td>112</td>
+<td>9.9e-04</td>
+<td>2.22e-03</td>
+<td>6</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>residual DEIM, \(m=24\), 48 points</td>
+<td>162</td>
+<td>2.5e-05</td>
+<td>8.62e-04</td>
+<td>6</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>nonlinear term (<code>NonlinearTermDEIM</code>), \(m=2\)</td>
+<td>21</td>
+<td>3.5e-02</td>
+<td>4.75e-02</td>
+<td>7</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>nonlinear term, \(m=4\)</td>
+<td>37</td>
+<td>1.2e-02</td>
+<td>1.97e-02</td>
+<td>7</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>nonlinear term, \(m=8\)</td>
+<td>65</td>
+<td>8.7e-04</td>
+<td>1.73e-03</td>
+<td>6</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>nonlinear term, \(m=16\)</td>
+<td>117</td>
+<td>1.8e-04</td>
+<td>8.89e-04</td>
+<td>6</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>nonlinear term, \(m=24\)</td>
+<td>173</td>
+<td>3.4e-05</td>
+<td>8.63e-04</td>
+<td>6</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>nonlinear term + projected snapshots, \(m=16\)</td>
+<td>123</td>
+<td>6.0e-05</td>
+<td>8.63e-04</td>
+<td>6</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Oversampled points (gappy POD: the DEIM points of \(p&gt;m\) modes, the coefficients by least squares) remove the spurious roots at \(m=n\) and \(2n\). The classical DEIM (<code>NonlinearTermDEIM</code>: the residual split at the lifting, <span class="mdisp">\[\mathbf R(\mathbf u)=\mathbf r(\mathbf N_0)+\mathbf A(\mathbf D_0)\mathbf u+\mathbf R^{\mathrm{nl}}(\mathbf u)\,,\]</span> the linear part by the operator EIM, \(\mathbf R^{\mathrm{nl}}\) interpolated from its values at the FOM solutions; the residual DEIM uses Newton states because the residual vanishes at the solutions) converges for every \(m\), \(m&lt;n\) included; the entity programs count the magic entities twice (at the state and at the lifting). LSPG (\(\min\|\mathbf R\|_{\mathbf M^{-1}}\), DEIM \(m=24\), Gauss-Newton): error 2.04e-03 (8 iterations) against Galerkin 8.57e-04. Gradient in \(\mu\) against central differences: \(9.5\cdot10^{-11}\); vmap against the loop: \(10^{-16}\). Learned weights (<code>LearnedQuadrature</code>, one hidden layer of 8): 24 cells, training loss 5.3e-2 to 3.7e-2, error 2.45e-2 to 2.16e-2; 48 cells, 1.6e-4 to 9.2e-5, error 1.37e-3 to 1.15e-3. A basis from <code>POD(tol=1e-6, r_max=16)</code> (rank 6, traced) gives the reduced solutions of the truncated basis to \(10^{-12}\).</p>
+<p>Online, \(r=8\), 16 training parameters per mesh, compiled, best of 5 (ECSW 48 cells, DEIM \(m=24\)):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>cells</th>
+<th>\(N\)</th>
+<th>FOM, 20 solves</th>
+<th>ECSW, 20</th>
+<th>DEIM, 20</th>
+<th>ECSW, one</th>
+<th>DEIM, one</th>
+<th>ECSW error</th>
+<th>DEIM error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10x10</td>
+<td>121</td>
+<td>21.8 ms</td>
+<td>2.50 ms</td>
+<td>2.92 ms</td>
+<td>0.454 ms</td>
+<td>0.456 ms</td>
+<td>8.14e-04</td>
+<td>7.63e-04</td>
+</tr>
+<tr>
+<td>20x20</td>
+<td>441</td>
+<td>68.3 ms</td>
+<td>2.51 ms</td>
+<td>3.20 ms</td>
+<td>0.461 ms</td>
+<td>0.534 ms</td>
+<td>9.90e-04</td>
+<td>1.21e-03</td>
+</tr>
+<tr>
+<td>40x40</td>
+<td>1681</td>
+<td>231.3 ms</td>
+<td>2.45 ms</td>
+<td>3.18 ms</td>
+<td>0.465 ms</td>
+<td>0.557 ms</td>
+<td>1.14e-03</td>
+<td>2.51e-03</td>
+</tr>
+</tbody>
+</table></div>
+<p>The reduced cost does not grow with \(N\) (largest over smallest 1.30) while the multigrid-preconditioned FOM's grows 11 times; the online program computes no value of size \(N\). Each mesh runs in its own process (the memory of the other sections is not returned by the allocator: with it the \(40\times40\) build went over 3 GB). 11/11 checks pass.</p>
+<hr />
+<h3>See also</h3>
+<ul>
+<li><code>src/scimba_jax/rom/NOTES.md</code>: design notes and the bugs these examples found (boundary conditions out of key order, zero modes, held-out detection).</li>
+<li><code>tests/test_jax/rom/</code>: the same problems at test size.</li>
+<li><code>src/scimba_jax/rom/doc_math/05_nonlinear_models.html</code>: the mathematics of <code>NonlinearROM</code> and its hyper-reductions.</li>
+</ul>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

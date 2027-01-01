@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Direct creux natif">
+<title>Native sparse direct</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · solvers · mathematical documentation</span><span lang="fr">scimba · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Native sparse direct</h1>
+<h1 lang="fr" class="site">Direct creux natif</h1>
+<p lang="en">A SuperLU factorisation held by a compiled library (scimba-native), applied inside compiled JAX programs by an XLA FFI call: batched under <code>vmap</code>, differentiable in the right-hand side, without a Python callback.</p>
+<p lang="fr">Une factorisation SuperLU tenue par une bibliothèque compilée (scimba-native), appliquée dans les programmes JAX compilés par un appel FFI de XLA : en lot sous <code>vmap</code>, dérivable par rapport au second membre, sans callback Python.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_nonlinear_solves.html"><span lang="en">1 · Nonlinear solves</span><span lang="fr">1 · Résolutions non linéaires</span></a>
+<a class="tab" href="02_krylov_and_adjoints.html"><span lang="en">2 · Krylov methods, adjoints</span><span lang="fr">2 · Méthodes de Krylov, adjoints</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners, smoothers</span><span lang="fr">3 · Préconditionneurs, lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab" href="05_block_schur.html"><span lang="en">5 · Coupled systems, Schur</span><span lang="fr">5 · Systèmes couplés, Schur</span></a>
+<a class="tab" href="06_batches.html"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab" href="07_parallel_setup.html"><span lang="en">7 · Parallel set-up</span><span lang="fr">7 · Mise en place en parallèle</span></a>
+<a class="tab" href="08_refresh.html"><span lang="en">8 · Refresh</span><span lang="fr">8 · Rafraîchissement</span></a>
+<a class="tab" href="09_spline_auxiliary_space.html"><span lang="en">9 · Spline auxiliary space</span><span lang="fr">9 · Espace auxiliaire spline</span></a>
+<a class="tab" href="10_spline_hodge.html"><span lang="en">10 · Spline masses and Hodge</span><span lang="fr">10 · Masses et Hodge splines</span></a>
+<a class="tab" href="11_shifted_operators.html"><span lang="en">11 · Shifted operators</span><span lang="fr">11 · Opérateurs décalés</span></a>
+<a class="tab" href="../schwarz/doc_math/index.html"><span lang="en">Schwarz →</span><span lang="fr">Schwarz →</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab on" href="13_sparse_direct.html" aria-current="page"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+<section id="factor">
+<h2 lang="en">Structure once, values per factor, solves in the program</h2>
+<h2 lang="fr">La structure une fois, les valeurs par facteur, les résolutions dans le programme</h2>
+<p lang="en">SuperLU computes \(P_r\,A\,P_c = L\,U\) with a column ordering \(P_c\) chosen on the pattern and row pivots \(P_r\) chosen on the values. The pattern is analysed once on the host (the CSR to CSC map and \(P_c\)); each set of values on that pattern is a numeric factorisation; each application \(x = A^{-1}b = P_c\,U^{-1}L^{-1}P_r\,b\) is two triangular solves inside the compiled program.</p>
+<p lang="fr">SuperLU calcule \(P_r\,A\,P_c = L\,U\) avec un ordre des colonnes \(P_c\) choisi sur le motif et des pivots de lignes \(P_r\) choisis sur les valeurs. Le motif est analysé une fois sur l'hôte (la correspondance CSR vers CSC et \(P_c\)) ; chaque jeu de valeurs sur ce motif est une factorisation numérique ; chaque application \(x = A^{-1}b = P_c\,U^{-1}L^{-1}P_r\,b\) est deux résolutions triangulaires dans le programme compilé.</p>
+<p lang="en">A factor is named by an int64 handle that is a leaf of the pytree: one compiled program serves every factor (every mode, every refreshed operator) and a new factor compiles nothing. The factor is of \(A\) itself (CSC): SuperLU's forward solve uses supernodal BLAS blocks, its transposed solve does not and runs about twice slower.</p>
+<p lang="fr">Un facteur est désigné par un identifiant int64 qui est une feuille du pytree : un seul programme compilé sert tous les facteurs (tous les modes, tous les opérateurs rafraîchis) et un nouveau facteur ne compile rien. Le facteur est celui de \(A\) lui-même (CSC) : la résolution directe de SuperLU utilise des blocs BLAS supernodaux, la résolution transposée non, et elle est environ deux fois plus lente.</p>
+</section>
+<section id="ordering">
+<h2 lang="en">The ordering</h2>
+<h2 lang="fr">L'ordre d'élimination</h2>
+<p lang="en">The fill of \(L\) and \(U\) decides memory, factor time and solve time. For a structurally symmetric pattern (FE matrices) the default is the minimum degree on \(A^T + A\) with a diagonal pivot threshold of 0.01 (a diagonal pivot is kept unless it is 100 times smaller than the largest entry of its column) and SuperLU's symmetric mode; otherwise COLAMD with partial pivoting, scipy's default.</p>
+<p lang="fr">Le remplissage de \(L\) et \(U\) décide de la mémoire, du temps de factorisation et du temps de résolution. Pour un motif structurellement symétrique (matrices éléments finis), l'ordre par défaut est le degré minimum sur \(A^T + A\) avec un seuil de pivot diagonal de 0,01 (un pivot diagonal est gardé sauf s'il est 100 fois plus petit que le plus grand coefficient de sa colonne) et le mode symétrique de SuperLU ; sinon COLAMD avec pivot partiel, le défaut de scipy.</p>
+<p lang="en">Measured: fill 9.0M to 4.6M at 20k unknowns, 38.8M to 24.1M at 45k, factor 3 to 6 times faster, solve twice faster; on the JET Schur matrix (45k, 248 entries per row) COLAMD went over 6.2 GB, the minimum degree takes 2.6 GB with a residual of 1e-13.</p>
+<p lang="fr">Mesuré : remplissage de 9,0M à 4,6M à 20k inconnues, de 38,8M à 24,1M à 45k, factorisation 3 à 6 fois plus rapide, résolution deux fois plus rapide ; sur la matrice de Schur JET (45k, 248 coefficients par ligne) COLAMD dépassait 6,2 Go, le degré minimum prend 2,6 Go avec un résidu de 1e-13.</p>
+</section>
+<section id="derivatives">
+<h2 lang="en">Derivatives</h2>
+<h2 lang="fr">Dérivées</h2>
+<p lang="en">The solve is wrapped in <code>jax.lax.custom_linear_solve</code>: the tangent is \(\dot x = A^{-1}\dot b\), the cotangent of \(b\) is \(\bar b = A^{-T}\bar x\), the transposed solve with the same factor; higher orders follow. With respect to the values \(a_k\) of the pattern (row \(r_k\), column \(c_k\)) the gradient is \(\bar a_k = -\lambda_{r_k}\,x_{c_k}\) with \(\lambda = A^{-T}\bar x\): factors of traced values, below.</p>
+<p lang="fr">La résolution est enveloppée dans <code>jax.lax.custom_linear_solve</code> : la tangente est \(\dot x = A^{-1}\dot b\), la cotangente de \(b\) est \(\bar b = A^{-T}\bar x\), la résolution transposée avec le même facteur ; les ordres supérieurs suivent. Par rapport aux valeurs \(a_k\) du motif (ligne \(r_k\), colonne \(c_k\)), le gradient est \(\bar a_k = -\lambda_{r_k}\,x_{c_k}\) avec \(\lambda = A^{-T}\bar x\) : facteurs de valeurs tracées, plus bas.</p>
+</section>
+<section id="batches">
+<h2 lang="en">Batches</h2>
+<h2 lang="fr">Lots</h2>
+<p lang="en">Right-hand sides of shape \((d_1,\dots,d_k,n)\) meet handles of shape \((h_1,\dots,h_k)\), each \(h_i\) equal to \(d_i\) or 1. Consecutive right-hand sides of one factor go to SuperLU in one call (8 of them: 1.4 times faster than 8 solves). A batch of matrices on one pattern (the local matrices of Schwarz patches, the coarse operators of a batch of problems) is factored in one host call, in threads over the members, and gives a batch of handles that <code>vmap</code> maps over.</p>
+<p lang="fr">Des seconds membres de forme \((d_1,\dots,d_k,n)\) rencontrent des identifiants de forme \((h_1,\dots,h_k)\), chaque \(h_i\) égal à \(d_i\) ou à 1. Les seconds membres consécutifs d'un même facteur partent ensemble vers SuperLU (8 d'entre eux : 1,4 fois plus vite que 8 résolutions). Un lot de matrices sur un même motif (les matrices locales des patchs de Schwarz, les opérateurs grossiers d'un lot de problèmes) est factorisé en un appel hôte, en threads sur les membres, et donne un lot d'identifiants sur lequel <code>vmap</code> passe.</p>
+</section>
+<section id="backends">
+<h2 lang="en">Backends and lifetime</h2>
+<h2 lang="fr">Backends et durée de vie</h2>
+<p lang="en"><code>SparseDirect(backend="auto")</code> takes the native backend when scimba-native imports on the JAX backend, and otherwise scipy's factor applied by a host callback (no batch, no derivative). <code>SCIMBA_SPARSE_DIRECT=ffi|callback</code> forces one for a run. With the same ordering both give the same solution (bitwise in the tests). A native factor is freed with the last copy of its pytree (an owner in the static data, equal for all factors so that programs do not key on it) or by <code>release()</code>; a released handle is refused with an error.</p>
+<p lang="fr"><code>SparseDirect(backend="auto")</code> prend le backend natif quand scimba-native s'importe sur le backend JAX, et sinon le facteur de scipy appliqué par un callback hôte (pas de lot, pas de dérivée). <code>SCIMBA_SPARSE_DIRECT=ffi|callback</code> en impose un pour un calcul. Avec le même ordre, les deux donnent la même solution (au bit près dans les tests). Un facteur natif est libéré avec la dernière copie de son pytree (un propriétaire dans les données statiques, égal pour tous les facteurs pour que les programmes n'en dépendent pas) ou par <code>release()</code> ; un identifiant libéré est refusé avec une erreur.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">matrix</span><span lang="fr">matrice</span></th><th>n</th><th><span lang="en">fill</span><span lang="fr">remplissage</span></th><th><span lang="en">factor</span><span lang="fr">factorisation</span></th><th>callback</th><th>FFI</th><th><span lang="en">8 rhs, callback / FFI</span><span lang="fr">8 seconds membres, callback / FFI</span></th></tr></thead><tbody>
+<tr><td><span lang="en">JET S, separatrix</span><span lang="fr">S de JET, séparatrice</span></td><td>45 504</td><td>105M</td><td>10.2 s</td><td>38.2 ms</td><td>37.6 ms</td><td>308 / 218 ms</td></tr>
+<tr><td><span lang="en">JET S, wall</span><span lang="fr">S de JET, mur</span></td><td>76 816</td><td>198M</td><td>22.7 s</td><td>69.5 ms</td><td>69.7 ms</td><td>559 / 415 ms</td></tr>
+</tbody></table></div>
+<div lang="en" class="warn">On the CPU the callback costs under 1 ms per application: the native backend gives batches, derivatives, refreshes without a host round trip and the GPU (cuDSS), and the same time for one solve.</div>
+<div lang="fr" class="warn">Sur le CPU, le callback coûte moins de 1 ms par application : le backend natif apporte les lots, les dérivées, les rafraîchissements sans aller-retour avec l'hôte et le GPU (cuDSS), et le même temps pour une résolution.</div>
+<h3 lang="en">Factors of traced values</h3>
+<h3 lang="fr">Facteurs de valeurs tracées</h3>
+<p lang="en">On the CPU a factorisation is also an FFI call inside the program (<code>factor_traced</code>): the analysis id, a slot and the values \(a\) on the analysed pattern are operands, so new values (a refreshed coarse level, a batch of operators under <code>vmap</code>) compile nothing. A batch of matrices of one pattern is factored in one call on XLA's thread pool. The slot keeps the factors of the call's last execution; a solve receives the handle, the analysis and the values, and when its handle was replaced (a loop, a backward pass) it refactors \(a\) through a small cache keyed by the exact values. Its result is a function of \((a, b)\) alone.</p>
+<p lang="fr">Sur le CPU, une factorisation est aussi un appel FFI dans le programme (<code>factor_traced</code>) : l'identifiant de l'analyse, un emplacement et les valeurs \(a\) sur le motif analysé sont des opérandes, si bien que de nouvelles valeurs (un niveau grossier rafraîchi, un lot d'opérateurs sous <code>vmap</code>) ne compilent rien. Un lot de matrices d'un même motif est factorisé en un appel sur le pool de threads de XLA. L'emplacement garde les facteurs de la dernière exécution de l'appel ; une résolution reçoit l'identifiant, l'analyse et les valeurs, et quand son identifiant a été remplacé (une boucle, une passe arrière) elle refactorise \(a\) par un petit cache indexé par les valeurs exactes. Son résultat ne dépend que de \((a, b)\).</p>
+<p lang="en">The derivative in the values comes from <code>custom_linear_solve</code> with the true product \(x \mapsto A(a)\,x = \sum_k a_k\, e_{r_k} x_{c_k}\): \(\bar a_k = -\lambda_{r_k} x_{c_k}\), \(\lambda = A^{-T}\bar x\) (checked against the dense solve, a finite difference and a loop of factors). A multigrid with <code>coarse="sparse"</code> keeps a <code>SparseLU</code> (the coarse triplets' <code>CsrPlan</code>, the device pattern, a slot): its refresh sums and factors the new coarse values inside the refresh's jit, with no compilation for new values.</p>
+<p lang="fr">La dérivée par rapport aux valeurs vient de <code>custom_linear_solve</code> avec le vrai produit \(x \mapsto A(a)\,x = \sum_k a_k\, e_{r_k} x_{c_k}\) : \(\bar a_k = -\lambda_{r_k} x_{c_k}\), \(\lambda = A^{-T}\bar x\) (vérifiée contre la résolution dense, une différence finie et une boucle de facteurs). Une multigrille avec <code>coarse="sparse"</code> garde un <code>SparseLU</code> (le <code>CsrPlan</code> des triplets grossiers, le motif sur le device, un emplacement) : son rafraîchissement somme et factorise les nouvelles valeurs grossières dans le jit du rafraîchissement, sans compilation pour de nouvelles valeurs.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">matrix</span><span lang="fr">matrice</span></th><th><span lang="en">host factor</span><span lang="fr">factorisation hôte</span></th><th><span lang="en">in a jit</span><span lang="fr">dans un jit</span></th><th><span lang="en">batch, one call</span><span lang="fr">lot, un appel</span></th><th><span lang="en">one by one</span><span lang="fr">un par un</span></th></tr></thead><tbody>
+<tr><td><span lang="en">JET S, leading 20k</span><span lang="fr">S de JET, 20k de tête</span></td><td>0.67 s</td><td>0.67 s</td><td>4: 1.23 s</td><td>2.68 s</td></tr>
+<tr><td><span lang="en">JET S, separatrix 45k</span><span lang="fr">S de JET, séparatrice 45k</span></td><td>9.90 s</td><td>9.86 s</td><td>2: 15.0 s</td><td>19.8 s</td></tr>
+</tbody></table></div>
+<h3 lang="en">On a GPU: cuDSS</h3>
+<h3 lang="fr">Sur un GPU : cuDSS</h3>
+<p lang="en">The same handles and the same solve target serve the GPU: the target is registered for both platforms, and a program solves with the factors of the platform it runs on. cuDSS orders, analyses and factors on the device in one FFI call made at set-up; the solve copies the handles to the host (one stream synchronisation) and enqueues cuDSS solves on the program's stream; the transposed solve is cuDSS's transpose mode. Status (plan table, phase 5): written, compiled against the documented API and linked against stubs, never run on a GPU, with a <code>native-gpu</code> CI job for it.</p>
+<p lang="fr">Les mêmes identifiants et la même cible de résolution servent le GPU : la cible est enregistrée pour les deux plateformes, et un programme résout avec les facteurs de la plateforme où il tourne. cuDSS ordonne, analyse et factorise sur le GPU en un appel FFI fait à la mise en place ; la résolution copie les identifiants vers l'hôte (une synchronisation du flux) et enfile les résolutions cuDSS sur le flux du programme ; la résolution transposée est le mode transposé de cuDSS.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">ordering rule</span><span lang="fr">règle d'ordre</span></td><td><code>ordering_of</code></td><td><a href="../sparse_direct.py"><code>sparse_direct.py:78</code></a></td></tr><tr><td><span lang="en">backend choice</span><span lang="fr">choix du backend</span></td><td><code>backend_of</code></td><td><a href="../sparse_direct.py"><code>sparse_direct.py:150</code></a></td></tr><tr><td><span lang="en">pattern analysis</span><span lang="fr">analyse du motif</span></td><td><code>SparsePattern</code></td><td><a href="../sparse_direct.py"><code>sparse_direct.py:259</code></a></td></tr><tr><td><span lang="en">native factors</span><span lang="fr">facteurs natifs</span></td><td><code>SparseFactor</code></td><td><a href="../sparse_direct.py"><code>sparse_direct.py:426</code></a></td></tr><tr><td><span lang="en">differentiable solve</span><span lang="fr">résolution dérivable</span></td><td><code>lu_solve</code></td><td><a href="../sparse_direct.py"><code>sparse_direct.py:542</code></a></td></tr><tr><td><span lang="en">factor in a program</span><span lang="fr">factorisation dans un programme</span></td><td><code>factor_traced</code></td><td><a href="../sparse_direct.py"><code>sparse_direct.py:670</code></a></td></tr><tr><td><span lang="en">refreshable sparse LU</span><span lang="fr">LU creuse rafraîchissable</span></td><td><code>SparseLU</code></td><td><a href="../sparse_direct.py"><code>sparse_direct.py:976</code></a></td></tr><tr><td><span lang="en">preconditioner</span><span lang="fr">préconditionneur</span></td><td><code>SparseDirect</code></td><td><a href="../mode_solvers.py"><code>mode_solvers.py:111</code></a></td></tr></tbody></table></div></div>
+</section>
+</div>
+</html>

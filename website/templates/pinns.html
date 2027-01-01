@@ -1,0 +1,165 @@
+{% extends "base.html" %} {% block title %}PINNs &amp; projector · Scimba{%
+endblock %} {% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %} {% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        renderMathInElement(document.body, {
+            delimiters: [{ left: "\\(", right: "\\)", display: false }],
+            throwOnError: false,
+        });
+    });
+</script>
+{% endblock %} {% block header %}
+<header class="page-header">
+    <div class="container">
+        <a class="detail-back" href="code.html#jax">← Back to the code overview</a>
+        <span class="section-eyebrow" style="margin-top: 1.2rem"
+            >Module · scimba_jax</span
+        >
+        <h1>Physics-Informed Neural Networks (PINNs)</h1>
+        <p>
+            A Physics-Informed Neural Network (PINN) uses neural networks as
+            non-local basis functions to approximate PDE solutions. To do that,
+            it minimizes the residual of the PDE at a batch of sampled points.
+            In scimba_jax, that optimization loop uses a
+            <code>Projector</code>, which is exactly the same object a
+            <a href="collocation-methods.html">collocation basis</a> or any
+            other approximation space uses, but with a different loss function.
+        </p>
+    </div>
+</header>
+{% endblock %} {% block content %}
+
+<section class="section">
+    <div class="container">
+        <div class="detail-row stacked">
+            <div>
+                <h3>1. PINN initialization and optimization</h3>
+                <p>
+                    The example below poses a 2D Poisson problem on a square
+                    domain. The <code>ApproximationSpace</code> wraps the network
+                    (an <code>MLP</code> here), so that it can be used in a PINN
+                    or another approximation method. The
+                    <code>Projector</code> ties model, space and sampler into
+                    one object whose <code>.project(...)</code> runs the
+                    optimization loop and returns the optimized space.
+                </p>
+            </div>
+            <div class="code-block">
+                <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="code-pinn-hello"
+                >
+                    Copy
+                </button>
+                <pre
+                    id="code-pinn-hello"
+                ><code class="hl">{{ code.hello }}</code></pre>
+            </div>
+        </div>
+
+        <div class="detail-row text-only">
+            <div>
+                <h3>2. Brief overview of the math</h3>
+                <p>
+                    Optimizing a PINN reduces to the problem of minimizing a sum
+                    of squared residuals, one term per piece of the problem.
+                    Pieces can be the interior PDEs, the boundary conditions,
+                    data, etc. Hence, the loss function reads
+                </p>
+                <p class="equation">
+                    \[\mathcal{L}(\theta) = \sum_{\text{label}}
+                    \frac{1}{N_{\text{label}}} \sum_{i=1}^{N_{\text{label}}}
+                    \left\lVert R_{\text{label}}(u_\theta, x_i)
+                    \right\rVert^2.\]
+                </p>
+                <p>
+                    There is one residual term per subdomain and boundary
+                    piece declared by the model. For instance, a
+                    Dirichlet boundary and a Neumann boundary each get their own
+                    label and their own term, weighted and summed into one
+                    scalar loss. The network itself can be either
+                    <strong>scalar-valued</strong> for a single unknown
+                    (temperature, pressure) or
+                    <strong>vector-valued</strong> when the problem couples
+                    several fields at once. The
+                    <code>ApproximationSpace</code>'s
+                    <code>"scalar"</code>/<code>"vec"</code> tag says which. For
+                    instance, a 2D Navier-Stokes velocity-pressure system is a
+                    length-3 vector output <code>[u_x, u_y, p]</code>.
+                </p>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <h3>
+                    3. Optimization algorithms: first-order vs.
+                    quasi-second-order
+                </h3>
+                <p>
+                    The optimizer of the <code>Projector</code> is chosen with a
+                    single keyword (<code>optimizer</code>), which can be changed
+                    without touching the model, the space or the sampler. A
+                    <strong>first-order</strong> optimizer only ever uses the
+                    gradient:
+                </p>
+                <p class="equation">
+                    \(\theta^{(k+1)} \gets \theta^{(k)} - \eta\, \nabla
+                    \mathcal{L}(\theta^{(k)})\).
+                </p>
+                <p>
+                    <strong>Adam</strong>, <strong>AdamW</strong> and
+                    <strong>Muon</strong> are examples of such optimization
+                    algorithms. Conversely, a
+                    <strong>quasi-second-order</strong> optimizer also uses some
+                    model of curvature <code>C</code> to rescale that gradient:
+                </p>
+                <p class="equation">
+                    \(\theta^{(k+1)} \gets \theta^{(k)} - \eta\, C^{-1} \nabla
+                    \mathcal{L}(\theta^{(k)}).\)
+                </p>
+                <p>
+                    For instance, <strong>L-BFGS</strong>,
+                    <strong>SS-BFGS</strong> and
+                    <strong>SS-Broyden</strong> build <code>C</code> from
+                    successive gradients (in a quasi-Newton manner).
+                    <strong>ENG</strong>, its matrix-free variant
+                    <strong>MFENG</strong>, <strong>ANaGRAM</strong>,
+                    <strong>RATATAM</strong> and
+                    <strong>RATATAM-LM</strong> build it instead from the PDE's
+                    own natural-gradient/Gauss-Newton metric, so that the
+                    curvature comes from the physics instead of the optimization
+                    history. The default is
+                    <strong>ENG</strong> (Energy Natural Gradient), owing to its
+                    stability and convergence speed.
+                </p>
+            </div>
+            <div class="code-block">
+                <button
+                    class="copy-btn"
+                    type="button"
+                    data-copy-target="code-pinn-optimizer"
+                >
+                    Copy
+                </button>
+                <pre
+                    id="code-pinn-optimizer"
+                ><code class="hl">{{ code.optimizer }}</code></pre>
+            </div>
+        </div>
+
+        <p style="color: var(--color-text-muted)">
+            A PINN does not need a mesh, but it replaces the linear systems of
+            mesh-based solvers with a nonconvex optimization problem. In low dimensions (up to 4), if
+            you already have a suitable mesh, consider using a
+            <a href="mesh-based-solvers.html">Mesh-based solver</a> instead.
+        </p>
+    </div>
+</section>
+
+{% endblock %}

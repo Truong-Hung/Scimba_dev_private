@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Domaines et frontières">
+<title>Domains and boundaries</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · domains · mathematical documentation</span><span lang="fr">scimba · jax · domains · documentation mathématique</span></div>
+<h1 lang="en" class="site">Domains, boundaries and normals</h1>
+<h1 lang="fr" class="site">Domaines, frontières et normales</h1>
+<p lang="en">What a volumetric domain is (predicates, holes, subdomains, mapping), what a boundary piece is (parametrisation and normal), how boundaries are grouped, and which measure the sampled points follow.</p>
+<p lang="fr">Ce qu'est un domaine volumique (prédicats, trous, sous-domaines, application), ce qu'est un morceau de frontière (paramétrisation et normale), comment les frontières sont regroupées, et quelle mesure suivent les points échantillonnés.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_domain_mappings.html"><span lang="en">1 · Domain mappings</span><span lang="fr">1 · Applications de domaine</span></a>
+<a class="tab" href="02_signed_distances.html"><span lang="en">2 · Signed distances</span><span lang="fr">2 · Distances signées</span></a>
+<a class="tab on" href="03_domains.html" aria-current="page"><span lang="en">3 · Domains, boundaries, normals</span><span lang="fr">3 · Domaines, frontières, normales</span></a>
+<a class="tab" href="04_catalogue.html"><span lang="en">4 · Catalogue of domains</span><span lang="fr">4 · Catalogue de domaines</span></a>
+</nav>
+<section id="volumetric">
+<div class="path">domains/meshless_domains/base.py · VolumetricDomain</div>
+<h1 lang="en">1. Volumetric domains</h1>
+<h1 lang="fr">1. Domaines volumiques</h1>
+<p lang="en">A <code>VolumetricDomain</code> is an open set \(\Omega\subset\RR^d\) known through three things: its SDF \(\phi\) (page 2), a bounding box \(\mathcal B=\prod_i[a_i,b_i]\) (<code>bounds</code>, shape \((d,2)\)) that contains it, and a list of boundary pieces. It is a description for meshless methods: points are drawn in \(\mathcal B\) and kept if they pass the inside test, and boundary points are drawn on parametrised pieces. Nothing here is a mesh.</p>
+<p lang="fr">Un <code>VolumetricDomain</code> est un ouvert \(\Omega\subset\RR^d\) connu par trois éléments : sa SDF \(\phi\) (page 2), une boîte englobante \(\mathcal B=\prod_i[a_i,b_i]\) (<code>bounds</code>, de forme \((d,2)\)) qui le contient, et une liste de morceaux de frontière. C'est une description pour les méthodes sans maillage : les points sont tirés dans \(\mathcal B\) et conservés s'ils passent le test d'intériorité, et les points de frontière sont tirés sur des morceaux paramétrés. Rien ici n'est un maillage.</p>
+<p lang="en">A domain built with <code>is_main_domain=True</code> may in addition hold <strong>subdomains</strong> \(\Omega_k\subset\Omega\) (labelled regions, sampled separately, they do not change the predicates of \(\Omega\)) and <strong>holes</strong> \(H_j\), removed from it:</p>
+<p lang="fr">Un domaine construit avec <code>is_main_domain=True</code> peut en outre contenir des <strong>sous-domaines</strong> \(\Omega_k\subset\Omega\) (régions étiquetées, échantillonnées séparément, qui ne changent pas les prédicats de \(\Omega\)) et des <strong>trous</strong> \(H_j\), qui en sont retirés :</p>
+<div class="math">\[ \Omega_{\text{eff}}=\Omega\setminus\bigcup_j \overline{H_j}. \]</div>
+<p lang="en">Subdomains and holes must have the dimension of the main domain and must not be main domains themselves.</p>
+<p lang="fr">Les sous-domaines et les trous doivent avoir la dimension du domaine principal et ne doivent pas être eux-mêmes des domaines principaux.</p>
+<h2 lang="en">1.1 The three predicates</h2>
+<h2 lang="fr">1.1 Les trois prédicats</h2>
+<p lang="en">With \(\phi\) the SDF of \(\Omega\), \(\tau\) its threshold and \(\phi_j\), \(\tau_j\) those of the holes:</p>
+<p lang="fr">Avec \(\phi\) la SDF de \(\Omega\), \(\tau\) son seuil et \(\phi_j\), \(\tau_j\) ceux des trous :</p>
+<div class="math">\[ \texttt{is\_inside}(x)=\big[\phi(x)\lt -\tau\big]\ \wedge\ \bigwedge_j\big[\phi_j(x)>0\big], \]</div>
+<div class="math">\[ \texttt{is\_outside}(x)=\big[\phi(x)>0\big]\ \vee\ \bigvee_j\big[\phi_j(x)\lt -\tau_j\big], \]</div>
+<div class="math" lang="en">\[ \texttt{is\_on\_boundary}(x,\text{tol})=\big[|\phi(x)|\lt \text{tol}\big]\ \vee\ \bigvee_j\big[|\phi_j(x)|\lt \text{tol}\big],\qquad \text{tol}=10^{-4}\ \text{by default}. \]</div>
+<div class="math" lang="fr">\[ \texttt{is\_on\_boundary}(x,\text{tol})=\big[|\phi(x)|\lt \text{tol}\big]\ \vee\ \bigvee_j\big[|\phi_j(x)|\lt \text{tol}\big],\qquad \text{tol}=10^{-4}\ \text{par défaut}. \]</div>
+<p lang="en">The tests are not complementary: a point with \(-\tau\le\phi(x)\le0\) is neither inside nor outside. With \(\tau>0\) (the polygon) the sampled interior stays at an SDF distance \(\tau\) from \(\partial\Omega\). A point in the band \(-\tau_j\le\phi_j\le0\) of a hole is outside the hole for <code>is_inside</code>, hence may be sampled.</p>
+<p lang="fr">Les tests ne sont pas complémentaires : un point avec \(-\tau\le\phi(x)\le0\) n'est ni à l'intérieur ni à l'extérieur. Avec \(\tau>0\) (le polygone), l'intérieur échantillonné reste à une distance SDF \(\tau\) de \(\partial\Omega\). Un point dans la bande \(-\tau_j\le\phi_j\le0\) d'un trou est à l'extérieur du trou pour <code>is_inside</code>, et peut donc être échantillonné.</p>
+<p lang="en">All three predicates return one boolean per point of a batch \((N,d)\), and stay traceable: they are what the compiled sampler calls (section 4).</p>
+<p lang="fr">Les trois prédicats renvoient un booléen par point d'un lot \((N,d)\) et restent traçables : ce sont eux qu'appelle l'échantillonneur compilé (section 4).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>VolumetricDomain</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:73</code></a></td></tr><tr><td><span lang="en">inside, outside, on the boundary</span><span lang="fr">intérieur, extérieur, sur la frontière</span></td><td><code>VolumetricDomain.is_inside / is_outside / is_on_boundary</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:176, 190, 215</code></a></td></tr><tr><td><span lang="en">holes with the coordinates to test them in</span><span lang="fr">trous, avec les coordonnées dans lesquelles les tester</span></td><td><code>VolumetricDomain._holes</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:162</code></a></td></tr><tr><td><span lang="en">adding subdomains and holes</span><span lang="fr">ajout de sous-domaines et de trous</span></td><td><code>VolumetricDomain.add_subdomain / add_hole</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:358, 387</code></a></td></tr><tr><td><span lang="en">\(\mathcal B\) inflated by <code>factor / 2</code> of its largest width on each side</span><span lang="fr">\(\mathcal B\) gonflée de <code>factor / 2</code> de sa plus grande largeur de chaque côté</span></td><td><code>_extended</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:43</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="mapped">
+<div class="path">domains/meshless_domains/base.py · set_mapping</div>
+<h1 lang="en">2. Mapped domains</h1>
+<h1 lang="fr">2. Domaines transformés</h1>
+<p lang="en">A main domain may be given a mapping \(\Phi\) (a <code>DomainMapping</code>, page 1) and the box \(\mathcal B'\) of its image (<code>bounds_postmap</code>). Everything about the domain is still described in the <em>pre-map</em> coordinates \(x\); the physical domain is \(\Phi(\Omega)\):</p>
+<p lang="fr">On peut munir un domaine principal d'une application \(\Phi\) (un <code>DomainMapping</code>, page 1) et de la boîte \(\mathcal B'\) de son image (<code>bounds_postmap</code>). Tout ce qui concerne le domaine reste décrit dans les coordonnées <em>avant transformation</em> \(x\) ; le domaine physique est \(\Phi(\Omega)\) :</p>
+<div class="math">\[ \Omega_{\text{phys}}=\Phi(\Omega_{\text{eff}}),\qquad y\in\Omega_{\text{phys}}\iff \Phi^{-1}(y)\in\Omega_{\text{eff}} . \]</div>
+<ul>
+<li lang="en">The plain predicates (<code>is_inside</code>, ...) take pre-map points. The <code>*_postmap</code> versions take physical points and apply <code>evaluate_inverse</code> first, so they need an invertible \(\Phi\).</li>
+<li lang="fr">Les prédicats simples (<code>is_inside</code>, ...) prennent des points avant transformation. Les versions <code>*_postmap</code> prennent des points physiques et appliquent d'abord <code>evaluate_inverse</code>, elles exigent donc un \(\Phi\) inversible.</li>
+<li lang="en"><code>set_mapping</code> propagates \(\Phi\) to every registered boundary piece, to the subdomains, and to the holes (all of them with <code>to_holes=True</code>, otherwise only those already mapped). <code>del_mapping</code> restores the identity everywhere.</li>
+<li lang="fr"><code>set_mapping</code> propage \(\Phi\) à chaque morceau de frontière enregistré, aux sous-domaines et aux trous (à tous avec <code>to_holes=True</code>, sinon seulement à ceux déjà transformés). <code>del_mapping</code> rétablit partout l'identité.</li>
+<li lang="en">A hole added to a mapped domain with <code>copy_mapping=False</code> stays unmapped: it is then a hole described in the <em>physical</em> coordinates, and <code>_holes</code> tests it at \(\Phi(x)\) (computed once for all such holes) instead of \(x\).</li>
+<li lang="fr">Un trou ajouté à un domaine transformé avec <code>copy_mapping=False</code> reste non transformé : c'est alors un trou décrit dans les coordonnées <em>physiques</em>, et <code>_holes</code> le teste en \(\Phi(x)\) (calculé une fois pour tous ces trous) au lieu de \(x\).</li>
+<li lang="en">Only a main domain can be mapped.</li>
+<li lang="fr">Seul un domaine principal peut être transformé.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">attach \(\Phi\) and \(\mathcal B'\), propagate</span><span lang="fr">attacher \(\Phi\) et \(\mathcal B'\), propager</span></td><td><code>VolumetricDomain.set_mapping / _set_mapping</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:288, 309</code></a></td></tr><tr><td><span lang="en">back to the identity</span><span lang="fr">retour à l'identité</span></td><td><code>VolumetricDomain.del_mapping</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:331</code></a></td></tr><tr><td>\(\Phi^{-1}(y)\)</td><td><code>VolumetricDomain._map_to_pre_map</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:508</code></a></td></tr><tr><td><span lang="en">tests on physical points</span><span lang="fr">tests sur des points physiques</span></td><td><code>VolumetricDomain.is_inside_postmap / is_outside_postmap / is_on_boundary_postmap</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:230, 252, 274</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="surfacic">
+<div class="path">domains/meshless_domains/base.py · SurfacicDomain</div>
+<h1 lang="en">3. Boundary pieces and their normals</h1>
+<h1 lang="fr">3. Morceaux de frontière et leurs normales</h1>
+<p lang="en">A <code>SurfacicDomain</code> is a piece \(\Gamma\) of dimension \(d-1\) in \(\RR^d\), given by a parametrisation \(\gamma:P\to\RR^d\) (<code>surface</code>, a <code>DomainMapping</code> from \(d-1\) to \(d\)) of a parametric domain \(P\) (<code>parametric_domain</code>, an unmapped, non-main <code>VolumetricDomain</code> of dimension \(d-1\)). When the owner is mapped by \(\Phi\), the piece is sampled through</p>
+<p lang="fr">Un <code>SurfacicDomain</code> est un morceau \(\Gamma\) de dimension \(d-1\) dans \(\RR^d\), donné par une paramétrisation \(\gamma:P\to\RR^d\) (<code>surface</code>, un <code>DomainMapping</code> de \(d-1\) dans \(d\)) d'un domaine paramétrique \(P\) (<code>parametric_domain</code>, un <code>VolumetricDomain</code> non transformé et non principal, de dimension \(d-1\)). Lorsque le propriétaire est transformé par \(\Phi\), le morceau est échantillonné via</p>
+<div class="math">\[ \texttt{surface\_o\_mapping}=\Phi\circ\gamma,\qquad J(t)=D\Phi\big(\gamma(t)\big)\,D\gamma(t)\in\RR^{d\times(d-1)}, \]</div>
+<p lang="en">by <code>DomainMapping.compose</code>. The normal is computed from the columns \(J_{\cdot k}\) of this Jacobian, then normalised:</p>
+<p lang="fr">par <code>DomainMapping.compose</code>. La normale est calculée à partir des colonnes \(J_{\cdot k}\) de cette jacobienne, puis normalisée :</p>
+<div class="tablewrap"><table>
+<thead><tr><th>\(d\)</th><th><span lang="en">unnormalised \(\mathbf n(t)\)</span><span lang="fr">\(\mathbf n(t)\) non normalisée</span></th><th><span lang="en">orientation</span><span lang="fr">orientation</span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td>\(\operatorname{sign}J\)</td><td><span lang="en">\(-1\) at a left end (<code>minus_identity</code>), \(+1\) at a right end</span><span lang="fr">\(-1\) à une extrémité gauche (<code>minus_identity</code>), \(+1\) à une extrémité droite</span></td></tr>
+<tr><td>2</td><td>\((J_{1},\,-J_{0})\)</td><td><span lang="en">the tangent \(\partial_t\gamma\) turned by \(-90^\circ\): outward when \(\Gamma\) is run counter-clockwise around \(\Omega\)</span><span lang="fr">la tangente \(\partial_t\gamma\) tournée de \(-90^\circ\) : sortante lorsque \(\Gamma\) est parcourue dans le sens trigonométrique autour de \(\Omega\)</span></td></tr>
+<tr><td>3</td><td>\(\partial_{t_0}(\Phi\circ\gamma)\times\partial_{t_1}(\Phi\circ\gamma)\)</td><td><span lang="en">right-hand rule on the parameters</span><span lang="fr">règle de la main droite sur les paramètres</span></td></tr>
+<tr><td>\(\ge4\)</td><td><span lang="en">last column of the complete QR of \(J\), sign fixed below</span><span lang="fr">dernière colonne de la QR complète de \(J\), signe fixé ci-dessous</span></td><td>\(\operatorname{sign}\det[J\ \mathbf n]\cdot(-1)^{d-1}>0\)</td></tr>
+</tbody></table></div>
+<p lang="en">The rule for \(d\ge4\) is the one the explicit formulas satisfy: in 2D, \(\det[J\ \mathbf n]=-(J_0^2+J_1^2)\lt 0\), and in 3D \(\det[J_0\ J_1\ J_0\times J_1]=\|J_0\times J_1\|^2>0\). So the orientation of \(\mathbf n\) is a property of the parametrisation: the code never checks that it points out of \(\Omega\). Every builder in this folder chooses its parametrisations for that purpose (the faces of <code>HypercubeND</code> flip their first tangent vector by \((-1)^d\) for that), with the exceptions listed on page 4.</p>
+<p lang="fr">La règle pour \(d\ge4\) est celle que satisfont les formules explicites : en 2D, \(\det[J\ \mathbf n]=-(J_0^2+J_1^2)\lt 0\), et en 3D \(\det[J_0\ J_1\ J_0\times J_1]=\|J_0\times J_1\|^2>0\). L'orientation de \(\mathbf n\) est donc une propriété de la paramétrisation : le code ne vérifie jamais qu'elle pointe hors de \(\Omega\). Chaque constructeur de ce dossier choisit ses paramétrisations à cette fin (les faces de <code>HypercubeND</code> retournent pour cela leur premier vecteur tangent par \((-1)^d\)), avec les exceptions listées page 4.</p>
+<p lang="en">Every normal points out of the domain the piece bounds. A hole's own pieces carry the hole's outward normal; <code>get_all_bc_domains()</code> returns them <code>reversed()</code> (a shallow copy whose <code>compute_normals</code> is negated, <code>normal_sign = -1</code>), so that seen from the main domain the circle of a hole \(B(c,r)\) has \(\mathbf n=-(x-c)/r\), into the hole and out of \(\Omega_{\text{eff}}\). Until 2026-10-31 the hole pieces kept \(\mathbf n=(x-c)/r\), into the main domain; <code>test_boundary_normals_outward.py</code> checks the convention on the whole catalogue.</p>
+<p lang="fr">Toute normale pointe hors du domaine que le morceau borde. Les morceaux propres à un trou portent la normale sortante du trou ; <code>get_all_bc_domains()</code> les renvoie <code>reversed()</code> (une copie superficielle dont <code>compute_normals</code> est opposé, <code>normal_sign = -1</code>), de sorte que, vu du domaine principal, le cercle d'un trou \(B(c,r)\) a pour normale \(\mathbf n=-(x-c)/r\), dirigée vers le trou et hors de \(\Omega_{\text{eff}}\). Jusqu'au 2026-10-31, les morceaux des trous gardaient \(\mathbf n=(x-c)/r\), dirigée vers le domaine principal ; <code>test_boundary_normals_outward.py</code> vérifie la convention sur tout le catalogue.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>SurfacicDomain</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:591</code></a></td></tr><tr><td>\(\Phi\circ\gamma\)</td><td><code>SurfacicDomain._set_mapping</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:660</code></a></td></tr><tr><td><span lang="en">\(\mathbf n(t)\) for \(d=1,2,3\)</span><span lang="fr">\(\mathbf n(t)\) pour \(d=1,2,3\)</span></td><td><code>SurfacicDomain.compute_normals</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:674</code></a></td></tr><tr><td><span lang="en">\(\mathbf n(t)\) by QR, \(d\ge4\)</span><span lang="fr">\(\mathbf n(t)\) par QR, \(d\ge4\)</span></td><td><code>compute_normals_from_jac</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:567</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="boundaries">
+<div class="path">domains/meshless_domains/base.py · full_bc_domain, get_all_boundaries</div>
+<h1 lang="en">4. Boundaries, labels and groups</h1>
+<h1 lang="fr">4. Frontières, étiquettes et groupes</h1>
+<p lang="en">Each concrete domain implements <code>full_bc_domain()</code>, the list of pieces that make up \(\partial\Omega\) (page 4). The user may instead register pieces with <code>add_bc_domain</code>. <code>_get_all_bc_domains</code> uses the registered pieces if there are any, and otherwise registers the result of <code>full_bc_domain()</code> once, as if the user had (NOTES, "Boundary domains"): later calls reuse it, and <code>set_mapping</code> and <code>del_mapping</code>, which update the registered list in place, then reach those pieces.</p>
+<p lang="fr">Chaque domaine concret implémente <code>full_bc_domain()</code>, la liste des morceaux qui composent \(\partial\Omega\) (page 4). L'utilisateur peut à la place enregistrer des morceaux avec <code>add_bc_domain</code>. <code>_get_all_bc_domains</code> utilise les morceaux enregistrés s'il y en a, et sinon enregistre une fois le résultat de <code>full_bc_domain()</code>, comme l'aurait fait l'utilisateur (NOTES, « Boundary domains ») : les appels suivants le réutilisent, et <code>set_mapping</code> et <code>del_mapping</code>, qui mettent à jour la liste enregistrée en place, atteignent alors ces morceaux.</p>
+<p lang="en">For a main domain, <code>get_all_bc_domains()</code> returns three lists: its own pieces, those of the holes, those of the subdomains. <code>get_all_boundaries()</code> sorts all of them into named <strong>groups</strong> by substring: a piece with label \(\ell\) belongs to group \(g\) when one of the strings of <code>boundaries[g]</code> occurs in \(\ell\). The default <code>{"boundary": [""]}</code> puts every piece in one group, since the empty string is a substring of every label. Labels are <code>label_str</code>, followed by <code>label_idx</code> when it is not 0; the builders name their pieces <code>"bc"</code> plus, for a non-main domain, the domain's own label, plus a side name (<code>"south"</code>, <code>"0-low"</code>, <code>"edge 3"</code>, ...).</p>
+<p lang="fr">Pour un domaine principal, <code>get_all_bc_domains()</code> renvoie trois listes : ses propres morceaux, ceux des trous, ceux des sous-domaines. <code>get_all_boundaries()</code> les range tous dans des <strong>groupes</strong> nommés par sous-chaîne : un morceau d'étiquette \(\ell\) appartient au groupe \(g\) lorsqu'une des chaînes de <code>boundaries[g]</code> apparaît dans \(\ell\). La valeur par défaut <code>{"boundary": [""]}</code> met tous les morceaux dans un seul groupe, puisque la chaîne vide est une sous-chaîne de toute étiquette. Les étiquettes sont <code>label_str</code>, suivi de <code>label_idx</code> s'il n'est pas 0 ; les constructeurs nomment leurs morceaux <code>"bc"</code> plus, pour un domaine non principal, l'étiquette propre du domaine, plus un nom de côté (<code>"south"</code>, <code>"0-low"</code>, <code>"edge 3"</code>, ...).</p>
+<div lang="en" class="warn">The pieces of a segment, and of a one-dimensional hypercube, are built from <code>bounds[...].item()</code>, which needs concrete values: called for the first time inside a <code>jit</code> or <code>lax.scan</code> trace it fails. Callers that may first reach it inside a trace must call it once eagerly before; the cache of <code>_get_all_bc_domains</code> then keeps it out of every later trace (NOTES, "Boundary elements need concrete bounds").</div>
+<div lang="fr" class="warn">Les morceaux d'un segment, et d'un hypercube de dimension un, sont construits à partir de <code>bounds[...].item()</code>, qui exige des valeurs concrètes : appelé pour la première fois à l'intérieur d'une trace <code>jit</code> ou <code>lax.scan</code>, il échoue. Les appelants qui risquent d'y accéder d'abord dans une trace doivent l'appeler une fois en mode eager auparavant ; le cache de <code>_get_all_bc_domains</code> le garde alors hors de toute trace ultérieure (NOTES, « Boundary elements need concrete bounds »).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">registered pieces or the cached default</span><span lang="fr">morceaux enregistrés ou défaut en cache</span></td><td><code>VolumetricDomain._get_all_bc_domains</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:445</code></a></td></tr><tr><td><span lang="en">own, hole and subdomain pieces</span><span lang="fr">morceaux propres, des trous et des sous-domaines</span></td><td><code>VolumetricDomain.get_all_bc_domains</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:452</code></a></td></tr><tr><td><span lang="en">groups by substring</span><span lang="fr">groupes par sous-chaîne</span></td><td><code>VolumetricDomain.get_all_boundaries</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:481</code></a></td></tr><tr><td><span lang="en">label string</span><span lang="fr">chaîne d'étiquette</span></td><td><code>_Labelled.get_label</code></td><td><a href="../meshless_domains/base.py"><code>domains/meshless_domains/base.py:61</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="sampling">
+<div class="path">nonlinear_approximation/integration/monte_carlo.py · samplers</div>
+<h1 lang="en">5. What the samplers do with a domain</h1>
+<h1 lang="fr">5. Ce que font les échantillonneurs d'un domaine</h1>
+<p lang="en">The samplers live outside this folder, but they fix the measure the points follow, which matters for any Monte Carlo integral built on them.</p>
+<p lang="fr">Les échantillonneurs sont hors de ce dossier, mais ils fixent la mesure que suivent les points, ce qui compte pour toute intégrale de Monte Carlo construite dessus.</p>
+<h3 lang="en">Interior</h3>
+<h3 lang="fr">Intérieur</h3>
+<p lang="en"><code>VolumetricSampler</code> draws uniform points in the pre-map box \(\mathcal B\), keeps those with <code>is_inside</code>, and maps them by \(\Phi\). At construction it estimates the fraction \(f\) of \(\mathcal B\) inside the domain with a fixed number of points and stores \(0.95f\) (1 if every point fell inside); a call for \(n\) points then draws \(\lceil n/(0.9\cdot0.95f)\rceil\) points, moves the inside ones first, and draws a fresh batch (a <code>while_loop</code>) until one batch has at least \(n\) inside points, of which the first \(n\) are kept; with \(f=1\) there is a single draw and no loop. The points are uniform in \(\Omega_{\text{eff}}\) in the pre-map coordinates. After a nonlinear \(\Phi\) their density in the physical domain is</p>
+<p lang="fr"><code>VolumetricSampler</code> tire des points uniformes dans la boîte \(\mathcal B\) avant transformation, conserve ceux pour lesquels <code>is_inside</code> est vrai, et les transforme par \(\Phi\). À la construction, il estime avec un nombre fixe de points la fraction \(f\) de \(\mathcal B\) située dans le domaine et stocke \(0.95f\) (1 si tous les points sont tombés à l'intérieur) ; un appel pour \(n\) points tire alors \(\lceil n/(0.9\cdot0.95f)\rceil\) points, place les points intérieurs en tête, et tire un nouveau lot (une <code>while_loop</code>) jusqu'à ce qu'un lot contienne au moins \(n\) points intérieurs, dont les \(n\) premiers sont conservés ; avec \(f=1\), il y a un seul tirage et pas de boucle. Les points sont uniformes dans \(\Omega_{\text{eff}}\) en coordonnées avant transformation. Après un \(\Phi\) non linéaire, leur densité dans le domaine physique est</p>
+<div class="math">\[ \rho(y)=\frac{1}{|\Omega_{\text{eff}}|\;\big|\det D\Phi\big(\Phi^{-1}(y)\big)\big|}, \]</div>
+<p lang="en">uniform only when \(|\det D\Phi|\) is constant (affine maps, rotations).</p>
+<p lang="fr">uniforme seulement lorsque \(|\det D\Phi|\) est constant (applications affines, rotations).</p>
+<h3 lang="en">Boundary</h3>
+<h3 lang="fr">Frontière</h3>
+<p lang="en"><code>SurfacicSampler</code> samples the parametric domain \(P\) with the interior sampler, then returns \((\Phi\circ\gamma)(t)\) and \(\mathbf n(t)\). The points are uniform in \(t\): their density on \(\Gamma\) is proportional to \(1/\|\partial_t(\Phi\circ\gamma)\|\) (in 2D), so a parametrisation that is not by arc length concentrates them where the curve is slow. The Batman boundary is cut into five pieces for that reason (its docstring).</p>
+<p lang="fr"><code>SurfacicSampler</code> échantillonne le domaine paramétrique \(P\) avec l'échantillonneur intérieur, puis renvoie \((\Phi\circ\gamma)(t)\) et \(\mathbf n(t)\). Les points sont uniformes en \(t\) : leur densité sur \(\Gamma\) est proportionnelle à \(1/\|\partial_t(\Phi\circ\gamma)\|\) (en 2D), si bien qu'une paramétrisation qui n'est pas par l'abscisse curviligne les concentre là où la courbe est lente. La frontière de Batman est découpée en cinq morceaux pour cette raison (sa docstring).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">rejection in \(\mathcal B\), then \(\Phi\)</span><span lang="fr">rejet dans \(\mathcal B\), puis \(\Phi\)</span></td><td><code>VolumetricSampler.build_sample_func</code></td><td><a href="../../nonlinear_approximation/integration/monte_carlo.py"><code>nonlinear_approximation/integration/monte_carlo.py:96</code></a></td></tr><tr><td><span lang="en">parameters, points, normals</span><span lang="fr">paramètres, points, normales</span></td><td><code>SurfacicSampler.build_sample_func</code></td><td><a href="../../nonlinear_approximation/integration/monte_carlo.py"><code>nonlinear_approximation/integration/monte_carlo.py:160</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/domains/doc_math</code> from the repository root).<br>
+Sources: <a href="../meshless_domains/base.py">meshless_domains/base.py</a>, <a href="../../nonlinear_approximation/integration/monte_carlo.py">nonlinear_approximation/integration/monte_carlo.py</a>; design notes in <a href="../meshless_domains/NOTES.md">meshless_domains/NOTES.md</a>; tests in <code>tests/test_jax/domains/test_meshless_domains.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/domains/doc_math</code> depuis la racine du dépôt).<br>
+Sources : <a href="../meshless_domains/base.py">meshless_domains/base.py</a>, <a href="../../nonlinear_approximation/integration/monte_carlo.py">nonlinear_approximation/integration/monte_carlo.py</a> ; notes de conception dans <a href="../meshless_domains/NOTES.md">meshless_domains/NOTES.md</a> ; tests dans <code>tests/test_jax/domains/test_meshless_domains.py</code>.</span>
+</footer>
+</div>
+</html>

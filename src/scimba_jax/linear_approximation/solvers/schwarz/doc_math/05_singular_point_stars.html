@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Étoiles des points singuliers">
+<title>Stars of the singular points</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · schwarz · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · schwarz · documentation mathématique</span></div>
+<h1 lang="en" class="site">Stars of the singular points in the multiplicity-scaled Schwarz</h1>
+<h1 lang="fr" class="site">Étoiles des points singuliers dans le Schwarz à multiplicité</h1>
+<p lang="en">A DOF held by more than \(2^d\) subdomains (a pole, an extraordinary vertex) sits where thin cells make the one-cell overlap useless, and the multigrid built on the stack Schwarz smoother loses its mesh independence. The cure is one more subdomain per singular point, the cells around it, solved apart by a banded interior and a small Schur complement.</p>
+<p lang="fr">Un DOF contenu dans plus de \(2^d\) sous-domaines (un pôle, un sommet extraordinaire) se trouve là où des mailles minces rendent le recouvrement d'une maille inutile, et le multigrille bâti sur le lisseur de Schwarz par piles perd son indépendance au maillage. Le remède est un sous-domaine de plus par point singulier, les mailles autour de lui, résolu à part par un intérieur en bande et un petit complément de Schur.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="../../doc_math/index.html"><span lang="en">← Solvers</span><span lang="fr">← Solveurs</span></a>
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_schwarz_methods.html"><span lang="en">1 · Patches and combinations</span><span lang="fr">1 · Patchs et combinaisons</span></a>
+<a class="tab" href="02_transmission.html"><span lang="en">2 · Transmission, ORAS</span><span lang="fr">2 · Transmission, ORAS</span></a>
+<a class="tab" href="03_coarse_spaces.html"><span lang="en">3 · Coarse spaces</span><span lang="fr">3 · Espaces grossiers</span></a>
+<a class="tab" href="04_modes_and_batches.html"><span lang="en">4 · Mode blocks, batches</span><span lang="fr">4 · Blocs de modes, lots</span></a>
+<a class="tab on" href="05_singular_point_stars.html" aria-current="page"><span lang="en">5 · Singular-point stars</span><span lang="fr">5 · Étoiles des points singuliers</span></a>
+<a class="tab" href="06_thin_cell_strips.html"><span lang="en">6 · Strips of thin cells</span><span lang="fr">6 · Bandes de mailles minces</span></a>
+<a class="tab" href="07_frequency_blocks.html"><span lang="en">7 · Frequency blocks</span><span lang="fr">7 · Blocs de fréquences</span></a>
+</nav>
+<section id="why">
+<div class="path">schwarz/schwarz.py · schwarz/patches.py</div>
+<h1 lang="en">1. Why a singular point needs a subdomain of its own</h1>
+<h1 lang="fr">1. Pourquoi un point singulier a besoin de son propre sous-domaine</h1>
+<p lang="en">A decomposition into boxes puts a DOF in at most \(2^d\) subdomains. A DOF held by more (the C<sup>1</sup> pole of a polar cap: every sector; an extraordinary vertex of valence \(>4\)) sits in a neighbourhood the decomposition cuts into as many pieces, with <code>overlap</code> cells between them. On a flux-aligned mesh the cap's cells at the pole are thin along the ring: with \(N\) cells around the pole their aspect ratio is \(\simeq N/2\pi\), that is \(\propto 1/h\) (41, 83, 124 at refinements 1, 2, 3 of JET). The coupling along the ring is that many times the radial one, so one cell of overlap, which is one cell in the pieces' own metric, carries almost no information across the cut between two sectors.</p>
+<p lang="fr">Une décomposition en boîtes met un DOF dans au plus \(2^d\) sous-domaines. Un DOF contenu dans davantage (le pôle C<sup>1</sup> d'un cœur polaire : tous les secteurs ; un sommet extraordinaire de valence \(>4\)) est au milieu d'un voisinage que la décomposition coupe en autant de morceaux, avec <code>overlap</code> mailles entre eux. Sur un maillage aligné sur les surfaces de flux, les mailles du cœur au pôle sont minces le long de l'anneau : avec \(N\) mailles autour du pôle leur allongement vaut \(\simeq N/2\pi\), soit \(\propto 1/h\) (41, 83, 124 aux raffinements 1, 2, 3 de JET). Le couplage le long de l'anneau est autant de fois le couplage radial, donc une maille de recouvrement, qui est une maille dans la métrique des pièces, ne transmet presque rien à travers la coupure entre deux secteurs.</p>
+<p lang="en">Measured on JET g1 (B-splines \(q=3\), Chebyshev over the stack Schwarz): the multigrid's spectral radius \(\rho(\bI-\bM\bA)\) in the energy norm is 0.47, 0.79, 0.87 at refinements 1, 2, 3 and the MG-CG count 13, 18, 22. After 8 V-cycles from a random error, 99.9 % of the remaining energy sits in the cap (8 % of the cells), within 0.15 m of the axis. A W-cycle or an exact coarse solve give the same spectrum: the limit is the smoother at the pole, not the coarse correction. More smoothing or more overlap only dilute it (\(\nu=4\): 10 and 14 iterations at refinements 2 and 3; overlap 2: 15 and 21).</p>
+<p lang="fr">Mesuré sur JET g1 (B-splines \(q=3\), Chebyshev sur le Schwarz par piles) : le rayon spectral du multigrille \(\rho(\bI-\bM\bA)\) dans la norme d'énergie vaut 0,47, 0,79, 0,87 aux raffinements 1, 2, 3 et le nombre d'itérations MG-CG 13, 18, 22. Après 8 V-cycles depuis une erreur aléatoire, 99,9 % de l'énergie restante est dans le cœur (8 % des mailles), à moins de 0,15 m de l'axe. Un cycle en W ou une résolution grossière exacte donnent le même spectre : la limite est le lisseur au pôle, pas la correction grossière. Davantage de lissage ou de recouvrement ne fait que la diluer (\(\nu=4\) : 10 et 14 itérations aux raffinements 2 et 3 ; recouvrement 2 : 15 et 21).</p>
+</section>
+<section id="star">
+<div class="path">schwarz/schwarz.py · schwarz/patches.py</div>
+<h1 lang="en">2. The star block</h1>
+<h1 lang="fr">2. Le bloc étoile</h1>
+<p lang="en">Let \(J=\{j: m_j>2^d\}\) be the singular DOFs, \(m_j\) the number of subdomains holding \(j\) (the set <code>_with_shared_block</code> already computed). Group them in clusters (two are joined when one cell holds both). The star of a cluster is the set \(S\) of the cells holding one of its DOFs, grown by the rule's <code>overlap</code> layers of face neighbours; its DOFs \(I_S\) are the closure of those cells. It is one more subdomain, with the plain principal block \(\bA_S=\bR_S\bA\bR_S^T\):</p>
+<p lang="fr">Soit \(J=\{j: m_j>2^d\}\) les DOFs singuliers, \(m_j\) le nombre de sous-domaines qui contiennent \(j\) (l'ensemble que <code>_with_shared_block</code> calculait déjà). On les groupe en amas (deux sont joints quand une maille contient les deux). L'étoile d'un amas est l'ensemble \(S\) des mailles qui contiennent un de ses DOFs, agrandi de <code>overlap</code> couches de voisins par face ; ses DOFs \(I_S\) sont la fermeture de ces mailles. C'est un sous-domaine de plus, avec le bloc principal \(\bA_S=\bR_S\bA\bR_S^T\) :</p>
+<div class="math">\[ \bM^{-1}=\bW\Big(\sum_i \bR_i^T\bA_i^{-1}\bR_i\Big)\bW\;+\;\sum_S \bR_S^T\bA_S^{-1}\bR_S,\qquad \bW=\mathrm{diag}(m_j^{-1/2}), \]</div>
+<p lang="en">where \(m_j\) counts the stacks only. The star is not scaled: the symmetric scaling \(\bW_S\bA_S^{-1}\bW_S\) is not a contraction on a block as ill-conditioned as a pole's (cond \(\sim 4\cdot10^4\) at 8 cells per sector side), because \(\bW_S\) (0.23 at the pole, 0.7 next to it) does not commute with \(\bA_S\): with it \(\lambda_{\max}(\bM^{-1}\bA)\) went from 2.6 to 13 and the count grew. The unscaled star is an \(\bA\)-orthogonal projection, so \(\lambda_{\max}\) rises by at most one (2.6 to 3.6 on a polar disk). Without any DOF held by more than \(2^d\) subdomains there is no star: the set-up and the application are those of before, bitwise. The star replaces the old extra block of the singular DOFs alone.</p>
+<p lang="fr">où \(m_j\) ne compte que les piles. L'étoile n'est pas mise à l'échelle : la mise à l'échelle symétrique \(\bW_S\bA_S^{-1}\bW_S\) n'est pas une contraction sur un bloc aussi mal conditionné que celui d'un pôle (cond \(\sim 4\cdot10^4\) à 8 mailles par côté de secteur), car \(\bW_S\) (0,23 au pôle, 0,7 à côté) ne commute pas avec \(\bA_S\) : avec elle \(\lambda_{\max}(\bM^{-1}\bA)\) passait de 2,6 à 13 et le nombre d'itérations croissait. L'étoile non mise à l'échelle est une projection \(\bA\)-orthogonale, donc \(\lambda_{\max}\) augmente d'au plus un (2,6 à 3,6 sur un disque polaire). Sans DOF contenu dans plus de \(2^d\) sous-domaines il n'y a pas d'étoile : la mise en place et l'application sont celles d'avant, au bit près. L'étoile remplace l'ancien bloc supplémentaire des seuls DOFs singuliers.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the star DOF sets</span><span lang="fr">les ensembles de DOFs des étoiles</span></td><td><code>_star_blocks</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:437</code></a></td></tr><tr><td><span lang="en">stars in the topology</span><span lang="fr">les étoiles dans la topologie</span></td><td><code>Schwarz._topology</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:912</code></a></td></tr><tr><td><span lang="en">the star group (blocks, solver)</span><span lang="fr">le groupe étoile (blocs, solveur)</span></td><td><code>Schwarz._star_group</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:977</code></a></td></tr><tr><td><span lang="en">two groups, two solvers</span><span lang="fr">deux groupes, deux solveurs</span></td><td><code>_apply_patches</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:178</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="bordered">
+<div class="path">schwarz/local.py</div>
+<h1 lang="en">3. Solving a star: banded interior, small Schur complement</h1>
+<h1 lang="fr">3. Résoudre une étoile : intérieur en bande, petit complément de Schur</h1>
+<p lang="en">A star is not banded in any order: the singular DOFs are coupled to every cell around them. Its interior is. Order the block as \([\text{interior},\ \text{border}]\), the border being \(J\cap I_S\) (a few DOFs):</p>
+<p lang="fr">Une étoile n'est en bande dans aucun ordre : les DOFs singuliers sont couplés à toutes les mailles autour d'eux. Son intérieur l'est. On ordonne le bloc en \([\text{intérieur},\ \text{bord}]\), le bord étant \(J\cap I_S\) (quelques DOFs) :</p>
+<div class="math">\[ \bA_S=\begin{pmatrix}\bB&\bC\\ \bC^T&\bD\end{pmatrix},\quad \bW=\bB^{-1}\bC,\quad \bS=\bD-\bC^T\bW,\qquad \bA_S^{-1}\bm{r}:\ \ \bm{z}_B=\bB^{-1}\bm{r}_B,\ \ \bm{z}_J=\bS^{-1}(\bm{r}_J-\bC^T\bm{z}_B),\ \ \bm{z}_B\leftarrow\bm{z}_B-\bW\bm{z}_J . \]</div>
+<p lang="en">\(\bB\) is factored by <code>BandedLU</code> (reverse Cuthill-McKee, block-tridiagonal LU: \(3wm\) numbers, \(m\) the interior's half-bandwidth, about 50 on JET against 500 for the whole block); \(\bW\) (\(w\times|J|\)) and \(\bS\) (\(|J|^2\)) are dense and small. The storage is \(3wm+w|J|+|J|^2\), not \(w^2\), and it grows with the length of the ring, not with its square. The stars of a level are padded to one width and solved in one batch, in a group of their own: the banded stacks are never made dense because of them (a star put in the stacks' patch set forced the dense inverses of all of them, 2.6 GB at refinement 2 and 12 GB at 3). The blocks must be concrete and symmetric; traced blocks (a set-up inside a jit) or non-symmetric ones take the dense inverse of the star (<code>DenseInverse</code>), its width being \(\sim 2\) cell rows around the singular point.</p>
+<p lang="fr">\(\bB\) est factorisée par <code>BandedLU</code> (Cuthill-McKee inverse, LU bloc-tridiagonale : \(3wm\) nombres, \(m\) la demi-largeur de bande de l'intérieur, environ 50 sur JET contre 500 pour le bloc entier) ; \(\bW\) (\(w\times|J|\)) et \(\bS\) (\(|J|^2\)) sont denses et petites. Le stockage est \(3wm+w|J|+|J|^2\), pas \(w^2\), et il croît avec la longueur de l'anneau, pas avec son carré. Les étoiles d'un niveau sont complétées à une même largeur et résolues en un lot, dans un groupe à part : les piles en bande ne deviennent jamais denses à cause d'elles (une étoile mise dans l'ensemble de patchs des piles imposait les inverses denses de toutes, 2,6 Go au raffinement 2 et 12 Go au 3). Les blocs doivent être concrets et symétriques ; les blocs tracés (une mise en place dans un jit) ou non symétriques prennent l'inverse dense de l'étoile (<code>DenseInverse</code>), sa largeur valant \(\sim 2\) rangées de mailles autour du point singulier.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">banded interior + Schur complement</span><span lang="fr">intérieur en bande + complément de Schur</span></td><td><code>BorderedBandedLU</code></td><td><a href="../local.py"><code>schwarz/local.py:1554</code></a></td></tr><tr><td><span lang="en">the interior's banded LU</span><span lang="fr">la LU en bande de l'intérieur</span></td><td><code>BandedLU</code></td><td><a href="../local.py"><code>schwarz/local.py:1141</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="measures">
+<div class="path">tests/test_jax/linear_approximation/test_schwarz_stars.py</div>
+<h1 lang="en">4. Measured</h1>
+<h1 lang="fr">4. Mesures</h1>
+<p lang="en">MG-CG (CG to \(10^{-10}\) absolute, \(\|b\|\simeq 500\), V-cycle \(\nu=2\), Chebyshev over stack Schwarz, overlap 1) before and after, JET and the other machines of the flux-aligned campaign; \(\rho\) is the spectral radius of the V-cycle's error operator in the energy norm (power iteration); set-up is the smoothers' and coarse factors' time, V-cycle the time of one application.</p>
+<p lang="fr">MG-CG (CG à \(10^{-10}\) absolu, \(\|b\|\simeq 500\), V-cycle \(\nu=2\), Chebyshev sur Schwarz par piles, recouvrement 1) avant et après, JET et les autres machines de la campagne des maillages alignés ; \(\rho\) est le rayon spectral de l'opérateur d'erreur du V-cycle dans la norme d'énergie (itération de puissance) ; la mise en place est le temps des lisseurs et des facteurs grossiers, le V-cycle celui d'une application.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">case, space</span><span lang="fr">cas, espace</span></th><th>r</th><th><span lang="en">its before → after</span><span lang="fr">its avant → après</span></th><th>ρ(V) <span lang="en">before → after</span><span lang="fr">avant → après</span></th><th><span lang="en">smoother set-up (s)</span><span lang="fr">mise en place lisseurs (s)</span></th><th><span lang="en">V-cycle (ms)</span><span lang="fr">V-cycle (ms)</span></th></tr></thead><tbody>
+<tr><td>jet g1/c0 bspline</td><td>1</td><td>13 → 13</td><td>0.47 → 0.47</td><td>2.7 → 2.9</td><td>58 → 59</td></tr>
+<tr><td>jet g1/c0 bspline</td><td>2</td><td>18 → 13</td><td>0.79 → 0.47</td><td>4.2 → 5.0</td><td>147 → 151</td></tr>
+<tr><td>jet g1/c0 bspline</td><td>3</td><td>22 → 13</td><td>0.87 → 0.47</td><td>6.5 → 7.0</td><td>321 → 312</td></tr>
+<tr><td>jet g1/c0 lagrange</td><td>1</td><td>17 → 14</td><td>0.69 → 0.48</td><td>1.8 → 2.4</td><td>82 → 79</td></tr>
+<tr><td>jet g1/c0 lagrange</td><td>2</td><td>24 → 15</td><td>0.86 → 0.48</td><td>3.1 → 3.9</td><td>155 → 161</td></tr>
+<tr><td>jet g1/c0 lagrange</td><td>3</td><td>33 → 17</td><td>0.93 → 0.67</td><td>4.3 → 5.0</td><td>296 → 269</td></tr>
+<tr><td>iter g1/c0 bspline</td><td>2</td><td>15 → 14</td><td>0.64 → 0.47</td><td>4.4 → 4.9</td><td>157 → 159</td></tr>
+<tr><td>iter g1/c0 bspline</td><td>3</td><td>21 → 15</td><td>0.79 → 0.47</td><td>6.4 → 6.9</td><td>340 → 333</td></tr>
+<tr><td>jet_c0 g1/c0 bspline</td><td>2</td><td>17 → 13</td><td>0.81 → 0.47</td><td>4.1 → 4.9</td><td>155 → 149</td></tr>
+<tr><td>jet_c0 g1/c0 bspline</td><td>3</td><td>22 → 17</td><td>0.86 → 0.65</td><td>6.8 → 7.4</td><td>350 → 331</td></tr>
+<tr><td>mastu g1/c0 bspline</td><td>2</td><td>19 → 13</td><td>0.71 → 0.47</td><td>6.0 → 6.7</td><td>215 → 211</td></tr>
+</tbody></table></div>
+<p lang="en">A polar disk of 36 Lagrange \(Q_2\) sectors (the unit test): MG-CG 16, 19, 23 iterations at 4, 8, 16 cells per sector side without the star, 14, 13, 13 with it. A square of \(16\times16\) bent pieces (the same flux-mesh machinery, no pole): 11, 13, 13 and unchanged, no singular DOF.</p>
+<p lang="fr">Un disque polaire de 36 secteurs en Lagrange \(Q_2\) (le test unitaire) : MG-CG 16, 19, 23 itérations à 4, 8, 16 mailles par côté de secteur sans l'étoile, 14, 13, 13 avec. Un carré de \(16\times16\) pièces courbes (la même machinerie de maillage de flux, sans pôle) : 11, 13, 13, inchangé, aucun DOF singulier.</p>
+</section>
+<section id="rule-stars">
+<div class="path">solvers/schwarz/schwarz.py, plasma flux_aligned_mesh/cell_list.py</div>
+<h1 lang="en">5. Stars of a patch rule in the multiplicative sweep</h1>
+<h1 lang="fr">5. Étoiles d'une règle de patchs dans le balayage multiplicatif</h1>
+<p lang="en">A multiplicative sweep visits the patches colour by colour, two patches of a colour disjoint. A DOF held by many patches (a pole, held by every strip of a polar cap) forces as many colours: on a flux-aligned cell list with line strips, the pole's DOF alone made 40 colours of 14 (67 sweep groups of 13). A rule can therefore set such DOFs apart: they leave its patches, and the rule's <code>stars(scheme)</code> returns, for each, its star \(S_p\) (the cells reading it, grown like the patches) and the DOF itself as the border. The sweep then has one more step, after the colours:</p>
+<p lang="fr">Un balayage multiplicatif visite les patchs couleur par couleur, deux patchs d'une même couleur étant disjoints. Un DOF porté par beaucoup de patchs (un pôle, porté par chaque bande d'une calotte polaire) impose autant de couleurs : sur une liste de cellules alignée avec des bandes de lignes, le DOF du pôle faisait à lui seul 40 couleurs sur 14 (67 groupes de balayage sur 13). Une règle peut donc mettre ces DOFs à part : ils quittent ses patchs, et sa méthode <code>stars(scheme)</code> rend, pour chacun, son étoile \(S_p\) (les cellules qui le lisent, élargies comme les patchs) et le DOF lui-même comme bord. Le balayage a alors une étape de plus, après les couleurs :</p>
+<div class="math" lang="en">\[ \bu \leftarrow \bu+\omega\,R_{S}^T\mathbf A_{SS}^{-1}R_S(\mathbf b-\mathbf A\bu), \]</div>
+<div class="math" lang="fr">\[ \bu \leftarrow \bu+\omega\,R_{S}^T\mathbf A_{SS}^{-1}R_S(\mathbf b-\mathbf A\bu), \]</div>
+<p lang="en">solved by the bordered banded LU of section 3, and first in the adjoint sweep (the transposed solve), so the V-cycle stays symmetric. Measured on JET g1 Q2 (Galerkin levels, strips of the cells' short sides): the slowest error of the stationary V-cycle had 99.7% of its energy in the cells at the axis, contraction 0.78 per cycle; with the star of the cells at the pole 0.28, grown by one layer 0.20. CG iterations r1 / r2 / chain r4: 11 / 15 / 26 with the pole in the strips, 9 / 9 / 22 with its star, and the sweep is 13 to 14 groups instead of 67 to 189.</p>
+<p lang="fr">résolue par la LU en bande bordée de la section 3, et en premier dans le balayage adjoint (le solve transposé), de sorte que le V-cycle reste symétrique. Mesuré sur JET g1 Q2 (niveaux de Galerkin, bandes selon le petit côté des cellules) : l'erreur la plus lente du V-cycle stationnaire avait 99,7 % de son énergie dans les cellules de l'axe, contraction 0,78 par cycle ; avec l'étoile des cellules du pôle 0,28, élargie d'une couche 0,20. Itérations de CG r1 / r2 / chaîne r4 : 11 / 15 / 26 avec le pôle dans les bandes, 9 / 9 / 22 avec son étoile, et le balayage compte 13 à 14 groupes au lieu de 67 à 189.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the rule's stars in the topology</span><span lang="fr">les étoiles de la règle dans la topologie</span></td><td><code>Schwarz._topology</code></td><td><a href="../schwarz.py"><code>solvers/schwarz/schwarz.py</code></a></td></tr><tr><td><span lang="en">the star step of the sweep</span><span lang="fr">l'étape d'étoile du balayage</span></td><td><code>Schwarz._sweep</code></td><td><a href="../schwarz.py"><code>solvers/schwarz/schwarz.py</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources: <a href="../schwarz.py">schwarz.py</a>, <a href="../local.py">local.py</a>; design notes in <a href="../NOTES.md">schwarz/NOTES.md</a> (section "Star blocks"); tests <code>test_schwarz_stars.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources : <a href="../schwarz.py">schwarz.py</a>, <a href="../local.py">local.py</a> ; notes de conception dans <a href="../NOTES.md">schwarz/NOTES.md</a> (section "Star blocks") ; tests <code>test_schwarz_stars.py</code>.</span>
+</footer>
+</div>
+</html>

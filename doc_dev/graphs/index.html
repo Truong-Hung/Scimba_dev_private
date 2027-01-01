@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import graph: subpackages</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#F3F5F4;--panel:#fff;--ink:#18201D;--ink-2:#4A5550;--ink-3:#77827C;--line:#D3D9D5;--accent:#0E6B60;--accent-soft:#D6EDE8;--code:#E8ECE9;--warn:#8C5A12;--warn-soft:#F6EBD6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141917;--panel:#1A201E;--ink:#E4E9E6;--ink-2:#B1BBB6;--ink-3:#7E8984;--line:#303935;--accent:#4FC3B2;--accent-soft:#1B3531;--code:#232A28;--warn:#E3B566;--warn-soft:#352914}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:1100px;margin:0 auto;padding-block:36px 90px;position:relative}
+h1{font-family:"Source Serif 4",Georgia,serif;font-size:30px;margin:6px 0 8px}
+h2{font-family:"Source Serif 4",Georgia,serif;font-size:21px;margin:30px 0 8px}
+a{color:var(--accent)} code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.graph{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-width:100%}
+.graph svg{max-width:none;height:auto}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th{text-align:left;color:var(--ink-3);font-size:12px;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+nav a{margin-right:12px}
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 inherit;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+</style>
+<script>
+(function(){var K="scimba-doc-lang",d=document.documentElement,l="en";
+try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+function set(v,s){d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+var b=document.querySelectorAll(".langsw button");
+for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+if(s){try{localStorage.setItem(K,v)}catch(e){}}}
+set(l,false);document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-set-lang]");
+if(b){l=b.getAttribute("data-set-lang");set(l,true)}});})();
+</script>
+<body><div class="wrap">
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<nav><span lang="en"><a href="../index.html">doc_dev index</a><a href="index.html">all subpackages</a></span><span lang="fr"><a href="../index.html">Sommaire doc_dev</a><a href="index.html">Tous les sous-paquets</a></span></nav>
+
+<div class="eyebrow">scimba · jax · import graph</div>
+<h1><span lang="en">Imports between subpackages</span><span lang="fr">Imports entre sous-paquets</span></h1>
+<p><span lang="en">One page per top-level subpackage of <code>src/scimba_jax</code>; the arrows below count imports from one subpackage to another (solid: at least one module-level import, dashed: only lazy imports). Regenerate with <code>python doc_dev/tools/import_graph.py</code>.</span><span lang="fr">Une page par sous-paquet de premier niveau de <code>src/scimba_jax</code> ; les flèches comptent les imports d'un sous-paquet vers un autre (trait plein : au moins un import au niveau du module, tirets : imports paresseux seulement). Régénérer avec <code>python doc_dev/tools/import_graph.py</code>.</span></p>
+<h3><span lang="en">Cycles between subpackages (module level)</span><span lang="fr">Cycles entre sous-paquets (niveau du module)</span></h3><ul><li><code>linear_approximation</code>, <code>mapping</code>, <code>neural_operator</code>, <code>nonlinear_approximation</code>, <code>physical_models</code>, <code>time_discrete</code></li></ul>
+<h3><span lang="en">Counting lazy imports too</span><span lang="fr">En comptant aussi les imports paresseux</span></h3><ul><li><code>linear_approximation</code>, <code>mapping</code>, <code>neural_operator</code>, <code>nonlinear_approximation</code>, <code>ode_approx</code>, <code>physical_models</code>, <code>time_discrete</code></li></ul>
+<h2><span lang="en">Subpackages</span><span lang="fr">Sous-paquets</span></h2>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">Subpackage</span><span lang="fr">Sous-paquet</span></th><th><span lang="en">modules</span><span lang="fr">modules</span></th><th><span lang="en">module-level imports</span><span lang="fr">imports de module</span></th><th><span lang="en">lazy</span><span lang="fr">paresseux</span></th><th><span lang="en">cycles (module level)</span><span lang="fr">cycles (module)</span></th><th><span lang="en">cycles (all)</span><span lang="fr">cycles (tous)</span></th></tr></thead><tbody><tr><td><a href="domains.html"><code>domains</code></a></td><td>9</td><td>19</td><td>0</td><td>0</td><td>0</td></tr><tr><td><a href="linear_approximation.html"><code>linear_approximation</code></a></td><td>163</td><td>379</td><td>180</td><td>0</td><td>1</td></tr><tr><td><a href="mapping.html"><code>mapping</code></a></td><td>14</td><td>12</td><td>5</td><td>0</td><td>1</td></tr><tr><td><a href="neural_operator.html"><code>neural_operator</code></a></td><td>59</td><td>77</td><td>1</td><td>0</td><td>0</td></tr><tr><td><a href="nonlinear_approximation.html"><code>nonlinear_approximation</code></a></td><td>93</td><td>248</td><td>14</td><td>0</td><td>3</td></tr><tr><td><a href="ode_approx.html"><code>ode_approx</code></a></td><td>5</td><td>2</td><td>0</td><td>0</td><td>0</td></tr><tr><td><a href="physical_models.html"><code>physical_models</code></a></td><td>72</td><td>136</td><td>3</td><td>0</td><td>2</td></tr><tr><td><a href="plots.html"><code>plots</code></a></td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td><a href="regression_testing.html"><code>regression_testing</code></a></td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><a href="rom.html"><code>rom</code></a></td><td>46</td><td>112</td><td>37</td><td>0</td><td>4</td></tr><tr><td><a href="splines.html"><code>splines</code></a></td><td>8</td><td>16</td><td>0</td><td>0</td><td>0</td></tr><tr><td><a href="time_discrete.html"><code>time_discrete</code></a></td><td>7</td><td>5</td><td>0</td><td>0</td><td>0</td></tr><tr><td><a href="utils.html"><code>utils</code></a></td><td>23</td><td>5</td><td>1</td><td>0</td><td>0</td></tr></tbody></table></div>
+<h2><span lang="en">Graph</span><span lang="fr">Graphe</span></h2>
+<div class="graph"><pre class="mermaid">
+flowchart LR
+  n_domains["domains"]
+  n_linear_approximation["linear_approximation"]
+  n_mapping["mapping"]
+  n_neural_operator["neural_operator"]
+  n_nonlinear_approximation["nonlinear_approximation"]
+  n_ode_approx["ode_approx"]
+  n_physical_models["physical_models"]
+  n_plots["plots"]
+  n_regression_testing["regression_testing"]
+  n_rom["rom"]
+  n_splines["splines"]
+  n_time_discrete["time_discrete"]
+  n_utils["utils"]
+  n_domains --&gt;|2| n_utils
+  n_linear_approximation --&gt;|1| n_domains
+  n_linear_approximation --&gt;|40| n_mapping
+  n_linear_approximation --&gt;|24| n_nonlinear_approximation
+  n_linear_approximation --&gt;|76| n_physical_models
+  n_linear_approximation --&gt;|24| n_splines
+  n_linear_approximation --&gt;|8| n_time_discrete
+  n_linear_approximation --&gt;|142| n_utils
+  n_mapping --&gt;|8| n_linear_approximation
+  n_mapping --&gt;|1| n_nonlinear_approximation
+  n_mapping -.-&gt;|1| n_ode_approx
+  n_mapping --&gt;|9| n_splines
+  n_mapping --&gt;|23| n_utils
+  n_neural_operator --&gt;|1| n_domains
+  n_neural_operator --&gt;|20| n_linear_approximation
+  n_neural_operator --&gt;|2| n_mapping
+  n_neural_operator --&gt;|25| n_nonlinear_approximation
+  n_neural_operator --&gt;|8| n_physical_models
+  n_neural_operator --&gt;|68| n_utils
+  n_nonlinear_approximation --&gt;|5| n_domains
+  n_nonlinear_approximation --&gt;|12| n_linear_approximation
+  n_nonlinear_approximation --&gt;|2| n_mapping
+  n_nonlinear_approximation --&gt;|4| n_neural_operator
+  n_nonlinear_approximation --&gt;|22| n_physical_models
+  n_nonlinear_approximation --&gt;|1| n_splines
+  n_nonlinear_approximation --&gt;|2| n_time_discrete
+  n_nonlinear_approximation --&gt;|95| n_utils
+  n_ode_approx --&gt;|11| n_nonlinear_approximation
+  n_ode_approx --&gt;|5| n_utils
+  n_physical_models --&gt;|27| n_domains
+  n_physical_models -.-&gt;|5| n_linear_approximation
+  n_physical_models --&gt;|63| n_nonlinear_approximation
+  n_physical_models --&gt;|20| n_utils
+  n_plots --&gt;|1| n_domains
+  n_plots --&gt;|2| n_linear_approximation
+  n_plots --&gt;|4| n_nonlinear_approximation
+  n_plots --&gt;|1| n_utils
+  n_regression_testing --&gt;|3| n_nonlinear_approximation
+  n_rom --&gt;|19| n_linear_approximation
+  n_rom --&gt;|7| n_neural_operator
+  n_rom --&gt;|24| n_nonlinear_approximation
+  n_rom --&gt;|8| n_ode_approx
+  n_rom --&gt;|3| n_physical_models
+  n_rom --&gt;|32| n_utils
+  n_splines --&gt;|2| n_utils
+  n_time_discrete --&gt;|4| n_nonlinear_approximation
+  n_time_discrete --&gt;|1| n_physical_models
+  n_time_discrete --&gt;|3| n_utils
+  linkStyle 2,3,4,6,8,9,14,15,16,17,20,21,22,23,25,37,51,52 stroke:#C0392B,stroke-width:2px
+</pre></div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script><script>
+var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+mermaid.initialize({startOnLoad:true,securityLevel:'loose',maxEdges:20000,maxTextSize:2000000,theme:dark?'dark':'neutral',flowchart:{htmlLabels:false,curve:'basis'}});
+</script>
+</body>
+</html>

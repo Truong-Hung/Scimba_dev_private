@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Modèles en temps structurés">
+<title>Structured time models</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Structured time models</h1>
+<h1 lang="fr" class="site">Modèles en temps structurés</h1>
+<p lang="en">Phase T2 of <code>scimba_jax.rom</code>: reduced models that keep the structure of the problem (gradient flow, semilinear, canonical Hamiltonian, non-canonical), the projected time-discrete residual (Galerkin and LSPG), and the reduced residual written by the user. A structured model is not a new integrator: it hands the reduced energy or Hamiltonian to the vector field spaces and flows of <code>ode_approx</code>, which step it through the single rollout engine.</p>
+<p lang="fr">Phase T2 de <code>scimba_jax.rom</code> : des modèles réduits qui gardent la structure du problème (flot de gradient, semilinéaire, hamiltonien canonique, non canonique), le résidu temps-discret projeté (Galerkin et LSPG), et le résidu réduit écrit par l'utilisateur. Un modèle structuré n'est pas un nouvel intégrateur : il confie l'énergie ou le hamiltonien réduit aux espaces de champs de vecteurs et aux flots de <code>ode_approx</code>, qui l'avancent par l'unique moteur de rollout.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab on" href="07_structured_time_models.html" aria-current="page"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+<section id="energy">
+<div class="path">rom/time_structures.py · ReducedEnergy; rom/dynamics.py · structure="gradient_flow"</div>
+<h1 lang="en">1. The reduced energy: one scalar, hyper-reduced</h1>
+<h1 lang="fr">1. L'énergie réduite : un scalaire, hyper-réduit</h1>
+<p lang="en">Let the FOM residual be variational, \(\bR=\nabla_{\bu}E\) (Allen-Cahn: \(E=\int\tfrac{\varepsilon^2}{2}|\nabla u|^2+\tfrac14(u^2-1)^2\)). The Galerkin field is \(\bz'=-\bM_r^{-1}\bg(\bz)\), \(\bg=\bPhi^{\!\top}\bR\). The ECSW of page 3 gives nonnegative weights \(w_e\) on a few entities; since each entity term is the gradient of the entity energy, \(\sum_e w_e\,\bPhi^{\!\top}\bR_e=\nabla_{\bz}\sum_e w_eE_e(\bPhi\bz)\): the hyper-reduced residual is the gradient of a weighted energy. The reduced energy is defined as its potential, by a line integral evaluated on the sampled entities only (a Gauss rule, exact for a polynomial \(\bg\) of degree \(\le 2m-1\); \(m=3\) covers the cubic reaction),</p>
+<p lang="fr">Soit un résidu du FOM variationnel, \(\bR=\nabla_{\bu}E\) (Allen-Cahn : \(E=\int\tfrac{\varepsilon^2}{2}|\nabla u|^2+\tfrac14(u^2-1)^2\)). Le champ de Galerkin est \(\bz'=-\bM_r^{-1}\bg(\bz)\), \(\bg=\bPhi^{\!\top}\bR\). L'ECSW de la page 3 donne des poids \(w_e\) positifs sur quelques entités ; comme chaque terme d'entité est le gradient de l'énergie de l'entité, \(\sum_e w_e\,\bPhi^{\!\top}\bR_e=\nabla_{\bz}\sum_e w_eE_e(\bPhi\bz)\) : le résidu hyper-réduit est le gradient d'une énergie pondérée. L'énergie réduite est définie comme son potentiel, par une intégrale de ligne évaluée sur les seules entités échantillonnées (une règle de Gauss, exacte pour un \(\bg\) polynomial de degré \(\le 2m-1\) ; \(m=3\) couvre la réaction cubique),</p>
+<div class="math">\[ E_r(\bz)-E_r(0)=\int_0^1\big\langle S\,\bg(s\bz),\bz\big\rangle\,ds,\qquad \nabla E_r=S\,\bg,\qquad S=\bI\ \text{(gradient flow)},\ \ S=J_r\ \text{(Hamiltonian, section 3)} . \]</div>
+<p lang="en">The field of the model is then \(-\bM_r^{-1}\nabla E_r\): the scalar is hyper-reduced, never the field (plan Q3). The potential exists when the Jacobian of \(S\bg\) is symmetric; <code>build</code> measures its asymmetry at a training state and refuses a residual that is not a gradient (viscous Burgers: 0.56) and any hyper-reduction other than ECSW (a DEIM does not give nonnegative weights). Nonnegative weights make the energy decay in continuous time: \(\tfrac{d}{dt}E_r=-\bz'^{\top}\bM_r\bz'\le0\).</p>
+<p lang="fr">Le champ du modèle est alors \(-\bM_r^{-1}\nabla E_r\) : c'est le scalaire qui est hyper-réduit, jamais le champ (plan Q3). Le potentiel existe quand la jacobienne de \(S\bg\) est symétrique ; <code>build</code> mesure son asymétrie en un état d'entraînement et refuse un résidu qui n'est pas un gradient (Burgers visqueux : 0.56) et toute hyper-réduction autre que l'ECSW (un DEIM ne donne pas de poids positifs). Des poids positifs font décroître l'énergie en temps continu : \(\tfrac{d}{dt}E_r=-\bz'^{\top}\bM_r\bz'\le0\).</p>
+<p lang="en"><code>ReducedModel.flow(Rk4Flow, dt, structured=True)</code> steps the model with <code>GradientFlowVectorFieldSpace</code> built on this energy (<code>F = -G grad E</code> by the ParamFunction algebra, <code>G = M_r^-1</code> unless the mass is the identity). The structured field equals the Galerkin field to 4.7e-16; the energy decreases at every step (largest increment -1.3e-5, 3 unseen parameters, explicit Euler and RK4, 60 steps).</p>
+<p lang="fr"><code>ReducedModel.flow(Rk4Flow, dt, structured=True)</code> avance le modèle avec <code>GradientFlowVectorFieldSpace</code> construit sur cette énergie (<code>F = -G grad E</code> par l'algèbre des ParamFunctions, <code>G = M_r^-1</code> sauf masse identité). Le champ structuré égale le champ de Galerkin à 4.7e-16 ; l'énergie décroît à chaque pas (plus grand incrément -1.3e-5, 3 paramètres non vus, Euler explicite et RK4, 60 pas).</p>
+<h2 lang="en">The structured field at the Galerkin cost</h2>
+<h2 lang="fr">Le champ structuré au coût de Galerkin</h2>
+<p lang="en">The vector field spaces of <code>ode_approx</code> built \(\nabla E_r\) by autodiff of the line integral: \(m\) residuals and their derivatives per evaluation. <code>ReducedGradientFlowSpace</code>, <code>ReducedHamiltonianSpace</code> and <code>ReducedNonCanonicalSpace</code> now read the gradient exactly, \(\nabla E_r=S\bg\) (<code>EnergyGradient</code>, held as the derived output <code>dE</code>): exact because <code>build</code> certifies that the Jacobian of \(S\bg\) is symmetric (the defect above). The fields are \(-G\,\mathrm{dE}\), \([\mathrm{dE}_p\,|\,-\mathrm{dE}_q]\) and \(W^{-1}\mathrm{dE}\). Measured on Allen-Cahn (\(r=6\), 64 \(\mu\) × 60 RK4 steps): 44.7 ms by autodiff against 12.6 ms for the Galerkin field, same values to 1e-16; the exact read costs the 12.6 ms of the Galerkin field. The test bounds the jaxpr equations of the structured field by 1.3 × those of the Galerkin field.</p>
+<p lang="fr">Les espaces de champs de vecteurs d'<code>ode_approx</code> construisaient \(\nabla E_r\) par différentiation automatique de l'intégrale de ligne : \(m\) résidus et leurs dérivées par évaluation. <code>ReducedGradientFlowSpace</code>, <code>ReducedHamiltonianSpace</code> et <code>ReducedNonCanonicalSpace</code> lisent désormais le gradient exactement, \(\nabla E_r=S\bg\) (<code>EnergyGradient</code>, porté comme sortie dérivée <code>dE</code>) : exact parce que <code>build</code> certifie que la jacobienne de \(S\bg\) est symétrique (le défaut ci-dessus). Les champs sont \(-G\,\mathrm{dE}\), \([\mathrm{dE}_p\,|\,-\mathrm{dE}_q]\) et \(W^{-1}\mathrm{dE}\). Mesuré sur Allen-Cahn (\(r=6\), 64 \(\mu\) × 60 pas de RK4) : 44,7 ms par différentiation automatique contre 12,6 ms pour le champ de Galerkin, mêmes valeurs à 1e-16 ; la lecture exacte coûte les 12,6 ms du champ de Galerkin. Le test borne les équations du jaxpr du champ structuré par 1,3 × celles du champ de Galerkin.</p>
+<p lang="en"><code>flow(..., structured=None)</code>: the default now follows the model, structured when it has an energy; <code>structured=False</code> asks for the Galerkin field. Same values and same cost, so the default changes no trajectory.</p>
+<p lang="fr"><code>flow(..., structured=None)</code> : le défaut suit désormais le modèle, structuré quand il a une énergie ; <code>structured=False</code> demande le champ de Galerkin. Mêmes valeurs et même coût : le défaut ne change aucune trajectoire.</p>
+<div class="warn"><span lang="en">The energy is a difference, \(E_r(\bz)-E_r(0)\): the line integral does not know the constant \(E(\bu_g)\). Only differences enter the field and the monitoring. The treedef of the three spaces holds <code>ParamFunction</code> objects compared by identity: <code>ReducedGradientFlowSpace</code> and its two siblings keep the same outputs and compare equal by value, otherwise every rebuilt flow recompiled.</span><span lang="fr">L'énergie est une différence, \(E_r(\bz)-E_r(0)\) : l'intégrale de ligne ignore la constante \(E(\bu_g)\). Seules les différences entrent dans le champ et le suivi. Le treedef des trois espaces contient des objets <code>ParamFunction</code> comparés par identité : <code>ReducedGradientFlowSpace</code> et ses deux sœurs gardent les mêmes sorties et sont égaux par valeur, sinon chaque flot reconstruit recompilait.</span></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the energy</span><span lang="fr">l'énergie</span></td><td><code>ReducedEnergy</code></td><td><a href="../time_structures.py"><code>rom/time_structures.py:71</code></a></td></tr><tr><td><span lang="en">the structured spaces</span><span lang="fr">les espaces structurés</span></td><td><code>ReducedGradientFlowSpace</code></td><td><a href="../time_structures.py"><code>rom/time_structures.py:470</code></a></td></tr><tr><td><span lang="en">the exact gradient</span><span lang="fr">le gradient exact</span></td><td><code>EnergyGradient</code></td><td><a href="../time_structures.py"><code>rom/time_structures.py:432</code></a></td></tr><tr><td><span lang="en">the structure branch</span><span lang="fr">la branche de structure</span></td><td><code>ReducedModel.build</code></td><td><a href="../dynamics.py"><code>rom/dynamics.py:465</code></a></td></tr><tr><td><span lang="en">the space and the flow choice</span><span lang="fr">l'espace et le choix du flot</span></td><td><code>ReducedModel.flow</code></td><td><a href="../dynamics.py"><code>rom/dynamics.py:744</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="semilinear">
+<div class="path">rom/semilinear.py · SemilinearTimeProblem, SemilinearField, ModalField</div>
+<h1 lang="en">2. Semilinear: implicit stiff part, explicit reaction</h1>
+<h1 lang="fr">2. Semilinéaire : partie raide implicite, réaction explicite</h1>
+<p lang="en">A semilinear problem is given as two <code>TimeProblem</code>s on one space and one Dirichlet datum: a linear part (diffusion, with its source and the lifting) and a nonlinear part (the reaction). <code>SemilinearTimeProblem</code> is their sum, stepped like any FOM by the flows of <code>ode_approx</code>. The reduced field keeps the split,</p>
+<p lang="fr">Un problème semilinéaire est donné par deux <code>TimeProblem</code> sur un même espace et une même donnée de Dirichlet : une partie linéaire (diffusion, avec sa source et le relèvement) et une partie non linéaire (la réaction). <code>SemilinearTimeProblem</code> est leur somme, avancée comme tout FOM par les flots de <code>ode_approx</code>. Le champ réduit garde la coupure,</p>
+<div class="math">\[ \bz'=\underbrace{-\bM_r^{-1}\big(\bK_r(\mu)\bz+\bf_r\big)}_{\text{implicit}}\ \underbrace{-\,\bM_r^{-1}\bPhi^{\!\top}\bR_N(\bu_g+\bPhi\bz)}_{\text{explicit}} . \]</div>
+<p lang="en">\(\bK_r,\bf_r\) are the exact operator interpolation of the linear part (affine in \(\mu\), precomputed); the reaction is hyper-reduced on its own (ECSW or DEIM). The two parts are disjoint pytrees (<code>ImplicitPart</code>, <code>ExplicitPart</code>), so an <code>ImexEulerFlow</code> holds each weight once. For the exponential flows the symmetric \(\bK_r\) is diagonalised, \(\bK_r=\bV\Lambda\bV^{\top}\) (an \(r\times r\) <code>eigh</code> at each call, independent of \(N\)), and in \(\bw=\bV^{\top}\bz\) the field is \(\bw'=\bar a(\bw)-\Lambda\bw\): <code>ExponentialEulerFlow</code> takes \([\bar a,\Lambda]\), <code>ImexExponentialFlow</code> \([\bar a_0,\Lambda,g]\) (<code>ModalField</code>; <code>ModalStep</code> brings the state in and out of the eigenbasis).</p>
+<p lang="fr">\(\bK_r,\bf_r\) sont l'interpolation d'opérateur exacte de la partie linéaire (affine en \(\mu\), précalculée) ; la réaction est hyper-réduite à part (ECSW ou DEIM). Les deux parties sont des pytrees disjoints (<code>ImplicitPart</code>, <code>ExplicitPart</code>), de sorte qu'un <code>ImexEulerFlow</code> porte chaque poids une fois. Pour les flots exponentiels, le \(\bK_r\) symétrique est diagonalisé, \(\bK_r=\bV\Lambda\bV^{\top}\) (un <code>eigh</code> \(r\times r\) à chaque appel, indépendant de \(N\)), et en \(\bw=\bV^{\top}\bz\) le champ est \(\bw'=\bar a(\bw)-\Lambda\bw\) : <code>ExponentialEulerFlow</code> prend \([\bar a,\Lambda]\), <code>ImexExponentialFlow</code> \([\bar a_0,\Lambda,g]\) (<code>ModalField</code> ; <code>ModalStep</code> amène l'état dans la base propre et l'en ramène).</p>
+<p lang="en">Measured (reaction-diffusion, \(\mathbb Q_1\) 8x8, 3 unseen parameters, 60 steps): <code>ImexEulerFlow</code> against a FOM advanced by the same IMEX flow 1.4e-3, 3.7e-6, 2.9e-7 at \(r=3,6,9\) (RK4 against an RK4 FOM: 1.5e-3, 4.2e-6, 3.6e-7). With no reaction the exponential flow reproduces \(\exp(-\bK_rt)\bz_0\) to 5.6e-16 at \(\Delta t=0.05\) where RK4 is at 7e-9; with the reaction both exponential flows converge to the RK4 reduced model at first order (gap 1.5e-4, 7.5e-5 for \(\Delta t=0.01,0.005\)).</p>
+<p lang="fr">Mesuré (réaction-diffusion, \(\mathbb Q_1\) 8x8, 3 paramètres non vus, 60 pas) : <code>ImexEulerFlow</code> contre un FOM avancé par le même flot IMEX 1.4e-3, 3.7e-6, 2.9e-7 à \(r=3,6,9\) (RK4 contre un FOM RK4 : 1.5e-3, 4.2e-6, 3.6e-7). Sans réaction, le flot exponentiel reproduit \(\exp(-\bK_rt)\bz_0\) à 5.6e-16 pour \(\Delta t=0.05\) là où RK4 est à 7e-9 ; avec la réaction, les deux flots exponentiels convergent vers le modèle réduit RK4 à l'ordre un (écart 1.5e-4, 7.5e-5 pour \(\Delta t=0.01,0.005\)).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the split problem</span><span lang="fr">le problème coupé</span></td><td><code>SemilinearTimeProblem</code></td><td><a href="../semilinear.py"><code>rom/semilinear.py:63</code></a></td></tr><tr><td><span lang="en">the split field</span><span lang="fr">le champ coupé</span></td><td><code>SemilinearField</code></td><td><a href="../semilinear.py"><code>rom/semilinear.py:190</code></a></td></tr><tr><td><span lang="en">the modal field</span><span lang="fr">le champ modal</span></td><td><code>ModalField</code></td><td><a href="../semilinear.py"><code>rom/semilinear.py:303</code></a></td></tr><tr><td><span lang="en">the modal step</span><span lang="fr">le pas modal</span></td><td><code>ModalStep</code></td><td><a href="../semilinear.py"><code>rom/semilinear.py:342</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="hamiltonian">
+<div class="path">rom/symplectic.py · SymplecticPOD; rom/time_structures.py · PhasePotentials, PhaseStep</div>
+<h1 lang="en">3. Canonical Hamiltonian: symplectic bases and flows</h1>
+<h1 lang="fr">3. Hamiltonien canonique : bases et flots symplectiques</h1>
+<p lang="en">The FOM state is a two-component field \((q,p)\) (\(p\) the velocity): \(q'=p\), \(p'=c^2q_{xx}-q^3\), \(H=\int\tfrac12p^2+\tfrac{c^2}2q_x^2+\tfrac14q^4\). With the symplectic form \(\omega(\bx,\by)=\bq_x^{\top}\bX\bp_y-\bp_x^{\top}\bX\bq_y\) (\(\bX\) the L2 mass), a basis is symplectic when \(\bPhi^{\!\top}J_{\bX}\bPhi=J_r=\begin{psmallmatrix}0&I\\-I&0\end{psmallmatrix}\), the reduced unknowns being \(\bz=[\ba;\bb]\). <code>SymplecticPOD</code> builds two orthosymplectic bases (\(\bX\)-orthonormal and symplectic, so that the symplectic inverse is \(\bPhi^{\!\top}\bX\) and the Galerkin projection is Hamiltonian):</p>
+<p lang="fr">L'état du FOM est un champ à deux composantes \((q,p)\) (\(p\) la vitesse) : \(q'=p\), \(p'=c^2q_{xx}-q^3\), \(H=\int\tfrac12p^2+\tfrac{c^2}2q_x^2+\tfrac14q^4\). Avec la forme symplectique \(\omega(\bx,\by)=\bq_x^{\top}\bX\bp_y-\bp_x^{\top}\bX\bq_y\) (\(\bX\) la masse L2), une base est symplectique quand \(\bPhi^{\!\top}J_{\bX}\bPhi=J_r=\begin{psmallmatrix}0&I\\-I&0\end{psmallmatrix}\), les inconnues réduites étant \(\bz=[\ba;\bb]\). <code>SymplecticPOD</code> construit deux bases orthosymplectiques (\(\bX\)-orthonormées et symplectiques, de sorte que l'inverse symplectique est \(\bPhi^{\!\top}\bX\) et que la projection de Galerkin est hamiltonienne) :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Method</span><span lang="fr">Méthode</span></th><th><span lang="en">Construction</span><span lang="fr">Construction</span></th></tr></thead>
+<tbody>
+<tr><td><code>cotangent_lift</code></td><td><span lang="en">POD of the \(q\) and \(p\) snapshots pooled, one scalar basis \(\Psi\) on both components: \(\bPhi=\mathrm{diag}(\Psi,\Psi)\) (the existing <code>shared</code> block of <code>POD</code>)</span><span lang="fr">POD des snapshots de \(q\) et \(p\) regroupés, une base scalaire \(\Psi\) sur les deux composantes : \(\bPhi=\mathrm{diag}(\Psi,\Psi)\) (le bloc <code>shared</code> existant de <code>POD</code>)</span></td></tr>
+<tr><td><code>complex_svd</code></td><td><span lang="en">SVD of \(Q+iP\) in the \(\bX\) product, modes \(a_j+ib_j\); columns \([a_j;b_j]\) and \([-b_j;a_j]\) (Peng and Mohseni)</span><span lang="fr">SVD de \(Q+iP\) dans le produit \(\bX\), modes \(a_j+ib_j\) ; colonnes \([a_j;b_j]\) et \([-b_j;a_j]\) (Peng et Mohseni)</span></td></tr>
+</tbody></table></div>
+<p lang="en"><code>build</code> checks \(\bPhi^{\!\top}J_{\bX}\bPhi-J_r\) (4e-16 and 7e-16 measured), and the Hamiltonian ROM refuses a basis that fails it (a monolithic POD of the same size: 1.6). The reduced Hamiltonian is the energy of section 1 with \(S=J_r\): \(\nabla H_r=J_r\bg\), \(\bz'=-\bg=J_r\nabla H_r\) (\(\bM_r=\bI\)). It matches the FOM Hamiltonian on the decoded states to 8e-10 relative (the ECSW fit tolerance).</p>
+<p lang="fr"><code>build</code> vérifie \(\bPhi^{\!\top}J_{\bX}\bPhi-J_r\) (4e-16 et 7e-16 mesurés), et le ROM hamiltonien refuse une base qui échoue (une POD monolithique de même taille : 1.6). Le hamiltonien réduit est l'énergie de la section 1 avec \(S=J_r\) : \(\nabla H_r=J_r\bg\), \(\bz'=-\bg=J_r\nabla H_r\) (\(\bM_r=\bI\)). Il égale le hamiltonien du FOM sur les états décodés à 8e-10 près en relatif (la tolérance de l'ajustement ECSW).</p>
+<h2 lang="en">The FOM energy: <code>TimeProblem.energy</code></h2>
+<h2 lang="fr">L'énergie du FOM : <code>TimeProblem.energy</code></h2>
+<p lang="en"><code>TimeProblem.energy(mu, t, dofs, structure)</code> gives the energy of the full model by the same line integral, on the free part \(\bv=\mathrm{free}\odot(\bu-\bu_g)\):</p>
+<p lang="fr"><code>TimeProblem.energy(mu, t, dofs, structure)</code> donne l'énergie du modèle complet par la même intégrale de ligne, sur la partie libre \(\bv=\mathrm{free}\odot(\bu-\bu_g)\) :</p>
+<div class="math">\[ E(\bu)-E(\bu_g)=\int_0^1\big\langle S\,\bR(\bu_g+s\bv),\bv\big\rangle\,ds,\qquad S=\bI\ \text{(gradient flow)},\quad S=J\ \text{(Hamiltonian:}\ \nabla H=(\bR_p,-\bR_q)\text{)}, \]</div>
+<p lang="en">with \(J\) acting on node-major \((q,p)\) DOFs and no mass. Equal to the hand-written wave Hamiltonian to 1.5e-14, vmapped over \(\mu\) and states (402 states, 3.5 ms warm); its gradient is the free FOM residual to 1e-12 (Allen-Cahn). <code>"noncanonical"</code> is refused: the FOM declares no vector potential. The wave example now monitors the drift with it instead of its hand-coded \(H\).</p>
+<p lang="fr">avec \(J\) agissant sur des DOFs \((q,p)\) rangés par nœud et sans masse. Égale au hamiltonien de l'onde écrit à la main à 1,5e-14, vectorisée par vmap sur \(\mu\) et les états (402 états, 3,5 ms à chaud) ; son gradient est le résidu libre du FOM à 1e-12 (Allen-Cahn). <code>"noncanonical"</code> est refusé : le FOM ne déclare pas de potentiel vecteur. L'exemple de l'onde suit désormais la dérive avec elle, à la place de son \(H\) codé à la main.</p>
+<p lang="en">The flows read the scalar: <code>HamiltonianVectorFieldSpace</code> for the one-step flows; <code>VerletFlowSep</code> and <code>SymplecticEulerFlowSep</code> through \([K,U]\) with \(K(\bb)=H_r([0;\bb])\), \(U(\ba)=H_r([\ba;0])\) (<code>PhasePotentials</code>; exact for the cotangent lift, where the Hamiltonian is separable); <code>VerletFlowNonSep</code> and <code>SymplecticEulerFlowNonSep</code> through \(H_r([q;p])\) (<code>PhaseHamiltonian</code>). <code>PhaseStep</code> adapts the separate \((q,p)\) convention of these flows to the rollout step \(\bz\mapsto\bz^+\). The separable and non-separable Verlet agree to 4.7e-15.</p>
+<p lang="fr">Les flots lisent le scalaire : <code>HamiltonianVectorFieldSpace</code> pour les flots à un pas ; <code>VerletFlowSep</code> et <code>SymplecticEulerFlowSep</code> par \([K,U]\) avec \(K(\bb)=H_r([0;\bb])\), \(U(\ba)=H_r([\ba;0])\) (<code>PhasePotentials</code> ; exact pour le relèvement cotangent, où le hamiltonien est séparable) ; <code>VerletFlowNonSep</code> et <code>SymplecticEulerFlowNonSep</code> par \(H_r([q;p])\) (<code>PhaseHamiltonian</code>). <code>PhaseStep</code> adapte la convention \((q,p)\) séparés de ces flots au pas de rollout \(\bz\mapsto\bz^+\). Les Verlet séparable et non séparable concordent à 4.7e-15.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Basis, flow (T = 10)</span><span lang="fr">Base, flot (T = 10)</span></th><th><span lang="en">drift first quarter</span><span lang="fr">dérive 1er quart</span></th><th><span lang="en">drift last quarter</span><span lang="fr">dérive dernier quart</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">symplectic basis, <code>VerletFlowSep</code></span><span lang="fr">base symplectique, <code>VerletFlowSep</code></span></td><td>1.4e-3</td><td>1.65e-3</td></tr>
+<tr><td><span lang="en">symplectic basis, RK4</span><span lang="fr">base symplectique, RK4</span></td><td>3.2e-6</td><td>1.5e-5</td></tr>
+<tr><td><span lang="en">plain POD basis (monolithic, same size), RK4</span><span lang="fr">base POD ordinaire (monolithique, même taille), RK4</span></td><td>4.3e-3</td><td>1.1e-2</td></tr>
+</tbody></table></div>
+<p lang="en">The drift is \(\max|H-H_0|/H_0\) of the FOM Hamiltonian on the decoded states. The symplectic flow oscillates at \(O(\Delta t^2)\) and does not grow (last/first 1.15); RK4 on the same symplectic basis grows (4.5x, but at a much smaller level, being fourth order); the plain POD basis drifts about 750 times more than the symplectic one at the same flow and size.</p>
+<p lang="fr">La dérive est \(\max|H-H_0|/H_0\) du hamiltonien du FOM sur les états décodés. Le flot symplectique oscille en \(O(\Delta t^2)\) et ne croît pas (dernier/premier 1.15) ; RK4 sur la même base symplectique croît (4.5 fois, mais à un niveau bien plus petit, étant d'ordre quatre) ; la base POD ordinaire dérive environ 750 fois plus que la symplectique à flot et taille égaux.</p>
+<p lang="en">Error against \(r\) (wave, 2 unseen parameters, RK4 on the FOM and the ROM): 7.5e-1, 1.4e-2, 9.5e-3 at \(r=2,4,6\) pairs (complex SVD, \(r=4\): 1.4e-2); a travelling wave is slow for a linear basis.</p>
+<p lang="fr">Erreur contre \(r\) (onde, 2 paramètres non vus, RK4 sur le FOM et le ROM) : 7.5e-1, 1.4e-2, 9.5e-3 à \(r=2,4,6\) paires (SVD complexe, \(r=4\) : 1.4e-2) ; une onde progressive est lente pour une base linéaire.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">symplectic basis</span><span lang="fr">base symplectique</span></td><td><code>SymplecticPOD</code></td><td><a href="../symplectic.py"><code>rom/symplectic.py:65</code></a></td></tr><tr><td><span lang="en">the check</span><span lang="fr">la vérification</span></td><td><code>symplectic_defect</code></td><td><a href="../symplectic.py"><code>rom/symplectic.py:41</code></a></td></tr><tr><td><span lang="en">the FOM energy</span><span lang="fr">l'énergie du FOM</span></td><td><code>TimeProblem.energy</code></td><td><a href="../time_snapshots.py"><code>rom/time_snapshots.py:159</code></a></td></tr><tr><td><span lang="en">the \([K,U]\) restrictions</span><span lang="fr">les restrictions \([K,U]\)</span></td><td><code>PhasePotentials</code></td><td><a href="../time_structures.py"><code>rom/time_structures.py:166</code></a></td></tr><tr><td><span lang="en">the phase-space step</span><span lang="fr">le pas en espace de phases</span></td><td><code>PhaseStep</code></td><td><a href="../time_structures.py"><code>rom/time_structures.py:197</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="noncanonical">
+<div class="path">rom/time_structures.py · CanonicalVectorPotential, ReducedPotentials, DVIStep</div>
+<h1 lang="en">4. The non-canonical slot</h1>
+<h1 lang="fr">4. L'emplacement non canonique</h1>
+<p lang="en">A non-canonical reduced model is the Lagrangian \(L=A_\theta(\bz)\cdot\dot\ba-H_r(\bz)\), with \(\omega_r=dA_\theta\) closed by construction. The slot takes the vector potential <code>theta</code> (a callable \((t,\bz,\mu)\mapsto\mathbb R^{r/2}\)); T2 checks it with the canonical one, \(A(\bz)=\bb+\gamma\ba\), whose \(\gamma\ba\) is a gauge (the differential of \(\gamma|\ba|^2/2\)). The continuous field is <code>NonCanonicalHamiltonianVectorFieldSpace</code> with \(\phi=-[A;0]\) (the sign of its \(\bW^{-1}\nabla H\) convention); the discrete variational integrator <code>DegenerateVariationalIntegratorFlow</code> reads \((A,H_r)\) through <code>ReducedPotentials</code> (autonomous: the flow's time-dependent path is not exercised upstream) and steps a two-step window (<code>DVIStep</code>, started by one RK4 step).</p>
+<p lang="fr">Un modèle réduit non canonique est le lagrangien \(L=A_\theta(\bz)\cdot\dot\ba-H_r(\bz)\), avec \(\omega_r=dA_\theta\) fermée par construction. L'emplacement prend le potentiel vecteur <code>theta</code> (un callable \((t,\bz,\mu)\mapsto\mathbb R^{r/2}\)) ; T2 le vérifie avec le canonique, \(A(\bz)=\bb+\gamma\ba\), dont \(\gamma\ba\) est une jauge (la différentielle de \(\gamma|\ba|^2/2\)). Le champ continu est <code>NonCanonicalHamiltonianVectorFieldSpace</code> avec \(\phi=-[A;0]\) (le signe de sa convention \(\bW^{-1}\nabla H\)) ; l'intégrateur variationnel discret <code>DegenerateVariationalIntegratorFlow</code> lit \((A,H_r)\) par <code>ReducedPotentials</code> (autonome : le chemin dépendant du temps du flot n'est pas exercé en amont) et avance une fenêtre à deux pas (<code>DVIStep</code>, démarrée par un pas RK4).</p>
+<p lang="en">With the canonical potential (\(\gamma=0.3\)) the field equals the Hamiltonian one exactly (0.0, the \(\gamma\) terms cancel in \(\bW\)) and RK4 trajectories agree to 0.0; the DVI (first order) stays within 1.7e-2 (relative) of RK4 over 200 steps, its energy drifting by 2.2e-2 then 3.8e-2 (first and last quarter).</p>
+<p lang="fr">Avec le potentiel canonique (\(\gamma=0.3\)) le champ égale exactement le hamiltonien (0.0, les termes en \(\gamma\) s'annulent dans \(\bW\)) et les trajectoires RK4 concordent à 0.0 ; le DVI (ordre un) reste à 1.7e-2 (relatif) de RK4 sur 200 pas, son énergie dérivant de 2.2e-2 puis 3.8e-2 (premier et dernier quart).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">canonical potential</span><span lang="fr">potentiel canonique</span></td><td><code>CanonicalVectorPotential</code></td><td><a href="../time_structures.py"><code>rom/time_structures.py:223</code></a></td></tr><tr><td><span lang="en">what the DVI reads</span><span lang="fr">ce que lit le DVI</span></td><td><code>ReducedPotentials</code></td><td><a href="../time_structures.py"><code>rom/time_structures.py:281</code></a></td></tr><tr><td><span lang="en">the window step</span><span lang="fr">le pas de fenêtre</span></td><td><code>DVIStep</code></td><td><a href="../time_structures.py"><code>rom/time_structures.py:340</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="scheme">
+<div class="path">rom/time_scheme.py · ReducedTimeScheme</div>
+<h1 lang="en">5. The projected time-discrete residual: Galerkin and LSPG</h1>
+<h1 lang="fr">5. Le résidu temps-discret projeté : Galerkin et LSPG</h1>
+<p lang="en">The continuous-time reduction (reduce the ODE, then any flow) is the default; <code>ReducedTimeScheme</code> is the discrete option and the only form of LSPG in time. For the FOM implicit Euler residual \(\br_n(\bv)=\bX(\bv-\bv_n)/\Delta t+\bR(\bu_g+\bv,t_{n+1})\) on \(\bv=\bPhi\bz\), with \(\bd=\bz-\bz_n\), \(\bg=\bPhi^{\!\top}\bR\), \(\bK=\bPhi^{\!\top}J_R\bPhi\):</p>
+<p lang="fr">La réduction en temps continu (réduire l'EDO, puis n'importe quel flot) est le défaut ; <code>ReducedTimeScheme</code> est l'option discrète et la seule forme de LSPG en temps. Pour le résidu d'Euler implicite du FOM \(\br_n(\bv)=\bX(\bv-\bv_n)/\Delta t+\bR(\bu_g+\bv,t_{n+1})\) sur \(\bv=\bPhi\bz\), avec \(\bd=\bz-\bz_n\), \(\bg=\bPhi^{\!\top}\bR\), \(\bK=\bPhi^{\!\top}J_R\bPhi\) :</p>
+<div class="math">\[ \text{Galerkin: } \bM_r\bd/\Delta t+\bg(\bz)=0,\ \ \text{Newton matrix } \bM_r/\Delta t+\bK;\qquad \text{LSPG } \min\|\br_n(\bPhi\bz)\|_{\bX^{-1}}:\ \ \bM_r/\Delta t^2+(\bK+\bK^{\top})/\Delta t+\bH,\quad \bM_r\bd/\Delta t^2+\bg/\Delta t+\bK^{\top}\bd/\Delta t+\bh . \]</div>
+<p lang="en">\((\bh,\bH)\) is the LSPG system of the stationary residual given by a <code>ResidualDEIM</code> fitted with <code>projection="lspg"</code> (page 5); the cross terms use its Galerkin map. <code>n_iter</code> (default 1: the plan's one Gauss-Newton per step) iterations start from \(\bz_n\). The step is a pytree callable <code>step(t, z, mu)</code>, composed by <code>rollout_steps</code> like the step of a flow; <code>dt</code> is a leaf.</p>
+<p lang="fr">\((\bh,\bH)\) est le système LSPG du résidu stationnaire donné par un <code>ResidualDEIM</code> ajusté avec <code>projection="lspg"</code> (page 5) ; les termes croisés utilisent sa carte de Galerkin. <code>n_iter</code> (défaut 1 : le un Gauss-Newton par pas du plan) itérations partent de \(\bz_n\). Le pas est un callable pytree <code>step(t, z, mu)</code>, composé par <code>rollout_steps</code> comme le pas d'un flot ; <code>dt</code> est une feuille.</p>
+<p lang="en">Galerkin equals the continuous ROM advanced by <code>ImplicitEulerFlow</code> with the same number of Newton iterations (5.6e-16 for 1 and 5.6e-17 for 5: Newton is invariant by the left factor \(\bM_r/\Delta t\)). LSPG on viscous Burgers (P1 32 cells, FOM implicit Euler, 3 unseen parameters, 100 steps), one Gauss-Newton per step: 3.3e-3, 3.0e-5, 1.3e-5 at \(r=3,6,9\) (Galerkin ECSW: 3.3e-3, 2.8e-5, 3.3e-7; the LSPG floor is the DEIM of the residual); 3 iterations agree with 6 to 3.9e-16, 1 with 6 to 1.3e-6.</p>
+<p lang="fr">Galerkin égale le ROM continu avancé par <code>ImplicitEulerFlow</code> avec le même nombre d'itérations de Newton (5.6e-16 pour 1 et 5.6e-17 pour 5 : Newton est invariant par le facteur à gauche \(\bM_r/\Delta t\)). LSPG sur Burgers visqueux (P1 32 cellules, FOM Euler implicite, 3 paramètres non vus, 100 pas), un Gauss-Newton par pas : 3.3e-3, 3.0e-5, 1.3e-5 à \(r=3,6,9\) (Galerkin ECSW : 3.3e-3, 2.8e-5, 3.3e-7 ; le plancher du LSPG est le DEIM du résidu) ; 3 itérations concordent avec 6 à 3.9e-16, 1 avec 6 à 1.3e-6.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the step</span><span lang="fr">le pas</span></td><td><code>ReducedTimeScheme</code></td><td><a href="../time_scheme.py"><code>rom/time_scheme.py:116</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="levels">
+<div class="path">rom/residual.py · reduced, fit_point_weights; ReducedModel.energy_function</div>
+<h1 lang="en">6. Reduced residuals written by the user (levels 2 and 3)</h1>
+<h1 lang="fr">6. Résidus réduits écrits par l'utilisateur (niveaux 2 et 3)</h1>
+<p lang="en">Level 1 (page 6) reduces the physical model as written. <strong>Level 2</strong> (<code>reduced(rom, residual, points, weights, test)</code>): the user writes a pointwise residual of the decoded field as for a PINN, <code>(x, u, grad_u, mu) -> (m,)</code>; it is evaluated at quadrature points and tested by \(J(\bz)^{\top}\) (Galerkin, \(\rho_i=\sum_kw_k\,\br(x_k)\cdot\partial_{z_i}u(x_k)\), 1.2e-16 against the by-hand sum) or returned as the rows \(\sqrt{w_k}\,\br(x_k)\) (LSPG). <code>fit_point_weights</code> is the ECSW fit (<code>utils.nnls</code>) on points: 42 of 144 points reproduce the residual at the training states to 1.4e-8. The field is decoded in full (the reference path, \(O(N)\)); the masked <code>decode_at</code> is phase M. <strong>Level 3</strong>: a <code>ParamFunction</code> written in \(\bz\) with <code>rom.reduced_operator(mu)</code> (\(\bK_r,\bf_r\)), <code>rom.decode</code>; the energy and the Hamiltonian are <code>rom.energy_function()</code>, a scalar <code>"t_z_mu"</code> (or <code>"z_mu"</code>) function whose <code>gradient("z")</code> gives \(S\bg\).</p>
+<p lang="fr">Le niveau 1 (page 6) réduit le modèle physique tel qu'il est écrit. <strong>Niveau 2</strong> (<code>reduced(rom, residual, points, weights, test)</code>) : l'utilisateur écrit un résidu ponctuel du champ décodé comme pour un PINN, <code>(x, u, grad_u, mu) -> (m,)</code> ; il est évalué en des points de quadrature et testé par \(J(\bz)^{\top}\) (Galerkin, \(\rho_i=\sum_kw_k\,\br(x_k)\cdot\partial_{z_i}u(x_k)\), 1.2e-16 contre la somme à la main) ou rendu comme les lignes \(\sqrt{w_k}\,\br(x_k)\) (LSPG). <code>fit_point_weights</code> est l'ajustement ECSW (<code>utils.nnls</code>) sur des points : 42 points sur 144 reproduisent le résidu aux états d'entraînement à 1.4e-8. Le champ est décodé en entier (le chemin de référence, \(O(N)\)) ; le <code>decode_at</code> masqué est la phase M. <strong>Niveau 3</strong> : une <code>ParamFunction</code> écrite en \(\bz\) avec <code>rom.reduced_operator(mu)</code> (\(\bK_r,\bf_r\)), <code>rom.decode</code> ; l'énergie et le hamiltonien sont <code>rom.energy_function()</code>, une fonction scalaire <code>"t_z_mu"</code> (ou <code>"z_mu"</code>) dont le <code>gradient("z")</code> donne \(S\bg\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">level 2</span><span lang="fr">niveau 2</span></td><td><code>reduced</code></td><td><a href="../residual.py"><code>rom/residual.py:291</code></a></td></tr><tr><td><span lang="en">the point fit</span><span lang="fr">l'ajustement de points</span></td><td><code>fit_point_weights</code></td><td><a href="../residual.py"><code>rom/residual.py:316</code></a></td></tr><tr><td><span lang="en">level 3: the energy</span><span lang="fr">niveau 3 : l'énergie</span></td><td><code>ReducedModel.energy_function</code></td><td><a href="../dynamics.py"><code>rom/dynamics.py:912</code></a></td></tr><tr><td><span lang="en">level 3: the operator</span><span lang="fr">niveau 3 : l'opérateur</span></td><td><code>ReducedModel.reduced_operator</code></td><td><a href="../dynamics.py"><code>rom/dynamics.py:947</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="acceptance">
+<div class="path">tests/test_jax/rom/</div>
+<h1 lang="en">7. Acceptance and measured cost</h1>
+<h1 lang="fr">7. Acceptation et coût mesuré</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Model</span><span lang="fr">Modèle</span></th><th><span lang="en">vmap vs loop</span><span lang="fr">vmap contre boucle</span></th><th><span lang="en">compilations (new mu, dt, t0, weights)</span><span lang="fr">compilations (nouveaux mu, dt, t0, poids)</span></th><th><span lang="en">online cost, N small / large</span><span lang="fr">coût en ligne, N petit / grand</span></th><th><span lang="en">entities</span><span lang="fr">entités</span></th></tr></thead>
+<tbody>
+<tr><td>Allen-Cahn (structured RK4)</td><td>1.1e-16</td><td>0</td><td>N=81 52 ms, N=289 76 ms (100 steps x 6 mu)</td><td>10 / 16</td></tr>
+<tr><td>reaction-diffusion (IMEX)</td><td>1.5e-18</td><td>0</td><td>N=81 1.9 ms, N=289 2.3 ms</td><td>11 / 17</td></tr>
+<tr><td>wave (Verlet)</td><td>1.3e-15</td><td>0</td><td>N=66 117 ms, N=130 119 ms</td><td>20 / 20</td></tr>
+<tr><td>Burgers (LSPG step)</td><td>3.3e-16</td><td>0</td><td>N=33 9.9 ms, N=65 12.3 ms</td><td>26 / 35</td></tr>
+</tbody></table></div>
+<p lang="en">The sampled entities are static and a rebuilt model on other snapshots is the same program only when it samples the same entities: the fit's residual, a float held by <code>EmpiricalQuadrature</code>, sat in the treedef and recompiled every rebuilt model; <code>EmpiricalQuadrature.online()</code> now drops it. The online programs have no intermediate of size \(N\) (checked on the jaxpr). The NO wrapping test passes for the five models (outside = inside to 0 or 1e-16, no <code>scan</code> with <code>use_propagator=False</code>, output = decoded last state of the model's own trajectories); a two-component field is a <code>"vec"</code> model of size 2, and the DVI window is not a one-state propagator (refused).</p>
+<p lang="fr">Les entités échantillonnées sont statiques et un modèle reconstruit sur d'autres snapshots est le même programme seulement s'il échantillonne les mêmes entités : le résidu de l'ajustement, un flottant porté par <code>EmpiricalQuadrature</code>, était dans le treedef et recompilait chaque modèle reconstruit ; <code>EmpiricalQuadrature.online()</code> l'abandonne désormais. Les programmes en ligne n'ont aucun intermédiaire de taille \(N\) (vérifié sur le jaxpr). Le test d'enveloppement NO passe pour les cinq modèles (outside = inside à 0 ou 1e-16, aucun <code>scan</code> avec <code>use_propagator=False</code>, sortie = dernier état décodé des trajectoires propres du modèle) ; un champ à deux composantes est un modèle <code>"vec"</code> de taille 2, et la fenêtre du DVI n'est pas un propagateur à un état (refusé).</p>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-11-21; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code>).<br>Sources: <a href="../time_structures.py">time_structures.py</a>, <a href="../semilinear.py">semilinear.py</a>, <a href="../symplectic.py">symplectic.py</a>, <a href="../time_scheme.py">time_scheme.py</a>, <a href="../time_snapshots.py">time_snapshots.py</a>, <a href="../dynamics.py">dynamics.py</a>, <a href="../residual.py">residual.py</a>; design notes in <a href="../notes/time_roms_t2.md">rom/notes/time_roms_t2.md</a>; plan in <code>notes/rom_time_and_manifold_plan.md</code>; tests in <code>tests/test_jax/rom/</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-11-21 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>).<br>Sources : <a href="../time_structures.py">time_structures.py</a>, <a href="../semilinear.py">semilinear.py</a>, <a href="../symplectic.py">symplectic.py</a>, <a href="../time_scheme.py">time_scheme.py</a>, <a href="../time_snapshots.py">time_snapshots.py</a>, <a href="../dynamics.py">dynamics.py</a>, <a href="../residual.py">residual.py</a> ; notes de conception dans <a href="../notes/time_roms_t2.md">rom/notes/time_roms_t2.md</a> ; plan dans <code>notes/rom_time_and_manifold_plan.md</code> ; tests dans <code>tests/test_jax/rom/</code>.</span>
+</footer>
+</div>
+</html>

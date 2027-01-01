@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Une résolution par mode">
+<title>One solve per mode</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · solvers · mathematical documentation</span><span lang="fr">scimba · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">One solve per mode</h1>
+<h1 lang="fr" class="site">Une résolution par mode</h1>
+<p lang="en">Solvers for a product sequence whose modes decouple, on operators that are matrices rather than weak forms.</p>
+<p lang="fr">Solveurs pour une suite produit dont les modes se découplent, sur des opérateurs qui sont des matrices plutôt que des formes faibles.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_nonlinear_solves.html"><span lang="en">1 · Nonlinear solves</span><span lang="fr">1 · Résolutions non linéaires</span></a>
+<a class="tab" href="02_krylov_and_adjoints.html"><span lang="en">2 · Krylov methods, adjoints</span><span lang="fr">2 · Méthodes de Krylov, adjoints</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners, smoothers</span><span lang="fr">3 · Préconditionneurs, lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab" href="05_block_schur.html"><span lang="en">5 · Coupled systems, Schur</span><span lang="fr">5 · Systèmes couplés, Schur</span></a>
+<a class="tab" href="06_batches.html"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab" href="07_parallel_setup.html"><span lang="en">7 · Parallel set-up</span><span lang="fr">7 · Mise en place en parallèle</span></a>
+<a class="tab" href="08_refresh.html"><span lang="en">8 · Refresh</span><span lang="fr">8 · Rafraîchissement</span></a>
+<a class="tab" href="09_spline_auxiliary_space.html"><span lang="en">9 · Spline auxiliary space</span><span lang="fr">9 · Espace auxiliaire spline</span></a>
+<a class="tab" href="10_spline_hodge.html"><span lang="en">10 · Spline masses and Hodge</span><span lang="fr">10 · Masses et Hodge splines</span></a>
+<a class="tab" href="11_shifted_operators.html"><span lang="en">11 · Shifted operators</span><span lang="fr">11 · Opérateurs décalés</span></a>
+<a class="tab" href="../schwarz/doc_math/index.html"><span lang="en">Schwarz →</span><span lang="fr">Schwarz →</span></a>
+<a class="tab on" href="12_mode_solvers.html" aria-current="page"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+<section id="carrier">
+<h2 lang="en">Matrix and structure apart</h2>
+<h2 lang="fr">Matrice et structure séparées</h2>
+<p lang="en">An operator that holds product projections (\(P^TC^TM\,CP\)) is not a weak form: no cell matrices, no rediscretisation on a coarse level. It comes as a factored map (its products) and as an assembled matrix (host). The multi-space scheme with \(2m\) fields per space gives the structure: numbering, cells, essential DOFs. Schwarz reads its patches off the scheme and its blocks off the matrix; the coarse levels are \(P^TAP\) with the spaces' exact nested prolongations, held rows masked on both sides.</p>
+<p lang="fr">Un opérateur qui contient des projections de produits (\(P^TC^TM\,CP\)) n'est pas une forme faible : pas de matrices élémentaires, pas de rediscrétisation sur un niveau grossier. Il vient comme application factorisée (ses produits) et comme matrice assemblée (hôte). Le schéma multi-espaces à \(2m\) champs par espace donne la structure : numérotation, mailles, DDL essentiels. Schwarz lit ses patchs dans le schéma et ses blocs dans la matrice ; les niveaux grossiers sont \(P^TAP\) avec les prolongements emboîtés exacts des espaces, lignes tenues masquées des deux côtés.</p>
+<div class="warn" lang="en">ORAS and GenEO need Neumann matrices of the subdomains, hence cell matrices: not available for such an operator.</div>
+<div class="warn" lang="fr">ORAS et GenEO demandent les matrices de Neumann des sous-domaines, donc des matrices élémentaires : pas disponibles pour un tel opérateur.</div>
+</section>
+<section id="bricks">
+<h2 lang="en">Bricks</h2>
+<h2 lang="fr">Briques</h2>
+<p lang="en">Sum of subspaces with given maps: \(M^{-1}=\sum_iR_iB_iR_i^T+w\,\mathrm{diag}(A)^{-1}\). Sparse direct on the host: the factor is looked up by an index that is an argument, so every mode shares one compiled Krylov program; a leading part of an augmented matrix applies \((A-BD^{-1}C)^{-1}\). Mass inverse: exact as a product, lumped as a matrix.</p>
+<p lang="fr">Somme de sous-espaces avec des applications données : \(M^{-1}=\sum_iR_iB_iR_i^T+w\,\mathrm{diag}(A)^{-1}\). Direct creux sur l'hôte : le facteur est retrouvé par un indice qui est un argument, si bien que tous les modes partagent un programme de Krylov ; la partie de tête d'une matrice augmentée applique \((A-BD^{-1}C)^{-1}\). Inverse de masse : exact comme produit, condensé comme matrice.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Krylov per mode</span><span lang="fr">Krylov par mode</span></td><td><code>solve_mode</code></td><td><a href="../mode_solvers.py"><code>mode_solvers.py:655</code></a></td></tr><tr><td><span lang="en">sparse direct</span><span lang="fr">direct creux</span></td><td><code>SparseDirect</code></td><td><a href="../mode_solvers.py"><code>mode_solvers.py:111</code></a></td></tr><tr><td><span lang="en">sum of spaces</span><span lang="fr">somme d'espaces</span></td><td><code>AdditiveSpaces</code></td><td><a href="../mode_solvers.py"><code>mode_solvers.py:495</code></a></td></tr><tr><td><span lang="en">Schwarz of a matrix</span><span lang="fr">Schwarz d'une matrice</span></td><td><code>schwarz_inverse</code></td><td><a href="../mode_solvers.py"><code>mode_solvers.py:470</code></a></td></tr><tr><td><span lang="en">mass inverses</span><span lang="fr">inverses de masse</span></td><td><code>MassInverse / LumpedInverse</code></td><td><a href="../mode_solvers.py"><code>mode_solvers.py:261, 207</code></a></td></tr><tr><td><span lang="en">section multigrid</span><span lang="fr">multigrille de section</span></td><td><code>SectionHierarchy</code></td><td><a href="../mode_multigrid.py"><code>mode_multigrid.py:58</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="frozen">
+<h2 lang="en">The frozen inverse, the coloured sweep and the section multigrid</h2>
+<h2 lang="fr">L'inverse figé, le balayage coloré et la multigrille de section</h2>
+<p lang="en"><strong>One compiled program for every mode.</strong> <code>FrozenInverse(preconditioner, matrix, symmetrise)</code> holds a set-up preconditioner (a <code>FrozenSchwarz</code> or an <code>MG</code>, a pytree) and the operator it sweeps on, and applies \(r\mapsto e\). It is an argument of one compiled Krylov program, so that every mode of a product sequence shares it; <code>coo_operator(matrix)</code> turns a <code>scipy</code> matrix into the padded-row product of <code>RowMatvec</code> (page 5 of <code>transfer</code>). The attribute is named <code>symmetrise</code> and not <code>symmetric</code>, because a Krylov method reads <code>symmetric</code> as an operator; with it set, the symmetric form of a multiplicative sweep is applied.</p>
+<p lang="fr"><strong>Un programme compilé pour tous les modes.</strong> <code>FrozenInverse(preconditioner, matrix, symmetrise)</code> tient un préconditionneur déjà mis en place (un <code>FrozenSchwarz</code> ou un <code>MG</code>, un pytree) et l'opérateur sur lequel il balaie, et applique \(r\mapsto e\). Il est argument d'un seul programme de Krylov compilé, que tous les modes d'une suite produit partagent ; <code>coo_operator(matrix)</code> transforme une matrice <code>scipy</code> en produit à lignes remplies de <code>RowMatvec</code> (page 5 de <code>transfer</code>). L'attribut s'appelle <code>symmetrise</code> et non <code>symmetric</code>, car une méthode de Krylov lit <code>symmetric</code> comme un opérateur ; s'il est vrai, la forme symétrique d'un balayage multiplicatif est appliquée.</p>
+<p lang="en"><strong>Colours from the matrix.</strong> By default the colours of a multiplicative Schwarz sweep come from the overlaps of the patches, which assumes an operator that couples DOFs inside a cell. An operator \(P^TC^TM\,CP\) with an averaging projection couples further, and a sweep whose colours miss those couplings is a block Jacobi inside each colour, which may amplify (measured in the notes: 68 eigenvalues of negative real part). <code>MatrixCoupling(matrices)</code> is a Schwarz <code>coupling</code> rule that reads the pairs of DOFs the matrices couple, one matrix per scheme size (the levels of a hierarchy); <code>on_matrices</code> and <code>schwarz_inverse(..., matrix_colours=True)</code> set <code>sweep_colours="coupling"</code> with it. The result is a true Gauss-Seidel with more colours: the notes record 4 times the cost on the plasma's diagram 1, where the overlaps were enough, hence the option <code>matrix_colours=False</code>.</p>
+<p lang="fr"><strong>Couleurs tirées de la matrice.</strong> Par défaut les couleurs d'un balayage de Schwarz multiplicatif viennent des recouvrements des patchs, ce qui suppose un opérateur qui couple des DDL à l'intérieur d'une maille. Un opérateur \(P^TC^TM\,CP\) avec une projection moyennante couple plus loin, et un balayage dont les couleurs manquent ces couplages est un Jacobi par blocs dans chaque couleur, qui peut amplifier (mesuré dans les notes : 68 valeurs propres de partie réelle négative). <code>MatrixCoupling(matrices)</code> est une règle <code>coupling</code> de Schwarz qui lit les paires de DDL que couplent les matrices, une matrice par taille de schéma (les niveaux d'une hiérarchie) ; <code>on_matrices</code> et <code>schwarz_inverse(..., matrix_colours=True)</code> règlent <code>sweep_colours="coupling"</code> avec elle. Le résultat est un vrai Gauss-Seidel avec plus de couleurs : les notes donnent 4 fois le coût sur le diagramme 1 du plasma, où les recouvrements suffisaient, d'où l'option <code>matrix_colours=False</code>.</p>
+<p lang="en"><strong>Held DOFs.</strong> The structure scheme is built by <code>ProductDeRham.carrier(kind, essential)</code>. A carrier that declares held (essential) DOFs which the operator leaves free is wrong without any message: the patch rules drop those DOFs and a cycle zeroes them, so <code>carrier(essential=False)</code> exists, and <code>MatrixLevel</code> turns an empty held list into <code>None</code>.</p>
+<p lang="fr"><strong>DDL tenus.</strong> Le schéma de structure est construit par <code>ProductDeRham.carrier(kind, essential)</code>. Un porteur qui déclare des DDL tenus (essentiels) que l'opérateur laisse libres est faux sans aucun message : les règles de patch abandonnent ces DDL et un cycle les met à zéro, d'où <code>carrier(essential=False)</code>, et <code>MatrixLevel</code> transforme une liste de DDL tenus vide en <code>None</code>.</p>
+<p lang="en"><strong>Multigrid of one mode's matrix.</strong> <code>SectionHierarchy(sequences, children, kind, essential)</code> takes the <code>ProductDeRham</code> of each nested section, coarse first, and the children tables. Per pair of levels the prolongation of each space is the space's own nested transfer (<code>local_prolongation</code>) written as a matrix, rows shared by several cells averaged (weight \(1/\)multiplicity), entries under \(10^{-13}\) dropped; the blocks are put together with <code>block_diag</code> and a Kronecker product with the identity of the number of fields per space, and the held rows are masked on both sides, \(P=\Pi_f\,P_0\,\Pi_c\). The levels are Galerkin products, \(A_{\ell}=P^TA_{\ell+1}P\) plus the identity on the held rows, so that no cell matrix is needed: the fine operator may hold projections. Each level is a <code>MatrixLevel</code> carrying its carrier scheme, from which the Schwarz smoother reads its patches (<code>multigrid(matrix, smoother, matrix_colours=True, **options)</code>), and the transfers are <code>SparseTransfer</code> objects. <code>inverse</code> returns one cycle as a <code>FrozenInverse</code>. The same hierarchy serves every mode and every operator of the member, so it is built once. At least two levels are required.</p>
+<p lang="fr"><strong>Multigrille de la matrice d'un mode.</strong> <code>SectionHierarchy(sequences, children, kind, essential)</code> prend la <code>ProductDeRham</code> de chaque section emboîtée, la plus grossière d'abord, et les tables d'enfants. Pour chaque paire de niveaux la prolongation de chaque espace est le transfert emboîté propre de l'espace (<code>local_prolongation</code>) écrit en matrice, les lignes partagées par plusieurs mailles moyennées (poids \(1/\)multiplicité), les entrées sous \(10^{-13}\) écartées ; les blocs sont assemblés par <code>block_diag</code> et un produit de Kronecker avec l'identité du nombre de champs par espace, et les lignes tenues sont masquées des deux côtés, \(P=\Pi_f\,P_0\,\Pi_c\). Les niveaux sont des produits de Galerkin, \(A_{\ell}=P^TA_{\ell+1}P\) plus l'identité sur les lignes tenues, de sorte qu'aucune matrice élémentaire n'est nécessaire : l'opérateur fin peut contenir des projections. Chaque niveau est un <code>MatrixLevel</code> qui porte son schéma porteur, dans lequel le lisseur de Schwarz lit ses patchs (<code>multigrid(matrix, smoother, matrix_colours=True, **options)</code>), et les transferts sont des objets <code>SparseTransfer</code>. <code>inverse</code> rend un cycle sous forme de <code>FrozenInverse</code>. La même hiérarchie sert tous les modes et tous les opérateurs du membre, elle est donc construite une fois. Au moins deux niveaux sont exigés.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">a set-up preconditioner as \(r\mapsto e\)</span><span lang="fr">un préconditionneur mis en place comme \(r\mapsto e\)</span></td><td><code>FrozenInverse</code></td><td><a href="../mode_solvers.py"><code>linear_approximation/solvers/mode_solvers.py:372</code></a></td></tr><tr><td><span lang="en">a matrix as the operator of a sweep or a Krylov solve</span><span lang="fr">une matrice comme opérateur d'un balayage ou d'un Krylov</span></td><td><code>coo_operator</code></td><td><a href="../mode_solvers.py"><code>linear_approximation/solvers/mode_solvers.py:409</code></a></td></tr><tr><td><span lang="en">the couplings of the matrices as a Schwarz rule</span><span lang="fr">les couplages des matrices comme règle de Schwarz</span></td><td><code>MatrixCoupling</code></td><td><a href="../mode_solvers.py"><code>linear_approximation/solvers/mode_solvers.py:424</code></a></td></tr><tr><td><span lang="en">a Schwarz method with coupling colours</span><span lang="fr">une méthode de Schwarz à couleurs de couplage</span></td><td><code>on_matrices</code></td><td><a href="../mode_solvers.py"><code>linear_approximation/solvers/mode_solvers.py:452</code></a></td></tr><tr><td><span lang="en">a Schwarz method of a matrix on a carrier</span><span lang="fr">une méthode de Schwarz d'une matrice sur un porteur</span></td><td><code>schwarz_inverse</code></td><td><a href="../mode_solvers.py"><code>linear_approximation/solvers/mode_solvers.py:470</code></a></td></tr><tr><td><span lang="en">the report of a per-mode solve</span><span lang="fr">le rapport d'une résolution par mode</span></td><td><code>ModeReport</code></td><td><a href="../mode_solvers.py"><code>linear_approximation/solvers/mode_solvers.py:32</code></a></td></tr><tr><td><span lang="en">one space's prolongation as a matrix</span><span lang="fr">la prolongation d'un espace comme matrice</span></td><td><code>_space_prolongation</code></td><td><a href="../mode_multigrid.py"><code>linear_approximation/solvers/mode_multigrid.py:33</code></a></td></tr><tr><td><span lang="en">prolongations and Galerkin levels; cycle; frozen cycle</span><span lang="fr">prolongations et niveaux de Galerkin ; cycle ; cycle figé</span></td><td><code>SectionHierarchy / SectionHierarchy.matrices / SectionHierarchy.multigrid / SectionHierarchy.inverse</code></td><td><a href="../mode_multigrid.py"><code>linear_approximation/solvers/mode_multigrid.py:58, 126, 144, 176</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="coupled-carrier">
+<h2 lang="en">Coupled systems</h2>
+<h2 lang="fr">Systèmes couplés</h2>
+<p lang="en"><code>coupled_carrier</code> numbers several members (of sequences of possibly different degrees, on one mesh) end to end, the numbering of a block matrix; a <code>SectionHierarchy</code> with a tuple of members prolongs block-diagonally, so the vertex-star multigrid runs on the coupled matrix. <code>LeadingPart</code> keeps the leading unknowns of an inverse of the coupled system: with an exact inverse, the inverse of the Schur complement on them.</p>
+<p lang="fr"><code>coupled_carrier</code> numérote plusieurs membres (de séquences de degrés éventuellement différents, sur un même maillage) bout à bout, la numérotation d'une matrice par blocs ; une <code>SectionHierarchy</code> avec un tuple de membres prolonge diagonalement par blocs, si bien que la multigrille à étoiles de sommets tourne sur la matrice couplée. <code>LeadingPart</code> garde les premières inconnues d'un inverse du système couplé : avec un inverse exact, l'inverse du complément de Schur sur elles.</p>
+</section>
+<section id="point-bricks">
+<h2 lang="en">Diagonal and polynomial inverses</h2>
+<h2 lang="fr">Inverses diagonal et polynomial</h2>
+<p lang="en"><code>DiagonalInverse</code> is \(\mathrm{diag}(A_n)^{-1}\) as a map per mode: the diagonals are read once on the host and stacked, so the map applies to a traced mode (every mode under <code>vmap</code>). It preconditions a mass solve inside an operator that runs on all modes at once (the weak curl \(J=M_1^{-1}C^TM_2b\) of the resistive energy).</p>
+<p lang="fr"><code>DiagonalInverse</code> est \(\mathrm{diag}(A_n)^{-1}\) comme application par mode : les diagonales sont lues une fois sur l'hôte et empilées, si bien que l'application accepte un mode tracé (tous les modes sous <code>vmap</code>). Elle préconditionne une résolution de masse à l'intérieur d'un opérateur appliqué à tous les modes à la fois (le rotationnel faible \(J=M_1^{-1}C^TM_2b\) de l'énergie résistive).</p>
+<p lang="en"><code>ChebyshevJacobi</code> is the fixed polynomial \(q(D^{-1}A)D^{-1}\) of the spline auxiliary space's smoother, applied to a sparse matrix: it damps the spectrum of \(D^{-1}A\) on \([\lambda_{\max}/30,1.1\lambda_{\max}]\), \(\lambda_{\max}\) measured once by a power iteration. Since \(1-tq(t)\) is the scaled Chebyshev polynomial, \(q>0\) on the interval and the preconditioner is symmetric positive definite: CG takes it.</p>
+<p lang="fr"><code>ChebyshevJacobi</code> est le polynôme fixe \(q(D^{-1}A)D^{-1}\) du lisseur de l'espace auxiliaire spline, appliqué à une matrice creuse : il amortit le spectre de \(D^{-1}A\) sur \([\lambda_{\max}/30,1.1\lambda_{\max}]\), \(\lambda_{\max}\) mesuré une fois par une itération de la puissance. Comme \(1-tq(t)\) est le polynôme de Tchebychev normalisé, \(q>0\) sur l'intervalle et le préconditionneur est symétrique défini positif : CG l'accepte.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Jacobi per mode</span><span lang="fr">Jacobi par mode</span></td><td><code>DiagonalInverse</code></td><td><a href="../mode_solvers.py"><code>mode_solvers.py:317</code></a></td></tr><tr><td><span lang="en">Chebyshev-Jacobi</span><span lang="fr">Tchebychev-Jacobi</span></td><td><code>ChebyshevJacobi</code></td><td><a href="../mode_solvers.py"><code>mode_solvers.py:537</code></a></td></tr></tbody></table></div></div>
+</section>
+</div>
+</html>

@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Team · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <span class="section-eyebrow">Team</span>
+    <h1>Developers, contributors and collaborators</h1>
+    <p>Scimba is developed at IRMA (Inria / CNRS / Université de Strasbourg).</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+{#
+  Photos are not in yet: each team-avatar below shows the person's initials.
+  To add one, drop a square photo (e.g. 300x300px) in
+  website/static/img/team/<name>.jpg and replace the initials with
+  <img src="static/img/team/<name>.jpg" alt="Full Name"> inside .team-avatar.
+#}
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Scimba Core</span>
+      <h2>Main developers</h2>
+    </div>
+    <div class="team-grid">
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">EF</span></div>
+        <h3>Emmanuel Franck</h3>
+        <div class="team-role">Inria &amp; IRMA Strasbourg</div>
+        <div class="team-email">emmanuel.franck at inria.fr</div>
+        <a class="team-link" href="https://irma.math.unistra.fr/~franck/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">VM</span></div>
+        <h3>Victor Michel-Dansac</h3>
+        <div class="team-role">Inria &amp; IRMA Strasbourg</div>
+        <div class="team-email">victor.michel-dansac at inria.fr</div>
+        <a class="team-link" href="https://irma.math.unistra.fr/~micheldansac/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">RI</span></div>
+        <h3>Rémi Imbach</h3>
+        <div class="team-role">Inria &amp; IRMA Strasbourg</div>
+        <div class="team-email">remi.imbach at inria.fr</div>
+        <a class="team-link" href="https://rimbach.github.io/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">MB</span></div>
+        <h3>Matthieu Boileau</h3>
+        <div class="team-role">CNRS &amp; IRMA Strasbourg</div>
+        <div class="team-email">matthieu.boileau at math.unistra.fr</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Scimba Core</span>
+      <h2>Contributors</h2>
+    </div>
+    <div class="team-grid">
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">FL</span></div>
+        <h3>Frédérique Lecourtier</h3>
+        <div class="team-role">Inria</div>
+        <a class="team-link" href="https://flecourtier.github.io/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">VI</span></div>
+        <h3>Vincent Italiano</h3>
+        <div class="team-role">IRMA Strasbourg</div>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">CS</span></div>
+        <h3>Claire Schnoebelen</h3>
+        <div class="team-role">IRMA Strasbourg</div>
+        <a class="team-link" href="https://irma.math.unistra.fr/~schnoebelen/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">NS</span></div>
+        <h3>Nilo Schwencke</h3>
+        <div class="team-role">ENS Lyon &amp; Inria Paris</div>
+        <a class="team-link" href="https://nilo.schwencke.me/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">CR</span></div>
+        <h3>Cyriaque Rousselot</h3>
+        <div class="team-role">Inria Paris</div>
+        <a class="team-link" href="https://cyriaquerousselot.com/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">NP</span></div>
+        <h3>Nicolas Paillez</h3>
+        <div class="team-role">IRMA Strasbourg</div>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">VB</span></div>
+        <h3>Virgile Bertrand</h3>
+        <div class="team-role">Inria &amp; IRMA Strasbourg</div>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">GS</span></div>
+        <h3>Guillaume Steimer</h3>
+        <div class="team-role">Inria, Concace team</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" id="plasma">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">scimba-plasma</span>
+      <h2>Collaborators on plasma applications</h2>
+    </div>
+    <div class="team-grid">
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">VG</span></div>
+        <h3>Virginie Grandgirard</h3>
+        <div class="team-role">CEA Cadarache</div>
+        <a class="team-link" href="https://gyselax.github.io/author/dr.-virginie-grandgirard/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">VF</span></div>
+        <h3>Victor Fournet</h3>
+        <div class="team-role">IPP</div>
+        <a class="team-link" href="https://victorfournet.github.io/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">PK</span></div>
+        <h3>Philipp Krah</h3>
+        <div class="team-role">CEA Cadarache</div>
+        <a class="team-link" href="https://philipp137.github.io/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">MC</span></div>
+        <h3>Martin Campos Pinto</h3>
+        <div class="team-role">Max Planck Institute for Plasma Physics</div>
+        <a class="team-link" href="https://scholar.google.com/citations?user=hGM5ZpEAAAAJ&amp;hl=en" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">SP</span></div>
+        <h3>Stanislas Pamela</h3>
+        <div class="team-role">UKAEA</div>
+        <a class="team-link" href="https://stanstash.com/spamela_profile/" target="_blank" rel="noopener">Website ↗</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="waves">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">scimba-waves</span>
+      <h2>Collaborators on full-waveform inversion</h2>
+    </div>
+    <div class="team-grid">
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">SP</span></div>
+        <h3>Sebastien Pernet</h3>
+        <div class="team-role">onera</div>
+      </div>
+
+      <div class="card team-card">
+        <div class="team-avatar"><span aria-hidden="true">FF</span></div>
+        <h3>Florian Faucher</h3>
+        <div class="team-role">inria</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

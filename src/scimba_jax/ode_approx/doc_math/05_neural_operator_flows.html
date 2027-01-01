@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Opérateurs neuronaux dans des flots explicites">
+<title>Neural operators in explicit flows</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · ode_approx · mathematical documentation</span><span lang="fr">scimba · jax · ode_approx · documentation mathématique</span></div>
+<h1 lang="en" class="site">Neural operators in explicit flows</h1>
+<h1 lang="fr" class="site">Opérateurs neuronaux dans des flots explicites</h1>
+<p lang="en">A neural operator on a grid as the vector field of an explicit scheme: the adapter between the flat state of the flows and the grid of the operator, the guard against weights that are silently not trained, and a time stepper learned from solver trajectories.</p>
+<p lang="fr">Un opérateur neuronal sur grille comme champ de vecteurs d'un schéma explicite : l'adaptateur entre l'état à plat des flots et la grille de l'opérateur, la garde contre des poids qui ne sont pas entraînés sans le dire, et un pas de temps appris sur des trajectoires d'un solveur.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_discrete_flows.html"><span lang="en">1 · Discrete flows</span><span lang="fr">1 · Flots discrets</span></a>
+<a class="tab" href="02_vector_fields_and_rollouts.html"><span lang="en">2 · Vector fields and rollouts</span><span lang="fr">2 · Champs de vecteurs et déroulements</span></a>
+<a class="tab" href="03_time_composition_benchmarks.html"><span lang="en">3 · Time composition and benchmarks</span><span lang="fr">3 · Composition en temps et benchmarks</span></a>
+<a class="tab" href="04_rollout_engine.html"><span lang="en">4 · Rollout engine</span><span lang="fr">4 · Moteur de déroulement</span></a>
+<a class="tab on" href="05_neural_operator_flows.html" aria-current="page"><span lang="en">5 · Neural operators in flows</span><span lang="fr">5 · Opérateurs neuronaux dans les flots</span></a>
+</nav>
+<section id="flows">
+<h1 lang="en">1. Where the operator sits</h1>
+<h1 lang="fr">1. Où se place l'opérateur</h1>
+<p lang="en">A full flow is a composition of discrete flows (page 4). A discrete flow \(\Phi_{\Delta t}\) is either a network, \(u^{n+1} = N_\theta(u^n, \mu)\), or a scheme with stages whose right-hand side is learned. For RK4 with a learned field \(F_\theta\):</p>
+<p lang="fr">Un flot complet est une composition de flots discrets (page 4). Un flot discret \(\Phi_{\Delta t}\) est soit un réseau, \(u^{n+1} = N_\theta(u^n, \mu)\), soit un schéma à étages dont le second membre est appris. Pour RK4 avec un champ appris \(F_\theta\) :</p>
+<div class="math">\[ k_1 = F_\theta(u^n),\; k_2 = F_\theta(u^n + \tfrac{\Delta t}{2} k_1),\; k_3 = F_\theta(u^n + \tfrac{\Delta t}{2} k_2),\; k_4 = F_\theta(u^n + \Delta t\, k_3),\quad u^{n+1} = u^n + \tfrac{\Delta t}{6}(k_1 + 2k_2 + 2k_3 + k_4). \]</div>
+<p lang="en">The stages carry the identity part of the step: the network learns only the right-hand side, a quantity of the size of \(\partial_t u\) rather than of \(u\). The scheme is explicit (agreed rule for neural operators: no Newton solve around a network).</p>
+<p lang="fr">Les étages portent la partie identité du pas : le réseau n'apprend que le second membre, une quantité de la taille de \(\partial_t u\) et non de \(u\). Le schéma est explicite (règle convenue pour les opérateurs neuronaux : pas de Newton autour d'un réseau).</p>
+</section>
+
+<section id="adapter">
+<div class="path">scimba_jax/ode_approx/grid_state_field.py</div>
+<h1 lang="en">2. The grid adapter</h1>
+<h1 lang="fr">2. L'adaptateur de grille</h1>
+<p lang="en">The flows and the ParamFunction algebra work on a flat state \(u \in \mathbb{R}^{d}\), \(d = H W C\); a grid operator works on \((H, W, C)\), channels last. <code>GridStateField(op, (H, W), C)</code> is</p>
+<p lang="fr">Les flots et l'algèbre des ParamFunction travaillent sur un état à plat \(u \in \mathbb{R}^{d}\), \(d = H W C\) ; un opérateur sur grille travaille sur \((H, W, C)\), canaux en dernier. <code>GridStateField(op, (H, W), C)</code> est</p>
+<div class="math">\[ F(u, \mu) = \mathrm{flat}\big(\mathrm{op}(\mathrm{grid}(u))\big) \quad\text{or}\quad \mathrm{flat}\big(\mathrm{op}([\mathrm{grid}(u), \mu \mathbf{1}])\big), \]</div>
+<p lang="en">the second form appending \(\mu\) as constant channels (<code>mu_channels=True</code>); <code>pass_mu=True</code> calls <code>op(grid, mu)</code> instead (a modulated operator). Both reshapes are free in XLA. The adapter is called in the flow's argument order, <code>(u, mu)</code> or <code>(t, u, mu)</code>, and ignores \(t\).</p>
+<p lang="fr">la seconde forme ajoutant \(\mu\) comme canaux constants (<code>mu_channels=True</code>) ; <code>pass_mu=True</code> appelle <code>op(grid, mu)</code> à la place (un opérateur modulé). Les deux remises en forme sont gratuites dans XLA. L'adaptateur est appelé dans l'ordre des arguments du flot, <code>(u, mu)</code> ou <code>(t, u, mu)</code>, et ignore \(t\).</p>
+<p lang="en">The operator is a pytree field of the adapter, so the flow reads it live and its declared weights are the flow's parameters: for an FNO of 7 665 reals, <code>n_trainable(flow) = 7665</code>; an RK4 step's gradient with respect to the weights matches a centred finite difference (test).</p>
+<p lang="fr">L'opérateur est un champ pytree de l'adaptateur, donc le flot le lit à l'exécution et ses poids déclarés sont les paramètres du flot : pour un FNO de 7 665 réels, <code>n_trainable(flow) = 7665</code> ; le gradient d'un pas RK4 par rapport aux poids coïncide avec une différence finie centrée (test).</p>
+</section>
+
+<section id="guard">
+<div class="path">scimba_jax/ode_approx/basic_discrete_ode_nets.py</div>
+<h1 lang="en">3. Weights that are not trained</h1>
+<h1 lang="fr">3. Des poids qui ne sont pas entraînés</h1>
+<p lang="en">A plain function as the field (a lambda, a bound method <code>fno.__call__</code>, a <code>functools.partial</code>) is not a pytree: it goes to the flow's <code>aux_data</code>, and the networks it reaches through its closure, defaults, bound object, partial arguments or the globals it names are compile-time constants of the step. Measured: <code>Rk4Flow(vector_field=lambda u, mu: fno(...))</code> has 0 trainable reals for an FNO of 7 665, and a training of it changes nothing. The flow now warns at construction, with the number of reals and the fix (a pytree callable such as <code>GridStateField</code>). It is a warning: freezing a pre-trained network by closing over it is a legitimate use.</p>
+<p lang="fr">Une fonction simple comme champ (une lambda, une méthode liée <code>fno.__call__</code>, un <code>functools.partial</code>) n'est pas un pytree : elle va dans l'<code>aux_data</code> du flot, et les réseaux qu'elle atteint par sa fermeture, ses valeurs par défaut, son objet lié, les arguments du partial ou les globales qu'elle nomme sont des constantes de compilation du pas. Mesuré : <code>Rk4Flow(vector_field=lambda u, mu: fno(...))</code> a 0 réel entraînable pour un FNO de 7 665, et l'entraîner ne change rien. Le flot avertit maintenant à la construction, avec le nombre de réels et le correctif (un appelable pytree comme <code>GridStateField</code>). C'est un avertissement : geler un réseau pré-entraîné en le fermant dans une lambda est un usage légitime.</p>
+</section>
+
+<section id="example">
+<h1 lang="en">4. A time stepper learned from solver trajectories</h1>
+<h1 lang="fr">4. Un pas de temps appris sur des trajectoires d'un solveur</h1>
+<p lang="en">Example <code>examples/examples_jax/neural_operators/discrete_no/fno_rk4_time_stepper.py</code>. Data: \(\partial_t u + b \cdot \nabla u - D \Delta u = 0\) on the unit torus, \(b = (1, 1/2)\), \(D = 5 \cdot 10^{-3}\), solved by P0 DG (upwind and SIPG fluxes, periodic scheme) on \(32 \times 32\) cells with SSP-RK3 at \(\Delta t = 0.005\); random smooth periodic initial conditions; every 4th state is kept (\(\Delta t_{\text{data}} = 0.02\), 12 steps). The batch of trajectories is one <code>vmap</code> of the solver. A P0 DOF is the value of a cell, so the DOFs are the grid of the FNO (asserted).</p>
+<p lang="fr">Exemple <code>examples/examples_jax/neural_operators/discrete_no/fno_rk4_time_stepper.py</code>. Données : \(\partial_t u + b \cdot \nabla u - D \Delta u = 0\) sur le tore unité, \(b = (1, 1/2)\), \(D = 5 \cdot 10^{-3}\), résolu par DG P0 (flux décentré et SIPG, schéma périodique) sur \(32 \times 32\) mailles avec SSP-RK3 à \(\Delta t = 0{,}005\) ; conditions initiales périodiques lisses aléatoires ; un état sur 4 est gardé (\(\Delta t_{\text{données}} = 0{,}02\), 12 pas). Le lot de trajectoires est un seul <code>vmap</code> du solveur. Un DOF P0 est la valeur d'une maille, donc les DOFs sont la grille du FNO (vérifié).</p>
+<p lang="en">Model: <code>Rk4Flow(vector_field=GridStateField(fno, (32, 32)), dt=0.02)</code>, FNO with 8 modes, 16 channels, 3 blocks (186 617 reals). Training: one step, pairs \((u^n, u^{n+1})\), through <code>DiscreteBatchedProjector</code> (Adam, 800 epochs); the model given to the projector is a pytree whose call is the rollout engine with one step. Evaluation: the trained flow iterated over the 12 steps by the same engine.</p>
+<p lang="fr">Modèle : <code>Rk4Flow(vector_field=GridStateField(fno, (32, 32)), dt=0.02)</code>, FNO à 8 modes, 16 canaux, 3 blocs (186 617 réels). Entraînement : un pas, paires \((u^n, u^{n+1})\), par <code>DiscreteBatchedProjector</code> (Adam, 800 époques) ; le modèle donné au projecteur est un pytree dont l'appel est le moteur de déroulement avec un pas. Évaluation : le flot entraîné itéré sur les 12 pas par le même moteur.</p>
+<div class="tablewrap"><table><thead><tr><th><span lang="en">relative error</span><span lang="fr">erreur relative</span></th><th><span lang="en">train</span><span lang="fr">entraînement</span></th><th>test</th></tr></thead><tbody>
+<tr><td><span lang="en">one step, FNO-RK4 flow</span><span lang="fr">un pas, flot FNO-RK4</span></td><td>1.95e-03</td><td>4.26e-03</td></tr>
+<tr><td><span lang="en">one step, identity (control)</span><span lang="fr">un pas, identité (témoin)</span></td><td>1.20e-01</td><td>1.20e-01</td></tr>
+<tr><td><span lang="en">rollout, 1 / 3 / 6 / 12 steps</span><span lang="fr">déroulé, 1 / 3 / 6 / 12 pas</span></td><td></td><td>5.8e-03, 1.4e-02, 2.2e-02, 3.1e-02</td></tr>
+</tbody></table></div>
+<p lang="en">CPU, 2026-11-05 (loaded machine): data 4 s, training 56 s. The rollout error grows slowly over the 12 steps, without blow-up. Training on several steps at once (unrolled loss, windows of trajectories, quadrature weights of the rows) is phase 3.</p>
+<p lang="fr">CPU, 2026-11-05 (machine chargée) : données 4 s, entraînement 56 s. L'erreur du déroulé croît lentement sur les 12 pas, sans explosion. L'entraînement sur plusieurs pas à la fois (loss déroulée, fenêtres de trajectoires, poids de quadrature des lignes) est la phase 3.</p>
+</section>
+
+<section id="refs">
+<h1 lang="en">5. In the code</h1>
+<h1 lang="fr">5. Dans le code</h1>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the grid adapter</span><span lang="fr">l'adaptateur de grille</span></td><td><code>GridStateField</code></td><td><a href="../grid_state_field.py"><code>scimba_jax/ode_approx/grid_state_field.py:20</code></a></td></tr><tr><td><span lang="en">the guard</span><span lang="fr">la garde</span></td><td><code>_baked_trainables</code></td><td><a href="../basic_discrete_ode_nets.py"><code>scimba_jax/ode_approx/basic_discrete_ode_nets.py:150</code></a></td></tr><tr><td><span lang="en">where it is called</span><span lang="fr">où elle est appelée</span></td><td><code>_make_paramfunc</code></td><td><a href="../basic_discrete_ode_nets.py"><code>scimba_jax/ode_approx/basic_discrete_ode_nets.py:33</code></a></td></tr><tr><td><span lang="en">the RK4 flow</span><span lang="fr">le flot RK4</span></td><td><code>Rk4Flow.scheme</code></td><td><a href="../basic_discrete_ode_nets.py"><code>scimba_jax/ode_approx/basic_discrete_ode_nets.py:715</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the table are recomputed by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/ode_approx/doc_math</code>.</span>
+<span lang="fr">Les numéros de ligne du tableau sont recalculés par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/ode_approx/doc_math</code>.</span>
+</footer>
+</div>
+</html>

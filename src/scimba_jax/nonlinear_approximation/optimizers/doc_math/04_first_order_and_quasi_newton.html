@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Premier ordre et quasi-Newton">
+<title>First-order and quasi-Newton</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · optimizers · mathematical documentation</span><span lang="fr">scimba · jax · optimiseurs · documentation mathématique</span></div>
+<h1 lang="en" class="site">First-order and quasi-Newton optimizers</h1>
+<h1 lang="fr" class="site">Optimiseurs du premier ordre et quasi-Newton</h1>
+<p lang="en">The rules of <code>native_optimizers.py</code>, written in scimba without optax: Adam, AdamW, Muon, heavy-ball momentum and its two Lyapunov line searches, self-scaled BFGS and Broyden, and L-BFGS; the learning-rate schedules; how they are driven on a bare pytree.</p>
+<p lang="fr">Les règles de <code>native_optimizers.py</code>, écrites dans scimba sans optax : Adam, AdamW, Muon, momentum de type boule lourde et ses deux recherches linéaires de Lyapunov, BFGS et Broyden à autoscaling, et L-BFGS ; les calendriers du taux d'apprentissage ; leur pilotage sur un simple pytree.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_natural_gradient.html"><span lang="en">1 · Least squares and ENG</span><span lang="fr">1 · Moindres carrés et ENG</span></a>
+<a class="tab" href="02_pseudo_inverse_and_sketching.html"><span lang="en">2 · Pseudo-inverse and sketching</span><span lang="fr">2 · Pseudo-inverse et esquisses</span></a>
+<a class="tab" href="03_line_searches.html"><span lang="en">3 · Line searches</span><span lang="fr">3 · Recherches linéaires</span></a>
+<a class="tab on" href="04_first_order_and_quasi_newton.html" aria-current="page"><span lang="en">4 · First-order and quasi-Newton</span><span lang="fr">4 · Premier ordre et quasi-Newton</span></a>
+<a class="tab" href="05_physics_neural_operators.html"><span lang="en">5 · ENG for physics operators</span><span lang="fr">5 · ENG pour opérateurs physiques</span></a>
+</nav>
+
+<section id="contract">
+<div class="path">optimizers/native_optimizers.py · AbstractNativeOptimizer</div>
+<h1 lang="en">1. The common contract</h1>
+<h1 lang="fr">1. Le contrat commun</h1>
+<p lang="en">A native rule works on the flat vector \(\theta\in\RR^P\) of the active parameters (<code>ravel</code> of the partition's active part), with a state made of flat vectors of the same length and a step count \(k\). Each rule is a map</p>
+<p lang="fr">Une règle native travaille sur le vecteur plat \(\theta\in\RR^P\) des paramètres actifs (<code>ravel</code> de la partie active de la partition), avec un état fait de vecteurs plats de même longueur et un nombre de pas \(k\). Chaque règle est une application</p>
+<div class="math">\[ (\theta_k,\ \bg_k=\nabla L(\theta_k),\ \text{state}_k)\ \longmapsto\ (\Delta\theta_k,\ \text{state}_{k+1}),\qquad \theta_{k+1}=\theta_k+\Delta\theta_k . \]</div>
+<ul>
+<li lang="en"><code>update</code> computes \(\bg_k\), applies the rule and reports the loss <em>after</em> the step.</li>
+<li lang="fr"><code>update</code> calcule \(\bg_k\), applique la règle et rapporte la perte <em>après</em> le pas.</li>
+<li lang="en"><code>update_with_gradient</code> starts from a gradient (and optionally a loss value) the caller already has.</li>
+<li lang="fr"><code>update_with_gradient</code> part d'un gradient (et, éventuellement, d'une valeur de perte) que l'appelant possède déjà.</li>
+<li lang="en"><code>update_with_evaluation</code> lets the caller give its own evaluation \(\theta\mapsto(L,\nabla L,\text{aux})\), used at every trial point of a line search; the accepted point comes back with its value, gradient and auxiliary output. This is what <code>Projector.project_persistent_state</code> uses (see the numerical solvers documentation).</li>
+<li lang="fr"><code>update_with_evaluation</code> laisse l'appelant fournir sa propre évaluation \(\theta\mapsto(L,\nabla L,\text{aux})\), utilisée à chaque point d'essai d'une recherche linéaire ; le point accepté revient avec sa valeur, son gradient et sa sortie auxiliaire. C'est ce qu'utilise <code>Projector.project_persistent_state</code> (voir la documentation des solveurs numériques).</li>
+</ul>
+<p lang="en">Hyper-parameters are Python floats (compile constants). A schedule multiplies the learning rate by a function of the traced step count (section 7).</p>
+<p lang="fr">Les hyperparamètres sont des flottants Python (constantes de compilation). Un calendrier multiplie le taux d'apprentissage par une fonction du nombre de pas tracé (section 7).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class</span><span lang="fr">la classe de base</span></td><td><code>AbstractNativeOptimizer</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:180</code></a></td></tr><tr><td><span lang="en">gradient, rule, loss after the step</span><span lang="fr">gradient, règle, perte après le pas</span></td><td><code>AbstractNativeOptimizer.update</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:229</code></a></td></tr><tr><td><span lang="en">from a known gradient</span><span lang="fr">à partir d'un gradient connu</span></td><td><code>AbstractNativeOptimizer.update_with_gradient</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:257</code></a></td></tr><tr><td><span lang="en">with the caller's evaluation</span><span lang="fr">avec l'évaluation de l'appelant</span></td><td><code>AbstractNativeOptimizer.update_with_evaluation</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:297</code></a></td></tr><tr><td><span lang="en">runs the rule</span><span lang="fr">applique la règle</span></td><td><code>AbstractNativeOptimizer._step</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:329</code></a></td></tr><tr><td><span lang="en">loss at \(\theta\), known or evaluated</span><span lang="fr">perte en \(\theta\), connue ou évaluée</span></td><td><code>AbstractNativeOptimizer._value_at</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:355</code></a></td></tr><tr><td><span lang="en">by name</span><span lang="fr">par nom</span></td><td><code>NATIVE_OPTIMIZERS</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:1092</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="adam">
+<div class="path">optimizers/native_optimizers.py · ScimbaAdamW, ScimbaAdam</div>
+<h1 lang="en">2. Adam and AdamW</h1>
+<h1 lang="fr">2. Adam et AdamW</h1>
+<p lang="en">With \(k\leftarrow k+1\), learning rate \(\eta\) (default \(10^{-3}\)) times the schedule \(s(k)\), \(\beta_1=0.9\), \(\beta_2=0.999\), \(\epsilon=10^{-8}\):</p>
+<p lang="fr">Avec \(k\leftarrow k+1\), taux d'apprentissage \(\eta\) (par défaut \(10^{-3}\)) multiplié par le calendrier \(s(k)\), \(\beta_1=0.9\), \(\beta_2=0.999\), \(\epsilon=10^{-8}\) :</p>
+<div class="math">\[ \mathbf m_k=\beta_1\mathbf m_{k-1}+(1-\beta_1)\bg_k,\quad \mathbf v_k=\beta_2\mathbf v_{k-1}+(1-\beta_2)\bg_k^{\odot2},\quad \hat{\mathbf m}_k=\frac{\mathbf m_k}{1-\beta_1^k},\quad \hat{\mathbf v}_k=\frac{\mathbf v_k}{1-\beta_2^k}, \]</div>
+<div class="math">\[ \Delta\theta_k=-\eta\,s(k)\Big(\frac{\hat{\mathbf m}_k}{\sqrt{\hat{\mathbf v}_k}+\epsilon}+\lambda\,\theta_k\Big). \]</div>
+<p lang="en">The weight decay \(\lambda\) is decoupled (Loshchilov and Hutter): it is added outside the division by \(\sqrt{\hat{\mathbf v}}\). AdamW defaults to \(\lambda=10^{-4}\); <code>ScimbaAdam</code> is the same rule with \(\lambda=0\).</p>
+<p lang="fr">La décroissance de poids \(\lambda\) est découplée (Loshchilov et Hutter) : elle est ajoutée en dehors de la division par \(\sqrt{\hat{\mathbf v}}\). AdamW prend par défaut \(\lambda=10^{-4}\) ; <code>ScimbaAdam</code> est la même règle avec \(\lambda=0\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the rule</span><span lang="fr">la règle</span></td><td><code>ScimbaAdamW._rule</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:400</code></a></td></tr><tr><td><span lang="en">defaults</span><span lang="fr">valeurs par défaut</span></td><td><code>ScimbaAdamW._configure / ScimbaAdam._configure</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:385, 520</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="muon">
+<div class="path">optimizers/native_optimizers.py · ScimbaMuon, orthogonalise</div>
+<h1 lang="en">3. Muon</h1>
+<h1 lang="fr">3. Muon</h1>
+<p lang="en">The flat vectors are unravelled to the parameter leaves. A leaf that is a matrix with both dimensions at least 2 follows the orthogonalised momentum; every other leaf (biases, scalars, a physical coefficient) follows AdamW with the same learning rate and schedule. For a matrix leaf with gradient \(G_k\in\RR^{r\times c}\), momentum \(\mu=0.95\):</p>
+<p lang="fr">Les vecteurs plats sont dépliés vers les feuilles de paramètres. Une feuille qui est une matrice dont les deux dimensions valent au moins 2 suit le momentum orthogonalisé ; toute autre feuille (biais, scalaires, coefficient physique) suit AdamW avec le même taux d'apprentissage et le même calendrier. Pour une feuille matricielle de gradient \(G_k\in\RR^{r\times c}\), de momentum \(\mu=0.95\) :</p>
+<div class="math" lang="en">\[ B_k=\mu B_{k-1}+G_k,\qquad D_k=\begin{cases}G_k+\mu B_k&\text{Nesterov (default)}\\ B_k&\text{otherwise}\end{cases},\qquad \Delta W_k=-\eta\,s(k)\sqrt{\max(1,r/c)}\ \operatorname{NS}_5(D_k). \]</div>
+<div class="math" lang="fr">\[ B_k=\mu B_{k-1}+G_k,\qquad D_k=\begin{cases}G_k+\mu B_k&\text{Nesterov (par défaut)}\\ B_k&\text{sinon}\end{cases},\qquad \Delta W_k=-\eta\,s(k)\sqrt{\max(1,r/c)}\ \operatorname{NS}_5(D_k). \]</div>
+<p lang="en">\(\operatorname{NS}_5(D)\) approximates the orthogonal factor \(UV^T\) of \(D=U\Sigma V^T\) by five quintic Newton-Schulz iterations from \(X_0=D/(\|D\|_F+10^{-7})\) (transposed first when \(r&gt;c\), so that \(XX^T\) is the smaller product):</p>
+<p lang="fr">\(\operatorname{NS}_5(D)\) approche le facteur orthogonal \(UV^T\) de \(D=U\Sigma V^T\) par cinq itérations de Newton-Schulz quintiques à partir de \(X_0=D/(\|D\|_F+10^{-7})\) (transposée d'abord lorsque \(r&gt;c\), de sorte que \(XX^T\) soit le plus petit produit) :</p>
+<div class="math">\[ X_{j+1}=aX_j+\big(bA_j+cA_j^2\big)X_j,\qquad A_j=X_jX_j^T,\qquad (a,b,c)=(3.4445,\,-4.7750,\,2.0315). \]</div>
+<p lang="en">These coefficients (Jordan et al.) push the singular values into a band around 1 in few steps; the result is only approximately orthogonal. The default learning rate is \(2\cdot10^{-2}\) and the default weight decay of the AdamW part is 0.</p>
+<p lang="fr">Ces coefficients (Jordan et al.) ramènent les valeurs singulières dans une bande autour de 1 en peu d'étapes ; le résultat n'est qu'approximativement orthogonal. Le taux d'apprentissage par défaut vaut \(2\cdot10^{-2}\), et la décroissance de poids par défaut de la partie AdamW vaut 0.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the rule, leaf by leaf</span><span lang="fr">la règle, feuille par feuille</span></td><td><code>ScimbaMuon._rule</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:467</code></a></td></tr><tr><td><span lang="en">which leaves are matrices</span><span lang="fr">quelles feuilles sont des matrices</span></td><td><code>ScimbaMuon._is_matrix</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:463</code></a></td></tr><tr><td>\(\operatorname{NS}_5\)</td><td><code>orthogonalise</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:41</code></a></td></tr><tr><td>\((a,b,c)\)</td><td><code>_NEWTON_SCHULZ_COEFFICIENTS</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:38</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="momentum">
+<div class="path">optimizers/native_optimizers.py · ScimbaMomentum, ScimbaLcMomentum, ScimbaLcdMomentum</div>
+<h1 lang="en">4. Heavy-ball momentum and the Lyapunov line searches</h1>
+<h1 lang="fr">4. Momentum de type boule lourde et recherches linéaires de Lyapunov</h1>
+<p lang="en">Heavy-ball momentum with step \(\eta\) (default 1) and \(\beta_1\in[0,1)\) (default 0.9):</p>
+<p lang="fr">Momentum de type boule lourde avec pas \(\eta\) (par défaut 1) et \(\beta_1\in[0,1)\) (par défaut 0.9) :</p>
+<div class="math">\[ \mathbf v_{k+1}=\beta_1\mathbf v_k+\eta\,\bg_k,\qquad \theta_{k+1}=\theta_k-\eta\,\mathbf v_{k+1}. \]</div>
+<p lang="en">\(\eta\) multiplies the gradient twice; at constant \(\eta\) this is the usual momentum with learning rate \(\eta^2\).</p>
+<p lang="fr">\(\eta\) multiplie le gradient deux fois ; à \(\eta\) constant, c'est le momentum usuel avec un taux d'apprentissage \(\eta^2\).</p>
+<h2 lang="en">4.1 LC: a Lyapunov line search</h2>
+<h2 lang="fr">4.1 LC : une recherche linéaire de Lyapunov</h2>
+<p lang="en">Port of Bensaid, Poette and Turpault (2024). With the energy \(V(\theta,\mathbf v)=L(\theta)+\tfrac12|\mathbf v|^2\), whose dissipation rate along the continuous dynamics is \(-(1-\beta_1)|\mathbf v|^2\), a trial step \(\eta\) is accepted when</p>
+<p lang="fr">Portage de Bensaid, Poette et Turpault (2024). Avec l'énergie \(V(\theta,\mathbf v)=L(\theta)+\tfrac12|\mathbf v|^2\), dont le taux de dissipation le long de la dynamique continue vaut \(-(1-\beta_1)|\mathbf v|^2\), un pas d'essai \(\eta\) est accepté lorsque</p>
+<div class="math">\[ V(\theta_{k+1},\mathbf v_{k+1})-V(\theta_k,\mathbf v_k)\;\le\;-\lambda\,(1-\beta_1)\,|\mathbf v_k|^2 ,\qquad \lambda=\texttt{dissipation}=0.5 \]</div>
+<p lang="en">(a NaN energy is a rejection). Each epoch starts at \(f_2\,\eta_{k-1}\) and divides by \(f_1\) until a trial passes, \(\eta\le\eta_{\min}=10^{-20}\) or <code>max_trials</code> (200) loss evaluations; defaults \(f_1=2\), \(f_2=10^4\). A trial costs one loss evaluation, since \(\bg_k\) does not change between trials. When nothing passes, \(\theta\) and \(\mathbf v\) are kept. The state counts every loss evaluation (<code>n_trials</code>).</p>
+<p lang="fr">(une énergie NaN est un rejet). Chaque époque démarre à \(f_2\,\eta_{k-1}\) et divise par \(f_1\) jusqu'à ce qu'un essai réussisse, \(\eta\le\eta_{\min}=10^{-20}\) ou <code>max_trials</code> (200) évaluations de perte ; valeurs par défaut \(f_1=2\), \(f_2=10^4\). Un essai coûte une évaluation de perte, puisque \(\bg_k\) ne change pas entre les essais. Lorsque rien ne réussit, \(\theta\) et \(\mathbf v\) sont conservés. L'état compte chaque évaluation de perte (<code>n_trials</code>).</p>
+<h2 lang="en">4.2 LCD: with a refinement by bisection</h2>
+<h2 lang="fr">4.2 LCD : avec un raffinement par dichotomie</h2>
+<p lang="en">Same test, with coarser factors (\(f_1=30\), \(f_2=10^6\)) and the stored step initialised at \(\eta_0/f_2\), so that the first search starts at \(\eta_0\). When the accepted step came after at least one rejection, it is refined by \(p-1\) bisections in \(\log_{10}\eta\) between the accepted step and the last rejected one, \(p=\lfloor\log_{10}f_2/\log_{10}f_1\rfloor\) (4 with the defaults); the result is the largest step accepted during the bisection.</p>
+<p lang="fr">Même test, avec des facteurs plus grossiers (\(f_1=30\), \(f_2=10^6\)) et le pas mémorisé initialisé à \(\eta_0/f_2\), de sorte que la première recherche parte de \(\eta_0\). Lorsque le pas accepté est arrivé après au moins un rejet, il est raffiné par \(p-1\) dichotomies en \(\log_{10}\eta\) entre le pas accepté et le dernier pas rejeté, \(p=\lfloor\log_{10}f_2/\log_{10}f_1\rfloor\) (4 avec les valeurs par défaut) ; le résultat est le plus grand pas accepté pendant la dichotomie.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">one momentum step</span><span lang="fr">un pas de momentum</span></td><td><code>ScimbaMomentum._momentum_step</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:560</code></a></td></tr><tr><td><span lang="en">fixed step</span><span lang="fr">pas fixe</span></td><td><code>ScimbaMomentum._rule</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:567</code></a></td></tr><tr><td><span lang="en">trial and energy test</span><span lang="fr">essai et test d'énergie</span></td><td><code>ScimbaLcMomentum._make_trial</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:630</code></a></td></tr><tr><td><span lang="en">divide by \(f_1\) from \(f_2\eta\)</span><span lang="fr">division par \(f_1\) à partir de \(f_2\eta\)</span></td><td><code>ScimbaLcMomentum._search</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:652</code></a></td></tr><tr><td><span lang="en">LC step</span><span lang="fr">pas LC</span></td><td><code>ScimbaLcMomentum._rule</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:681</code></a></td></tr><tr><td><span lang="en">LCD step, bisection</span><span lang="fr">pas LCD, dichotomie</span></td><td><code>ScimbaLcdMomentum._rule</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:720</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="ssbfgs">
+<div class="path">optimizers/native_optimizers.py · ScimbaSsBfgs, ScimbaSsBroyden</div>
+<h1 lang="en">5. Self-scaled BFGS and Broyden</h1>
+<h1 lang="fr">5. BFGS et Broyden à autoscaling</h1>
+<p lang="en">A dense inverse-Hessian approximation \(H_k\in\RR^{P\times P}\) (\(H_0=\bI\)), the direction \(\mathbf p_k=-H_k\bg_k\), and the strong-Wolfe search of page 3, section 6 (\(c_1=10^{-4}\), \(c_2=0.9\), 25 steps). With the accepted step \(\mathbf s=\alpha\mathbf p_k\) and \(\mathbf y=\bg_{k+1}-\bg_k\):</p>
+<p lang="fr">Une approximation dense de l'inverse de la hessienne \(H_k\in\RR^{P\times P}\) (\(H_0=\bI\)), la direction \(\mathbf p_k=-H_k\bg_k\), et la recherche de Wolfe forte de la page 3, section 6 (\(c_1=10^{-4}\), \(c_2=0.9\), 25 pas). Avec le pas accepté \(\mathbf s=\alpha\mathbf p_k\) et \(\mathbf y=\bg_{k+1}-\bg_k\) :</p>
+<div class="math">\[ \mathbf v=\sqrt{\mathbf y^TH\mathbf y}\Big(\frac{\mathbf s}{\mathbf y^T\mathbf s}-\frac{H\mathbf y}{\mathbf y^TH\mathbf y}\Big),\qquad H_{k+1}=\frac{1}{\tau_k}\Big(H-\frac{H\mathbf y\mathbf y^TH}{\mathbf y^TH\mathbf y}+\phi_k\,\mathbf v\mathbf v^T\Big)+\frac{\mathbf s\mathbf s^T}{\mathbf y^T\mathbf s}. \]</div>
+<p lang="en"><strong>SS-BFGS</strong>: \(\phi_k=1\) and \(\tau_k=\min\big(1,\,-\mathbf y^T\mathbf s/(\alpha\,\mathbf s^T\bg_k)\big)\), the self-scaling factor that rescales the approximation from the curvature just measured.</p>
+<p lang="fr"><strong>SS-BFGS</strong> : \(\phi_k=1\) et \(\tau_k=\min\big(1,\,-\mathbf y^T\mathbf s/(\alpha\,\mathbf s^T\bg_k)\big)\), le facteur d'autoscaling qui remet à l'échelle l'approximation à partir de la courbure qui vient d'être mesurée.</p>
+<p lang="en">With <code>scale_init_precond=True</code> (off by default): the first direction is \(-\min(1,1/\|\bg_0\|)\,\bg_0\) and, before the first update, \(H_0\leftarrow(\mathbf y^T\mathbf s/\mathbf y^T\mathbf y)\,I\) (Nocedal &amp; Wright, eq. 6.20). Without it the first trial step is \(-\bg_0\), far away when \(\|\bg_0\|\) is large. <code>restarted(state, theta)</code> carries \(H\) and the step count to a new objective.</p>
+<p lang="fr">Avec <code>scale_init_precond=True</code> (désactivé par défaut) : la première direction est \(-\min(1,1/\|\bg_0\|)\,\bg_0\) et, avant la première mise à jour, \(H_0\leftarrow(\mathbf y^T\mathbf s/\mathbf y^T\mathbf y)\,I\) (Nocedal &amp; Wright, éq. 6.20). Sans cela le premier pas essayé est \(-\bg_0\), très loin quand \(\|\bg_0\|\) est grand. <code>restarted(state, theta)</code> reporte \(H\) et le compteur de pas sur un nouvel objectif.</p>
+<p lang="en"><strong>SS-Broyden</strong>: with \(b=-\alpha\,\mathbf s^T\bg_k/\mathbf y^T\mathbf s\), \(h=\mathbf y^TH\mathbf y/\mathbf y^T\mathbf s\), \(a=hb-1\), \(c=\sqrt{a/(a+1)}\), \(\rho^-=\min(1,h(1-c))\), \(\vartheta^-=(\rho^--1)/a\), \(\vartheta^+=1/\rho^-\):</p>
+<p lang="fr"><strong>SS-Broyden</strong> : avec \(b=-\alpha\,\mathbf s^T\bg_k/\mathbf y^T\mathbf s\), \(h=\mathbf y^TH\mathbf y/\mathbf y^T\mathbf s\), \(a=hb-1\), \(c=\sqrt{a/(a+1)}\), \(\rho^-=\min(1,h(1-c))\), \(\vartheta^-=(\rho^--1)/a\), \(\vartheta^+=1/\rho^-\) :</p>
+<div class="math" lang="en">\[ \vartheta=\max\Big(\vartheta^-,\min\big(\vartheta^+,\tfrac{1-b}{b}\big)\Big),\quad \sigma=1+a\vartheta,\quad \tau_k\leftarrow\begin{cases}\tau_k\min(\sigma^{-1/(P-1)},1/\vartheta)&\vartheta&gt;0\\ \min(\tau_k\sigma^{-1/(P-1)},\sigma)&\text{otherwise}\end{cases},\quad \phi_k=\frac{1-\vartheta}{1+a\vartheta}. \]</div>
+<div class="math" lang="fr">\[ \vartheta=\max\Big(\vartheta^-,\min\big(\vartheta^+,\tfrac{1-b}{b}\big)\Big),\quad \sigma=1+a\vartheta,\quad \tau_k\leftarrow\begin{cases}\tau_k\min(\sigma^{-1/(P-1)},1/\vartheta)&\vartheta&gt;0\\ \min(\tau_k\sigma^{-1/(P-1)},\sigma)&\text{sinon}\end{cases},\quad \phi_k=\frac{1-\vartheta}{1+a\vartheta}. \]</div>
+<p lang="en">When \(\mathbf y^T\mathbf s\le0\) the update is skipped (it would make \(H\) indefinite) and the step is kept. \(H\) is dense, \(P^2\) entries: these rules are for small parameter counts.</p>
+<p lang="fr">Lorsque \(\mathbf y^T\mathbf s\le0\), la mise à jour est sautée (elle rendrait \(H\) indéfinie) et le pas est conservé. \(H\) est dense, avec \(P^2\) coefficients : ces règles sont destinées à des nombres de paramètres modestes.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">direction, search, update, curvature guard</span><span lang="fr">direction, recherche, mise à jour, garde de courbure</span></td><td><code>ScimbaSsBfgs._rule</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:809</code></a></td></tr><tr><td><span lang="en">the Broyden variant (a class flag)</span><span lang="fr">la variante Broyden (un drapeau de classe)</span></td><td><code>ScimbaSsBroyden</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:910</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="lbfgs">
+<div class="path">optimizers/native_optimizers.py · ScimbaLBfgs</div>
+<h1 lang="en">6. L-BFGS</h1>
+<h1 lang="fr">6. L-BFGS</h1>
+<p lang="en">The same algorithm as <code>optax.lbfgs</code>, with scimba's strong-Wolfe search (20 steps). The last \(m\) pairs (<code>memory_size</code>, default 10) are kept in circular buffers, \(\rho_i=1/(\mathbf s_i^T\mathbf y_i)\) (0 when \(\mathbf s_i^T\mathbf y_i=0\)). The pair of the previous step, \(\mathbf s=\theta_k-\theta_{k-1}\), \(\mathbf y=\bg_k-\bg_{k-1}\), is stored at the start of step \(k\) (an inert pair with \(\rho=0\) at \(k=0\)). The direction is \(\mathbf p_k=-H_k\bg_k\), with \(H_k\bg_k\) computed by the two-loop recursion, oldest to newest pairs read in reverse then forward:</p>
+<p lang="fr">Le même algorithme que <code>optax.lbfgs</code>, avec la recherche de Wolfe forte de scimba (20 pas). Les \(m\) dernières paires (<code>memory_size</code>, par défaut 10) sont conservées dans des tampons circulaires, \(\rho_i=1/(\mathbf s_i^T\mathbf y_i)\) (0 lorsque \(\mathbf s_i^T\mathbf y_i=0\)). La paire du pas précédent, \(\mathbf s=\theta_k-\theta_{k-1}\), \(\mathbf y=\bg_k-\bg_{k-1}\), est stockée au début du pas \(k\) (une paire inerte avec \(\rho=0\) à \(k=0\)). La direction est \(\mathbf p_k=-H_k\bg_k\), avec \(H_k\bg_k\) calculé par la récursion à deux boucles, des paires les plus anciennes aux plus récentes lues à rebours puis en avant :</p>
+<div class="math" lang="en">\[ \mathbf q\leftarrow\bg;\ \ \alpha_i=\rho_i\,\mathbf s_i^T\mathbf q,\ \ \mathbf q\leftarrow\mathbf q-\alpha_i\mathbf y_i\ \ (\text{newest first});\qquad \mathbf r\leftarrow\gamma_k\mathbf q;\ \ \beta_i=\rho_i\,\mathbf y_i^T\mathbf r,\ \ \mathbf r\leftarrow\mathbf r+(\alpha_i-\beta_i)\mathbf s_i\ \ (\text{oldest first}), \]</div>
+<div class="math" lang="fr">\[ \mathbf q\leftarrow\bg;\ \ \alpha_i=\rho_i\,\mathbf s_i^T\mathbf q,\ \ \mathbf q\leftarrow\mathbf q-\alpha_i\mathbf y_i\ \ (\text{du plus récent});\qquad \mathbf r\leftarrow\gamma_k\mathbf q;\ \ \beta_i=\rho_i\,\mathbf y_i^T\mathbf r,\ \ \mathbf r\leftarrow\mathbf r+(\alpha_i-\beta_i)\mathbf s_i\ \ (\text{du plus ancien}), \]</div>
+<p lang="en">with \(\gamma_k=\mathbf s^T\mathbf y/\mathbf y^T\mathbf y\) for the latest pair (1 if \(\mathbf y=0\)) and, at the first step, \(\gamma_0=\min(1,1/\|\bg_0\|)\). <code>scale_init_precond=False</code> sets \(\gamma_k=1\). A <code>learning_rate</code> scales \(\mathbf p_k\) before the search (None means 1). A pair is stored even when \(\mathbf s^T\mathbf y\le0\), as optax does.</p>
+<p lang="fr">avec \(\gamma_k=\mathbf s^T\mathbf y/\mathbf y^T\mathbf y\) pour la paire la plus récente (1 si \(\mathbf y=0\)) et, au premier pas, \(\gamma_0=\min(1,1/\|\bg_0\|)\). <code>scale_init_precond=False</code> fixe \(\gamma_k=1\). Un <code>learning_rate</code> met à l'échelle \(\mathbf p_k\) avant la recherche (None signifie 1). Une paire est stockée même lorsque \(\mathbf s^T\mathbf y\le0\), comme le fait optax.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">pairs, scaling, direction, search</span><span lang="fr">paires, mise à l'échelle, direction, recherche</span></td><td><code>ScimbaLBfgs._rule</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:998</code></a></td></tr><tr><td><span lang="en">two-loop recursion</span><span lang="fr">récursion à deux boucles</span></td><td><code>_two_loop_recursion</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:924</code></a></td></tr><tr><td><span lang="en">buffers</span><span lang="fr">tampons</span></td><td><code>ScimbaLBfgs._init_state</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:986</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="schedules">
+<div class="path">optimizers/schedules.py</div>
+<h1 lang="en">7. Learning-rate schedules</h1>
+<h1 lang="fr">7. Calendriers du taux d'apprentissage</h1>
+<p lang="en">A schedule is a multiplier \(s(k)\) of the learning rate, \(k\) the step count of the state (one per mini-batch), \(k\ge1\) at the first step. With \(p=\mathrm{clip}\big((k-1)/\max(n-1,1),0,1\big)\), \(n\) = <code>n_steps</code> and \(r\) = <code>final_ratio</code> (default 0.1):</p>
+<p lang="fr">Un calendrier est un multiplicateur \(s(k)\) du taux d'apprentissage, \(k\) le nombre de pas de l'état (un par mini-lot), \(k\ge1\) au premier pas. Avec \(p=\mathrm{clip}\big((k-1)/\max(n-1,1),0,1\big)\), \(n\) = <code>n_steps</code> et \(r\) = <code>final_ratio</code> (par défaut 0.1) :</p>
+<div class="math" lang="en">\[ \text{constant: } s=1,\qquad \text{cosine: } s=r+(1-r)\,\tfrac12\big(1+\cos\pi p\big),\qquad \text{exponential: } s=r^{\,p}. \]</div>
+<div class="math" lang="fr">\[ \text{constant : } s=1,\qquad \text{cosinus : } s=r+(1-r)\,\tfrac12\big(1+\cos\pi p\big),\qquad \text{exponentiel : } s=r^{\,p}. \]</div>
+<p lang="en">So \(s(1)=1\) and \(s(n)=r\), held afterwards. The docstrings of <code>CosineDecay</code> and <code>ExponentialDecay</code> wrote \(k/n\) until 2026-10-31; they now give the \((k-1)/(n-1)\) of the code. The schedules are frozen dataclasses (equal by value, so two identical optimizers share a compiled step). Adam, AdamW, Muon and the fixed-step momentum accept one.</p>
+<p lang="fr">Ainsi \(s(1)=1\) et \(s(n)=r\), maintenu ensuite. Les docstrings de <code>CosineDecay</code> et <code>ExponentialDecay</code> écrivaient \(k/n\) jusqu'au 2026-10-31 ; elles donnent maintenant le \((k-1)/(n-1)\) du code. Les calendriers sont des dataclasses gelées (égales par valeur, de sorte que deux optimiseurs identiques partagent un pas compilé). Adam, AdamW, Muon et le momentum à pas fixe en acceptent un.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(s=1\)</td><td><code>ConstantSchedule</code></td><td><a href="../schedules.py"><code>optimizers/schedules.py:17</code></a></td></tr><tr><td><span lang="en">cosine</span><span lang="fr">cosinus</span></td><td><code>CosineDecay.__call__</code></td><td><a href="../schedules.py"><code>optimizers/schedules.py:43</code></a></td></tr><tr><td><span lang="en">exponential</span><span lang="fr">exponentiel</span></td><td><code>ExponentialDecay.__call__</code></td><td><a href="../schedules.py"><code>optimizers/schedules.py:76</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="pytree">
+<div class="path">optimizers/native_optimizers.py · optimize_pytree</div>
+<h1 lang="en">8. Optimizing a bare pytree</h1>
+<h1 lang="fr">8. Optimisation d'un simple pytree</h1>
+<p lang="en"><code>optimize_pytree(cls, params, objective, partition, combine, **kwargs)</code> builds any optimizer of this page (or <code>GramNGOptimizer</code>, page 1) on an object that is no approximation space, with the loss \(\{\text{"total"}: \text{objective}(\cdot)\}\). The default split is the identity: every leaf is active, integer tables included. <code>partition=auto_partition, combine=auto_combine</code> moves only the declared trainable fields. The returned optimizer is stepped by <code>update(params, {})</code>.</p>
+<p lang="fr"><code>optimize_pytree(cls, params, objective, partition, combine, **kwargs)</code> construit n'importe quel optimiseur de cette page (ou <code>GramNGOptimizer</code>, page 1) sur un objet qui n'est pas un espace d'approximation, avec la perte \(\{\text{"total"}: \text{objective}(\cdot)\}\). La scission par défaut est l'identité : chaque feuille est active, tables d'entiers comprises. <code>partition=auto_partition, combine=auto_combine</code> ne déplace que les champs entraînables déclarés. L'optimiseur renvoyé avance par <code>update(params, {})</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the builder</span><span lang="fr">le constructeur</span></td><td><code>optimize_pytree</code></td><td><a href="../native_optimizers.py"><code>optimizers/native_optimizers.py:64</code></a></td></tr><tr><td><span lang="en">the declarative split</span><span lang="fr">la scission déclarative</span></td><td><code>auto_partition / auto_combine</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:254, 286</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/optimizers/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../native_optimizers.py">native_optimizers.py</a>, <a href="../line_search.py">line_search.py</a>, <a href="../schedules.py">schedules.py</a>; design notes in <a href="../NOTES.md">optimizers/NOTES.md</a>; tests in <code>tests/test_jax/nonlinear_approximation/optimizers/test_native_optimizers.py</code> (optax is the test oracle). References: Kingma and Ba (2015); Loshchilov and Hutter (2019); Jordan et al., Muon (2024); Bensaid, Poette and Turpault (2024); Nocedal and Wright, algorithm 7.4.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/optimizers/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../native_optimizers.py">native_optimizers.py</a>, <a href="../line_search.py">line_search.py</a>, <a href="../schedules.py">schedules.py</a> ; notes de conception dans <a href="../NOTES.md">optimizers/NOTES.md</a> ; tests dans <code>tests/test_jax/nonlinear_approximation/optimizers/test_native_optimizers.py</code> (optax est l'oracle de test). Références : Kingma et Ba (2015) ; Loshchilov et Hutter (2019) ; Jordan et al., Muon (2024) ; Bensaid, Poette et Turpault (2024) ; Nocedal et Wright, algorithme 7.4.</span>
+</footer>
+</div>
+</html>

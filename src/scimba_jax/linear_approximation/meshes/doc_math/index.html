@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Documentation mathématique des maillages">
+<title>Meshes math docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · meshes · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · meshes · documentation mathématique</span></div>
+<h1 lang="en" class="site">Meshes mathematical documentation</h1>
+<h1 lang="fr" class="site">Documentation mathématique des maillages</h1>
+<p lang="en">The mathematics of <code>scimba_jax.linear_approximation.meshes</code> and of the quadrature rules of <code>linear_approximation/quad</code>, page by page, with the files and functions that implement each formula. Open the pages in a browser from this folder; the links to the sources are relative.</p>
+<p lang="fr">Les mathématiques de <code>scimba_jax.linear_approximation.meshes</code> et des règles de quadrature de <code>linear_approximation/quad</code>, page par page, avec les fichiers et les fonctions qui implémentent chaque formule. Ouvrez les pages dans un navigateur depuis ce dossier ; les liens vers les sources sont relatifs.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab on" href="index.html" aria-current="page"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_reference_cell_quadrature.html"><span lang="en">1 · Reference cell and quadrature</span><span lang="fr">1 · Cellule de référence et quadrature</span></a>
+<a class="tab" href="02_structured_mesh.html"><span lang="en">2 · Structured mesh</span><span lang="fr">2 · Maillage structuré</span></a>
+<a class="tab" href="03_unstructured_mesh.html"><span lang="en">3 · Unstructured and surface meshes</span><span lang="fr">3 · Maillages non structurés et de surface</span></a>
+<a class="tab" href="04_block_product_mesh.html"><span lang="en">4 · Block-structured and product meshes</span><span lang="fr">4 · Maillages à blocs structurés et produits</span></a>
+<a class="tab" href="05_cell_family.html"><span lang="en">5 · One family of cells</span><span lang="fr">5 · Une famille de cellules</span></a>
+<a class="tab" href="06_cell_maps_fill.html"><span lang="en">6 · Cell maps and conforming fill</span><span lang="fr">6 · Applications de cellules et remplissage conforme</span></a>
+</nav>
+<section>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Page</span><span lang="fr">Page</span></th><th><span lang="en">Content</span><span lang="fr">Contenu</span></th><th><span lang="en">Files</span><span lang="fr">Fichiers</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><a href="01_reference_cell_quadrature.html">1 · Reference cell and quadrature</a></span><span lang="fr"><a href="01_reference_cell_quadrature.html">1 · Cellule de référence et quadrature</a></span></td><td><span lang="en">the unit cube, local numbering of nodes, corners, faces and reference normals; the 1D rules (Gauss, Gauss-Lobatto, uniform, Chebyshev); tensor rules on the cube and its faces; the per-axis product <code>ProductQuad</code> and its padding; value equality; from the reference rule to a physical cell</span><span lang="fr">le cube unité, numérotation locale des nœuds, des coins, des faces et des normales de référence ; les règles 1D (Gauss, Gauss-Lobatto, uniforme, Tchebychev) ; règles tensorielles sur le cube et ses faces ; le produit par axe <code>ProductQuad</code> et son complément ; égalité par valeur ; de la règle de référence à une cellule physique</span></td><td><code>quad/gauss_quad.py</code>, <code>quad/abstractquad.py</code>, <code>unstructured_mesh.py</code></td></tr>
+<tr><td><span lang="en"><a href="02_structured_mesh.html">2 · Structured mesh</a></span><span lang="fr"><a href="02_structured_mesh.html">2 · Maillage structuré</a></span></td><td><span lang="en">the logical grid and the cell map \(G\circ A_{\mathbf c}\); face numbering, neighbours and sentinels; volume and face quadrature (Nanson), normals and the Cartesian fast path; the inverse expansion of orders 1 and 2; point location and cell size; stored geometry and its modes; <code>cartesian_mesh</code>, <code>rectilinear_mesh</code>, cell groups; meshes moved by a displacement or a flow</span><span lang="fr">la grille logique et l'application de cellule \(G\circ A_{\mathbf c}\) ; numérotation des faces, voisins et sentinelles ; quadrature de volume et de face (Nanson), normales et chemin rapide cartésien ; le développement inverse d'ordres 1 et 2 ; localisation d'un point et taille de cellule ; géométrie stockée et ses modes ; <code>cartesian_mesh</code>, <code>rectilinear_mesh</code>, groupes de cellules ; maillages déplacés par un déplacement ou un flot</span></td><td><code>mesh.py</code>, <code>cartesian_mesh.py</code></td></tr>
+<tr><td><span lang="en"><a href="03_unstructured_mesh.html">3 · Unstructured and surface meshes</a></span><span lang="fr"><a href="03_unstructured_mesh.html">3 · Maillages non structurés et de surface</a></span></td><td><span lang="en">isoparametric and parametrised cell maps; quadrature; faces built from the connectivity and their orientation; the series inverse and the line-searched Newton; surfaces (Gram determinant, co-normals, Gauss-Newton, cubed sphere); shared lattice numbering; the corner-plane point locator; reading Gmsh files</span><span lang="fr">applications de cellule isoparamétriques et paramétrées ; quadrature ; faces construites à partir de la connectivité et leur orientation ; l'inverse en série et le Newton à recherche linéaire ; surfaces (déterminant de Gram, conormales, Gauss-Newton, sphère cubée) ; numérotation partagée sur réseau ; le localisateur de points par plans de coins ; lecture des fichiers Gmsh</span></td><td><code>unstructured_mesh.py</code>, <code>manifold_mesh.py</code>, <code>point_location.py</code>, <code>gmsh_io.py</code>, <code>gmsh_shapes.py</code></td></tr>
+<tr><td><span lang="en"><a href="04_block_product_mesh.html">4 · Block-structured and product meshes</a></span><span lang="fr"><a href="04_block_product_mesh.html">4 · Maillages à blocs structurés et produits</a></span></td><td><span lang="en">patches of a macro-mesh; orientation codes and <code>align</code>; conforming and non-conforming interface pairs and traces; locating a point among patches; product meshes (kinds, node order, periodicity, quadrature, names); fixed-shape level-set masks</span><span lang="fr">patchs d'un macro-maillage ; codes d'orientation et <code>align</code> ; paires d'interfaces conformes et non conformes, et traces ; localisation d'un point parmi les patchs ; maillages produits (types, ordre des nœuds, périodicité, quadrature, noms) ; masques de fermeture level-set à forme fixe</span></td><td><code>block_structured_mesh.py</code>, <code>point_location.py</code>, <code>tensor_mesh.py</code>, <code>levelset_masks.py</code>, <code>levelset_classifier.py</code></td></tr>
+<tr><td><span lang="en"><a href="05_cell_family.html">5 · One family of cells</a></span><span lang="fr"><a href="05_cell_family.html">5 · Une famille de cellules</a></span></td><td><span lang="en">every cell of every patch through one kernel: a cell's basis data (1D extraction operators) and geometry at the points, the static detection, the users (errors, continuity jets, fast-engine tables, Galerkin projection, COO triplets)</span><span lang="fr">chaque cellule de chaque patch par un seul noyau : données de base d'une cellule (opérateurs d'extraction 1D) et géométrie aux points, la détection statique, les utilisateurs (erreurs, jets de continuité, tables du moteur rapide, projection de Galerkin, triplets COO)</span></td><td><code>cell_family.py</code></td></tr>
+<tr><td><span lang="en"><a href="06_cell_maps_fill.html">6 · Cell maps and conforming fill</a></span><span lang="fr"><a href="06_cell_maps_fill.html">6 · Applications de cellules et remplissage conforme</a></span></td><td><span lang="en">pieces of patches and Coons cells sampled into one unstructured mesh of degree q (node merging, nested levels), the quadrilateral fill of a polygon conforming to their boundary (regions, pairs, cut, whole paths); Bezier-net cells, replaced / subset / stacked sets, surface quadrilaterals, their certification</span><span lang="fr">morceaux de patchs et cellules de Coons échantillonnés en un maillage non structuré de degré q (fusion des nœuds, niveaux emboîtés), le remplissage en quadrilatères d'un polygone conforme à leur bord (régions, paires, découpe, chemins entiers) ; cellules à réseaux de Bézier, ensembles remplacés / extraits / empilés, quadrilatères de surface, leur certification</span></td><td><code>cell_maps.py, quad_fill.py</code></td></tr>
+</tbody></table></div>
+<h2 lang="en">The former <code>data/</code> folder</h2>
+<h2 lang="fr">L'ancien dossier <code>data/</code></h2>
+<p lang="en"><code>linear_approximation/data/</code> held three frozen dataclasses (<code>SimulationState</code>, <code>SimulationParameters</code>, <code>SpatialParametricData</code>) with no user in this repository or its siblings, two of them broken as written (<code>SimulationState.__init__</code> assigned a field of a frozen dataclass; <code>simulation_data.py</code> imported a top-level module <code>lax</code> and could not be imported). The folder was removed on 2026-10-31.</p>
+<p lang="fr"><code>linear_approximation/data/</code> contenait trois dataclasses figées (<code>SimulationState</code>, <code>SimulationParameters</code>, <code>SpatialParametricData</code>) sans utilisateur dans ce dépôt ni dans ses voisins, dont deux étaient cassées telles quelles (<code>SimulationState.__init__</code> affectait un champ d'une dataclass figée ; <code>simulation_data.py</code> importait un module de premier niveau <code>lax</code> et ne pouvait pas être importé). Le dossier a été supprimé le 2026-10-31.</p>
+<p lang="en">Related documentation: the transfer operators between meshes of a multigrid hierarchy are in <a href="../../transfer/doc_math/index.html">transfer/doc_math</a>.</p>
+<p lang="fr">Documentation connexe : les opérateurs de transfert entre maillages d'une hiérarchie multigrille sont dans <a href="../../transfer/doc_math/index.html">transfer/doc_math</a>.</p>
+</section>
+</div>
+</html>

@@ -1,0 +1,609 @@
+# size_scan.py, before (c19ef1104) / after, one thread, three rounds (load 2 to 12)
+== round 1 jax before 17:54  up 19 days, 10:39, 1 user, load averages: 3.82 2.75 2.01
+before jax        s2:32:4          setup    1.20 s  first    0.22 s  warm      1.54 ms    16 it |u| 0.0376201810
+before jax        s2:64:8          setup    0.66 s  first    0.21 s  warm      4.48 ms    15 it |u| 0.0376275036
+before jax        s2:128:16        setup    0.88 s  first    0.25 s  warm     16.95 ms    14 it |u| 0.0376205596
+before jax        gdsw:32:4        setup    0.15 s  first    0.20 s  warm      1.51 ms    16 it |u| 0.0376201810
+before jax        gdsw:64:8        setup    0.15 s  first    0.20 s  warm      5.34 ms    16 it |u| 0.0376275036
+before jax        gdsw:128:16      setup    0.22 s  first    0.24 s  warm     23.25 ms    15 it |u| 0.0376205597
+before jax        oras:20:4        setup    1.93 s  first    0.50 s  warm      5.94 ms    19 it |u| 0.2104740632
+before jax        oras:40:8        setup    1.67 s  first    0.58 s  warm     36.29 ms    46 it |u| 0.2077489507
+before jax        oras:80:8        setup    2.77 s  first    0.91 s  warm    318.95 ms    52 it |u| 0.2069508968
+before jax        heat:32:5        setup    0.56 s  first    0.21 s  warm      1.08 ms  |u| 0.060477414900
+before jax        heat:64:5        setup    0.24 s  first    0.21 s  warm      4.41 ms  |u| 0.060411300688
+before jax        heat:128:5       setup    0.28 s  first    0.29 s  warm     32.09 ms  |u| 0.060421832522
+before jax        sdirk:16:4:5     setup    0.67 s  first    0.49 s  warm      3.32 ms  |u| 0.060841722201
+before jax        sdirk:32:4:5     setup    0.53 s  first    0.42 s  warm      9.95 ms  |u| 0.060547739356
+before jax        sdirk:64:8:5     setup    0.53 s  first    0.47 s  warm     38.05 ms  |u| 0.060474462583
+before jax        cg:64            setup    0.00 s  first    0.12 s  warm      4.46 ms   118 it |u| 0.0376275040
+before jax        cg:128           setup    0.00 s  first    0.18 s  warm     37.78 ms   233 it |u| 0.0376205602
+== round 1 jax after 17:55  up 19 days, 10:39, 1 user, load averages: 4.40 2.95 2.09
+after jax        s2:32:4          setup    1.08 s  first    0.23 s  warm      1.49 ms    16 it |u| 0.0376201810
+after jax        s2:64:8          setup    0.67 s  first    0.20 s  warm      4.43 ms    15 it |u| 0.0376275036
+after jax        s2:128:16        setup    0.86 s  first    0.27 s  warm     17.26 ms    14 it |u| 0.0376205596
+after jax        gdsw:32:4        setup    0.14 s  first    0.19 s  warm      1.55 ms    16 it |u| 0.0376201810
+after jax        gdsw:64:8        setup    0.15 s  first    0.20 s  warm      5.08 ms    16 it |u| 0.0376275036
+after jax        gdsw:128:16      setup    0.21 s  first    0.24 s  warm     23.98 ms    15 it |u| 0.0376205597
+after jax        oras:20:4        setup    1.92 s  first    0.48 s  warm      5.56 ms    19 it |u| 0.2104740632
+after jax        oras:40:8        setup    1.61 s  first    0.56 s  warm     36.25 ms    46 it |u| 0.2077489507
+after jax        oras:80:8        setup    2.98 s  first    0.86 s  warm    301.46 ms    52 it |u| 0.2069508968
+after jax        heat:32:5        setup    0.52 s  first    0.21 s  warm      1.03 ms  |u| 0.060477414900
+after jax        heat:64:5        setup    0.24 s  first    0.21 s  warm      4.17 ms  |u| 0.060411300688
+after jax        heat:128:5       setup    0.28 s  first    0.40 s  warm     55.90 ms  |u| 0.060421832522
+after jax        sdirk:16:4:5     setup    0.91 s  first    0.50 s  warm      3.32 ms  |u| 0.060841722201
+after jax        sdirk:32:4:5     setup    0.53 s  first    0.41 s  warm     10.24 ms  |u| 0.060547739356
+after jax        sdirk:64:8:5     setup    0.50 s  first    0.47 s  warm     38.17 ms  |u| 0.060474462583
+after jax        cg:64            setup    0.00 s  first    0.12 s  warm      4.50 ms   118 it |u| 0.0376275040
+after jax        cg:128           setup    0.00 s  first    0.18 s  warm     37.82 ms   233 it |u| 0.0376205602
+== round 1 off before 17:55  up 19 days, 10:39, 1 user, load averages: 4.42 3.06 2.16
+before torch-off  s2:32:4          setup    0.50 s  first    0.02 s  warm     15.08 ms    16 it |u| 0.0376201810
+before torch-off  s2:64:8          setup    0.18 s  first    0.03 s  warm     24.83 ms    15 it |u| 0.0376275036
+before torch-off  s2:128:16        setup    0.91 s  first    0.09 s  warm     69.01 ms    14 it |u| 0.0376205596
+before torch-off  gdsw:32:4        setup    0.02 s  first    0.01 s  warm     13.47 ms    16 it |u| 0.0376201810
+before torch-off  gdsw:64:8        setup    0.04 s  first    0.03 s  warm     26.76 ms    16 it |u| 0.0376275036
+before torch-off  gdsw:128:16      setup    0.12 s  first    0.09 s  warm     84.23 ms    15 it |u| 0.0376205597
+before torch-off  oras:20:4        setup    0.33 s  first    0.08 s  warm     76.83 ms    19 it |u| 0.2104740632
+before torch-off  oras:40:8        setup    0.52 s  first    0.59 s  warm    545.35 ms    46 it |u| 0.2077489507
+before torch-off  oras:80:8        setup    3.85 s  first    4.31 s  warm   4266.13 ms    51 it |u| 0.2069508967
+before torch-off  heat:32:5        setup    0.03 s  first    0.05 s  warm     39.29 ms  |u| 0.060477414900
+before torch-off  heat:64:5        setup    0.04 s  first    0.13 s  warm    100.73 ms  |u| 0.060411300688
+before torch-off  heat:128:5       setup    0.10 s  first    0.40 s  warm    303.87 ms  |u| 0.060421832522
+before torch-off  sdirk:16:4:5     setup    0.05 s  first    0.18 s  warm    178.83 ms  |u| 0.060841722201
+before torch-off  sdirk:32:4:5     setup    0.05 s  first    0.23 s  warm    217.19 ms  |u| 0.060547739356
+before torch-off  sdirk:64:8:5     setup    0.10 s  first    0.43 s  warm    427.16 ms  |u| 0.060474462583
+before torch-off  cg:64            setup    0.00 s  first    0.04 s  warm     31.22 ms   118 it |u| 0.0376275040
+before torch-off  cg:128           setup    0.00 s  first    0.18 s  warm    161.43 ms   233 it |u| 0.0376205602
+== round 1 off after 17:56  up 19 days, 10:40, 1 user, load averages: 4.97 3.38 2.33
+after torch-off  s2:32:4          setup    0.40 s  first    0.02 s  warm     14.57 ms    16 it |u| 0.0376201810
+after torch-off  s2:64:8          setup    0.18 s  first    0.02 s  warm     22.85 ms    15 it |u| 0.0376275036
+after torch-off  s2:128:16        setup    0.87 s  first    0.07 s  warm     60.78 ms    14 it |u| 0.0376205596
+after torch-off  gdsw:32:4        setup    0.02 s  first    0.01 s  warm     12.43 ms    16 it |u| 0.0376201810
+after torch-off  gdsw:64:8        setup    0.03 s  first    0.03 s  warm     24.87 ms    16 it |u| 0.0376275036
+after torch-off  gdsw:128:16      setup    0.12 s  first    0.08 s  warm     76.44 ms    15 it |u| 0.0376205597
+after torch-off  oras:20:4        setup    0.32 s  first    0.06 s  warm     58.21 ms    19 it |u| 0.2104740632
+after torch-off  oras:40:8        setup    0.51 s  first    0.30 s  warm    286.43 ms    46 it |u| 0.2077489507
+after torch-off  oras:80:8        setup    3.98 s  first    1.62 s  warm   1605.83 ms    51 it |u| 0.2069508967
+after torch-off  heat:32:5        setup    0.02 s  first    0.04 s  warm     31.28 ms  |u| 0.060477414900
+after torch-off  heat:64:5        setup    0.03 s  first    0.09 s  warm     78.86 ms  |u| 0.060411300688
+after torch-off  heat:128:5       setup    0.08 s  first    0.34 s  warm    302.26 ms  |u| 0.060421832522
+after torch-off  sdirk:16:4:5     setup    0.05 s  first    0.17 s  warm    166.95 ms  |u| 0.060841722201
+after torch-off  sdirk:32:4:5     setup    0.05 s  first    0.22 s  warm    197.15 ms  |u| 0.060547739356
+after torch-off  sdirk:64:8:5     setup    0.11 s  first    0.39 s  warm    392.05 ms  |u| 0.060474462583
+after torch-off  cg:64            setup    0.00 s  first    0.04 s  warm     30.35 ms   118 it |u| 0.0376275040
+after torch-off  cg:128           setup    0.00 s  first    0.15 s  warm    137.10 ms   233 it |u| 0.0376205602
+== round 1 on before 17:57  up 19 days, 10:41, 1 user, load averages: 4.33 3.38 2.36
+before torch-on   s2:32:4          setup    3.02 s  first    1.20 s  warm     12.49 ms    16 it |u| 0.0376201810
+before torch-on   s2:64:8          setup    1.41 s  first    1.23 s  warm     19.59 ms    15 it |u| 0.0376275036
+before torch-on   s2:128:16        setup    2.15 s  first    1.28 s  warm     49.99 ms    14 it |u| 0.0376205596
+before torch-on   gdsw:32:4        setup    1.23 s  first    0.01 s  warm     10.55 ms    16 it |u| 0.0376201810
+before torch-on   gdsw:64:8        setup    0.03 s  first    0.02 s  warm     22.13 ms    16 it |u| 0.0376275036
+before torch-on   gdsw:128:16      setup    0.11 s  first    0.07 s  warm     64.50 ms    15 it |u| 0.0376205597
+before torch-on   oras:20:4        setup    9.01 s  first    9.00 s  warm     47.97 ms    19 it |u| 0.2104740632
+before torch-on   oras:40:8        setup    8.85 s  first    9.77 s  warm    508.50 ms    47 it |u| 0.2077489509
+before torch-on   oras:80:8        setup   13.14 s  first   14.96 s  warm   4601.78 ms    51 it |u| 0.2069508967
+before torch-on   heat:32:5        setup    1.06 s  first    2.97 s  warm     16.08 ms  |u| 0.060477414900
+before torch-on   heat:64:5        setup    1.05 s  first    2.67 s  warm     38.48 ms  |u| 0.060411300688
+before torch-on   heat:128:5       setup    1.40 s  first    2.78 s  warm    148.33 ms  |u| 0.060421832522
+before torch-on   sdirk:16:4:5     setup    2.98 s  first    6.12 s  warm    132.86 ms  |u| 0.060841722201
+before torch-on   sdirk:32:4:5     setup    1.68 s  first    5.16 s  warm    148.16 ms  |u| 0.060547739356
+before torch-on   sdirk:64:8:5     setup    1.70 s  first    5.42 s  warm    240.83 ms  |u| 0.060474462583
+before torch-on   cg:64            setup    0.00 s  first    1.48 s  warm     25.26 ms   118 it |u| 0.0376275040
+before torch-on   cg:128           setup    0.00 s  first    1.25 s  warm    118.66 ms   233 it |u| 0.0376205602
+== round 1 on after 17:59  up 19 days, 10:43, 1 user, load averages: 4.54 3.86 2.71
+after torch-on   s2:32:4          setup    3.11 s  first    2.90 s  warm      5.92 ms    16 it |u| 0.0376201810
+after torch-on   s2:64:8          setup    1.42 s  first    2.73 s  warm     16.78 ms    15 it |u| 0.0376275036
+after torch-on   s2:128:16        setup    2.10 s  first    2.60 s  warm     54.56 ms    14 it |u| 0.0376205596
+after torch-on   gdsw:32:4        setup    1.20 s  first    1.40 s  warm      5.27 ms    16 it |u| 0.0376201810
+after torch-on   gdsw:64:8        setup    0.03 s  first    1.05 s  warm     16.64 ms    16 it |u| 0.0376275036
+after torch-on   gdsw:128:16      setup    0.11 s  first    1.09 s  warm     61.82 ms    15 it |u| 0.0376205597
+after torch-on   oras:20:4        setup    9.00 s  first    9.97 s  warm     17.07 ms    19 it |u| 0.2104740632
+after torch-on   oras:40:8        setup    9.88 s  first    9.88 s  warm    143.01 ms    46 it |u| 0.2077489507
+after torch-on   oras:80:8        setup   12.26 s  first   11.14 s  warm   1116.06 ms    52 it |u| 0.2069508968
+after torch-on   heat:32:5        setup    1.64 s  first    3.68 s  warm     13.02 ms  |u| 0.060477414900
+after torch-on   heat:64:5        setup    2.01 s  first    3.25 s  warm     25.51 ms  |u| 0.060411300688
+after torch-on   heat:128:5       setup    2.00 s  first    3.27 s  warm     99.47 ms  |u| 0.060421832522
+after torch-on   sdirk:16:4:5     setup    4.55 s  first   10.37 s  warm     51.93 ms  |u| 0.060841722201
+after torch-on   sdirk:32:4:5     setup    3.02 s  first    9.76 s  warm     83.25 ms  |u| 0.060547739356
+after torch-on   sdirk:64:8:5     setup    3.12 s  first   10.14 s  warm    213.81 ms  |u| 0.060474462583
+after torch-on   cg:64            setup    0.00 s  first    2.40 s  warm      9.62 ms   118 it |u| 0.0376275040
+after torch-on   cg:128           setup    0.00 s  first    2.42 s  warm     55.89 ms   233 it |u| 0.0376205602
+== round 2 jax before 18:02  up 19 days, 10:46, 1 user, load averages: 4.53 4.06 2.98
+before jax        s2:32:4          setup    1.40 s  first    0.26 s  warm      2.73 ms    16 it |u| 0.0376201810
+before jax        s2:64:8          setup    0.82 s  first    0.29 s  warm      7.11 ms    15 it |u| 0.0376275036
+before jax        s2:128:16        setup    1.04 s  first    0.32 s  warm     16.76 ms    14 it |u| 0.0376205596
+before jax        gdsw:32:4        setup    0.15 s  first    0.24 s  warm      2.78 ms    16 it |u| 0.0376201810
+before jax        gdsw:64:8        setup    0.17 s  first    0.20 s  warm      5.08 ms    16 it |u| 0.0376275036
+before jax        gdsw:128:16      setup    0.23 s  first    0.23 s  warm     23.51 ms    15 it |u| 0.0376205597
+before jax        oras:20:4        setup    2.01 s  first    0.61 s  warm      5.12 ms    19 it |u| 0.2104740632
+before jax        oras:40:8        setup    1.92 s  first    0.69 s  warm     34.60 ms    46 it |u| 0.2077489507
+before jax        oras:80:8        setup    3.14 s  first    0.97 s  warm    327.70 ms    52 it |u| 0.2069508968
+before jax        heat:32:5        setup    0.74 s  first    0.22 s  warm      1.05 ms  |u| 0.060477414900
+before jax        heat:64:5        setup    0.33 s  first    0.22 s  warm      4.28 ms  |u| 0.060411300688
+before jax        heat:128:5       setup    0.37 s  first    0.38 s  warm     31.75 ms  |u| 0.060421832522
+before jax        sdirk:16:4:5     setup    0.85 s  first    0.55 s  warm      3.28 ms  |u| 0.060841722201
+before jax        sdirk:32:4:5     setup    0.69 s  first    0.53 s  warm     23.04 ms  |u| 0.060547739356
+before jax        sdirk:64:8:5     setup    0.63 s  first    0.58 s  warm     37.74 ms  |u| 0.060474462583
+before jax        cg:64            setup    0.00 s  first    0.12 s  warm      4.44 ms   118 it |u| 0.0376275040
+before jax        cg:128           setup    0.00 s  first    0.27 s  warm     38.04 ms   233 it |u| 0.0376205602
+== round 2 jax after 18:02  up 19 days, 10:46, 1 user, load averages: 5.47 4.31 3.10
+after jax        s2:32:4          setup    1.28 s  first    0.22 s  warm      1.51 ms    16 it |u| 0.0376201810
+after jax        s2:64:8          setup    0.67 s  first    0.22 s  warm      4.48 ms    15 it |u| 0.0376275036
+after jax        s2:128:16        setup    0.85 s  first    0.24 s  warm     17.12 ms    14 it |u| 0.0376205596
+after jax        gdsw:32:4        setup    0.15 s  first    0.18 s  warm      1.53 ms    16 it |u| 0.0376201810
+after jax        gdsw:64:8        setup    0.15 s  first    0.19 s  warm      4.96 ms    16 it |u| 0.0376275036
+after jax        gdsw:128:16      setup    0.22 s  first    0.23 s  warm     22.73 ms    15 it |u| 0.0376205597
+after jax        oras:20:4        setup    1.88 s  first    0.52 s  warm      5.22 ms    19 it |u| 0.2104740632
+after jax        oras:40:8        setup    1.61 s  first    0.59 s  warm     34.99 ms    46 it |u| 0.2077489507
+after jax        oras:80:8        setup    2.73 s  first    0.91 s  warm    321.12 ms    52 it |u| 0.2069508968
+after jax        heat:32:5        setup    0.49 s  first    0.24 s  warm      1.02 ms  |u| 0.060477414900
+after jax        heat:64:5        setup    0.25 s  first    0.23 s  warm      4.48 ms  |u| 0.060411300688
+after jax        heat:128:5       setup    0.29 s  first    0.29 s  warm     32.56 ms  |u| 0.060421832522
+after jax        sdirk:16:4:5     setup    0.67 s  first    0.49 s  warm      3.35 ms  |u| 0.060841722201
+after jax        sdirk:32:4:5     setup    0.53 s  first    0.41 s  warm      9.97 ms  |u| 0.060547739356
+after jax        sdirk:64:8:5     setup    0.49 s  first    0.47 s  warm     37.84 ms  |u| 0.060474462583
+after jax        cg:64            setup    0.00 s  first    0.12 s  warm      4.32 ms   118 it |u| 0.0376275040
+after jax        cg:128           setup    0.00 s  first    0.18 s  warm     38.12 ms   233 it |u| 0.0376205602
+== round 2 off before 18:02  up 19 days, 10:47, 1 user, load averages: 5.18 4.32 3.13
+before torch-off  s2:32:4          setup    0.51 s  first    0.02 s  warm     15.09 ms    16 it |u| 0.0376201810
+before torch-off  s2:64:8          setup    0.19 s  first    0.03 s  warm     24.88 ms    15 it |u| 0.0376275036
+before torch-off  s2:128:16        setup    0.92 s  first    0.07 s  warm     65.66 ms    14 it |u| 0.0376205596
+before torch-off  gdsw:32:4        setup    0.01 s  first    0.01 s  warm     12.89 ms    16 it |u| 0.0376201810
+before torch-off  gdsw:64:8        setup    0.03 s  first    0.03 s  warm     27.02 ms    16 it |u| 0.0376275036
+before torch-off  gdsw:128:16      setup    0.12 s  first    0.09 s  warm     81.72 ms    15 it |u| 0.0376205597
+before torch-off  oras:20:4        setup    0.34 s  first    0.09 s  warm     81.08 ms    19 it |u| 0.2104740632
+before torch-off  oras:40:8        setup    0.55 s  first    0.61 s  warm    567.72 ms    46 it |u| 0.2077489507
+before torch-off  oras:80:8        setup    3.72 s  first    4.25 s  warm   4250.72 ms    51 it |u| 0.2069508967
+before torch-off  heat:32:5        setup    0.02 s  first    0.04 s  warm     34.25 ms  |u| 0.060477414900
+before torch-off  heat:64:5        setup    0.03 s  first    0.09 s  warm     82.17 ms  |u| 0.060411300688
+before torch-off  heat:128:5       setup    0.10 s  first    0.38 s  warm    340.04 ms  |u| 0.060421832522
+before torch-off  sdirk:16:4:5     setup    0.05 s  first    0.34 s  warm    371.76 ms  |u| 0.060841722201
+before torch-off  sdirk:32:4:5     setup    0.10 s  first    0.56 s  warm    491.34 ms  |u| 0.060547739356
+before torch-off  sdirk:64:8:5     setup    0.20 s  first    0.90 s  warm    840.42 ms  |u| 0.060474462583
+before torch-off  cg:64            setup    0.01 s  first    0.08 s  warm     66.03 ms   118 it |u| 0.0376275040
+before torch-off  cg:128           setup    0.00 s  first    0.37 s  warm    320.21 ms   233 it |u| 0.0376205602
+== round 2 off after 18:03  up 19 days, 10:48, 1 user, load averages: 9.03 5.27 3.55
+after torch-off  s2:32:4          setup    1.29 s  first    0.03 s  warm     16.22 ms    16 it |u| 0.0376201810
+after torch-off  s2:64:8          setup    0.29 s  first    0.05 s  warm     28.28 ms    15 it |u| 0.0376275036
+after torch-off  s2:128:16        setup    1.39 s  first    0.10 s  warm     84.98 ms    14 it |u| 0.0376205596
+after torch-off  gdsw:32:4        setup    0.03 s  first    0.02 s  warm     14.20 ms    16 it |u| 0.0376201810
+after torch-off  gdsw:64:8        setup    0.05 s  first    0.03 s  warm     32.17 ms    16 it |u| 0.0376275036
+after torch-off  gdsw:128:16      setup    0.14 s  first    0.08 s  warm     84.85 ms    15 it |u| 0.0376205597
+after torch-off  oras:20:4        setup    0.44 s  first    0.06 s  warm     58.83 ms    19 it |u| 0.2104740632
+after torch-off  oras:40:8        setup    0.56 s  first    0.28 s  warm    279.60 ms    46 it |u| 0.2077489507
+after torch-off  oras:80:8        setup    4.10 s  first    1.74 s  warm   1723.84 ms    51 it |u| 0.2069508967
+after torch-off  heat:32:5        setup    0.03 s  first    0.04 s  warm     32.61 ms  |u| 0.060477414900
+after torch-off  heat:64:5        setup    0.03 s  first    0.10 s  warm     85.26 ms  |u| 0.060411300688
+after torch-off  heat:128:5       setup    0.09 s  first    0.35 s  warm    317.17 ms  |u| 0.060421832522
+after torch-off  sdirk:16:4:5     setup    0.05 s  first    0.19 s  warm    183.10 ms  |u| 0.060841722201
+after torch-off  sdirk:32:4:5     setup    0.05 s  first    0.22 s  warm    208.81 ms  |u| 0.060547739356
+after torch-off  sdirk:64:8:5     setup    0.10 s  first    0.46 s  warm    349.59 ms  |u| 0.060474462583
+after torch-off  cg:64            setup    0.00 s  first    0.04 s  warm     29.75 ms   118 it |u| 0.0376275040
+after torch-off  cg:128           setup    0.00 s  first    0.14 s  warm    128.57 ms   233 it |u| 0.0376205602
+== round 2 on before 18:04  up 19 days, 10:48, 1 user, load averages: 8.10 5.58 3.74
+before torch-on   s2:32:4          setup    2.96 s  first    1.15 s  warm     12.95 ms    16 it |u| 0.0376201810
+before torch-on   s2:64:8          setup    1.39 s  first    1.14 s  warm     19.07 ms    15 it |u| 0.0376275036
+before torch-on   s2:128:16        setup    2.00 s  first    1.19 s  warm     50.72 ms    14 it |u| 0.0376205596
+before torch-on   gdsw:32:4        setup    1.15 s  first    0.01 s  warm     10.40 ms    16 it |u| 0.0376201810
+before torch-on   gdsw:64:8        setup    0.03 s  first    0.02 s  warm     21.79 ms    16 it |u| 0.0376275036
+before torch-on   gdsw:128:16      setup    0.10 s  first    0.07 s  warm     63.38 ms    15 it |u| 0.0376205597
+before torch-on   oras:20:4        setup    8.60 s  first    8.70 s  warm     43.58 ms    19 it |u| 0.2104740632
+before torch-on   oras:40:8        setup    8.37 s  first    9.26 s  warm    497.73 ms    47 it |u| 0.2077489509
+before torch-on   oras:80:8        setup   11.97 s  first   13.01 s  warm   3940.37 ms    51 it |u| 0.2069508967
+before torch-on   heat:32:5        setup    1.06 s  first    3.35 s  warm     24.06 ms  |u| 0.060477414900
+before torch-on   heat:64:5        setup    1.56 s  first    3.40 s  warm     38.97 ms  |u| 0.060411300688
+before torch-on   heat:128:5       setup    1.91 s  first    4.10 s  warm    212.94 ms  |u| 0.060421832522
+before torch-on   sdirk:16:4:5     setup    4.77 s  first    9.30 s  warm    175.05 ms  |u| 0.060841722201
+before torch-on   sdirk:32:4:5     setup    2.62 s  first    8.02 s  warm    211.71 ms  |u| 0.060547739356
+before torch-on   sdirk:64:8:5     setup    2.69 s  first    8.33 s  warm    378.51 ms  |u| 0.060474462583
+before torch-on   cg:64            setup    0.00 s  first    2.38 s  warm     31.98 ms   118 it |u| 0.0376275040
+before torch-on   cg:128           setup    0.01 s  first    1.73 s  warm    152.94 ms   233 it |u| 0.0376205602
+== round 2 on after 18:07  up 19 days, 10:51, 1 user, load averages: 8.87 6.07 4.20
+after torch-on   s2:32:4          setup    3.98 s  first    4.23 s  warm      7.57 ms    16 it |u| 0.0376201810
+after torch-on   s2:64:8          setup    2.14 s  first    4.05 s  warm     19.73 ms    15 it |u| 0.0376275036
+after torch-on   s2:128:16        setup    3.00 s  first    3.76 s  warm     54.68 ms    14 it |u| 0.0376205596
+after torch-on   gdsw:32:4        setup    1.52 s  first    1.93 s  warm      7.25 ms    16 it |u| 0.0376201810
+after torch-on   gdsw:64:8        setup    0.04 s  first    1.48 s  warm     20.70 ms    16 it |u| 0.0376275036
+after torch-on   gdsw:128:16      setup    0.14 s  first    1.53 s  warm     77.71 ms    15 it |u| 0.0376205597
+after torch-on   oras:20:4        setup   13.42 s  first   13.93 s  warm     27.11 ms    19 it |u| 0.2104740632
+after torch-on   oras:40:8        setup   13.94 s  first   14.39 s  warm    213.07 ms    46 it |u| 0.2077489507
+after torch-on   oras:80:8        setup   15.53 s  first   12.62 s  warm   1197.93 ms    52 it |u| 0.2069508968
+after torch-on   heat:32:5        setup    3.04 s  first    4.89 s  warm     19.77 ms  |u| 0.060477414900
+after torch-on   heat:64:5        setup    3.15 s  first    5.00 s  warm     40.55 ms  |u| 0.060411300688
+after torch-on   heat:128:5       setup    3.19 s  first    5.11 s  warm    131.06 ms  |u| 0.060421832522
+after torch-on   sdirk:16:4:5     setup    7.31 s  first   17.18 s  warm     82.82 ms  |u| 0.060841722201
+after torch-on   sdirk:32:4:5     setup    4.85 s  first   14.21 s  warm    118.50 ms  |u| 0.060547739356
+after torch-on   sdirk:64:8:5     setup    4.56 s  first   14.62 s  warm    268.26 ms  |u| 0.060474462583
+after torch-on   cg:64            setup    0.00 s  first    2.35 s  warm     11.54 ms   118 it |u| 0.0376275040
+after torch-on   cg:128           setup    0.01 s  first    3.58 s  warm     66.09 ms   233 it |u| 0.0376205602
+== round 3 jax before 18:10  up 19 days, 10:55, 1 user, load averages: 8.94 7.47 5.23
+before jax        s2:32:4          setup    1.57 s  first    0.29 s  warm      2.26 ms    16 it |u| 0.0376201810
+before jax        s2:64:8          setup    0.92 s  first    0.28 s  warm      6.71 ms    15 it |u| 0.0376275036
+before jax        s2:128:16        setup    1.18 s  first    0.34 s  warm     30.27 ms    14 it |u| 0.0376205596
+before jax        gdsw:32:4        setup    0.21 s  first    0.25 s  warm      1.98 ms    16 it |u| 0.0376201810
+before jax        gdsw:64:8        setup    0.22 s  first    0.27 s  warm      7.24 ms    16 it |u| 0.0376275036
+before jax        gdsw:128:16      setup    0.30 s  first    0.33 s  warm     44.25 ms    15 it |u| 0.0376205597
+before jax        oras:20:4        setup    2.83 s  first    0.65 s  warm     10.27 ms    19 it |u| 0.2104740632
+before jax        oras:40:8        setup    2.26 s  first    0.81 s  warm     66.65 ms    46 it |u| 0.2077489507
+before jax        oras:80:8        setup    3.64 s  first    1.10 s  warm    424.51 ms    52 it |u| 0.2069508968
+before jax        heat:32:5        setup    0.82 s  first    0.29 s  warm      1.42 ms  |u| 0.060477414900
+before jax        heat:64:5        setup    0.33 s  first    0.29 s  warm      6.22 ms  |u| 0.060411300688
+before jax        heat:128:5       setup    0.37 s  first    0.39 s  warm     48.43 ms  |u| 0.060421832522
+before jax        sdirk:16:4:5     setup    0.92 s  first    0.69 s  warm      4.05 ms  |u| 0.060841722201
+before jax        sdirk:32:4:5     setup    0.79 s  first    0.58 s  warm     13.42 ms  |u| 0.060547739356
+before jax        sdirk:64:8:5     setup    0.67 s  first    0.66 s  warm     59.07 ms  |u| 0.060474462583
+before jax        cg:64            setup    0.00 s  first    0.16 s  warm      5.52 ms   118 it |u| 0.0376275040
+before jax        cg:128           setup    0.00 s  first    0.24 s  warm     56.18 ms   233 it |u| 0.0376205602
+== round 3 jax after 18:11  up 19 days, 10:55, 1 user, load averages: 11.55 8.24 5.58
+after jax        s2:32:4          setup    1.47 s  first    0.29 s  warm      2.12 ms    16 it |u| 0.0376201810
+after jax        s2:64:8          setup    0.92 s  first    0.29 s  warm      6.99 ms    15 it |u| 0.0376275036
+after jax        s2:128:16        setup    1.17 s  first    0.34 s  warm     30.13 ms    14 it |u| 0.0376205596
+after jax        gdsw:32:4        setup    0.22 s  first    0.25 s  warm      2.04 ms    16 it |u| 0.0376201810
+after jax        gdsw:64:8        setup    0.22 s  first    0.26 s  warm      8.45 ms    16 it |u| 0.0376275036
+after jax        gdsw:128:16      setup    0.30 s  first    0.32 s  warm     44.79 ms    15 it |u| 0.0376205597
+after jax        oras:20:4        setup    2.85 s  first    0.66 s  warm      9.23 ms    19 it |u| 0.2104740632
+after jax        oras:40:8        setup    2.27 s  first    0.82 s  warm     63.39 ms    46 it |u| 0.2077489507
+after jax        oras:80:8        setup    3.61 s  first    1.10 s  warm    418.61 ms    52 it |u| 0.2069508968
+after jax        heat:32:5        setup    0.84 s  first    0.28 s  warm      1.46 ms  |u| 0.060477414900
+after jax        heat:64:5        setup    0.32 s  first    0.30 s  warm      5.66 ms  |u| 0.060411300688
+after jax        heat:128:5       setup    0.38 s  first    0.40 s  warm     49.10 ms  |u| 0.060421832522
+after jax        sdirk:16:4:5     setup    0.93 s  first    0.68 s  warm      3.99 ms  |u| 0.060841722201
+after jax        sdirk:32:4:5     setup    0.81 s  first    0.57 s  warm     12.95 ms  |u| 0.060547739356
+after jax        sdirk:64:8:5     setup    0.67 s  first    0.66 s  warm     60.77 ms  |u| 0.060474462583
+after jax        cg:64            setup    0.00 s  first    0.17 s  warm      5.52 ms   118 it |u| 0.0376275040
+after jax        cg:128           setup    0.00 s  first    0.25 s  warm     56.20 ms   233 it |u| 0.0376205602
+== round 3 off before 18:11  up 19 days, 10:56, 1 user, load averages: 11.63 8.56 5.79
+before torch-off  s2:32:4          setup    0.52 s  first    0.02 s  warm     15.51 ms    16 it |u| 0.0376201810
+before torch-off  s2:64:8          setup    0.19 s  first    0.03 s  warm     24.88 ms    15 it |u| 0.0376275036
+before torch-off  s2:128:16        setup    0.87 s  first    0.07 s  warm     70.16 ms    14 it |u| 0.0376205596
+before torch-off  gdsw:32:4        setup    0.02 s  first    0.01 s  warm     13.23 ms    16 it |u| 0.0376201810
+before torch-off  gdsw:64:8        setup    0.04 s  first    0.03 s  warm     28.33 ms    16 it |u| 0.0376275036
+before torch-off  gdsw:128:16      setup    0.12 s  first    0.09 s  warm     84.59 ms    15 it |u| 0.0376205597
+before torch-off  oras:20:4        setup    0.33 s  first    0.08 s  warm     82.46 ms    19 it |u| 0.2104740632
+before torch-off  oras:40:8        setup    0.55 s  first    0.63 s  warm    585.16 ms    46 it |u| 0.2077489507
+before torch-off  oras:80:8        setup    5.68 s  first    4.78 s  warm   6380.82 ms    51 it |u| 0.2069508967
+before torch-off  heat:32:5        setup    0.03 s  first    0.06 s  warm     51.16 ms  |u| 0.060477414900
+before torch-off  heat:64:5        setup    0.04 s  first    0.14 s  warm    120.93 ms  |u| 0.060411300688
+before torch-off  heat:128:5       setup    0.14 s  first    0.55 s  warm    350.75 ms  |u| 0.060421832522
+before torch-off  sdirk:16:4:5     setup    0.05 s  first    0.20 s  warm    187.30 ms  |u| 0.060841722201
+before torch-off  sdirk:32:4:5     setup    0.05 s  first    0.23 s  warm    220.41 ms  |u| 0.060547739356
+before torch-off  sdirk:64:8:5     setup    0.10 s  first    0.44 s  warm    412.61 ms  |u| 0.060474462583
+before torch-off  cg:64            setup    0.00 s  first    0.04 s  warm     30.61 ms   118 it |u| 0.0376275040
+before torch-off  cg:128           setup    0.00 s  first    0.15 s  warm    135.09 ms   233 it |u| 0.0376205602
+== round 3 off after 18:13  up 19 days, 10:57, 1 user, load averages: 9.67 8.68 6.05
+after torch-off  s2:32:4          setup    0.69 s  first    0.02 s  warm     19.59 ms    16 it |u| 0.0376201810
+after torch-off  s2:64:8          setup    0.26 s  first    0.04 s  warm     35.55 ms    15 it |u| 0.0376275036
+after torch-off  s2:128:16        setup    1.25 s  first    0.10 s  warm    104.83 ms    14 it |u| 0.0376205596
+after torch-off  gdsw:32:4        setup    0.03 s  first    0.02 s  warm     17.09 ms    16 it |u| 0.0376201810
+after torch-off  gdsw:64:8        setup    0.05 s  first    0.04 s  warm     38.01 ms    16 it |u| 0.0376275036
+after torch-off  gdsw:128:16      setup    0.17 s  first    0.13 s  warm     81.44 ms    15 it |u| 0.0376205597
+after torch-off  oras:20:4        setup    0.33 s  first    0.06 s  warm     58.89 ms    19 it |u| 0.2104740632
+after torch-off  oras:40:8        setup    0.53 s  first    0.30 s  warm    276.00 ms    46 it |u| 0.2077489507
+after torch-off  oras:80:8        setup    4.82 s  first    2.59 s  warm   1847.42 ms    51 it |u| 0.2069508967
+after torch-off  heat:32:5        setup    0.02 s  first    0.06 s  warm     52.11 ms  |u| 0.060477414900
+after torch-off  heat:64:5        setup    0.04 s  first    0.14 s  warm    137.70 ms  |u| 0.060411300688
+after torch-off  heat:128:5       setup    0.12 s  first    0.52 s  warm    365.53 ms  |u| 0.060421832522
+after torch-off  sdirk:16:4:5     setup    0.04 s  first    0.17 s  warm    165.53 ms  |u| 0.060841722201
+after torch-off  sdirk:32:4:5     setup    0.07 s  first    0.32 s  warm    295.37 ms  |u| 0.060547739356
+after torch-off  sdirk:64:8:5     setup    0.16 s  first    0.84 s  warm    615.44 ms  |u| 0.060474462583
+after torch-off  cg:64            setup    0.00 s  first    0.05 s  warm     36.82 ms   118 it |u| 0.0376275040
+after torch-off  cg:128           setup    0.01 s  first    0.22 s  warm    201.67 ms   233 it |u| 0.0376205602
+== round 3 on before 18:13  up 19 days, 10:58, 1 user, load averages: 8.60 8.53 6.12
+before torch-on   s2:32:4          setup    3.17 s  first    1.44 s  warm     14.20 ms    16 it |u| 0.0376201810
+before torch-on   s2:64:8          setup    1.50 s  first    1.30 s  warm     21.14 ms    15 it |u| 0.0376275036
+before torch-on   s2:128:16        setup    2.12 s  first    1.26 s  warm     53.16 ms    14 it |u| 0.0376205596
+before torch-on   gdsw:32:4        setup    1.29 s  first    0.01 s  warm     10.84 ms    16 it |u| 0.0376201810
+before torch-on   gdsw:64:8        setup    0.03 s  first    0.02 s  warm     21.35 ms    16 it |u| 0.0376275036
+before torch-on   gdsw:128:16      setup    0.11 s  first    0.07 s  warm     76.45 ms    15 it |u| 0.0376205597
+before torch-on   oras:20:4        setup   10.53 s  first   10.40 s  warm     67.75 ms    19 it |u| 0.2104740632
+before torch-on   oras:40:8        setup    9.78 s  first   10.73 s  warm    590.91 ms    47 it |u| 0.2077489509
+before torch-on   oras:80:8        setup   14.17 s  first   18.39 s  warm   5946.50 ms    51 it |u| 0.2069508967
+before torch-on   heat:32:5        setup    1.65 s  first    5.15 s  warm     23.72 ms  |u| 0.060477414900
+before torch-on   heat:64:5        setup    1.66 s  first    4.32 s  warm     57.88 ms  |u| 0.060411300688
+before torch-on   heat:128:5       setup    2.41 s  first    4.43 s  warm    234.46 ms  |u| 0.060421832522
+before torch-on   sdirk:16:4:5     setup    5.20 s  first   10.01 s  warm    179.56 ms  |u| 0.060841722201
+before torch-on   sdirk:32:4:5     setup    2.86 s  first    8.57 s  warm    150.79 ms  |u| 0.060547739356
+before torch-on   sdirk:64:8:5     setup    2.88 s  first    8.90 s  warm    386.98 ms  |u| 0.060474462583
+before torch-on   cg:64            setup    0.00 s  first    2.59 s  warm     31.75 ms   118 it |u| 0.0376275040
+before torch-on   cg:128           setup    0.01 s  first    1.85 s  warm    157.18 ms   233 it |u| 0.0376205602
+== round 3 on after 18:17  up 19 days, 11:01, 1 user, load averages: 8.56 8.58 6.63
+after torch-on   s2:32:4          setup    4.47 s  first    4.52 s  warm      8.00 ms    16 it |u| 0.0376201810
+after torch-on   s2:64:8          setup    2.29 s  first    4.31 s  warm     20.94 ms    15 it |u| 0.0376275036
+after torch-on   s2:128:16        setup    3.30 s  first    4.04 s  warm     68.40 ms    14 it |u| 0.0376205596
+after torch-on   gdsw:32:4        setup    2.02 s  first    2.07 s  warm      6.41 ms    16 it |u| 0.0376201810
+after torch-on   gdsw:64:8        setup    0.05 s  first    1.54 s  warm     20.63 ms    16 it |u| 0.0376275036
+after torch-on   gdsw:128:16      setup    0.15 s  first    1.60 s  warm     82.42 ms    15 it |u| 0.0376205597
+after torch-on   oras:20:4        setup   14.07 s  first   14.82 s  warm     27.45 ms    19 it |u| 0.2104740632
+after torch-on   oras:40:8        setup   14.91 s  first   15.38 s  warm    224.35 ms    46 it |u| 0.2077489507
+after torch-on   oras:80:8        setup   19.06 s  first   17.53 s  warm   1342.00 ms    52 it |u| 0.2069508968
+after torch-on   heat:32:5        setup    2.97 s  first    3.79 s  warm     12.45 ms  |u| 0.060477414900
+after torch-on   heat:64:5        setup    1.99 s  first    3.25 s  warm     27.51 ms  |u| 0.060411300688
+after torch-on   heat:128:5       setup    2.63 s  first    5.39 s  warm    146.63 ms  |u| 0.060421832522
+after torch-on   sdirk:16:4:5     setup    7.81 s  first   18.11 s  warm     53.34 ms  |u| 0.060841722201
+after torch-on   sdirk:32:4:5     setup    3.13 s  first   15.41 s  warm    126.16 ms  |u| 0.060547739356
+after torch-on   sdirk:64:8:5     setup    4.55 s  first   13.50 s  warm    291.01 ms  |u| 0.060474462583
+after torch-on   cg:64            setup    0.00 s  first    2.48 s  warm     18.41 ms   118 it |u| 0.0376275040
+after torch-on   cg:128           setup    0.01 s  first    3.71 s  warm     73.44 ms   233 it |u| 0.0376205602
+DONE
+
+# the same, default threads (6), two rounds, load 9 to 20
+== round 1 jax before 18:20  up 19 days, 11:05, 1 user, load averages: 9.32 9.19 7.36
+before jax        s2:32:4          setup    1.86 s  first    0.33 s  warm      2.09 ms    16 it |u| 0.0376201810
+before jax        s2:64:8          setup    1.02 s  first    0.33 s  warm      7.18 ms    15 it |u| 0.0376275036
+before jax        s2:128:16        setup    1.29 s  first    0.36 s  warm     37.97 ms    14 it |u| 0.0376205596
+before jax        gdsw:32:4        setup    0.23 s  first    0.30 s  warm      2.06 ms    16 it |u| 0.0376201810
+before jax        gdsw:64:8        setup    0.21 s  first    0.29 s  warm      9.74 ms    16 it |u| 0.0376275036
+before jax        gdsw:128:16      setup    0.34 s  first    0.36 s  warm     60.82 ms    15 it |u| 0.0376205597
+before jax        oras:20:4        setup    3.12 s  first    0.68 s  warm      8.68 ms    19 it |u| 0.2104740632
+before jax        oras:40:8        setup    2.55 s  first    0.91 s  warm     93.82 ms    46 it |u| 0.2077489507
+before jax        oras:80:8        setup    4.09 s  first    1.24 s  warm    488.75 ms    52 it |u| 0.2069508968
+before jax        heat:32:5        setup    0.95 s  first    0.32 s  warm      1.01 ms  |u| 0.060477414900
+before jax        heat:64:5        setup    0.34 s  first    0.33 s  warm      6.94 ms  |u| 0.060411300688
+before jax        heat:128:5       setup    0.42 s  first    0.77 s  warm     33.76 ms  |u| 0.060421832522
+before jax        sdirk:16:4:5     setup    1.51 s  first    0.77 s  warm      4.75 ms  |u| 0.060841722201
+before jax        sdirk:32:4:5     setup    0.98 s  first    0.69 s  warm     16.94 ms  |u| 0.060547739356
+before jax        sdirk:64:8:5     setup    0.86 s  first    0.71 s  warm     72.53 ms  |u| 0.060474462583
+before jax        cg:64            setup    0.01 s  first    0.18 s  warm      6.72 ms   118 it |u| 0.0376275040
+before jax        cg:128           setup    0.00 s  first    0.31 s  warm     49.73 ms   233 it |u| 0.0376205602
+== round 1 jax after 18:21  up 19 days, 11:05, 1 user, load averages: 11.71 9.77 7.65
+after jax        s2:32:4          setup    1.75 s  first    0.33 s  warm      2.54 ms    16 it |u| 0.0376201810
+after jax        s2:64:8          setup    1.03 s  first    0.35 s  warm      7.98 ms    15 it |u| 0.0376275036
+after jax        s2:128:16        setup    1.41 s  first    0.36 s  warm     38.18 ms    14 it |u| 0.0376205596
+after jax        gdsw:32:4        setup    0.23 s  first    0.28 s  warm      3.10 ms    16 it |u| 0.0376201810
+after jax        gdsw:64:8        setup    0.26 s  first    0.28 s  warm      5.00 ms    16 it |u| 0.0376275036
+after jax        gdsw:128:16      setup    0.37 s  first    0.41 s  warm     59.55 ms    15 it |u| 0.0376205597
+after jax        oras:20:4        setup    3.05 s  first    0.66 s  warm     13.82 ms    19 it |u| 0.2104740632
+after jax        oras:40:8        setup    2.45 s  first    0.89 s  warm     89.08 ms    46 it |u| 0.2077489507
+after jax        oras:80:8        setup    3.83 s  first    1.18 s  warm    468.38 ms    52 it |u| 0.2069508968
+after jax        heat:32:5        setup    0.90 s  first    0.36 s  warm      2.03 ms  |u| 0.060477414900
+after jax        heat:64:5        setup    0.37 s  first    0.32 s  warm      6.34 ms  |u| 0.060411300688
+after jax        heat:128:5       setup    0.40 s  first    0.48 s  warm     40.91 ms  |u| 0.060421832522
+after jax        sdirk:16:4:5     setup    0.99 s  first    0.72 s  warm      3.33 ms  |u| 0.060841722201
+after jax        sdirk:32:4:5     setup    0.91 s  first    0.68 s  warm     10.32 ms  |u| 0.060547739356
+after jax        sdirk:64:8:5     setup    0.73 s  first    0.71 s  warm     39.76 ms  |u| 0.060474462583
+after jax        cg:64            setup    0.00 s  first    0.17 s  warm      6.46 ms   118 it |u| 0.0376275040
+after jax        cg:128           setup    0.00 s  first    0.29 s  warm     75.81 ms   233 it |u| 0.0376205602
+== round 1 off before 18:22  up 19 days, 11:06, 1 user, load averages: 11.46 9.88 7.76
+before torch-off  s2:32:4          setup    0.78 s  first    0.02 s  warm     16.33 ms    16 it |u| 0.0376201810
+before torch-off  s2:64:8          setup    0.24 s  first    0.03 s  warm     24.52 ms    15 it |u| 0.0376275036
+before torch-off  s2:128:16        setup    1.03 s  first    0.05 s  warm     51.02 ms    14 it |u| 0.0376205596
+before torch-off  gdsw:32:4        setup    0.03 s  first    0.02 s  warm     14.55 ms    16 it |u| 0.0376201810
+before torch-off  gdsw:64:8        setup    0.05 s  first    0.03 s  warm     23.86 ms    16 it |u| 0.0376275036
+before torch-off  gdsw:128:16      setup    0.13 s  first    0.08 s  warm     69.58 ms    15 it |u| 0.0376205597
+before torch-off  oras:20:4        setup    0.48 s  first    0.06 s  warm     56.34 ms    19 it |u| 0.2104740632
+before torch-off  oras:40:8        setup    0.63 s  first    0.41 s  warm    372.26 ms    46 it |u| 0.2077489507
+before torch-off  oras:80:8        setup    3.48 s  first    3.08 s  warm   3085.32 ms    51 it |u| 0.2069508967
+before torch-off  heat:32:5        setup    0.03 s  first    0.04 s  warm     32.01 ms  |u| 0.060477414900
+before torch-off  heat:64:5        setup    0.06 s  first    0.07 s  warm     55.69 ms  |u| 0.060411300688
+before torch-off  heat:128:5       setup    0.06 s  first    0.17 s  warm    177.87 ms  |u| 0.060421832522
+before torch-off  sdirk:16:4:5     setup    0.05 s  first    0.23 s  warm    218.39 ms  |u| 0.060841722201
+before torch-off  sdirk:32:4:5     setup    0.06 s  first    0.25 s  warm    245.70 ms  |u| 0.060547739356
+before torch-off  sdirk:64:8:5     setup    0.10 s  first    0.44 s  warm    325.66 ms  |u| 0.060474462583
+before torch-off  cg:64            setup    0.00 s  first    0.05 s  warm     27.54 ms   118 it |u| 0.0376275040
+before torch-off  cg:128           setup    0.00 s  first    0.14 s  warm    102.76 ms   233 it |u| 0.0376205602
+== round 1 off after 18:22  up 19 days, 11:07, 1 user, load averages: 13.67 10.62 8.14
+after torch-off  s2:32:4          setup    0.70 s  first    0.02 s  warm     14.40 ms    16 it |u| 0.0376201810
+after torch-off  s2:64:8          setup    0.21 s  first    0.02 s  warm     20.34 ms    15 it |u| 0.0376275036
+after torch-off  s2:128:16        setup    0.88 s  first    0.06 s  warm     54.22 ms    14 it |u| 0.0376205596
+after torch-off  gdsw:32:4        setup    0.03 s  first    0.02 s  warm     13.46 ms    16 it |u| 0.0376201810
+after torch-off  gdsw:64:8        setup    0.05 s  first    0.02 s  warm     23.36 ms    16 it |u| 0.0376275036
+after torch-off  gdsw:128:16      setup    0.14 s  first    0.08 s  warm     66.87 ms    15 it |u| 0.0376205597
+after torch-off  oras:20:4        setup    0.45 s  first    0.05 s  warm     43.68 ms    19 it |u| 0.2104740632
+after torch-off  oras:40:8        setup    0.55 s  first    0.31 s  warm    206.35 ms    46 it |u| 0.2077489507
+after torch-off  oras:80:8        setup    3.34 s  first    1.61 s  warm   1503.66 ms    51 it |u| 0.2069508967
+after torch-off  heat:32:5        setup    0.02 s  first    0.04 s  warm     31.32 ms  |u| 0.060477414900
+after torch-off  heat:64:5        setup    0.03 s  first    0.07 s  warm     56.50 ms  |u| 0.060411300688
+after torch-off  heat:128:5       setup    0.08 s  first    0.21 s  warm    174.13 ms  |u| 0.060421832522
+after torch-off  sdirk:16:4:5     setup    0.06 s  first    0.21 s  warm    191.63 ms  |u| 0.060841722201
+after torch-off  sdirk:32:4:5     setup    0.06 s  first    0.20 s  warm    213.92 ms  |u| 0.060547739356
+after torch-off  sdirk:64:8:5     setup    0.09 s  first    0.35 s  warm    310.79 ms  |u| 0.060474462583
+after torch-off  cg:64            setup    0.00 s  first    0.03 s  warm     28.34 ms   118 it |u| 0.0376275040
+after torch-off  cg:128           setup    0.00 s  first    0.14 s  warm    104.35 ms   233 it |u| 0.0376205602
+== round 1 on before 18:23  up 19 days, 11:07, 1 user, load averages: 13.04 10.75 8.27
+before torch-on   s2:32:4          setup    4.58 s  first    1.83 s  warm     12.57 ms    16 it |u| 0.0376201810
+before torch-on   s2:64:8          setup    2.22 s  first    1.87 s  warm     17.72 ms    15 it |u| 0.0376275036
+before torch-on   s2:128:16        setup    5.49 s  first    2.40 s  warm     43.32 ms    14 it |u| 0.0376205596
+before torch-on   gdsw:32:4        setup    1.86 s  first    0.01 s  warm     10.65 ms    16 it |u| 0.0376201810
+before torch-on   gdsw:64:8        setup    0.04 s  first    0.02 s  warm     18.74 ms    16 it |u| 0.0376275036
+before torch-on   gdsw:128:16      setup    0.13 s  first    0.06 s  warm     61.51 ms    15 it |u| 0.0376205597
+before torch-on   oras:20:4        setup   13.58 s  first   13.83 s  warm     30.45 ms    19 it |u| 0.2104740632
+before torch-on   oras:40:8        setup   44.21 s  first   15.40 s  warm    347.57 ms    47 it |u| 0.2077489508
+before torch-on   oras:80:8        setup   40.78 s  first   17.72 s  warm   2930.54 ms    52 it |u| 0.2069508968
+before torch-on   heat:32:5        setup    2.44 s  first    4.08 s  warm     16.88 ms  |u| 0.060477414900
+before torch-on   heat:64:5        setup    5.26 s  first   11.08 s  warm     59.98 ms  |u| 0.060411300688
+before torch-on   heat:128:5       setup    6.06 s  first   10.15 s  warm    318.55 ms  |u| 0.060421832522
+before torch-on   sdirk:16:4:5     setup    5.54 s  first   11.61 s  warm    164.95 ms  |u| 0.060841722201
+before torch-on   sdirk:32:4:5     setup    6.36 s  first   16.17 s  warm    192.45 ms  |u| 0.060547739356
+before torch-on   sdirk:64:8:5     setup    5.90 s  first   18.91 s  warm    440.97 ms  |u| 0.060474462583
+before torch-on   cg:64            setup    0.00 s  first    3.39 s  warm     37.26 ms   118 it |u| 0.0376275040
+before torch-on   cg:128           setup    0.00 s  first    2.15 s  warm    150.70 ms   233 it |u| 0.0376205602
+== round 1 on after 18:28  up 19 days, 11:12, 1 user, load averages: 10.71 10.58 8.89
+after torch-on   s2:32:4          setup    5.82 s  first    5.77 s  warm      3.73 ms    16 it |u| 0.0376201810
+after torch-on   s2:64:8          setup    2.31 s  first    5.68 s  warm      6.54 ms    15 it |u| 0.0376275036
+after torch-on   s2:128:16        setup    3.27 s  first    5.43 s  warm     18.65 ms    14 it |u| 0.0376205596
+after torch-on   gdsw:32:4        setup    1.96 s  first    3.08 s  warm      5.65 ms    16 it |u| 0.0376201810
+after torch-on   gdsw:64:8        setup    0.05 s  first    2.64 s  warm      7.68 ms    16 it |u| 0.0376275036
+after torch-on   gdsw:128:16      setup    0.14 s  first    2.50 s  warm     22.63 ms    15 it |u| 0.0376205597
+after torch-on   oras:20:4        setup   13.84 s  first   16.22 s  warm     12.25 ms    19 it |u| 0.2104740632
+after torch-on   oras:40:8        setup   14.44 s  first   16.44 s  warm    132.94 ms    46 it |u| 0.2077489507
+after torch-on   oras:80:8        setup   17.45 s  first   18.55 s  warm   1192.12 ms    51 it |u| 0.2069508967
+after torch-on   heat:32:5        setup    2.50 s  first    6.09 s  warm     11.87 ms  |u| 0.060477414900
+after torch-on   heat:64:5        setup    3.81 s  first    5.17 s  warm     17.98 ms  |u| 0.060411300688
+after torch-on   heat:128:5       setup    3.93 s  first    5.18 s  warm     44.45 ms  |u| 0.060421832522
+after torch-on   sdirk:16:4:5     setup    7.34 s  first   16.73 s  warm     62.72 ms  |u| 0.060841722201
+after torch-on   sdirk:32:4:5     setup    4.93 s  first   15.19 s  warm     67.33 ms  |u| 0.060547739356
+after torch-on   sdirk:64:8:5     setup    4.90 s  first   15.35 s  warm    107.88 ms  |u| 0.060474462583
+after torch-on   cg:64            setup    0.00 s  first    3.21 s  warm      5.25 ms   118 it |u| 0.0376275040
+after torch-on   cg:128           setup    0.00 s  first    4.24 s  warm     19.19 ms   233 it |u| 0.0376205602
+== round 2 jax before 18:32  up 19 days, 11:16, 1 user, load averages: 9.34 9.98 9.05
+before jax        s2:32:4          setup    1.88 s  first    0.34 s  warm      1.83 ms    16 it |u| 0.0376201810
+before jax        s2:64:8          setup    1.01 s  first    0.28 s  warm      6.96 ms    15 it |u| 0.0376275036
+before jax        s2:128:16        setup    1.25 s  first    0.34 s  warm     35.78 ms    14 it |u| 0.0376205596
+before jax        gdsw:32:4        setup    0.22 s  first    0.25 s  warm      2.23 ms    16 it |u| 0.0376201810
+before jax        gdsw:64:8        setup    0.23 s  first    0.27 s  warm      8.31 ms    16 it |u| 0.0376275036
+before jax        gdsw:128:16      setup    0.30 s  first    0.36 s  warm     52.52 ms    15 it |u| 0.0376205597
+before jax        oras:20:4        setup    3.05 s  first    0.71 s  warm      9.16 ms    19 it |u| 0.2104740632
+before jax        oras:40:8        setup    2.37 s  first    0.83 s  warm     65.29 ms    46 it |u| 0.2077489507
+before jax        oras:80:8        setup    3.83 s  first    1.18 s  warm    487.79 ms    52 it |u| 0.2069508968
+before jax        heat:32:5        setup    0.85 s  first    0.32 s  warm      2.55 ms  |u| 0.060477414900
+before jax        heat:64:5        setup    0.32 s  first    0.31 s  warm      7.07 ms  |u| 0.060411300688
+before jax        heat:128:5       setup    0.39 s  first    0.43 s  warm     56.38 ms  |u| 0.060421832522
+before jax        sdirk:16:4:5     setup    0.96 s  first    0.79 s  warm      4.94 ms  |u| 0.060841722201
+before jax        sdirk:32:4:5     setup    0.82 s  first    0.59 s  warm     13.58 ms  |u| 0.060547739356
+before jax        sdirk:64:8:5     setup    0.70 s  first    0.71 s  warm     64.54 ms  |u| 0.060474462583
+before jax        cg:64            setup    0.00 s  first    0.17 s  warm      5.89 ms   118 it |u| 0.0376275040
+before jax        cg:128           setup    0.00 s  first    0.29 s  warm     40.14 ms   233 it |u| 0.0376205602
+== round 2 jax after 18:33  up 19 days, 11:17, 1 user, load averages: 10.04 10.09 9.13
+after jax        s2:32:4          setup    1.53 s  first    0.30 s  warm      2.09 ms    16 it |u| 0.0376201810
+after jax        s2:64:8          setup    1.00 s  first    0.30 s  warm      5.35 ms    15 it |u| 0.0376275036
+after jax        s2:128:16        setup    1.34 s  first    0.37 s  warm     27.95 ms    14 it |u| 0.0376205596
+after jax        gdsw:32:4        setup    0.23 s  first    0.25 s  warm      2.32 ms    16 it |u| 0.0376201810
+after jax        gdsw:64:8        setup    0.23 s  first    0.27 s  warm      7.82 ms    16 it |u| 0.0376275036
+after jax        gdsw:128:16      setup    0.32 s  first    0.36 s  warm     38.96 ms    15 it |u| 0.0376205597
+after jax        oras:20:4        setup    3.04 s  first    0.74 s  warm      5.96 ms    19 it |u| 0.2104740632
+after jax        oras:40:8        setup    2.48 s  first    1.03 s  warm     41.24 ms    46 it |u| 0.2077489507
+after jax        oras:80:8        setup    4.14 s  first    1.21 s  warm    496.36 ms    52 it |u| 0.2069508968
+after jax        heat:32:5        setup    0.87 s  first    0.31 s  warm      1.80 ms  |u| 0.060477414900
+after jax        heat:64:5        setup    0.35 s  first    0.32 s  warm      5.48 ms  |u| 0.060411300688
+after jax        heat:128:5       setup    0.40 s  first    0.46 s  warm     35.49 ms  |u| 0.060421832522
+after jax        sdirk:16:4:5     setup    1.08 s  first    0.89 s  warm      3.39 ms  |u| 0.060841722201
+after jax        sdirk:32:4:5     setup    0.85 s  first    0.64 s  warm     16.40 ms  |u| 0.060547739356
+after jax        sdirk:64:8:5     setup    0.70 s  first    0.70 s  warm     71.95 ms  |u| 0.060474462583
+after jax        cg:64            setup    0.00 s  first    0.18 s  warm      6.22 ms   118 it |u| 0.0376275040
+after jax        cg:128           setup    0.00 s  first    0.27 s  warm     39.79 ms   233 it |u| 0.0376205602
+== round 2 off before 18:33  up 19 days, 11:18, 1 user, load averages: 12.62 10.67 9.37
+before torch-off  s2:32:4          setup    1.51 s  first    0.04 s  warm     21.77 ms    16 it |u| 0.0376201810
+before torch-off  s2:64:8          setup    0.41 s  first    0.03 s  warm     62.02 ms    15 it |u| 0.0376275036
+before torch-off  s2:128:16        setup    2.26 s  first    0.12 s  warm    122.26 ms    14 it |u| 0.0376205596
+before torch-off  gdsw:32:4        setup    0.14 s  first    0.03 s  warm     14.59 ms    16 it |u| 0.0376201810
+before torch-off  gdsw:64:8        setup    0.05 s  first    0.03 s  warm     32.65 ms    16 it |u| 0.0376275036
+before torch-off  gdsw:128:16      setup    0.18 s  first    0.11 s  warm     97.23 ms    15 it |u| 0.0376205597
+before torch-off  oras:20:4        setup    0.58 s  first    0.11 s  warm     89.20 ms    19 it |u| 0.2104740632
+before torch-off  oras:40:8        setup    0.69 s  first    0.45 s  warm    409.30 ms    46 it |u| 0.2077489507
+before torch-off  oras:80:8        setup    3.94 s  first    5.99 s  warm   4004.30 ms    51 it |u| 0.2069508967
+before torch-off  heat:32:5        setup    0.02 s  first    0.05 s  warm     34.10 ms  |u| 0.060477414900
+before torch-off  heat:64:5        setup    0.02 s  first    0.08 s  warm     57.33 ms  |u| 0.060411300688
+before torch-off  heat:128:5       setup    0.08 s  first    0.28 s  warm    203.85 ms  |u| 0.060421832522
+before torch-off  sdirk:16:4:5     setup    0.09 s  first    0.26 s  warm    231.35 ms  |u| 0.060841722201
+before torch-off  sdirk:32:4:5     setup    0.06 s  first    0.40 s  warm    367.11 ms  |u| 0.060547739356
+before torch-off  sdirk:64:8:5     setup    0.12 s  first    1.07 s  warm    446.66 ms  |u| 0.060474462583
+before torch-off  cg:64            setup    0.01 s  first    0.04 s  warm     44.96 ms   118 it |u| 0.0376275040
+before torch-off  cg:128           setup    0.01 s  first    0.55 s  warm    110.25 ms   233 it |u| 0.0376205602
+== round 2 off after 18:34  up 19 days, 11:19, 1 user, load averages: 15.54 11.95 9.95
+after torch-off  s2:32:4          setup    0.62 s  first    0.03 s  warm     19.40 ms    16 it |u| 0.0376201810
+after torch-off  s2:64:8          setup    0.25 s  first    0.08 s  warm     23.55 ms    15 it |u| 0.0376275036
+after torch-off  s2:128:16        setup    1.04 s  first    0.08 s  warm     64.52 ms    14 it |u| 0.0376205596
+after torch-off  gdsw:32:4        setup    0.04 s  first    0.03 s  warm     19.70 ms    16 it |u| 0.0376201810
+after torch-off  gdsw:64:8        setup    0.07 s  first    0.05 s  warm     40.22 ms    16 it |u| 0.0376275036
+after torch-off  gdsw:128:16      setup    0.15 s  first    0.11 s  warm     67.74 ms    15 it |u| 0.0376205597
+after torch-off  oras:20:4        setup    0.48 s  first    0.06 s  warm     44.91 ms    19 it |u| 0.2104740632
+after torch-off  oras:40:8        setup    0.61 s  first    0.24 s  warm    232.34 ms    46 it |u| 0.2077489507
+after torch-off  oras:80:8        setup    4.17 s  first    2.82 s  warm   2004.42 ms    51 it |u| 0.2069508967
+after torch-off  heat:32:5        setup    0.07 s  first    0.09 s  warm     43.22 ms  |u| 0.060477414900
+after torch-off  heat:64:5        setup    0.05 s  first    0.13 s  warm     77.10 ms  |u| 0.060411300688
+after torch-off  heat:128:5       setup    0.08 s  first    0.34 s  warm    272.14 ms  |u| 0.060421832522
+after torch-off  sdirk:16:4:5     setup    0.06 s  first    0.27 s  warm    240.45 ms  |u| 0.060841722201
+after torch-off  sdirk:32:4:5     setup    0.08 s  first    0.42 s  warm    313.41 ms  |u| 0.060547739356
+after torch-off  sdirk:64:8:5     setup    0.16 s  first    0.69 s  warm    617.86 ms  |u| 0.060474462583
+after torch-off  cg:64            setup    0.01 s  first    0.05 s  warm     40.04 ms   118 it |u| 0.0376275040
+after torch-off  cg:128           setup    0.00 s  first    0.21 s  warm    177.63 ms   233 it |u| 0.0376205602
+== round 2 on before 18:35  up 19 days, 11:19, 1 user, load averages: 17.83 12.91 10.39
+before torch-on   s2:32:4          setup    5.54 s  first    2.64 s  warm     13.73 ms    16 it |u| 0.0376201810
+before torch-on   s2:64:8          setup    2.53 s  first    1.99 s  warm     23.97 ms    15 it |u| 0.0376275036
+before torch-on   s2:128:16        setup    3.07 s  first    2.11 s  warm     69.73 ms    14 it |u| 0.0376205596
+before torch-on   gdsw:32:4        setup    2.28 s  first    0.06 s  warm     40.98 ms    16 it |u| 0.0376201810
+before torch-on   gdsw:64:8        setup    0.18 s  first    0.19 s  warm     88.16 ms    16 it |u| 0.0376275036
+before torch-on   gdsw:128:16      setup    0.46 s  first    0.50 s  warm    178.29 ms    15 it |u| 0.0376205597
+before torch-on   oras:20:4        setup   28.35 s  first   30.96 s  warm     92.09 ms    19 it |u| 0.2104740632
+before torch-on   oras:40:8        setup   34.68 s  first   40.74 s  warm   3266.85 ms    47 it |u| 0.2077489508
+before torch-on   oras:80:8        setup   48.44 s  first   34.75 s  warm   9113.94 ms    52 it |u| 0.2069508968
+before torch-on   heat:32:5        setup    2.84 s  first   12.84 s  warm     32.68 ms  |u| 0.060477414900
+before torch-on   heat:64:5        setup    2.94 s  first    7.10 s  warm     58.96 ms  |u| 0.060411300688
+before torch-on   heat:128:5       setup    3.02 s  first    5.62 s  warm    249.91 ms  |u| 0.060421832522
+before torch-on   sdirk:16:4:5     setup    7.28 s  first   15.48 s  warm    205.92 ms  |u| 0.060841722201
+before torch-on   sdirk:32:4:5     setup    2.99 s  first   11.93 s  warm    234.02 ms  |u| 0.060547739356
+before torch-on   sdirk:64:8:5     setup    3.01 s  first   11.89 s  warm    411.87 ms  |u| 0.060474462583
+before torch-on   cg:64            setup    0.00 s  first    3.08 s  warm     57.12 ms   118 it |u| 0.0376275040
+before torch-on   cg:128           setup    0.00 s  first    2.21 s  warm    304.35 ms   233 it |u| 0.0376205602
+== round 2 on after 18:42  up 19 days, 11:27, 1 user, load averages: 19.45 20.35 15.47
+after torch-on   s2:32:4          setup    6.45 s  first    5.39 s  warm      3.70 ms    16 it |u| 0.0376201810
+after torch-on   s2:64:8          setup    3.60 s  first    5.06 s  warm     20.78 ms    15 it |u| 0.0376275036
+after torch-on   s2:128:16        setup    4.51 s  first    4.62 s  warm     17.33 ms    14 it |u| 0.0376205596
+after torch-on   gdsw:32:4        setup    2.51 s  first    2.62 s  warm      3.69 ms    16 it |u| 0.0376201810
+after torch-on   gdsw:64:8        setup    0.15 s  first    2.32 s  warm      6.46 ms    16 it |u| 0.0376275036
+after torch-on   gdsw:128:16      setup    0.23 s  first    1.96 s  warm     23.15 ms    15 it |u| 0.0376205597
+after torch-on   oras:20:4        setup   25.28 s  first   23.56 s  warm     15.87 ms    19 it |u| 0.2104740632
+after torch-on   oras:40:8        setup   29.67 s  first   20.32 s  warm    242.56 ms    46 it |u| 0.2077489507
+after torch-on   oras:80:8        setup   37.36 s  first   39.39 s  warm   4171.17 ms    51 it |u| 0.2069508967
+after torch-on   heat:32:5        setup    5.60 s  first   12.36 s  warm     22.13 ms  |u| 0.060477414900
+after torch-on   heat:64:5        setup    6.15 s  first    8.78 s  warm     18.81 ms  |u| 0.060411300688
+after torch-on   heat:128:5       setup    6.43 s  first   11.27 s  warm    863.07 ms  |u| 0.060421832522
+after torch-on   sdirk:16:4:5     setup   16.55 s  first   27.59 s  warm     86.12 ms  |u| 0.060841722201
+after torch-on   sdirk:32:4:5     setup    5.01 s  first   18.26 s  warm    230.71 ms  |u| 0.060547739356
+after torch-on   sdirk:64:8:5     setup    6.97 s  first   20.05 s  warm    140.98 ms  |u| 0.060474462583
+after torch-on   cg:64            setup    0.00 s  first    3.30 s  warm      8.53 ms   118 it |u| 0.0376275040
+after torch-on   cg:128           setup    0.01 s  first    3.31 s  warm     60.66 ms   233 it |u| 0.0376205602
+DONE
+
+# JAX, GalerkinStage.linearize on JAX (DG heat), one thread, three rounds; then peak memory
+== round 1 before 16:25  up 19 days,  9:10, 1 user, load averages: 38.71 38.44 40.27
+before        dgheat:16:5      setup    2.14 s  first    4.53 s  warm    104.48 ms  |u| 0.060777092120
+before        dgheat:32:5      setup    0.21 s  first    3.32 s  warm    629.91 ms  |u| 0.060478769388
+before        dgheat:64:5      setup    0.18 s  first    7.23 s  warm   3835.88 ms  |u| 0.060411495321
+before        heat:32:5        setup    0.94 s  first    0.44 s  warm      2.49 ms  |u| 0.060477414900
+before        heat:128:5       setup    1.02 s  first    0.47 s  warm     77.85 ms  |u| 0.060421832522
+before        sdirk:16:4:5     setup    1.83 s  first    0.79 s  warm      8.82 ms  |u| 0.060841722201
+before        sdirk:64:8:5     setup    1.62 s  first    0.87 s  warm     70.49 ms  |u| 0.060474462583
+== round 1 after 16:26  up 19 days,  9:11, 1 user, load averages: 26.59 34.95 38.83
+after        dgheat:16:5      setup    1.02 s  first    4.34 s  warm      8.80 ms  |u| 0.060777092120
+after        dgheat:32:5      setup    0.26 s  first    2.72 s  warm     47.96 ms  |u| 0.060478769388
+after        dgheat:64:5      setup    0.19 s  first    3.12 s  warm    202.39 ms  |u| 0.060411495321
+after        heat:32:5        setup    0.88 s  first    0.44 s  warm      2.55 ms  |u| 0.060477414900
+after        heat:128:5       setup    1.11 s  first    0.57 s  warm     69.20 ms  |u| 0.060421832522
+after        sdirk:16:4:5     setup    1.57 s  first    1.21 s  warm      7.87 ms  |u| 0.060841722201
+after        sdirk:64:8:5     setup    1.70 s  first    1.00 s  warm     77.02 ms  |u| 0.060474462583
+== round 2 before 16:27  up 19 days,  9:11, 1 user, load averages: 22.82 33.21 38.06
+before        dgheat:16:5      setup    1.23 s  first    4.43 s  warm    103.83 ms  |u| 0.060777092120
+before        dgheat:32:5      setup    0.17 s  first    3.49 s  warm    500.72 ms  |u| 0.060478769388
+before        dgheat:64:5      setup    0.17 s  first    3.41 s  warm   1159.64 ms  |u| 0.060411495321
+before        heat:32:5        setup    0.47 s  first    0.24 s  warm      1.03 ms  |u| 0.060477414900
+before        heat:128:5       setup    0.58 s  first    0.28 s  warm     31.65 ms  |u| 0.060421832522
+before        sdirk:16:4:5     setup    0.99 s  first    0.48 s  warm      3.28 ms  |u| 0.060841722201
+before        sdirk:64:8:5     setup    0.99 s  first    0.53 s  warm     37.28 ms  |u| 0.060474462583
+== round 2 after 16:27  up 19 days,  9:12, 1 user, load averages: 16.61 30.59 36.92
+after        dgheat:16:5      setup    0.55 s  first    2.57 s  warm      3.95 ms  |u| 0.060777092120
+after        dgheat:32:5      setup    0.13 s  first    1.68 s  warm     29.53 ms  |u| 0.060478769388
+after        dgheat:64:5      setup    0.20 s  first    2.54 s  warm    138.44 ms  |u| 0.060411495321
+after        heat:32:5        setup    0.53 s  first    0.28 s  warm      1.02 ms  |u| 0.060477414900
+after        heat:128:5       setup    0.69 s  first    0.30 s  warm     32.52 ms  |u| 0.060421832522
+after        sdirk:16:4:5     setup    0.96 s  first    0.56 s  warm      3.25 ms  |u| 0.060841722201
+after        sdirk:64:8:5     setup    1.00 s  first    0.53 s  warm     37.53 ms  |u| 0.060474462583
+== round 3 before 16:28  up 19 days,  9:12, 1 user, load averages: 14.85 29.50 36.42
+before        dgheat:16:5      setup    0.58 s  first    2.41 s  warm     50.08 ms  |u| 0.060777092120
+before        dgheat:32:5      setup    0.12 s  first    1.94 s  warm    249.92 ms  |u| 0.060478769388
+before        dgheat:64:5      setup    0.13 s  first    3.14 s  warm   1245.42 ms  |u| 0.060411495321
+before        heat:32:5        setup    0.53 s  first    0.27 s  warm      1.04 ms  |u| 0.060477414900
+before        heat:128:5       setup    0.61 s  first    0.28 s  warm     31.04 ms  |u| 0.060421832522
+before        sdirk:16:4:5     setup    0.99 s  first    0.47 s  warm      3.21 ms  |u| 0.060841722201
+before        sdirk:64:8:5     setup    0.97 s  first    0.56 s  warm     36.84 ms  |u| 0.060474462583
+== round 3 after 16:28  up 19 days,  9:12, 1 user, load averages: 11.83 27.63 35.54
+after        dgheat:16:5      setup    0.48 s  first    2.28 s  warm      3.67 ms  |u| 0.060777092120
+after        dgheat:32:5      setup    0.12 s  first    1.56 s  warm     18.26 ms  |u| 0.060478769388
+after        dgheat:64:5      setup    0.12 s  first    2.01 s  warm    132.06 ms  |u| 0.060411495321
+after        heat:32:5        setup    0.50 s  first    0.27 s  warm      1.12 ms  |u| 0.060477414900
+after        heat:128:5       setup    0.62 s  first    0.34 s  warm     31.60 ms  |u| 0.060421832522
+after        sdirk:16:4:5     setup    1.05 s  first    0.62 s  warm      3.46 ms  |u| 0.060841722201
+after        sdirk:64:8:5     setup    1.11 s  first    0.68 s  warm     42.88 ms  |u| 0.060474462583
+peak before jax        dgheat:64:5      setup    0.68 s  first    4.46 s  warm   1240.22 ms  |u| 0.060411495321
+peak before PEAK_RSS 808.9 MB
+peak after jax        dgheat:64:5      setup    0.94 s  first    3.97 s  warm    166.04 ms  |u| 0.060411495321
+peak after PEAK_RSS 817.6 MB
+peak before jax        heat:128:5       setup    1.84 s  first    0.33 s  warm     31.74 ms  |u| 0.060421832522
+peak before PEAK_RSS 472.0 MB
+peak after jax        heat:128:5       setup    1.64 s  first    0.38 s  warm     32.04 ms  |u| 0.060421832522
+peak after PEAK_RSS 489.5 MB
+peak before jax        sdirk:64:8:5     setup    1.79 s  first    0.55 s  warm     38.98 ms  |u| 0.060474462583
+peak before PEAK_RSS 491.0 MB
+peak after jax        sdirk:64:8:5     setup    1.76 s  first    0.55 s  warm     39.13 ms  |u| 0.060474462583
+peak after PEAK_RSS 468.3 MB
+DONE
+

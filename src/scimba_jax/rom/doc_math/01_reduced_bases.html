@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Bases réduites">
+<title>Reduced bases</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Reduced bases, inner products and reconstruction</h1>
+<h1 lang="fr" class="site">Bases réduites, produits scalaires et reconstruction</h1>
+<p lang="en">What a reduced basis is in <code>scimba_jax.rom</code>, how it follows the structure of the finite element or DG space of the snapshots (scalar, shared, field and monolithic blocks), which inner product it is orthonormal for, and how a reduced solution is put back in the full space. Each section names the file and the function that implement it.</p>
+<p lang="fr">Ce qu'est une base réduite dans <code>scimba_jax.rom</code>, comment elle suit la structure de l'espace éléments finis ou DG des snapshots (blocs scalaire, partagé, de champ et monolithique), pour quel produit scalaire elle est orthonormée, et comment une solution réduite est replacée dans l'espace complet. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_reduced_bases.html" aria-current="page"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab" href="02_basis_construction.html"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+
+<section id="setting">
+<div class="path">rom/structure.py · rom/snapshots.py</div>
+<h1 lang="en">1. The full space and its degrees of freedom</h1>
+<h1 lang="fr">1. L'espace complet et ses degrés de liberté</h1>
+<p lang="en">A finite element or DG space \(V_h\) of dimension \(N\) is spanned by basis functions \(\varphi_1,\dots,\varphi_N\). A discrete field is a DOF vector \(\bu\in\RR^N\):</p>
+<p lang="fr">Un espace éléments finis ou DG \(V_h\) de dimension \(N\) est engendré par des fonctions de base \(\varphi_1,\dots,\varphi_N\). Un champ discret est un vecteur de DOFs \(\bu\in\RR^N\) :</p>
+<div class="math">\[ u_h(x) \;=\; \sum_{i=1}^{N} u_i\,\varphi_i(x). \]</div>
+<p lang="en">In scimba the DOFs of a space are stored in its <code>dofsl</code> array: <code>(n_nodes, k)</code> for Lagrange FEM with \(k\) variables, <code>(n_cells, n_basis, k)</code> for DG, and one column per field for vector elements (Raviart-Thomas, Nédélec). The ROM module always works on the flat vector, <code>dofsl</code> read in C order: <strong>node-major, component-minor</strong>, that is \(u[\text{node}\cdot k + c]\).</p>
+<p lang="fr">Dans scimba, les DOFs d'un espace sont stockés dans son tableau <code>dofsl</code> : <code>(n_nodes, k)</code> pour les EF de Lagrange à \(k\) variables, <code>(n_cells, n_basis, k)</code> pour le DG, et une colonne par champ pour les éléments vectoriels (Raviart-Thomas, Nédélec). Le module ROM travaille toujours sur le vecteur aplati, <code>dofsl</code> lu en ordre C : <strong>nœud d'abord, composante ensuite</strong>, c'est-à-dire \(u[\text{node}\cdot k + c]\).</p>
+<div class="layout" aria-label="Layout of one space with k = 2 components">
+<span class="c1">n₀ c₀</span><span class="c2">n₀ c₁</span><span class="c1">n₁ c₀</span><span class="c2">n₁ c₁</span><span class="c1">n₂ c₀</span><span class="c2">n₂ c₁</span><span>…</span>
+</div>
+<p lang="en" class="caption">One space with \(k=2\) components: the two values of a node are adjacent.</p>
+<p lang="fr" class="caption">Un espace à \(k=2\) composantes : les deux valeurs d'un nœud sont adjacentes.</p>
+<p lang="en">A scheme with several spaces (Stokes: velocity and pressure) concatenates them in its own order, each one flattened as above:</p>
+<p lang="fr">Un schéma à plusieurs espaces (Stokes : vitesse et pression) les concatène dans son propre ordre, chacun aplati comme ci-dessus :</p>
+<div class="layout" aria-label="Layout of a two-space scheme">
+<span class="c1"><span lang="en">space 0 (velocity, n₀·k₀ entries)</span><span lang="fr">espace 0 (vitesse, n₀·k₀ entrées)</span></span><span class="c3"><span lang="en">space 1 (pressure, n₁ entries)</span><span lang="fr">espace 1 (pression, n₁ entrées)</span></span>
+</div>
+<p lang="en"><strong>Snapshots.</strong> For parameters \(\mu_1,\dots,\mu_{N_s}\), the full-order solutions are computed in one batched solve and stored as the columns of the snapshot matrix \(\bS = [\bs_1,\dots,\bs_{N_s}]\in\RR^{N\times N_s}\). Dirichlet data are removed by lifting: with \(\bu_g(\mu)\) the lifting (the boundary data on the constrained FEM DOFs, zero in DG where they enter weakly),</p>
+<p lang="fr"><strong>Snapshots.</strong> Pour des paramètres \(\mu_1,\dots,\mu_{N_s}\), les solutions de l'ordre complet sont calculées en une résolution par lot et stockées comme colonnes de la matrice de snapshots \(\bS = [\bs_1,\dots,\bs_{N_s}]\in\RR^{N\times N_s}\). Les données de Dirichlet sont retirées par relèvement : avec \(\bu_g(\mu)\) le relèvement (les données au bord sur les DOFs EF contraints, nul en DG où elles entrent de façon faible),</p>
+<div class="math" lang="en">\[ \bs_j \;=\; \big(\bu(\mu_j) - \bu_g(\mu_j)\big)\odot \mathbf{f}, \qquad \mathbf{f}_i = \begin{cases}0 & i \text{ constrained}\\ 1 & \text{otherwise,}\end{cases} \]</div>
+<div class="math" lang="fr">\[ \bs_j \;=\; \big(\bu(\mu_j) - \bu_g(\mu_j)\big)\odot \mathbf{f}, \qquad \mathbf{f}_i = \begin{cases}0 & i \text{ contraint}\\ 1 & \text{sinon,}\end{cases} \]</div>
+<p lang="en">so every snapshot is exactly zero on the constrained DOFs, and so is every reduced mode built from them. The lifting is kept per parameter, which covers parametric boundary data.</p>
+<p lang="fr">chaque snapshot est donc exactement nul sur les DOFs contraints, et il en va de même de chaque mode réduit construit à partir d'eux. Le relèvement est conservé par paramètre, ce qui couvre les données au bord paramétriques.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">batched FOM solves, lifting, homogeneous snapshots</span><span lang="fr">résolutions FOM par lot, relèvement, snapshots homogènes</span></td><td><code>snapshots</code></td><td><a href="../snapshots.py"><code>rom/snapshots.py:183</code></a></td></tr><tr><td><span lang="en">snapshot container (values, lifting, spaces)</span><span lang="fr">conteneur de snapshots (valeurs, relèvement, espaces)</span></td><td><code>Snapshots</code></td><td><a href="../snapshots.py"><code>rom/snapshots.py:79</code></a></td></tr><tr><td><span lang="en">snapshots split by space</span><span lang="fr">snapshots découpés par espace</span></td><td><code>Snapshots.blocks</code></td><td><a href="../snapshots.py"><code>rom/snapshots.py:133</code></a></td></tr><tr><td><span lang="en">\(N\) of one space</span><span lang="fr">\(N\) d'un espace</span></td><td><code>space_size</code></td><td><a href="../structure.py"><code>rom/structure.py:63</code></a></td></tr><tr><td><span lang="en">the batched solve itself</span><span lang="fr">la résolution par lot elle-même</span></td><td><code>Galerkin.solve_pure_batch</code></td><td><a href="../../linear_approximation/galerkin/galerkin.py"><code>scimba_jax/linear_approximation/galerkin/galerkin.py:987</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="inner-products">
+<div class="path">rom/inner_product.py</div>
+<h1 lang="en">2. Inner products</h1>
+<h1 lang="fr">2. Produits scalaires</h1>
+<p lang="en">Every orthonormality, projection and error of the module is measured in an inner product on \(\RR^N\) given by a symmetric positive definite matrix \(\bX\):</p>
+<p lang="fr">Toute orthonormalité, projection et erreur du module est mesurée dans un produit scalaire sur \(\RR^N\) donné par une matrice symétrique définie positive \(\bX\) :</p>
+<div class="math">\[ (\bu,\bv)_{\bX} = \bu^{T}\bX\bv, \qquad \|\bu\|_{\bX} = \sqrt{\bu^{T}\bX\bu}. \]</div>
+<p lang="en">The default is the L2 product of the space (decision Q2 of the ROM plan). If \(\bu\) and \(\bv\) are the DOFs of \(u_h\) and \(v_h\), then \((\bu,\bv)_{\bM} = \int_\Omega u_h\,v_h\,dx\) with the mass matrix</p>
+<p lang="fr">Le défaut est le produit L2 de l'espace (décision Q2 du plan ROM). Si \(\bu\) et \(\bv\) sont les DOFs de \(u_h\) et \(v_h\), alors \((\bu,\bv)_{\bM} = \int_\Omega u_h\,v_h\,dx\) avec la matrice de masse</p>
+<div class="math">\[ \bM_{ij} = \int_\Omega \varphi_i\,\varphi_j\,dx , \]</div>
+<p lang="en">In practice \(\bM\) is never formed. On each cell \(K\), with local basis functions \(\varphi_{K,\ell}\) and the connectivity \(\mathrm{conn}(K,\ell)\) giving their global indices, the cell mass is \((\bM_K)_{\ell\ell'}=\int_K\varphi_{K,\ell}\,\varphi_{K,\ell'}\,dx\), and</p>
+<p lang="fr">En pratique \(\bM\) n'est jamais formée. Sur chaque cellule \(K\), avec les fonctions de base locales \(\varphi_{K,\ell}\) et la connectivité \(\mathrm{conn}(K,\ell)\) donnant leurs indices globaux, la masse de cellule est \((\bM_K)_{\ell\ell'}=\int_K\varphi_{K,\ell}\,\varphi_{K,\ell'}\,dx\), et</p><div class="math">\[ \bM=\sum_{K}\bP_K^{T}\bM_K\bP_K,\qquad (\bP_K\bu)_\ell=u_{\mathrm{conn}(K,\ell)}, \]</div><p lang="en">so \(\bM\bv\) is a gather, a small product per cell and a scatter-add. With this mass, \(\|\bu\|_{\bM}=\|u_h\|_{L^2(\Omega)}\). The reduced basis then approximates the snapshots in the norm of the continuous problem, independently of the mesh: two meshes of the same domain give comparable errors, which is not the case for the Euclidean norm of the DOFs.</p>
+<p lang="fr">donc \(\bM\bv\) est un rassemblement (gather), un petit produit par cellule et un ajout dispersé (scatter-add). Avec cette masse, \(\|\bu\|_{\bM}=\|u_h\|_{L^2(\Omega)}\). La base réduite approche alors les snapshots dans la norme du problème continu, indépendamment du maillage : deux maillages du même domaine donnent des erreurs comparables, ce qui n'est pas le cas de la norme euclidienne des DOFs.</p>
+
+<h2 lang="en">2.1 The dual norm of a residual</h2>
+<h2 lang="fr">2.1 La norme duale d'un résidu</h2>
+<p lang="en">A residual \(\br\in\RR^N\) (one entry per test function) is a linear form \(\bv\mapsto\br^T\bv\). Its norm as a form, measured against \(\|\cdot\|_{\bX}\), is the dual norm</p>
+<p lang="fr">Un résidu \(\br\in\RR^N\) (une entrée par fonction test) est une forme linéaire \(\bv\mapsto\br^T\bv\). Sa norme de forme, mesurée contre \(\|\cdot\|_{\bX}\), est la norme duale</p>
+<div class="math">\[ \|\br\|_{\bX'} \;=\; \sup_{\bv\neq 0}\frac{\br^{T}\bv}{\|\bv\|_{\bX}} \;=\; \sqrt{\br^{T}\bX^{-1}\br}. \]</div>
+<p lang="en">The supremum is reached at \(\bv=\bX^{-1}\br\), the Riesz representative of \(\br\). This is the quantity the weak greedy uses as its error estimator (page 2): for a coercive linear problem with coercivity constant \(\alpha\) in the \(\bX\) norm, \(\|\bu-\bu_r\|_{\bX}\le \|\br(\bu_r)\|_{\bX'}/\alpha\).</p>
+<p lang="fr">Le supremum est atteint en \(\bv=\bX^{-1}\br\), le représentant de Riesz de \(\br\). C'est la quantité que le glouton faible utilise comme estimateur d'erreur (page 2) : pour un problème linéaire coercif de constante de coercivité \(\alpha\) dans la norme \(\bX\), \(\|\bu-\bu_r\|_{\bX}\le \|\br(\bu_r)\|_{\bX'}/\alpha\).</p>
+
+<h2 lang="en">2.2 The available products</h2>
+<h2 lang="fr">2.2 Les produits disponibles</h2>
+<p lang="en">An <code>InnerProduct</code> never forms \(\bX\). It provides the two operations everything else needs, \(\bv\mapsto\bX\bv\) (<code>apply</code>) and \(\br\mapsto\bX^{-1}\br\) (<code>solve</code>), and builds on them <code>inner</code>, <code>norm</code>, <code>dual_norm</code> and, for small \(N\) only, <code>dense</code>.</p>
+<p lang="fr">Un <code>InnerProduct</code> ne forme jamais \(\bX\). Il fournit les deux opérations dont tout le reste a besoin, \(\bv\mapsto\bX\bv\) (<code>apply</code>) et \(\br\mapsto\bX^{-1}\br\) (<code>solve</code>), et construit dessus <code>inner</code>, <code>norm</code>, <code>dual_norm</code> et, pour \(N\) petit seulement, <code>dense</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Constructor</span><span lang="fr">Constructeur</span></th><th>\(\bX\)</th><th>\(\bX\bv\)</th><th>\(\bX^{-1}\br\)</th></tr></thead>
+<tbody>
+<tr><td><code>identity(n)</code></td><td><span lang="en">\(\bI\) (Euclidean)</span><span lang="fr">\(\bI\) (euclidien)</span></td><td>\(\bv\)</td><td>\(\br\)</td></tr>
+<tr><td><code>from_diagonal(d)</code></td><td>\(\operatorname{diag}(d)\)</td><td>\(d\odot\bv\)</td><td>\(\br/d\)</td></tr>
+<tr><td><span lang="en"><code>l2(space)</code>, FEM</span><span lang="fr"><code>l2(space)</code>, EF</span></td><td><span lang="en">consistent mass \(\bM=\sum_K \bP_K^T\bM_K\bP_K\)</span><span lang="fr">masse consistante \(\bM=\sum_K \bP_K^T\bM_K\bP_K\)</span></td><td><span lang="en">cell by cell, scatter-add</span><span lang="fr">cellule par cellule, ajout dispersé</span></td><td><span lang="en">Jacobi-preconditioned CG</span><span lang="fr">GC préconditionné par Jacobi</span></td></tr>
+<tr><td><code>l2(space, lumped=True)</code></td><td><span lang="en">row-sum lumped mass, \(d_i=\sum_j \bM_{ij}\) (or HRZ)</span><span lang="fr">masse condensée par somme des lignes, \(d_i=\sum_j \bM_{ij}\) (ou HRZ)</span></td><td>\(d\odot\bv\)</td><td>\(\br/d\)</td></tr>
+<tr><td><span lang="en"><code>l2(space)</code>, DG</span><span lang="fr"><code>l2(space)</code>, DG</span></td><td><span lang="en">block diagonal, one block \(\bM_K\) per cell and component</span><span lang="fr">bloc diagonal, un bloc \(\bM_K\) par cellule et par composante</span></td><td><span lang="en">local products</span><span lang="fr">produits locaux</span></td><td><span lang="en">exact local solves</span><span lang="fr">résolutions locales exactes</span></td></tr>
+<tr><td><span lang="en"><code>l2(space)</code>, RT/Nédélec</span><span lang="fr"><code>l2(space)</code>, RT/Nédélec</span></td><td><span lang="en">vector mass \(\int\boldsymbol\psi_e\cdot\boldsymbol\psi_f\), from signed cell masses (section 4.3)</span><span lang="fr">masse vectorielle \(\int\boldsymbol\psi_e\cdot\boldsymbol\psi_f\), à partir de masses de cellule signées (section 4.3)</span></td><td><span lang="en">cell by cell</span><span lang="fr">cellule par cellule</span></td><td><span lang="en">CG</span><span lang="fr">GC</span></td></tr>
+<tr><td><code>energy(scheme)</code></td><td><span lang="en">\(\tfrac12(\bJ+\bJ^T)\), \(\bJ\) the Jacobian of the scheme</span><span lang="fr">\(\tfrac12(\bJ+\bJ^T)\), \(\bJ\) la jacobienne du schéma</span></td><td><span lang="en">COO product</span><span lang="fr">produit COO</span></td><td><span lang="en">Jacobi CG under <code>custom_linear_solve</code></span><span lang="fr">GC de Jacobi sous <code>custom_linear_solve</code></span></td></tr>
+<tr><td><code>block_diagonal(products, k)</code></td><td>\(\operatorname{diag}(\bX_1\otimes\bI_{k_1},\bX_2\otimes\bI_{k_2},\dots)\)</td><td><span lang="en">block by block</span><span lang="fr">bloc par bloc</span></td><td><span lang="en">block by block</span><span lang="fr">bloc par bloc</span></td></tr>
+</tbody></table></div>
+<p lang="en">Some details that matter in practice:</p>
+<p lang="fr">Quelques détails qui comptent en pratique :</p>
+<ul>
+<li lang="en"><strong>Several components.</strong> On a space with \(k\) variables on one scalar basis, <code>l2(space)</code> applies the scalar mass to each component, which in the node-major layout is \(\bM\otimes\bI_k\) (up to the ordering of the entries). With <code>component=True</code> it returns the product of <em>one</em> component, of size \(N/k\): this is the product of a shared block (section 4.2). On DG, <code>component=True</code> first checks that all components have the same cell masses and refuses otherwise.</li>
+<li lang="fr"><strong>Plusieurs composantes.</strong> Sur un espace à \(k\) variables sur une base scalaire, <code>l2(space)</code> applique la masse scalaire à chaque composante, ce qui dans la disposition nœud d'abord donne \(\bM\otimes\bI_k\) (à l'ordre des entrées près). Avec <code>component=True</code>, il renvoie le produit d'<em>une</em> composante, de taille \(N/k\) : c'est le produit d'un bloc partagé (section 4.2). En DG, <code>component=True</code> vérifie d'abord que toutes les composantes ont les mêmes masses de cellule et refuse sinon.</li>
+<li lang="en"><strong>Lumping</strong> gives a diagonal \(\bX\), whose square root is explicit; the POD can then use an SVD (page 2). Vector-element masses cannot be lumped (the row sums of a signed mass are not positive in general) and are refused.</li>
+<li lang="fr">La <strong>condensation de masse</strong> donne un \(\bX\) diagonal, dont la racine carrée est explicite ; la POD peut alors utiliser une SVD (page 2). Les masses d'éléments vectoriels ne peuvent pas être condensées (les sommes de lignes d'une masse signée ne sont pas positives en général) et sont refusées.</li>
+<li lang="en"><strong>Energy product.</strong> For a linear symmetric elliptic operator \(a(u,v)\), \(\tfrac12(\bJ+\bJ^T)\) is the matrix of \(a\), and \(\|\bu\|_{\bX}\) is the energy norm. It is read from the scheme's element matrices; constrained Dirichlet rows are identity rows. Its positive definiteness is not checked. With <code>space=i</code>, only the diagonal block of space \(i\) is kept (the velocity block of a Stokes scheme).</li>
+<li lang="fr"><strong>Produit d'énergie.</strong> Pour un opérateur elliptique linéaire symétrique \(a(u,v)\), \(\tfrac12(\bJ+\bJ^T)\) est la matrice de \(a\), et \(\|\bu\|_{\bX}\) est la norme d'énergie. Elle est lue dans les matrices élémentaires du schéma ; les lignes de Dirichlet contraintes sont des lignes d'identité. Son caractère défini positif n'est pas vérifié. Avec <code>space=i</code>, seul le bloc diagonal de l'espace \(i\) est conservé (le bloc de vitesse d'un schéma de Stokes).</li>
+<li lang="en"><strong>Petrov-Galerkin</strong> spaces (test basis different from the trial basis) are refused by <code>l2</code>: their mass matrix is not symmetric.</li>
+<li lang="fr">Les espaces de <strong>Petrov-Galerkin</strong> (base test différente de la base d'essai) sont refusés par <code>l2</code> : leur matrice de masse n'est pas symétrique.</li>
+<li lang="en">All the values (cell masses, diagonals, COO values) are pytree children and the tables of integers (connectivity, COO rows and columns) are static. A new geometry or coefficient of the same sizes reuses the compiled code.</li>
+<li lang="fr">Toutes les valeurs (masses de cellule, diagonales, valeurs COO) sont des enfants du pytree et les tables d'entiers (connectivité, lignes et colonnes COO) sont statiques. Une nouvelle géométrie ou un nouveau coefficient des mêmes tailles réutilise le code compilé.</li>
+</ul>
+<h2 lang="en">2.3 The block-diagonal product</h2>
+<h2 lang="fr">2.3 Le produit bloc diagonal</h2>
+<p lang="en"><code>block_diagonal([X_1, ..., X_B], (k_1, ..., k_B))</code> builds \(\operatorname{diag}(\bX_1\otimes\bI_{k_1},\dots,\bX_B\otimes\bI_{k_B})\) on vectors made of consecutive pieces: piece \(b\) has \(n_b k_b\) entries, read node-major as an \((n_b,k_b)\) array, and \(\bX_b\) is applied to each of its \(k_b\) columns. It never forms the matrix: <code>apply</code> and <code>solve</code> act piece by piece, each with the operation of its own product (FEM mass, DG mass, diagonal...), vmapped over the columns. It has three uses, all inside <strong>one</strong> reduced basis:</p>
+<p lang="fr"><code>block_diagonal([X_1, ..., X_B], (k_1, ..., k_B))</code> construit \(\operatorname{diag}(\bX_1\otimes\bI_{k_1},\dots,\bX_B\otimes\bI_{k_B})\) sur des vecteurs faits de morceaux consécutifs : le morceau \(b\) a \(n_b k_b\) entrées, lues nœud d'abord comme un tableau \((n_b,k_b)\), et \(\bX_b\) est appliqué à chacune de ses \(k_b\) colonnes. La matrice n'est jamais formée : <code>apply</code> et <code>solve</code> agissent morceau par morceau, chacun avec l'opération de son propre produit (masse EF, masse DG, diagonale...), vectorisées par vmap sur les colonnes. Il a trois usages, tous à l'intérieur d'<strong>une seule</strong> base réduite :</p>
+<ol>
+<li lang="en"><strong>A monolithic block over several spaces.</strong> On Stokes with <code>structure="monolithic"</code>, the default product is \(\operatorname{diag}(\bM_u,\bM_p)\), the masses of velocity and pressure (<code>default_inner_product</code>).</li>
+<li lang="fr"><strong>Un bloc monolithique sur plusieurs espaces.</strong> Pour Stokes avec <code>structure="monolithic"</code>, le produit par défaut est \(\operatorname{diag}(\bM_u,\bM_p)\), les masses de la vitesse et de la pression (<code>default_inner_product</code>).</li>
+<li lang="en"><strong>The full product of a shared block.</strong> The modes of a shared block are orthonormal for the product \(\bX_1\) of one component (size \(n\)). An error on the full vector (size \(nk\)) needs \(\bX_1\) on every component, \(\bX_1\otimes\bI_k\): this is <code>block_diagonal([X_1], (k,))</code>, returned by <code>ReducedBasis.full_inner_product()</code>. There is a single space here.</li>
+<li lang="fr"><strong>Le produit complet d'un bloc partagé.</strong> Les modes d'un bloc partagé sont orthonormés pour le produit \(\bX_1\) d'une composante (taille \(n\)). Une erreur sur le vecteur complet (taille \(nk\)) demande \(\bX_1\) sur chaque composante, \(\bX_1\otimes\bI_k\) : c'est <code>block_diagonal([X_1], (k,))</code>, renvoyé par <code>ReducedBasis.full_inner_product()</code>. Il n'y a ici qu'un seul espace.</li>
+<li lang="en"><strong>The full product of a basis with several blocks.</strong> <code>StructuredReducedBasis.full_inner_product()</code> returns \(\operatorname{diag}(\bX_b\otimes\bI_{k_b})\) over its blocks (velocity and pressure of Stokes, for instance): the norm of the whole vector \((\bu,p)\), used for the joint relative error and by the weak greedy for the dual norm of the full residual.</li>
+<li lang="fr"><strong>Le produit complet d'une base à plusieurs blocs.</strong> <code>StructuredReducedBasis.full_inner_product()</code> renvoie \(\operatorname{diag}(\bX_b\otimes\bI_{k_b})\) sur ses blocs (vitesse et pression de Stokes, par exemple) : la norme du vecteur entier \((\bu,p)\), utilisée pour l'erreur relative conjointe et par le glouton faible pour la norme duale du résidu complet.</li>
+</ol>
+<p lang="en">Local ROMs are a different thing: several <em>independent</em> bases, one per region of the parameter space, built by <code>vmap(builder.build)</code> over several snapshot sets (page 2, section 1.1). Each has its own blocks and products, and no block-diagonal product connects them.</p>
+<p lang="fr">Les ROM locaux sont autre chose : plusieurs bases <em>indépendantes</em>, une par région de l'espace des paramètres, construites par <code>vmap(builder.build)</code> sur plusieurs jeux de snapshots (page 2, section 1.1). Chacune a ses propres blocs et produits, et aucun produit bloc diagonal ne les relie.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>InnerProduct</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:48</code></a></td></tr><tr><td>\(\bI\), \(\operatorname{diag}(d)\)</td><td><code>InnerProduct.identity / from_diagonal</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:111, 123</code></a></td></tr><tr><td><span lang="en">L2 mass of a space (FEM, DG, RT/Nédélec; lumped; one component)</span><span lang="fr">masse L2 d'un espace (EF, DG, RT/Nédélec ; condensée ; une composante)</span></td><td><code>InnerProduct.l2</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:136</code></a></td></tr><tr><td>\(\tfrac12(\bJ+\bJ^T)\)</td><td><code>InnerProduct.energy</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:371</code></a></td></tr><tr><td>\(\operatorname{diag}(\bX_b\otimes\bI_{k_b})\)</td><td><code>InnerProduct.block_diagonal</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:341</code></a></td></tr><tr><td>\(\bX\bv\)</td><td><code>InnerProduct.apply (kinds in _matvec)</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:537 (469)</code></a></td></tr><tr><td>\(\bX^{-1}\br\)</td><td><code>InnerProduct.solve (kinds in _solve)</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:548 (492)</code></a></td></tr><tr><td>\((\bu,\bv)_{\bX}\), \(\|\bu\|_{\bX}\)</td><td><code>InnerProduct.inner / norm</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:559, 571</code></a></td></tr><tr><td>\(\|\br\|_{\bX'}\)</td><td><code>InnerProduct.dual_norm</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:582</code></a></td></tr><tr><td><span lang="en">FEM cell masses \(\bM_K\)</span><span lang="fr">masses de cellule EF \(\bM_K\)</span></td><td><code>VariablesFE._local_mass_and_rhs</code></td><td><a href="../../linear_approximation/variables/variables_fe.py"><code>scimba_jax/linear_approximation/variables/variables_fe.py:565</code></a></td></tr><tr><td><span lang="en">DG cell masses</span><span lang="fr">masses de cellule DG</span></td><td><code>VariablesDG._local_mass_matrices</code></td><td><a href="../../linear_approximation/variables/variables_dg.py"><code>scimba_jax/linear_approximation/variables/variables_dg.py:261</code></a></td></tr><tr><td><span lang="en">signed vector cell masses</span><span lang="fr">masses de cellule vectorielles signées</span></td><td><code>VariablesVectorElement._local_mass_and_rhs</code></td><td><a href="../../linear_approximation/variables/variables_vector_element.py"><code>scimba_jax/linear_approximation/variables/variables_vector_element.py:561</code></a></td></tr><tr><td><span lang="en">FEM matvec, CG solve, lumping</span><span lang="fr">produit matrice-vecteur EF, résolution GC, condensation</span></td><td><code>mass_matvec / solve_consistent / lumped_diagonal</code></td><td><a href="../../linear_approximation/variables/mass.py"><code>scimba_jax/linear_approximation/variables/mass.py:88, 116, 24</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="reduced-basis">
+<div class="path">rom/basis.py · ReducedBasis</div>
+<h1 lang="en">3. A reduced basis</h1>
+<h1 lang="fr">3. Une base réduite</h1>
+<p lang="en">A reduced basis of dimension \(r\) is a matrix \(\Phi=[\boldsymbol\phi_1,\dots,\boldsymbol\phi_r]\in\RR^{n\times r}\) whose columns (the modes) are \(\bX\)-orthonormal:</p>
+<p lang="fr">Une base réduite de dimension \(r\) est une matrice \(\Phi=[\boldsymbol\phi_1,\dots,\boldsymbol\phi_r]\in\RR^{n\times r}\) dont les colonnes (les modes) sont \(\bX\)-orthonormées :</p>
+<div class="math">\[ \Phi^{T}\bX\,\Phi = \bI_r . \]</div>
+<p lang="en">The reduced space is \(V_r=\operatorname{span}(\Phi)\subset\RR^n\), the image of \(\Phi\). Three maps connect the full vectors and the reduced coefficients \(\ba\in\RR^r\):</p>
+<p lang="fr">L'espace réduit est \(V_r=\operatorname{span}(\Phi)\subset\RR^n\), l'image de \(\Phi\). Trois applications relient les vecteurs complets et les coefficients réduits \(\ba\in\RR^r\) :</p>
+<div class="math">\[
+\underbrace{\ba = \Phi^{T}\bX\,\bu}_{\texttt{coefficients}}
+\qquad
+\underbrace{\bu_r = \Phi\,\ba}_{\texttt{reconstruct}}
+\qquad
+\underbrace{\Pi_r\bu = \Phi\Phi^{T}\bX\,\bu}_{\texttt{project}} .
+\]</div>
+<p lang="en">\(\Pi_r\) is the \(\bX\)-orthogonal projector onto \(V_r\): \(\Pi_r^2=\Pi_r\), and the error \(\bu-\Pi_r\bu\) is \(\bX\)-orthogonal to every mode. Hence \(\Pi_r\bu\) is the best approximation of \(\bu\) in \(V_r\) for the \(\bX\) norm, and Pythagoras gives</p>
+<p lang="fr">\(\Pi_r\) est le projecteur \(\bX\)-orthogonal sur \(V_r\) : \(\Pi_r^2=\Pi_r\), et l'erreur \(\bu-\Pi_r\bu\) est \(\bX\)-orthogonale à chaque mode. Donc \(\Pi_r\bu\) est la meilleure approximation de \(\bu\) dans \(V_r\) pour la norme \(\bX\), et Pythagore donne</p>
+<div class="math">\[ \|\bu-\Pi_r\bu\|_{\bX}^2 \;=\; \|\bu\|_{\bX}^2-\|\ba\|_2^2 \;=\; \min_{\bv\in V_r}\|\bu-\bv\|_{\bX}^2 . \]</div>
+<p lang="en">This is what <code>projection_error(u, relative)</code> returns (divided by \(\|\bu\|_{\bX}\) when relative). It is the error of the best possible reduced solution, a lower bound for the error of any reduced model built on \(V_r\) and measured in the same norm.</p>
+<p lang="fr">C'est ce que renvoie <code>projection_error(u, relative)</code> (divisé par \(\|\bu\|_{\bX}\) si relatif). C'est l'erreur de la meilleure solution réduite possible, une borne inférieure de l'erreur de tout modèle réduit construit sur \(V_r\) et mesuré dans la même norme.</p>
+<p lang="en">Other facts used by the rest of the module:</p>
+<p lang="fr">Autres faits utilisés par le reste du module :</p>
+<ul>
+<li lang="en"><code>gram()</code> returns \(\Phi^T\bX\Phi\), the identity up to round-off; it is the test of orthonormality.</li>
+<li lang="fr"><code>gram()</code> renvoie \(\Phi^T\bX\Phi\), l'identité aux erreurs d'arrondi près ; c'est le test d'orthonormalité.</li>
+<li lang="en">POD and greedy bases are <strong>nested</strong>: their first \(r'\) modes are the basis of size \(r'\). <code>truncate(r')</code> keeps them without recomputing.</li>
+<li lang="fr">Les bases POD et gloutonnes sont <strong>emboîtées</strong> : leurs \(r'\) premiers modes forment la base de taille \(r'\). <code>truncate(r')</code> les conserve sans recalcul.</li>
+<li lang="en">The basis carries its \(\bX\), the space of the snapshots (static), and the data of its construction: the singular values of a POD, or the picks and errors of a greedy.</li>
+<li lang="fr">La base porte son \(\bX\), l'espace des snapshots (statique), et les données de sa construction : les valeurs singulières d'une POD, ou les choix et erreurs d'un glouton.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>ReducedBasis</code></td><td><a href="../basis.py"><code>rom/basis.py:165</code></a></td></tr><tr><td>\(\ba=\Phi^T\bX\bu\)</td><td><code>ReducedBasis.coefficients</code></td><td><a href="../basis.py"><code>rom/basis.py:285</code></a></td></tr><tr><td>\(\Phi\ba\)</td><td><code>ReducedBasis.reconstruct</code></td><td><a href="../basis.py"><code>rom/basis.py:304</code></a></td></tr><tr><td>\(\Pi_r\bu\)</td><td><code>ReducedBasis.project</code></td><td><a href="../basis.py"><code>rom/basis.py:323</code></a></td></tr><tr><td>\(\|\bu-\Pi_r\bu\|_{\bX}\)</td><td><code>ReducedBasis.projection_error</code></td><td><a href="../basis.py"><code>rom/basis.py:334</code></a></td></tr><tr><td>\(\Phi^T\bX\Phi\)</td><td><code>ReducedBasis.gram</code></td><td><a href="../basis.py"><code>rom/basis.py:364</code></a></td></tr><tr><td><span lang="en">first \(r'\) modes</span><span lang="fr">\(r'\) premiers modes</span></td><td><code>ReducedBasis.truncate</code></td><td><a href="../basis.py"><code>rom/basis.py:394</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="blocks">
+<div class="path">rom/structure.py · rom/basis.py</div>
+<h1 lang="en">4. Bases that follow the structure of the space</h1>
+<h1 lang="fr">4. Des bases qui suivent la structure de l'espace</h1>
+<p lang="en">A reduced basis is split into <strong>blocks</strong>. By default there is one block per space of the scheme, and each block has the <em>kind</em> its space asks for. The kind decides how the modes act on the DOFs of the block. Four kinds exist.</p>
+<p lang="fr">Une base réduite est découpée en <strong>blocs</strong>. Par défaut il y a un bloc par espace du schéma, et chaque bloc a le <em>type</em> que son espace demande. Le type décide comment les modes agissent sur les DOFs du bloc. Il en existe quatre.</p>
+
+<h2 lang="en">4.1 Scalar block</h2>
+<h2 lang="fr">4.1 Bloc scalaire</h2>
+<p lang="en">A space with one component (Poisson, heat, scalar DG). The block is a plain reduced basis as in section 3: \(\Phi\in\RR^{N\times r}\), \(\bX\) the L2 mass of the space, \(r\) reduced unknowns.</p>
+<p lang="fr">Un espace à une composante (Poisson, chaleur, DG scalaire). Le bloc est une base réduite simple comme en section 3 : \(\Phi\in\RR^{N\times r}\), \(\bX\) la masse L2 de l'espace, \(r\) inconnues réduites.</p>
+<div class="math">\[ \bu \approx \Phi\,\ba, \qquad \ba\in\RR^{r}. \]</div>
+
+<h2 lang="en">4.2 Shared block</h2>
+<h2 lang="fr">4.2 Bloc partagé</h2>
+<p lang="en">A space of \(k\) variables on one scalar basis: <code>VariablesFE</code> or <code>VariablesDG</code> with <code>nb_variables = k</code> (a displacement in elasticity, a velocity, a system of conservation laws). Write \(n=N/k\) for the number of scalar DOFs and \(\bu_c\in\RR^n\) for component \(c\), so that \(\bu = (\bu_0,\dots,\bu_{k-1})\) interleaved node by node. The block uses <strong>one scalar basis for all components</strong>:</p>
+<p lang="fr">Un espace de \(k\) variables sur une base scalaire : <code>VariablesFE</code> ou <code>VariablesDG</code> avec <code>nb_variables = k</code> (un déplacement en élasticité, une vitesse, un système de lois de conservation). On note \(n=N/k\) le nombre de DOFs scalaires et \(\bu_c\in\RR^n\) la composante \(c\), de sorte que \(\bu = (\bu_0,\dots,\bu_{k-1})\) soit entrelacé nœud par nœud. Le bloc utilise <strong>une seule base scalaire pour toutes les composantes</strong> :</p>
+<div class="math">\[ \bu_c \approx \Phi\,\ba_c,\qquad c=0,\dots,k-1,\qquad \Phi\in\RR^{n\times r},\quad \Phi^T\bX_1\Phi=\bI_r , \]</div>
+<p lang="en">where \(\bX_1\) is the product of one component (<code>l2(space, component=True)</code>). The block has \(k\,r\) reduced unknowns, stored <strong>component-major</strong>: \(\ba=(\ba_0,\dots,\ba_{k-1})\), each \(\ba_c\) contiguous. The coefficients and the reconstruction act component by component:</p>
+<p lang="fr">où \(\bX_1\) est le produit d'une composante (<code>l2(space, component=True)</code>). Le bloc a \(k\,r\) inconnues réduites, stockées <strong>composante d'abord</strong> : \(\ba=(\ba_0,\dots,\ba_{k-1})\), chaque \(\ba_c\) contigu. Les coefficients et la reconstruction agissent composante par composante :</p>
+<div class="math">\[ \ba_c = \Phi^T\bX_1\,\bu_c, \qquad \bu_c = \Phi\,\ba_c . \]</div>
+<p lang="en">On the full vector this is the matrix \(\Phi\otimes\bI_k\) (with the node-major ordering of the rows and the component-major ordering of the columns), which <code>full_modes()</code> returns, and the full product is \(\bX_1\otimes\bI_k\) (<code>full_inner_product()</code>). The modes are built from the components of all snapshots pooled: the \(k N_s\) columns \(\bs_{j,c}\in\RR^n\) (page 2, section 2.4).</p>
+<p lang="fr">Sur le vecteur complet c'est la matrice \(\Phi\otimes\bI_k\) (avec l'ordre nœud d'abord pour les lignes et composante d'abord pour les colonnes), que renvoie <code>full_modes()</code>, et le produit complet est \(\bX_1\otimes\bI_k\) (<code>full_inner_product()</code>). Les modes sont construits à partir des composantes de tous les snapshots mises en commun : les \(k N_s\) colonnes \(\bs_{j,c}\in\RR^n\) (page 2, section 2.4).</p>
+<p lang="en">Why this is the default: the reduced space keeps the component structure of the full space. A rotation of the frame, or any operator acting component by component, maps the reduced space to itself, and the basis costs \(k\) times fewer modes for the same number of unknowns.</p>
+<p lang="fr">Pourquoi c'est le défaut : l'espace réduit garde la structure par composante de l'espace complet. Une rotation du repère, ou tout opérateur agissant composante par composante, envoie l'espace réduit dans lui-même, et la base demande \(k\) fois moins de modes pour le même nombre d'inconnues.</p>
+
+<h2 lang="en">4.3 Field block</h2>
+<h2 lang="fr">4.3 Bloc de champ</h2>
+<p lang="en">A vector-element space (<code>VariablesVectorElement</code>: Raviart-Thomas in \(H(\mathrm{div})\), Nédélec in \(H(\mathrm{curl})\)). Here the vector nature of the field lives in the <em>shape functions</em>, and each DOF is a single scalar.</p>
+<p lang="fr">Un espace d'éléments vectoriels (<code>VariablesVectorElement</code> : Raviart-Thomas dans \(H(\mathrm{div})\), Nédélec dans \(H(\mathrm{curl})\)). Ici la nature vectorielle du champ réside dans les <em>fonctions de forme</em>, et chaque DOF est un scalaire.</p>
+<p lang="en"><strong>The DOFs.</strong> The global DOFs are attached to the faces (RT) or the edges (Nédélec) of the mesh; write \(e=1,\dots,N_e\) for them (several per face or edge at higher order). On a cell \(K\) the space has \(n_b\) local vector shape functions \(\boldsymbol\varphi_{K,\ell}\), \(\ell=1,\dots,n_b\). The connectivity \(e=\mathrm{conn}(K,\ell)\) gives the global DOF of each local function, and a sign \(s_{K,\ell}=\pm1\) the orientation of its face or edge as seen from \(K\): the two cells that share a face see it with opposite orientations. The field on \(K\) is</p>
+<p lang="fr"><strong>Les DOFs.</strong> Les DOFs globaux sont attachés aux faces (RT) ou aux arêtes (Nédélec) du maillage ; on les note \(e=1,\dots,N_e\) (plusieurs par face ou arête aux ordres élevés). Sur une cellule \(K\), l'espace a \(n_b\) fonctions de forme vectorielles locales \(\boldsymbol\varphi_{K,\ell}\), \(\ell=1,\dots,n_b\). La connectivité \(e=\mathrm{conn}(K,\ell)\) donne le DOF global de chaque fonction locale, et un signe \(s_{K,\ell}=\pm1\) l'orientation de sa face ou arête vue depuis \(K\) : les deux cellules qui partagent une face la voient avec des orientations opposées. Le champ sur \(K\) est</p>
+<div class="math">\[ \boldsymbol u_h\big|_K(x) \;=\; \sum_{\ell=1}^{n_b} s_{K,\ell}\;u_{\mathrm{conn}(K,\ell)}\;\boldsymbol\varphi_{K,\ell}(x). \]</div>
+<p lang="en">Gathering the local functions of one DOF defines the global basis function \(\boldsymbol\psi_e\): on each cell containing face or edge \(e\), \(\boldsymbol\psi_e|_K=s_{K,\ell}\boldsymbol\varphi_{K,\ell}\) with \(\mathrm{conn}(K,\ell)=e\), and zero elsewhere. The signs make its normal component (RT) or tangential component (Nédélec) single-valued across \(e\), so that</p>
+<p lang="fr">Rassembler les fonctions locales d'un DOF définit la fonction de base globale \(\boldsymbol\psi_e\) : sur chaque cellule contenant la face ou l'arête \(e\), \(\boldsymbol\psi_e|_K=s_{K,\ell}\boldsymbol\varphi_{K,\ell}\) avec \(\mathrm{conn}(K,\ell)=e\), et nulle ailleurs. Les signes rendent sa composante normale (RT) ou tangentielle (Nédélec) univoque à travers \(e\), de sorte que</p>
+<div class="math" lang="en">\[ \boldsymbol u_h(x)=\sum_{e=1}^{N_e} u_e\,\boldsymbol\psi_e(x)\;\in H(\mathrm{div})\ \text{or}\ H(\mathrm{curl}). \]</div>
+<div class="math" lang="fr">\[ \boldsymbol u_h(x)=\sum_{e=1}^{N_e} u_e\,\boldsymbol\psi_e(x)\;\in H(\mathrm{div})\ \text{ou}\ H(\mathrm{curl}). \]</div>
+<p lang="en"><strong>The modes.</strong> A mode is a column \(\Phi_{:,i}\in\RR^{N_e}\): one coefficient per face or edge DOF. It represents the vector field obtained by <strong>summing over the global face or edge DOFs \(e\)</strong>:</p>
+<p lang="fr"><strong>Les modes.</strong> Un mode est une colonne \(\Phi_{:,i}\in\RR^{N_e}\) : un coefficient par DOF de face ou d'arête. Il représente le champ vectoriel obtenu en <strong>sommant sur les DOFs globaux de face ou d'arête \(e\)</strong> :</p>
+<div class="math">\[ \boldsymbol\phi_i(x)=\sum_{e=1}^{N_e}\Phi_{e,i}\,\boldsymbol\psi_e(x), \qquad \boldsymbol u_r(x)=\sum_{i=1}^{r}a_i\,\boldsymbol\phi_i(x). \]</div>
+<p lang="en">Each mode belongs to the same space as the snapshots, with the same continuity. The modes are orthonormal in the L2 product of these fields, \(\bX_{ef}=\int_\Omega\boldsymbol\psi_e\cdot\boldsymbol\psi_f\,dx\), assembled from the signed cell masses \((\bX_K)_{\ell\ell'}=s_{K,\ell}\,s_{K,\ell'}\int_K\boldsymbol\varphi_{K,\ell}\cdot\boldsymbol\varphi_{K,\ell'}\,dx\).</p>
+<p lang="fr">Chaque mode appartient au même espace que les snapshots, avec la même continuité. Les modes sont orthonormés dans le produit L2 de ces champs, \(\bX_{ef}=\int_\Omega\boldsymbol\psi_e\cdot\boldsymbol\psi_f\,dx\), assemblé à partir des masses de cellule signées \((\bX_K)_{\ell\ell'}=s_{K,\ell}\,s_{K,\ell'}\int_K\boldsymbol\varphi_{K,\ell}\cdot\boldsymbol\varphi_{K,\ell'}\,dx\).</p>
+<p lang="en"><strong>Several fields.</strong> With <code>n_fields = k &gt; 1</code> (for example \(\boldsymbol E\) and \(\boldsymbol H\) in the same Nédélec space), <code>dofsl</code> has shape \((N_e,k)\): column \(c\) holds the DOFs of field \(c\). The fields then share the modes exactly as the components of a shared block: \(\bu_c\approx\Phi\,\ba_c\), with \(\bX\) the mass of one field.</p>
+<p lang="fr"><strong>Plusieurs champs.</strong> Avec <code>n_fields = k &gt; 1</code> (par exemple \(\boldsymbol E\) et \(\boldsymbol H\) dans le même espace de Nédélec), <code>dofsl</code> a la forme \((N_e,k)\) : la colonne \(c\) contient les DOFs du champ \(c\). Les champs partagent alors les modes exactement comme les composantes d'un bloc partagé : \(\bu_c\approx\Phi\,\ba_c\), avec \(\bX\) la masse d'un champ.</p>
+<p lang="en"><strong>Compared with a shared block.</strong> In a shared block (Lagrange elasticity) a node carries \(k\) scalar coefficients, one per Cartesian component, and the modes are scalar fields applied to each component. In a field block a face or edge carries one scalar, and the modes are vector fields.</p>
+<p lang="fr"><strong>Comparaison avec un bloc partagé.</strong> Dans un bloc partagé (élasticité de Lagrange), un nœud porte \(k\) coefficients scalaires, un par composante cartésienne, et les modes sont des champs scalaires appliqués à chaque composante. Dans un bloc de champ, une face ou une arête porte un scalaire, et les modes sont des champs vectoriels.</p>
+
+<h2 lang="en">4.4 Monolithic block</h2>
+<h2 lang="fr">4.4 Bloc monolithique</h2>
+<p lang="en">One basis on the whole flat vector of a space, or of several spaces:</p>
+<p lang="fr">Une base sur tout le vecteur aplati d'un espace, ou de plusieurs espaces :</p>
+<div class="math">\[ \bu \approx \Phi\,\ba,\qquad \Phi\in\RR^{N\times r},\qquad \Phi^T\bX\Phi=\bI_r . \]</div>
+<p lang="en">Each mode is a vector field (all components at once) or a tuple of fields (one per space). The default product is the full mass of the space (\(\bM\otimes\bI_k\) for \(k\) variables), and for several spaces the block-diagonal \(\operatorname{diag}(\bX_1,\bX_2,\dots)\) of their masses. An energy product of a vector problem (elasticity) goes with this kind, since it couples the components.</p>
+<p lang="fr">Chaque mode est un champ vectoriel (toutes les composantes à la fois) ou un n-uplet de champs (un par espace). Le produit par défaut est la masse complète de l'espace (\(\bM\otimes\bI_k\) pour \(k\) variables), et pour plusieurs espaces le bloc diagonal \(\operatorname{diag}(\bX_1,\bX_2,\dots)\) de leurs masses. Un produit d'énergie d'un problème vectoriel (élasticité) va avec ce type, puisqu'il couple les composantes.</p>
+<p lang="en"><strong>Shared or monolithic?</strong> At the same number \(m\) of reduced unknowns, the monolithic POD is the optimal \(m\)-dimensional space (Eckart-Young), whereas the shared space \(\Phi\otimes\bI_k\) is a constrained \(m\)-dimensional space. It is therefore at least as accurate, often much more. Measured on the elasticity test (Q1 4×4, parameters \(E\) and \(\nu\)): with 2 unknowns, 3.3e-1 (shared) against 7.6e-4 (monolithic); with 12 unknowns, 4.8e-5 against 1.4e-8. The shared basis keeps the component structure and needs \(k\) times fewer modes. Both are offered; the default follows the space.</p>
+<p lang="fr"><strong>Partagé ou monolithique ?</strong> À même nombre \(m\) d'inconnues réduites, la POD monolithique est l'espace optimal de dimension \(m\) (Eckart-Young), alors que l'espace partagé \(\Phi\otimes\bI_k\) est un espace contraint de dimension \(m\). Elle est donc au moins aussi précise, souvent beaucoup plus. Mesuré sur le test d'élasticité (Q1 4×4, paramètres \(E\) et \(\nu\)) : avec 2 inconnues, 3.3e-1 (partagé) contre 7.6e-4 (monolithique) ; avec 12 inconnues, 4.8e-5 contre 1.4e-8. La base partagée garde la structure par composante et demande \(k\) fois moins de modes. Les deux sont proposées ; le défaut suit l'espace.</p>
+
+<h2 lang="en">4.5 Choosing the blocks: <code>structure</code></h2>
+<h2 lang="fr">4.5 Choisir les blocs : <code>structure</code></h2>
+<p lang="en">The argument <code>structure</code> of every builder decides the blocks:</p>
+<p lang="fr">L'argument <code>structure</code> de chaque constructeur décide des blocs :</p>
+<ul>
+<li lang="en"><code>"auto"</code> (default): one block per space, of the kind of the space;</li>
+<li lang="fr"><code>"auto"</code> (défaut) : un bloc par espace, du type de l'espace ;</li>
+<li lang="en"><code>"monolithic"</code>: one monolithic block over everything (a single one-component space keeps its own kind, since nothing changes);</li>
+<li lang="fr"><code>"monolithic"</code> : un bloc monolithique sur l'ensemble (un espace unique à une composante garde son propre type, puisque rien ne change) ;</li>
+<li lang="en">a tuple, one <code>"auto"</code> or <code>"monolithic"</code> per space: <code>("monolithic", "auto")</code> on Stokes gives vector velocity modes and a scalar pressure basis.</li>
+<li lang="fr">un n-uplet, un <code>"auto"</code> ou <code>"monolithic"</code> par espace : <code>("monolithic", "auto")</code> sur Stokes donne des modes vectoriels de vitesse et une base scalaire de pression.</li>
+</ul>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Problem</span><span lang="fr">Problème</span></th><th><span lang="en">Spaces</span><span lang="fr">Espaces</span></th><th><span lang="en"><code>"auto"</code> gives</span><span lang="fr"><code>"auto"</code> donne</span></th><th><span lang="en">Reduced unknowns</span><span lang="fr">Inconnues réduites</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">Poisson, heat (FEM or DG)</span><span lang="fr">Poisson, chaleur (EF ou DG)</span></td><td><span lang="en">one scalar space</span><span lang="fr">un espace scalaire</span></td><td><span lang="en">scalar</span><span lang="fr">scalaire</span></td><td>\(r\)</td></tr>
+<tr><td><span lang="en">Elasticity 2D</span><span lang="fr">Élasticité 2D</span></td><td><span lang="en">Lagrange, <code>nb_variables=2</code></span><span lang="fr">Lagrange, <code>nb_variables=2</code></span></td><td><span lang="en">shared, \(k=2\)</span><span lang="fr">partagé, \(k=2\)</span></td><td>\(2r\)</td></tr>
+<tr><td><span lang="en">Curl-curl (Maxwell)</span><span lang="fr">Rotationnel-rotationnel (Maxwell)</span></td><td><span lang="en">Nédélec</span><span lang="fr">Nédélec</span></td><td><span lang="en">field</span><span lang="fr">champ</span></td><td>\(r\)</td></tr>
+<tr><td><span lang="en">Stokes, Taylor-Hood</span><span lang="fr">Stokes, Taylor-Hood</span></td><td><span lang="en">velocity (\(k=2\)) and pressure</span><span lang="fr">vitesse (\(k=2\)) et pression</span></td><td><span lang="en">shared + scalar</span><span lang="fr">partagé + scalaire</span></td><td>\(2r_u + r_p\)</td></tr>
+<tr><td><span lang="en">Same, <code>"monolithic"</code></span><span lang="fr">Idem, <code>"monolithic"</code></span></td><td><span lang="en">both</span><span lang="fr">les deux</span></td><td><span lang="en">one monolithic block</span><span lang="fr">un bloc monolithique</span></td><td>\(r\)</td></tr>
+</tbody></table></div>
+<p lang="en">Each block is described by a <code>BlockLayout(kind, size, components, offset, spaces)</code>: its kind, its number of full DOFs \(n\,k\), the number \(k\) of components sharing its modes, the position of its first DOF in the full vector and the indices of the spaces it covers. The mode length is \(n = \text{size}/k\). These are integers and strings: they fix the shapes and are static.</p>
+<p lang="fr">Chaque bloc est décrit par un <code>BlockLayout(kind, size, components, offset, spaces)</code> : son type, son nombre de DOFs complets \(n\,k\), le nombre \(k\) de composantes qui partagent ses modes, la position de son premier DOF dans le vecteur complet et les indices des espaces qu'il couvre. La longueur d'un mode est \(n = \text{size}/k\). Ce sont des entiers et des chaînes : ils fixent les formes et sont statiques.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">kinds</span><span lang="fr">types</span></td><td><code>KINDS</code></td><td><a href="../structure.py"><code>rom/structure.py:31</code></a></td></tr><tr><td><span lang="en">one block</span><span lang="fr">un bloc</span></td><td><code>BlockLayout</code></td><td><a href="../structure.py"><code>rom/structure.py:35</code></a></td></tr><tr><td><span lang="en">kind and \(k\) of a space</span><span lang="fr">type et \(k\) d'un espace</span></td><td><code>space_kind</code></td><td><a href="../structure.py"><code>rom/structure.py:75</code></a></td></tr><tr><td><span lang="en">blocks from <code>structure</code></span><span lang="fr">blocs d'après <code>structure</code></span></td><td><code>block_layouts</code></td><td><a href="../structure.py"><code>rom/structure.py:111</code></a></td></tr><tr><td><span lang="en">default \(\bX_b\) of a block</span><span lang="fr">\(\bX_b\) par défaut d'un bloc</span></td><td><code>default_inner_product</code></td><td><a href="../structure.py"><code>rom/structure.py:154</code></a></td></tr><tr><td><span lang="en">\(\bu\mapsto(\bu_0,\dots,\bu_{k-1})\) and back</span><span lang="fr">\(\bu\mapsto(\bu_0,\dots,\bu_{k-1})\) et retour</span></td><td><code>_pool / _unpool</code></td><td><a href="../basis.py"><code>rom/basis.py:93, 108</code></a></td></tr><tr><td>\(\ba_c=\Phi^T\bX_1\bu_c\)</td><td><code>ReducedBasis.coefficients (k &gt; 1)</code></td><td><a href="../basis.py"><code>rom/basis.py:285</code></a></td></tr><tr><td>\(\bu_c=\Phi\ba_c\)</td><td><code>ReducedBasis.reconstruct (k &gt; 1)</code></td><td><a href="../basis.py"><code>rom/basis.py:304</code></a></td></tr><tr><td>\(\Phi\otimes\bI_k\)</td><td><code>ReducedBasis.full_modes</code></td><td><a href="../basis.py"><code>rom/basis.py:372</code></a></td></tr><tr><td>\(\bX_1\otimes\bI_k\)</td><td><code>ReducedBasis.full_inner_product</code></td><td><a href="../basis.py"><code>rom/basis.py:275</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="structured">
+<div class="path">rom/basis.py · StructuredReducedBasis</div>
+<h1 lang="en">5. Several blocks</h1>
+<h1 lang="fr">5. Plusieurs blocs</h1>
+<p lang="en">With blocks \(b=1,\dots,B\), each with its modes \(\Phi_b\), its \(k_b\) and its product \(\bX_b\), the basis is block diagonal on the full vector:</p>
+<p lang="fr">Avec des blocs \(b=1,\dots,B\), chacun avec ses modes \(\Phi_b\), son \(k_b\) et son produit \(\bX_b\), la base est bloc diagonale sur le vecteur complet :</p>
+<div class="math">\[ \Phi = \operatorname{diag}\big(\Phi_1\otimes\bI_{k_1},\;\dots,\;\Phi_B\otimes\bI_{k_B}\big),\qquad \bX = \operatorname{diag}\big(\bX_1\otimes\bI_{k_1},\;\dots,\;\bX_B\otimes\bI_{k_B}\big). \]</div>
+<p lang="en">Everything acts block by block: the full vector is cut at the offsets of the blocks (<code>split_full</code>), the reduced vector at their numbers of unknowns (<code>split_reduced</code>), and</p>
+<p lang="fr">Tout agit bloc par bloc : le vecteur complet est coupé aux décalages des blocs (<code>split_full</code>), le vecteur réduit à leurs nombres d'inconnues (<code>split_reduced</code>), et</p>
+<div class="math">\[ \ba = (\ba^{(1)},\dots,\ba^{(B)}),\quad \ba^{(b)}=\Phi_b^T\bX_b\,\bu^{(b)},\qquad \|\bu-\Pi\bu\|_{\bX}^2=\sum_{b}\|\bu^{(b)}-\Pi_b\bu^{(b)}\|_{\bX_b}^2 . \]</div>
+<p lang="en"><code>block_errors</code> returns the error of each block in its own norm (the velocity error and the pressure error of Stokes), <code>projection_error</code> the joint one. Each block has its own size \(r_b\) (or tolerance) and its own inner product. <code>full_modes()</code> assembles the \(N\times n_{\text{reduced}}\) matrix above, used by the reduced Galerkin solve and by the weak greedy.</p>
+<p lang="fr"><code>block_errors</code> renvoie l'erreur de chaque bloc dans sa propre norme (l'erreur de vitesse et l'erreur de pression de Stokes), <code>projection_error</code> l'erreur conjointe. Chaque bloc a sa propre taille \(r_b\) (ou tolérance) et son propre produit scalaire. <code>full_modes()</code> assemble la matrice \(N\times n_{\text{reduced}}\) ci-dessus, utilisée par la résolution de Galerkin réduite et par le glouton faible.</p>
+<p lang="en">A builder returns a <code>ReducedBasis</code> when there is one block and a <code>StructuredReducedBasis</code> otherwise. Both answer the same methods, so code written for one works for the other.</p>
+<p lang="fr">Un constructeur renvoie un <code>ReducedBasis</code> quand il y a un bloc et un <code>StructuredReducedBasis</code> sinon. Les deux répondent aux mêmes méthodes, donc le code écrit pour l'un fonctionne pour l'autre.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>StructuredReducedBasis</code></td><td><a href="../basis.py"><code>rom/basis.py:421</code></a></td></tr><tr><td><span lang="en">block \(b\)</span><span lang="fr">bloc \(b\)</span></td><td><code>StructuredReducedBasis.block</code></td><td><a href="../basis.py"><code>rom/basis.py:448</code></a></td></tr><tr><td><span lang="en">cut \(\bu\), cut \(\ba\)</span><span lang="fr">couper \(\bu\), couper \(\ba\)</span></td><td><code>split_full / split_reduced</code></td><td><a href="../basis.py"><code>rom/basis.py:511, 522</code></a></td></tr><tr><td>\(\ba^{(b)}\), \(\Phi\ba\)</td><td><code>coefficients / reconstruct</code></td><td><a href="../basis.py"><code>rom/basis.py:544, 558</code></a></td></tr><tr><td><span lang="en">error per block, joint error</span><span lang="fr">erreur par bloc, erreur conjointe</span></td><td><code>block_errors / projection_error</code></td><td><a href="../basis.py"><code>rom/basis.py:583, 596</code></a></td></tr><tr><td>\(\operatorname{diag}(\Phi_b\otimes\bI_{k_b})\)</td><td><code>full_modes</code></td><td><a href="../basis.py"><code>rom/basis.py:630</code></a></td></tr><tr><td>\(\operatorname{diag}(\bX_b\otimes\bI_{k_b})\)</td><td><code>full_inner_product</code></td><td><a href="../basis.py"><code>rom/basis.py:533</code></a></td></tr><tr><td><span lang="en">one or several blocks</span><span lang="fr">un ou plusieurs blocs</span></td><td><code>_assemble</code></td><td><a href="../basis.py"><code>rom/basis.py:1036</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="reconstruction">
+<div class="path">rom/field.py · ReducedField</div>
+<h1 lang="en">6. Reconstruction in the finite element space</h1>
+<h1 lang="fr">6. Reconstruction dans l'espace éléments finis</h1>
+<p lang="en">Reduced coefficients \(\ba\) define a full DOF vector, Dirichlet lifting included, and therefore a function of \(V_h\) that can be evaluated anywhere in the domain:</p>
+<p lang="fr">Les coefficients réduits \(\ba\) définissent un vecteur de DOFs complet, relèvement de Dirichlet inclus, donc une fonction de \(V_h\) qui peut être évaluée en tout point du domaine :</p>
+<div class="math">\[ \bu_h(\ba) = \bu_g + \Phi\,\ba, \qquad u_h(x) = \sum_{i=1}^{N}\big(\bu_g+\Phi\ba\big)_i\,\varphi_i(x), \qquad \nabla u_h(x) = \sum_{i=1}^{N}\big(\bu_g+\Phi\ba\big)_i\,\nabla\varphi_i(x). \]</div>
+<p lang="en"><code>ReducedField(basis, a, lifting)</code> holds these three pieces and gives:</p>
+<p lang="fr"><code>ReducedField(basis, a, lifting)</code> contient ces trois éléments et fournit :</p>
+<ul>
+<li lang="en"><code>dofs(space=None)</code>: the flat vector \(\bu_g+\Phi\ba\), of all spaces or of one;</li>
+<li lang="fr"><code>dofs(space=None)</code> : le vecteur aplati \(\bu_g+\Phi\ba\), de tous les espaces ou d'un seul ;</li>
+<li lang="en"><code>variables(space=None)</code>: a copy of the scheme's variables holding these DOFs, so that every tool of scimba (plots, error computations, post-processing) applies to a reduced solution exactly as to a full one;</li>
+<li lang="fr"><code>variables(space=None)</code> : une copie des variables du schéma contenant ces DOFs, de sorte que tout outil de scimba (tracés, calculs d'erreur, post-traitement) s'applique à une solution réduite exactement comme à une solution complète ;</li>
+<li lang="en"><code>evaluate(points)</code> and <code>gradient(points)</code>: the values \(u_h(x)\) and \(\nabla u_h(x)\) at arbitrary points, located in the mesh by the space itself (any mesh, any degree, DG or FEM, vector elements included).</li>
+<li lang="fr"><code>evaluate(points)</code> et <code>gradient(points)</code> : les valeurs \(u_h(x)\) et \(\nabla u_h(x)\) en des points arbitraires, localisés dans le maillage par l'espace lui-même (tout maillage, tout degré, DG ou EF, éléments vectoriels inclus).</li>
+</ul>
+<p lang="en">A batch of coefficients \((B, n_{\text{reduced}})\) with liftings \((B,N)\) gives \(B\) fields at once (the evaluation is vmapped). For several spaces each method returns one result per space, or the one asked for with <code>space=i</code>.</p>
+<p lang="fr">Un lot de coefficients \((B, n_{\text{reduced}})\) avec des relèvements \((B,N)\) donne \(B\) champs à la fois (l'évaluation est vectorisée par vmap). Pour plusieurs espaces, chaque méthode renvoie un résultat par espace, ou celui demandé avec <code>space=i</code>.</p>
+<p lang="en">Since the reconstruction uses the space of the snapshots, the error of a reduced model can be measured in the same norms as the error of the full model, and against the same reference solutions.</p>
+<p lang="fr">Comme la reconstruction utilise l'espace des snapshots, l'erreur d'un modèle réduit peut être mesurée dans les mêmes normes que l'erreur du modèle complet, et contre les mêmes solutions de référence.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>ReducedField</code></td><td><a href="../field.py"><code>rom/field.py:26</code></a></td></tr><tr><td>\(\bu_g+\Phi\ba\)</td><td><code>ReducedField.dofs</code></td><td><a href="../field.py"><code>rom/field.py:106</code></a></td></tr><tr><td><span lang="en">variables holding these DOFs</span><span lang="fr">variables contenant ces DOFs</span></td><td><code>ReducedField.variables</code></td><td><a href="../field.py"><code>rom/field.py:124</code></a></td></tr><tr><td>\(u_h(x)\)</td><td><code>ReducedField.evaluate</code></td><td><a href="../field.py"><code>rom/field.py:162</code></a></td></tr><tr><td>\(\nabla u_h(x)\)</td><td><code>ReducedField.gradient</code></td><td><a href="../field.py"><code>rom/field.py:175</code></a></td></tr><tr><td><span lang="en">DOFs put in a copy of the variables</span><span lang="fr">DOFs placés dans une copie des variables</span></td><td><code>with_dofs</code></td><td><a href="../../physical_models/pre_computation.py"><code>scimba_jax/physical_models/pre_computation.py:21</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="static">
+<h1 lang="en">8. What is static, what is a value</h1>
+<h1 lang="fr">8. Ce qui est statique, ce qui est une valeur</h1>
+<p lang="en">All these objects are pytrees. Their sizes and kinds are static (they fix the shapes of the compiled programs); their arrays are values. A new snapshot set, a new mesh geometry or new coefficients of the same sizes reuse the compiled code, and <code>vmap</code> over a batch of bases works.</p>
+<p lang="fr">Tous ces objets sont des pytrees. Leurs tailles et leurs types sont statiques (ils fixent les formes des programmes compilés) ; leurs tableaux sont des valeurs. Un nouveau jeu de snapshots, une nouvelle géométrie de maillage ou de nouveaux coefficients des mêmes tailles réutilisent le code compilé, et <code>vmap</code> sur un lot de bases fonctionne.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Static (aux data)</span><span lang="fr">Statique (aux data)</span></th><th><span lang="en">Values (children)</span><span lang="fr">Valeurs (enfants)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">\(N\), \(n\), \(r\), \(k\), the kinds and <code>BlockLayout</code>s, the spaces, the integer tables (connectivity, COO rows and columns)</span><span lang="fr">\(N\), \(n\), \(r\), \(k\), les types et les <code>BlockLayout</code>, les espaces, les tables d'entiers (connectivité, lignes et colonnes COO)</span></td><td><span lang="en">the modes \(\Phi\), the singular values, the greedy picks and errors, the DEIM indices and LU (page 3), the cell masses, diagonals and COO values of \(\bX\), the coefficients and liftings of a <code>ReducedField</code></span><span lang="fr">les modes \(\Phi\), les valeurs singulières, les choix et erreurs du glouton, les indices DEIM et la LU (page 3), les masses de cellule, diagonales et valeurs COO de \(\bX\), les coefficients et relèvements d'un <code>ReducedField</code></span></td></tr>
+</tbody></table></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-11-21; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code>, the script shared by every doc_math folder; <code>python update_line_refs.py</code> in this folder still works, as a wrapper).<br>
+Sources: <a href="../structure.py">structure.py</a>, <a href="../inner_product.py">inner_product.py</a>, <a href="../basis.py">basis.py</a>, <a href="../field.py">field.py</a>, <a href="../snapshots.py">snapshots.py</a>; collateral bases on <a href="03_hyper_reduction.html">page 3</a>; design notes in <a href="../NOTES.md">rom/NOTES.md</a>; plan in <code>notes/rom_plan.md</code>; tests in <code>tests/test_jax/rom/test_reduced_basis.py</code> and <code>test_structured_basis.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-11-21 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>, le script commun à tous les dossiers doc_math ; <code>python update_line_refs.py</code> dans ce dossier fonctionne toujours, comme enveloppe).<br>
+Sources : <a href="../structure.py">structure.py</a>, <a href="../inner_product.py">inner_product.py</a>, <a href="../basis.py">basis.py</a>, <a href="../field.py">field.py</a>, <a href="../snapshots.py">snapshots.py</a> ; bases collatérales en <a href="03_hyper_reduction.html">page 3</a> ; notes de conception dans <a href="../NOTES.md">rom/NOTES.md</a> ; plan dans <code>notes/rom_plan.md</code> ; tests dans <code>tests/test_jax/rom/test_reduced_basis.py</code> et <code>test_structured_basis.py</code>.</span>
+</footer>
+</div>
+</html>

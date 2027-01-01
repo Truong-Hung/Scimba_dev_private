@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Pseudo-inverse et sketching">
+<title>Pseudo-inverse and sketching</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · optimizers · mathematical documentation</span><span lang="fr">scimba · jax · optimiseurs · documentation mathématique</span></div>
+<h1 lang="en" class="site">Truncated pseudo-inverse and sketched Gauss-Newton</h1>
+<h1 lang="fr" class="site">Pseudo-inverse tronquée et Gauss-Newton esquissé</h1>
+<p lang="en">The optimizers that act on the spectrum of the scaled Jacobian \(A\) of page 1: ANaGRAM (a truncated pseudo-inverse), RATATAM and RATATAM-LM (a rank chosen on held-out points), and DSGNAR (a trust-region Levenberg-Marquardt step on a doubly sketched system). All start from the same \((A,\mathbf b)\), \(L=\|\mathbf b\|^2\).</p>
+<p lang="fr">Les optimiseurs qui agissent sur le spectre de la jacobienne mise à l'échelle \(A\) de la page 1 : ANaGRAM (une pseudo-inverse tronquée), RATATAM et RATATAM-LM (un rang choisi sur des points de contrôle), et DSGNAR (un pas de Levenberg-Marquardt à région de confiance sur un système doublement esquissé). Tous partent du même \((A,\mathbf b)\), \(L=\|\mathbf b\|^2\).</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_natural_gradient.html"><span lang="en">1 · Least squares and ENG</span><span lang="fr">1 · Moindres carrés et ENG</span></a>
+<a class="tab on" href="02_pseudo_inverse_and_sketching.html" aria-current="page"><span lang="en">2 · Pseudo-inverse and sketching</span><span lang="fr">2 · Pseudo-inverse et esquisses</span></a>
+<a class="tab" href="03_line_searches.html"><span lang="en">3 · Line searches</span><span lang="fr">3 · Recherches linéaires</span></a>
+<a class="tab" href="04_first_order_and_quasi_newton.html"><span lang="en">4 · First-order and quasi-Newton</span><span lang="fr">4 · Premier ordre et quasi-Newton</span></a>
+<a class="tab" href="05_physics_neural_operators.html"><span lang="en">5 · ENG for physics operators</span><span lang="fr">5 · ENG pour opérateurs physiques</span></a>
+</nav>
+
+<section id="anagram">
+<div class="path">optimizers/anagram.py</div>
+<h1 lang="en">1. ANaGRAM: a truncated pseudo-inverse</h1>
+<h1 lang="fr">1. ANaGRAM : une pseudo-inverse tronquée</h1>
+<p lang="en">With the thin SVD \(A=\sum_j \sigma_j\,\bu_j\bv_j^T\), the direction keeps the singular values above a threshold \(\sigma_{\text{cut}}\):</p>
+<p lang="fr">Avec la SVD économique \(A=\sum_j \sigma_j\,\bu_j\bv_j^T\), la direction conserve les valeurs singulières au-dessus d'un seuil \(\sigma_{\text{cut}}\) :</p>
+<div class="math">\[ \mathbf d \;=\; A^{+}_{\sigma_{\text{cut}}}\mathbf b \;=\; \sum_{\sigma_j\ge\sigma_{\text{cut}}}\frac{\bu_j^T\mathbf b}{\sigma_j}\,\bv_j ,\qquad \theta_{k+1}=\theta_k-\eta_k\,\mathbf d . \]</div>
+<p lang="en">Since \(\mathbf b(\theta-\eta\mathbf d)\approx\mathbf b-\eta\,AA^{+}\mathbf b\), \(\eta=1\) is the truncated Gauss-Newton step. \(\sigma_{\text{cut}}\) is <code>svd_threshold</code> (default \(10^{-4}\)), absolute by default, relative to \(\sigma_{\max}\) with <code>relative_threshold=True</code>; <code>cutoff_rank</code> keeps a fixed number of modes instead. The threshold applies to the loss-scaled Jacobian, whose singular values are \(\sqrt{N/w}\) times smaller than those of the raw one. The step length comes from the line searches of page 3.</p>
+<p lang="fr">Puisque \(\mathbf b(\theta-\eta\mathbf d)\approx\mathbf b-\eta\,AA^{+}\mathbf b\), \(\eta=1\) est le pas de Gauss-Newton tronqué. \(\sigma_{\text{cut}}\) est <code>svd_threshold</code> (par défaut \(10^{-4}\)), absolu par défaut, relatif à \(\sigma_{\max}\) avec <code>relative_threshold=True</code> ; <code>cutoff_rank</code> conserve à la place un nombre fixe de modes. Le seuil s'applique à la jacobienne mise à l'échelle par la perte, dont les valeurs singulières sont \(\sqrt{N/w}\) fois plus petites que celles de la jacobienne brute. La longueur du pas provient des recherches linéaires de la page 3.</p>
+<h2 lang="en">1.1 SVD route and Gram route</h2>
+<h2 lang="fr">1.1 Voie SVD et voie de Gram</h2>
+<p lang="en">The same direction can be read off the eigendecomposition of the smaller Gram, \(A^TA\) (\(P\times P\)) when \(n\ge P\), \(AA^T\) otherwise, with \(\lambda_j=\sigma_j^2\) and the cut \(\lambda_j\ge\sigma_{\text{cut}}^2\) (times \(\lambda_{\max}\) if relative):</p>
+<p lang="fr">La même direction se lit dans la décomposition en valeurs propres de la plus petite Gram, \(A^TA\) (\(P\times P\)) lorsque \(n\ge P\), \(AA^T\) sinon, avec \(\lambda_j=\sigma_j^2\) et la coupure \(\lambda_j\ge\sigma_{\text{cut}}^2\) (multipliée par \(\lambda_{\max}\) si relative) :</p>
+<div class="math">\[ \mathbf d=\sum_{\lambda_j\ge\sigma_{\text{cut}}^2}\frac{\bv_j\bv_j^T}{\lambda_j}A^T\mathbf b\quad(A^TA=\textstyle\sum\lambda_j\bv_j\bv_j^T),\qquad \mathbf d=A^T\!\!\sum_{\lambda_j\ge\sigma_{\text{cut}}^2}\frac{\bu_j\bu_j^T}{\lambda_j}\mathbf b\quad(AA^T=\textstyle\sum\lambda_j\bu_j\bu_j^T). \]</div>
+<p lang="en">It squares the condition number: the relative error of the direction is about \(\epsilon_{\text{mach}}(\sigma_{\max}/\sigma_{\text{cut}})^2\). <code>solver="auto"</code> (default) uses the Gram route when this predicted error is at most <code>GRAM_TOLERANCE</code> \(=10^{-3}\): decided once for a relative threshold (\(\epsilon/\tau^2\le10^{-3}\)), and at run time for an absolute one, from the largest eigenvalue \(\lambda_{\max}=\sigma_{\max}^2\) the Gram route has just computed (<code>lax.cond</code> to the SVD otherwise). <code>"svd"</code> and <code>"gram"</code> force a route.</p>
+<p lang="fr">Elle élève le conditionnement au carré : l'erreur relative de la direction vaut environ \(\epsilon_{\text{mach}}(\sigma_{\max}/\sigma_{\text{cut}})^2\). <code>solver="auto"</code> (par défaut) utilise la voie de Gram lorsque cette erreur prévue est au plus <code>GRAM_TOLERANCE</code> \(=10^{-3}\) : décidé une fois pour un seuil relatif (\(\epsilon/\tau^2\le10^{-3}\)), et à l'exécution pour un seuil absolu, à partir de la plus grande valeur propre \(\lambda_{\max}=\sigma_{\max}^2\) que la voie de Gram vient de calculer (<code>lax.cond</code> vers la SVD sinon). <code>"svd"</code> et <code>"gram"</code> imposent une voie.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>ANaGRAMOptimizer</code></td><td><a href="../anagram.py"><code>optimizers/anagram.py:121</code></a></td></tr><tr><td><span lang="en">\(A^{+}_{\sigma_{\text{cut}}}\mathbf b\) as the direction</span><span lang="fr">\(A^{+}_{\sigma_{\text{cut}}}\mathbf b\) comme direction</span></td><td><code>ANaGRAMOptimizer.preconditioned_grad</code></td><td><a href="../anagram.py"><code>optimizers/anagram.py:186</code></a></td></tr><tr><td>\((A,\mathbf b)\)</td><td><code>ANaGRAMOptimizer._system</code></td><td><a href="../anagram.py"><code>optimizers/anagram.py:220</code></a></td></tr><tr><td><span lang="en">route choice and dispatch</span><span lang="fr">choix de la voie et aiguillage</span></td><td><code>_truncated_pseudo_inverse / _static_solver</code></td><td><a href="../anagram.py"><code>optimizers/anagram.py:96, 37</code></a></td></tr><tr><td><span lang="en">SVD route</span><span lang="fr">voie SVD</span></td><td><code>_svd_route</code></td><td><a href="../anagram.py"><code>optimizers/anagram.py:77</code></a></td></tr><tr><td><span lang="en">Gram route</span><span lang="fr">voie de Gram</span></td><td><code>_gram_route</code></td><td><a href="../anagram.py"><code>optimizers/anagram.py:51</code></a></td></tr><tr><td>\(10^{-3}\)</td><td><code>GRAM_TOLERANCE</code></td><td><a href="../anagram.py"><code>optimizers/anagram.py:34</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="ratatam">
+<div class="path">optimizers/ratatam.py · RATATAMOptimizer</div>
+<h1 lang="en">2. RATATAM: a rank chosen on held-out points</h1>
+<h1 lang="fr">2. RATATAM : un rang choisi sur des points de contrôle</h1>
+<p lang="en">The points of every label are split in two halves (train, test), each scaled by its own number of points, from one evaluation: \((A_{\text{tr}},\mathbf b_{\text{tr}})\) and \((A_{\text{te}},\mathbf b_{\text{te}})\) at the anchor \(\theta_0\) (the parameters at the start of the step). With the proximal weight \(\delta\) (<code>delta_reg</code>, default \(10^{-4}\)), the feature matrix and the augmented residual are</p>
+<p lang="fr">Les points de chaque étiquette sont scindés en deux moitiés (entraînement, test), chacune mise à l'échelle par son propre nombre de points, à partir d'une seule évaluation : \((A_{\text{tr}},\mathbf b_{\text{tr}})\) et \((A_{\text{te}},\mathbf b_{\text{te}})\) à l'ancre \(\theta_0\) (les paramètres au début du pas). Avec le poids proximal \(\delta\) (<code>delta_reg</code>, par défaut \(10^{-4}\)), la matrice de caractéristiques et le résidu augmenté valent</p>
+<div class="math">\[ M=\big[A_{\text{tr}}^T,\ \sqrt{\delta}\,\bI_P\big]=U S V^T,\qquad \bg(\theta)=\begin{bmatrix}\mathbf b_{\text{tr}}(\theta)\\ \sqrt\delta\,(\theta-\theta_0)\end{bmatrix},\qquad V^T\bg = S^{-1}U^T\big(A_{\text{tr}}^T\mathbf b_{\text{tr}}+\delta(\theta-\theta_0)\big). \]</div>
+<p lang="en">Only \(U\), \(S\) and products \(V^T\bg\) are used. Singular values at or below the threshold of section 1 are given an infinite value, so their modes contribute nothing. One step:</p>
+<p lang="fr">Seuls \(U\), \(S\) et les produits \(V^T\bg\) sont utilisés. Les valeurs singulières inférieures ou égales au seuil de la section 1 reçoivent une valeur infinie, de sorte que leurs modes ne contribuent pas. Un pas :</p>
+<div class="algo"><div lang="en" class="title">RATATAM step</div>
+<div lang="fr" class="title">Étape RATATAM</div><ol>
+<li lang="en">Coefficients at the anchor \(c_j=(V^T\bg(\theta_0))_j/S_j\), truncated directions \(\mathbf d_k=\sum_{j\le k}c_j\bu_j\).</li>
+<li lang="fr">Coefficients à l'ancre \(c_j=(V^T\bg(\theta_0))_j/S_j\), directions tronquées \(\mathbf d_k=\sum_{j\le k}c_j\bu_j\).</li>
+<li lang="en">Test residual of the linear prediction, \(\mathrm{RCE}(k)=\big(\mathrm{mean}\,(\mathbf b_{\text{te}}-A_{\text{te}}\mathbf d_k)^2\big)^{1/2}\), and \(k_{\text{opt}}=\arg\min_k\mathrm{RCE}(k)\) (traced, 0-indexed).</li>
+<li lang="fr">Résidu de test de la prédiction linéaire, \(\mathrm{RCE}(k)=\big(\mathrm{mean}\,(\mathbf b_{\text{te}}-A_{\text{te}}\mathbf d_k)^2\big)^{1/2}\), et \(k_{\text{opt}}=\arg\min_k\mathrm{RCE}(k)\) (tracé, indexé à partir de 0).</li>
+<li lang="en">The modes \([0,k_{\text{opt}})\) are cut by \(\lfloor\mathrm{linspace}(0,k_{\text{opt}},D+1)\rfloor\) into \(D\) bands (<code>divisor</code>, default 3), processed from the highest band down.</li>
+<li lang="fr">Les modes \([0,k_{\text{opt}})\) sont découpés par \(\lfloor\mathrm{linspace}(0,k_{\text{opt}},D+1)\rfloor\) en \(D\) bandes (<code>divisor</code>, par défaut 3), traitées de la bande la plus haute vers la plus basse.</li>
+<li>For a band \([k_{\min},k_{\max})\), at the current \(\theta\): \(\mathbf t=\sum_{k_{\min}\le j&lt;k_{\max}}\frac{(V^T\bg(\theta))_j}{S_j}\bu_j\), and \(\theta\leftarrow\theta-\eta^\star\mathbf t\) with \(\eta^\star\) the minimiser over the fixed grid \(\eta=10^{-s^2}\), \(s\in\mathrm{linspace}(0,5,20)\) (from 1 down to \(10^{-25}\)), of the test residual left unexplained by the lower, already committed modes:
+<div class="math">\[ \mathrm{mean}\Big(\mathbf b_{\text{te}}(\theta-\eta\mathbf t)-A_{\text{te}}\sum_{j&lt;k_{\min}}\frac{(V^T\bg(\theta-\eta\mathbf t))_j}{S_j}\bu_j\Big)^2 , \]</div>
+NaN values counted as \(+\infty\), all grid points evaluated at once with <code>vmap</code>.</li>
+</ol></div>
+<p lang="en">\(A_{\text{te}}\) stays the Jacobian at the anchor for the whole step. The Gram route of the decomposition eigendecomposes \(MM^T=A_{\text{tr}}^TA_{\text{tr}}+\delta\bI\), or \(A_{\text{tr}}A_{\text{tr}}^T\) when \(\delta=0\) and there are fewer rows than parameters (then \(U=A_{\text{tr}}^TVS^{-1}\)). Because these routes return functions, <code>"auto"</code> is resolved once, before the step.</p>
+<p lang="fr">\(A_{\text{te}}\) reste la jacobienne à l'ancre pendant tout le pas. La voie de Gram de la décomposition diagonalise \(MM^T=A_{\text{tr}}^TA_{\text{tr}}+\delta\bI\), ou \(A_{\text{tr}}A_{\text{tr}}^T\) lorsque \(\delta=0\) et qu'il y a moins de lignes que de paramètres (alors \(U=A_{\text{tr}}^TVS^{-1}\)). Ces voies renvoyant des fonctions, <code>"auto"</code> est résolu une fois, avant le pas.</p>
+<div lang="en" class="warn">\(k_{\text{opt}}\) is the index of the argmin of \(\mathrm{RCE}(k)\), and \(\mathbf d_{k_{\text{opt}}}\) includes mode \(k_{\text{opt}}\). The bands of RATATAM cover \([0,k_{\text{opt}})\) and leave that mode out, while RATATAM-LM (section 3) keeps \(j\le k_{\text{opt}}\).</div>
+<div lang="fr" class="warn">\(k_{\text{opt}}\) est l'indice de l'argmin de \(\mathrm{RCE}(k)\), et \(\mathbf d_{k_{\text{opt}}}\) inclut le mode \(k_{\text{opt}}\). Les bandes de RATATAM couvrent \([0,k_{\text{opt}})\) et laissent ce mode de côté, tandis que RATATAM-LM (section 3) garde \(j\le k_{\text{opt}}\).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>RATATAMOptimizer</code></td><td><a href="../ratatam.py"><code>optimizers/ratatam.py:90</code></a></td></tr><tr><td><span lang="en">the step: rank, bands, grid searches</span><span lang="fr">le pas : rang, bandes, recherches en grille</span></td><td><code>RATATAMOptimizer.update</code></td><td><a href="../ratatam.py"><code>optimizers/ratatam.py:129</code></a></td></tr><tr><td><span lang="en">\(U\), \(S\), \(\bg\mapsto V^T\bg\) (SVD and Gram routes)</span><span lang="fr">\(U\), \(S\), \(\bg\mapsto V^T\bg\) (voies SVD et Gram)</span></td><td><code>_parameter_side_svd</code></td><td><a href="../ratatam.py"><code>optimizers/ratatam.py:40</code></a></td></tr><tr><td><span lang="en">train and test halves of a sample (<code>halves=True</code>)</span><span lang="fr">moitiés d'entraînement et de test d'un échantillon (<code>halves=True</code>)</span></td><td><code>scaled_system</code></td><td><a href="../optimizers.py"><code>optimizers/optimizers.py:1442</code></a></td></tr><tr><td><span lang="en">route resolved once</span><span lang="fr">voie résolue une fois</span></td><td><code>ANaGRAMOptimizer._decomposition</code></td><td><a href="../anagram.py"><code>optimizers/anagram.py:178</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="ratatam-lm">
+<div class="path">optimizers/ratatam.py · RATATAMLMOptimizer</div>
+<h1 lang="en">3. RATATAM-LM: one damped step on the kept modes</h1>
+<h1 lang="fr">3. RATATAM-LM : un pas amorti sur les modes conservés</h1>
+<p lang="en">Same split and rank selection with \(\delta=0\), so \(M=A_{\text{tr}}^T=USV^T\) and \(\bg=\mathbf b_{\text{tr}}\). The step is a Levenberg-Marquardt step restricted to the kept modes \(j\le k_{\text{opt}}\):</p>
+<p lang="fr">Même scission et même choix de rang avec \(\delta=0\), donc \(M=A_{\text{tr}}^T=USV^T\) et \(\bg=\mathbf b_{\text{tr}}\). Le pas est un pas de Levenberg-Marquardt restreint aux modes conservés \(j\le k_{\text{opt}}\) :</p>
+<div class="math">\[ \mathbf d(\lambda)=\sum_{j\le k_{\text{opt}}}\frac{S_j}{S_j^2+\lambda}\,(V^T\bg)_j\,\bu_j,\qquad \theta=\theta_0-\mathbf d(\lambda). \]</div>
+<p lang="en">With \(F=\tfrac12\|\mathbf b_{\text{tr}}\|^2\) and \(\nabla F=A_{\text{tr}}^T\mathbf b_{\text{tr}}\), the gain ratio and Nielsen's update are</p>
+<p lang="fr">Avec \(F=\tfrac12\|\mathbf b_{\text{tr}}\|^2\) et \(\nabla F=A_{\text{tr}}^T\mathbf b_{\text{tr}}\), le rapport de gain et la mise à jour de Nielsen valent</p>
+<div class="math">\[ \rho=\frac{F(\theta_0)-F(\theta_0-\mathbf d)}{\tfrac12\,\mathbf d^T(\lambda\mathbf d+\nabla F)},\qquad \rho&gt;0:\ \lambda\leftarrow\lambda\max\!\big(\tfrac13,1-(2\rho-1)^3\big),\ \nu\leftarrow2;\qquad \rho\le0:\ \lambda\leftarrow\nu\lambda,\ \nu\leftarrow2\nu , \]</div>
+<p lang="en">repeated until a step is accepted or <code>lm_max_trials</code> (default 6) trials. \(\lambda\) is carried to the next step; its first value is <code>lm_lambda0</code>, or \(10^{-3}S_0^2\) when negative (the default \(-1\)).</p>
+<p lang="fr">répétés jusqu'à ce qu'un pas soit accepté ou que <code>lm_max_trials</code> (par défaut 6) essais soient faits. \(\lambda\) est reporté au pas suivant ; sa première valeur est <code>lm_lambda0</code>, ou \(10^{-3}S_0^2\) lorsqu'elle est négative (la valeur par défaut \(-1\)).</p>
+<div lang="en" class="warn"><code>RATATAMLMOptimizer.update</code> stores the new \(\lambda\) by assigning <code>self.lm_lambda</code> and returns <code>self</code>, where the other optimizers return a modified copy.</div>
+<div lang="fr" class="warn"><code>RATATAMLMOptimizer.update</code> stocke le nouveau \(\lambda\) en affectant <code>self.lm_lambda</code> et renvoie <code>self</code>, là où les autres optimiseurs renvoient une copie modifiée.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>RATATAMLMOptimizer</code></td><td><a href="../ratatam.py"><code>optimizers/ratatam.py:226</code></a></td></tr><tr><td><span lang="en">rank, damped step, accept/reject loop</span><span lang="fr">rang, pas amorti, boucle d'acceptation et de rejet</span></td><td><code>RATATAMLMOptimizer.update</code></td><td><a href="../ratatam.py"><code>optimizers/ratatam.py:268</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="dsgnar">
+<div class="path">optimizers/dsgnar.py</div>
+<h1 lang="en">4. DSGNAR: a doubly sketched trust region</h1>
+<h1 lang="fr">4. DSGNAR : une région de confiance doublement esquissée</h1>
+<p lang="en">A port of Webb, Jerad and Cartis (arXiv:2607.02194). It subclasses <code>ENGOptimizer</code> for its constructor, evaluator and losses, and uses neither its Gram nor its line searches. It requires <code>ScimbaMSE</code> losses (Gauss-Newton) and refuses intermediate values.</p>
+<p lang="fr">Un portage de Webb, Jerad et Cartis (arXiv:2607.02194). Il hérite de <code>ENGOptimizer</code> pour son constructeur, son évaluateur et ses pertes, et n'utilise ni sa Gram ni ses recherches linéaires. Il exige des pertes <code>ScimbaMSE</code> (Gauss-Newton) et refuse les valeurs intermédiaires.</p>
+<h2 lang="en">4.1 The sketched core</h2>
+<h2 lang="fr">4.1 Le noyau esquissé</h2>
+<p lang="en">The scaled Jacobian \(J\) and residual \(\mathbf r\) (section 1.1 of page 1, with the live weights of section 4.4) are compressed on both sides:</p>
+<p lang="fr">La jacobienne mise à l'échelle \(J\) et le résidu \(\mathbf r\) (section 1.1 de la page 1, avec les poids vivants de la section 4.4) sont compressés des deux côtés :</p>
+<div class="math">\[ B=S_L\,J\,S_R^T\in\RR^{k_L\times k_R},\qquad \tilde{\mathbf r}=S_L\,\mathbf r . \]</div>
+<ul>
+<li lang="en"><strong>Right sketch, over the parameters</strong> (an SRCT): applied to the columns of \(J\): random signs, a random permutation, the orthonormal DCT-II along each row, then \(k_R\) columns kept, drawn without replacement. The DCT is computed by one real FFT (Makhoul's reordering). <code>parameter_sketch</code> \(=k_R\) (default 2000) is clamped to \(P\), and at \(k_R=P\) the sketch is skipped (it would only rotate). The step is lifted back to the parameters by the adjoint operations in reverse order: scatter into the kept indices, inverse DCT, inverse permutation, signs.</li>
+<li lang="fr"><strong>Esquisse à droite, sur les paramètres</strong> (un SRCT) : appliquée aux colonnes de \(J\) : signes aléatoires, permutation aléatoire, DCT-II orthonormée le long de chaque ligne, puis \(k_R\) colonnes conservées, tirées sans remise. La DCT est calculée par une seule FFT réelle (réordonnancement de Makhoul). <code>parameter_sketch</code> \(=k_R\) (par défaut 2000) est borné à \(P\), et pour \(k_R=P\) l'esquisse est omise (elle ne ferait que tourner). Le pas est relevé vers les paramètres par les opérations adjointes dans l'ordre inverse : dispersion sur les indices conservés, DCT inverse, permutation inverse, signes.</li>
+<li lang="en"><strong>Left sketch, over the rows</strong> (a CountSketch): \(h\) hash functions (<code>n_hashes</code>, default 4), each with Rademacher signs and a random bucket in \([0,k_L)\) per row, summed with the factor \(1/\sqrt h\). <code>residual_sketch</code> \(=k_L\) (default 2000).</li>
+<li lang="fr"><strong>Esquisse à gauche, sur les lignes</strong> (un CountSketch) : \(h\) fonctions de hachage (<code>n_hashes</code>, par défaut 4), chacune avec des signes de Rademacher et un compartiment aléatoire dans \([0,k_L)\) par ligne, sommées avec le facteur \(1/\sqrt h\). <code>residual_sketch</code> \(=k_L\) (par défaut 2000).</li>
+<li lang="en">The rows are processed in macro-batches of <code>batch_size</code> (default 1024) points with a <code>lax.scan</code>: each batch's Jacobian is built, sketched and dropped; by linearity the partial sketches add up. Every label and every batch draws its own CountSketch hashes; the right sketch is drawn once per step and shared. The two sketches commute, so the right one is applied per batch when the total number of rows is below \(k_L\), else once to the accumulated core.</li>
+<li lang="fr">Les lignes sont traitées par macro-lots de <code>batch_size</code> (par défaut 1024) points avec un <code>lax.scan</code> : la jacobienne de chaque lot est construite, esquissée puis jetée ; par linéarité, les esquisses partielles s'additionnent. Chaque étiquette et chaque lot tire ses propres hachages de CountSketch ; l'esquisse à droite est tirée une fois par pas et partagée. Les deux esquisses commutent, donc l'esquisse à droite est appliquée par lot lorsque le nombre total de lignes est inférieur à \(k_L\), sinon une fois au noyau accumulé.</li>
+<li lang="en">Neither sketch is rescaled by \(\sqrt{n/k}\), as in the reference: the radius search absorbs the scale.</li>
+<li lang="fr">Aucune des deux esquisses n'est remise à l'échelle par \(\sqrt{n/k}\), comme dans la référence : la recherche du rayon absorbe l'échelle.</li>
+</ul>
+<h2 lang="en">4.2 Steps read off one decomposition</h2>
+<h2 lang="fr">4.2 Pas lus dans une seule décomposition</h2>
+<p lang="en">With \(B=U\Sigma V^T\) and \(\bg=\Sigma U^T\tilde{\mathbf r}\), the Levenberg-Marquardt step of the model \(m(\mathbf p)=\|\tilde{\mathbf r}+B\mathbf p\|^2\) and its predicted decrease are, for any \(\lambda\ge0\),</p>
+<p lang="fr">Avec \(B=U\Sigma V^T\) et \(\bg=\Sigma U^T\tilde{\mathbf r}\), le pas de Levenberg-Marquardt du modèle \(m(\mathbf p)=\|\tilde{\mathbf r}+B\mathbf p\|^2\) et sa décroissance prédite valent, pour tout \(\lambda\ge0\),</p>
+<div class="math">\[ \mathbf p(\lambda)=-V\,\frac{\bg}{\Sigma^2+\lambda},\qquad m(0)-m(\mathbf p(\lambda))=\sum_j\frac{g_j^2\,(\sigma_j^2+2\lambda)}{(\sigma_j^2+\lambda)^2}, \]</div>
+<p lang="en">a ratio being 0 wherever its numerator is (a mode with \(\sigma_j=0\) at \(\lambda=0\)). For a radius \(\Delta\), \(\lambda\) solves the secular equation \(\|\mathbf p(\lambda)\|=\Delta\) by <code>newton_iters</code> (default 80) Newton iterations from \(\lambda=0\), projected on \(\lambda\ge0\), with no convergence test. The decomposition (<code>solver</code>) is the SVD of \(B\), or by default the eigendecomposition of the smaller of \(B^TB\), \(BB^T\), where eigenvalues below \(\max(k_L,k_R)\,\epsilon\,\lambda_{\max}\) are set to zero with their gradient component.</p>
+<p lang="fr">un rapport étant nul partout où son numérateur l'est (un mode avec \(\sigma_j=0\) pour \(\lambda=0\)). Pour un rayon \(\Delta\), \(\lambda\) résout l'équation séculaire \(\|\mathbf p(\lambda)\|=\Delta\) par <code>newton_iters</code> (par défaut 80) itérations de Newton à partir de \(\lambda=0\), projetées sur \(\lambda\ge0\), sans test de convergence. La décomposition (<code>solver</code>) est la SVD de \(B\), ou par défaut la décomposition en valeurs propres de la plus petite des matrices \(B^TB\), \(BB^T\), où les valeurs propres inférieures à \(\max(k_L,k_R)\,\epsilon\,\lambda_{\max}\) sont mises à zéro avec leur composante de gradient.</p>
+<h2 lang="en">4.3 The radius</h2>
+<h2 lang="fr">4.3 Le rayon</h2>
+<div class="algo"><div lang="en" class="title">DSGNAR step</div>
+<div lang="fr" class="title">Pas DSGNAR</div><ol>
+<li lang="en">Clip the radius \(\Delta\) to \([\Delta_{\min},\Delta_{\max}]\) (\(10^{-8}\), \(10^{3}\)); probe <code>n_probes</code> (24) radii geometrically spaced in \([\Delta/s,\ \Delta s]\), \(s=\) <code>window_scale</code> (3), clipped to the same bounds.</li>
+<li lang="fr">Borner le rayon \(\Delta\) à \([\Delta_{\min},\Delta_{\max}]\) (\(10^{-8}\), \(10^{3}\)) ; sonder <code>n_probes</code> (24) rayons espacés géométriquement dans \([\Delta/s,\ \Delta s]\), \(s=\) <code>window_scale</code> (3), bornés aux mêmes limites.</li>
+<li lang="en">For each probe: \(\lambda_i\), the lifted step \(\mathbf p_i\), the true loss \(L(\theta+\mathbf p_i)\) (probes vmapped in chunks of <code>probe_batch_size</code>), and \(\rho_i=(L(\theta)-L(\theta+\mathbf p_i))/\mathrm{pred}_i\).</li>
+<li lang="fr">Pour chaque sonde : \(\lambda_i\), le pas relevé \(\mathbf p_i\), la vraie perte \(L(\theta+\mathbf p_i)\) (sondes vectorisées par paquets de <code>probe_batch_size</code>), et \(\rho_i=(L(\theta)-L(\theta+\mathbf p_i))/\mathrm{pred}_i\).</li>
+<li lang="en">Monotonise: clip \(\rho_i\) to \([-1,1]\) and take the running minimum in increasing radius; interpolate it against \(\log\Delta\) by a monotone cubic (PCHIP, Fritsch-Carlson slopes) on <code>pchip_grid</code> (512) points.</li>
+<li lang="fr">Rendre monotone : borner \(\rho_i\) à \([-1,1]\) et prendre le minimum courant par rayon croissant ; interpoler celui-ci en fonction de \(\log\Delta\) par une spline cubique monotone (PCHIP, pentes de Fritsch-Carlson) sur <code>pchip_grid</code> (512) points.</li>
+<li lang="en">The radius is the geometric middle of the last grid interval where the curve crosses <code>target_rho</code> (0.075) from above; without a crossing, the upper end of the window if the whole curve is above the target, the lower end otherwise.</li>
+<li lang="fr">Le rayon est le milieu géométrique du dernier intervalle de la grille où la courbe croise <code>target_rho</code> (0.075) par le haut ; sans croisement, l'extrémité haute de la fenêtre si toute la courbe est au-dessus de la cible, l'extrémité basse sinon.</li>
+<li lang="en">Recompute the step at that radius, evaluate it; accept it if \(\rho&gt;0\) (NaN rejected). The next radius is the chosen one if accepted, the lower end of the window otherwise.</li>
+<li lang="fr">Recalculer le pas à ce rayon et l'évaluer ; l'accepter si \(\rho&gt;0\) (NaN rejeté). Le rayon suivant est celui choisi si le pas est accepté, l'extrémité basse de la fenêtre sinon.</li>
+</ol></div>
+<p lang="en">The code keeps an arm that would expand the radius when \(\rho\) exceeds the target by 0.1; it is unreachable since such a \(\rho\) is positive and the step is then accepted (reproduced from the reference, NOTES).</p>
+<p lang="fr">Le code conserve une branche qui élargirait le rayon lorsque \(\rho\) dépasse la cible de 0.1 ; elle est inaccessible, car un tel \(\rho\) est positif et le pas est alors accepté (reproduit de la référence, NOTES).</p>
+<h2 lang="en">4.4 Rebalanced weights</h2>
+<h2 lang="fr">4.4 Poids rééquilibrés</h2>
+<p lang="en">With <code>auto_adjust</code> (default), the weights are updated after every step from the unweighted losses \(l_i\) of the (label, component) pairs:</p>
+<p lang="fr">Avec <code>auto_adjust</code> (par défaut), les poids sont mis à jour après chaque pas à partir des pertes non pondérées \(l_i\) des couples (étiquette, composante) :</p>
+<div class="math">\[ w_i\leftarrow w_i\Big(\frac{\mathrm{mean}_j(w_jl_j)}{w_il_i+\epsilon}\Big)^{\alpha},\qquad w_i\leftarrow\frac{w_i}{\mathrm{mean}_j\,w_j}, \]</div>
+<p lang="en">\(\alpha=0.05\), \(\epsilon=10^{-8}\). The live weights are children of the optimizer and DSGNAR receives the unweighted left- and right-hand sides from the projector (<code>lhs_rhs_function</code>), so the reweighting is traced arithmetic and needs no recompilation.</p>
+<p lang="fr">\(\alpha=0.05\), \(\epsilon=10^{-8}\). Les poids vivants sont des enfants de l'optimiseur, et DSGNAR reçoit du projecteur les membres gauche et droit non pondérés (<code>lhs_rhs_function</code>), si bien que le rééquilibrage est une arithmétique tracée et ne nécessite aucune recompilation.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DSGNAROptimizer</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:253</code></a></td></tr><tr><td><span lang="en">one step (sections 4.2 to 4.4)</span><span lang="fr">un pas (sections 4.2 à 4.4)</span></td><td><code>DSGNAROptimizer.update</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:607</code></a></td></tr><tr><td><span lang="en">\(B\), \(\tilde{\mathbf r}\) over all labels</span><span lang="fr">\(B\), \(\tilde{\mathbf r}\) sur toutes les étiquettes</span></td><td><code>DSGNAROptimizer._sketch_system</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:515</code></a></td></tr><tr><td><span lang="en">one label, macro-batch scan</span><span lang="fr">une étiquette, balayage par macro-lots</span></td><td><code>DSGNAROptimizer._kernel_sketch</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:439</code></a></td></tr><tr><td><span lang="en">the unsketched oracle</span><span lang="fr">l'oracle non esquissé</span></td><td><code>DSGNAROptimizer._unsketched_system</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:550</code></a></td></tr><tr><td><span lang="en">true loss at the probes</span><span lang="fr">vraie perte aux sondes</span></td><td><code>DSGNAROptimizer._eval_at_steps</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:569</code></a></td></tr><tr><td><span lang="en">SRCT, its application, its adjoint</span><span lang="fr">SRCT, son application, son adjoint</span></td><td><code>_make_srct / _apply_srct / _lift_update</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:42, 85, 93</code></a></td></tr><tr><td><span lang="en">DCT-II by one real FFT</span><span lang="fr">DCT-II par une seule FFT réelle</span></td><td><code>_dct2_ortho</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:60</code></a></td></tr><tr><td><span lang="en">CountSketch</span><span lang="fr">CountSketch</span></td><td><code>_count_sketch</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:102</code></a></td></tr><tr><td>\(\Sigma\), \(V^T\), \(\bg\)</td><td><code>_core_decomposition</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:168</code></a></td></tr><tr><td><span lang="en">secular equation</span><span lang="fr">équation séculaire</span></td><td><code>_solve_secular</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:143</code></a></td></tr><tr><td><span lang="en">\(\mathbf p(\lambda)\), predicted decrease</span><span lang="fr">\(\mathbf p(\lambda)\), décroissance prédite</span></td><td><code>_step_and_pred / _ratio</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:198, 137</code></a></td></tr><tr><td><span lang="en">PCHIP</span><span lang="fr">PCHIP</span></td><td><code>_pchip</code></td><td><a href="../dsgnar.py"><code>optimizers/dsgnar.py:215</code></a></td></tr><tr><td><span lang="en">rebalanced weights</span><span lang="fr">poids rééquilibrés</span></td><td><code>ProjectorLosses.reweight / set_weights</code></td><td><a href="../losses.py"><code>optimizers/losses.py:254, 233</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/optimizers/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../anagram.py">anagram.py</a>, <a href="../ratatam.py">ratatam.py</a>, <a href="../dsgnar.py">dsgnar.py</a>; design notes in <a href="../NOTES.md">optimizers/NOTES.md</a>; tests in <code>tests/test_jax/nonlinear_approximation/optimizers/test_anagram.py</code> and <code>test_dsgnar.py</code>. References: Schwencke and Furtlehner, <em>ANaGRAM: a natural gradient relative to adapted model for efficient PINNs learning</em>, ICLR 2025; Webb, Jerad and Cartis, <em>An optimisation framework for the well-conditioned training of physics-informed neural networks</em>, arXiv:2607.02194; Nielsen (1999) for the damping update.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/optimizers/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../anagram.py">anagram.py</a>, <a href="../ratatam.py">ratatam.py</a>, <a href="../dsgnar.py">dsgnar.py</a> ; notes de conception dans <a href="../NOTES.md">optimizers/NOTES.md</a> ; tests dans <code>tests/test_jax/nonlinear_approximation/optimizers/test_anagram.py</code> et <code>test_dsgnar.py</code>. Références : Schwencke et Furtlehner, <em>ANaGRAM: a natural gradient relative to adapted model for efficient PINNs learning</em>, ICLR 2025 ; Webb, Jerad et Cartis, <em>An optimisation framework for the well-conditioned training of physics-informed neural networks</em>, arXiv:2607.02194 ; Nielsen (1999) pour la mise à jour de l'amortissement.</span>
+</footer>
+</div>
+</html>

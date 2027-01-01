@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Section fois un facteur périodique">
+<title>Section times a periodic factor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · basis · mathematical documentation</span><span lang="fr">scimba · basis · documentation mathématique</span></div>
+<h1 lang="en" class="site">Section times a periodic factor</h1>
+<h1 lang="fr" class="site">Section fois un facteur périodique</h1>
+<p lang="en">The FE de Rham sequence of a section times a periodic direction, its commuting interpolations and the projections of products.</p>
+<p lang="fr">La suite de De Rham éléments finis d'une section fois une direction périodique, ses interpolations qui commutent et les projections de produits.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_scalar_bases.html"><span lang="en">1 · Scalar local bases</span><span lang="fr">1 · Bases scalaires locales</span></a>
+<a class="tab" href="02_hermite_bezier.html"><span lang="en">2 · Hermite-Bezier</span><span lang="fr">2 · Hermite-Bézier</span></a>
+<a class="tab" href="03_vector_elements.html"><span lang="en">3 · Vector elements</span><span lang="fr">3 · Éléments vectoriels</span></a>
+<a class="tab" href="04_dof_maps.html"><span lang="en">4 · DOF maps</span><span lang="fr">4 · Applications de DOFs</span></a>
+<a class="tab" href="05_extraction.html"><span lang="en">5 · Extraction operator</span><span lang="fr">5 · Opérateur d'extraction</span></a>
+<a class="tab" href="06_continuity.html"><span lang="en">6 · Continuity and gluing</span><span lang="fr">6 · Continuité et recollement</span></a>
+<a class="tab" href="07_meshfree_bases.html"><span lang="en">7 · Kernel and random bases</span><span lang="fr">7 · Bases à noyau et aléatoires</span></a>
+<a class="tab" href="08_hermite_bezier_cells.html"><span lang="en">8 · HB on a cell list</span><span lang="fr">8 · HB sur une liste de cellules</span></a>
+<a class="tab" href="09_spline_derham_multipatch.html"><span lang="en">9 · Multipatch spline de Rham</span><span lang="fr">9 · De Rham spline multipatch</span></a>
+<a class="tab on" href="10_product_sequence.html" aria-current="page"><span lang="en">10 · Product sequence</span><span lang="fr">10 · Suite produit</span></a>
+</nav>
+<section id="moments">
+<h2 lang="en">Interpolation by moments</h2>
+<h2 lang="fr">Interpolation par moments</h2>
+<p lang="en">The degrees of freedom of every member are tensor products of 1D functionals: the value at an end of the cell, or the moment against a shifted Legendre polynomial. On the points \((0,1,\text{Gauss})\) they are weights, \(\sigma_i(\hat v)=\sum_{q,c}W_{iqc}\hat v_c(y_q)\), applied to the pulled-back field: \(v\) (H1), \(J^Tv\) (H(curl)), \(|\det J|J^{-1}v\) (H(div)), \(|\det J|v\) (density). The H1 member takes end values and the moments of degree below \(k\) (for \(Q_{k+1}\)): nodal interpolation does not commute for \(k\ge1\). Then</p>
+<p lang="fr">Les degrés de liberté de chaque membre sont des produits tensoriels de fonctionnelles 1D : la valeur à un bout de la maille, ou le moment contre un polynôme de Legendre décalé. Sur les points \((0,1,\text{Gauss})\) ce sont des poids, \(\sigma_i(\hat v)=\sum_{q,c}W_{iqc}\hat v_c(y_q)\), appliqués au champ ramené : \(v\) (H1), \(J^Tv\) (H(rot)), \(|\det J|J^{-1}v\) (H(div)), \(|\det J|v\) (densité). Le membre H1 prend les valeurs aux bouts et les moments de degré inférieur à \(k\) (pour \(Q_{k+1}\)) : l'interpolation nodale ne commute pas pour \(k\ge1\). Alors</p>
+<div class="math">\[ G\,\Pi_0=\Pi_1\nabla,\qquad C\,\Pi_1=\Pi_2\nabla\times,\qquad D_v\,\Pi_2=\Pi_3\nabla\cdot \]</div>
+<p lang="en">to quadrature error, on curved cells, in 2D (both complexes) and 3D (unit tests, below 1e-10).</p>
+<p lang="fr">à l'erreur de quadrature près, sur des mailles courbes, en 2D (les deux complexes) et en 3D (tests unitaires, sous 1e-10).</p>
+</section>
+<section id="products">
+<h2 lang="en">Product projections</h2>
+<h2 lang="fr">Projections de produits</h2>
+<p lang="en">For a map \(u\mapsto\mathcal P(x,u)\), linear, \(P_{ij}=\sigma_i(\mathcal P(\cdot,\phi_j))\). A discrete \(u\) is discontinuous across some faces, so the cells around a shared entity disagree: their values are averaged (<code>average</code>: sparse, exact transpose). <code>l2</code> solves \(M e=(\mathcal P u,\cdot)\), dense, the oracle of small cases. The weights are arguments of one program: new values recompile nothing. They are evaluated in their cell (<code>current_cell_context</code>).</p>
+<p lang="fr">Pour une application linéaire \(u\mapsto\mathcal P(x,u)\), \(P_{ij}=\sigma_i(\mathcal P(\cdot,\phi_j))\). Un \(u\) discret est discontinu à travers certaines faces, donc les mailles autour d'une entité partagée ne s'accordent pas : leurs valeurs sont moyennées (<code>average</code> : creuse, transposée exacte). <code>l2</code> résout \(M e=(\mathcal P u,\cdot)\), plein, l'oracle des petits cas. Les poids sont des arguments d'un seul programme : de nouvelles valeurs ne recompilent rien. Ils sont évalués dans leur maille (<code>current_cell_context</code>).</p>
+</section>
+<section id="factor">
+<h2 lang="en">The periodic factor</h2>
+<h2 lang="fr">Le facteur périodique</h2>
+<p lang="en">A real field is \(f(\phi)=\sum_n\mathrm{Re}\sum_ac_{n,a}\psi_{n,a}(\phi)\), and each 1D matrix is an \(m\times m\) complex block per mode, stored on \((\mathrm{Re},\mathrm{Im})\) pairs as \(\mathrm{Re}B\otimes I+\mathrm{Im}B\otimes\begin{pmatrix}0&-1\\1&0\end{pmatrix}\). Fourier: \(\psi_n=e^{in\kappa\phi}\), \(m=1\), masses 1, \(d=in\kappa\). Periodic Lagrange / DG on uniform cells: Bloch blocks, \(m=k+1\); \(d:S\to D\) is exact, the averaged projection \(D\to S\) takes the two sides' mean at the nodes.</p>
+<p lang="fr">Un champ réel est \(f(\phi)=\sum_n\mathrm{Re}\sum_ac_{n,a}\psi_{n,a}(\phi)\), et chaque matrice 1D est un bloc complexe \(m\times m\) par mode, stocké sur les couples \((\mathrm{Re},\mathrm{Im})\) comme \(\mathrm{Re}B\otimes I+\mathrm{Im}B\otimes\begin{pmatrix}0&-1\\1&0\end{pmatrix}\). Fourier : \(\psi_n=e^{in\kappa\phi}\), \(m=1\), masses 1, \(d=in\kappa\). Lagrange / DG périodique sur mailles uniformes : blocs de Bloch, \(m=k+1\) ; \(d:S\to D\) est exacte, la projection moyennée \(D\to S\) prend la moyenne des deux côtés aux nœuds.</p>
+</section>
+<section id="sequence">
+<h2 lang="en">The product sequence</h2>
+<h2 lang="fr">La suite produit</h2>
+<div class="math">\[ Gf=(\nabla f,df),\quad C(E,e)=(\mathrm{rot}\,e+d\,TE,\ \mathrm{curl}\,E),\quad D_v(b,b_\phi)=\mathrm{div}\,b+d\,b_\phi,\qquad T(a,b)=(-b,a), \]</div>
+<p lang="en">in right-handed coordinates \((x,y,\phi)\), metric \(\mathrm{diag}(1,1,h^2)\), \(h=R\) or 1; the metric is in the masses only. \(TN_k\subset RT_k\): the matrix of \(T\) is minus the identity on the DOFs. Every operator is \(\sum_tA_t\otimes B_t(n)\), the \(A_t\) stored once.</p>
+<p lang="fr">en coordonnées directes \((x,y,\phi)\), de métrique \(\mathrm{diag}(1,1,h^2)\), \(h=R\) ou 1 ; la métrique n'est que dans les masses. \(TN_k\subset RT_k\) : la matrice de \(T\) est moins l'identité sur les DDL. Tout opérateur est \(\sum_tA_t\otimes B_t(n)\), les \(A_t\) stockées une fois.</p>
+<div class="warn" lang="en">On rectangles at \(k=0\) the curl of \(RT_0\) is zero: a search of the derivative that fits takes the zero matrix for the divergence. The sequence names the derivative it wants.</div>
+<div class="warn" lang="fr">Sur des rectangles à \(k=0\), le rotationnel de \(RT_0\) est nul : une recherche de la dérivée qui convient prend la matrice nulle pour la divergence. La suite nomme la dérivée voulue.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">members</span><span lang="fr">membres</span></td><td><code>derham_space</code></td><td><a href="../derham_sequence.py"><code>derham_sequence.py:44</code></a></td></tr><tr><td><span lang="en">functionals</span><span lang="fr">fonctionnelles</span></td><td><code>dof_functionals</code></td><td><a href="../moment_projection.py"><code>moment_projection.py:82</code></a></td></tr><tr><td><span lang="en">interpolation</span><span lang="fr">interpolation</span></td><td><code>interpolate</code></td><td><a href="../moment_projection.py"><code>moment_projection.py:196</code></a></td></tr><tr><td><span lang="en">product projection</span><span lang="fr">projection de produit</span></td><td><code>product_projection</code></td><td><a href="../moment_projection.py"><code>moment_projection.py:323</code></a></td></tr><tr><td><span lang="en">factors</span><span lang="fr">facteurs</span></td><td><code>FourierFactor / LagrangeDGFactor</code></td><td><a href="../periodic_factor.py"><code>periodic_factor.py:117, 166</code></a></td></tr><tr><td><span lang="en">factored maps</span><span lang="fr">applications factorisées</span></td><td><code>ModeOperator</code></td><td><a href="../mode_operator.py"><code>mode_operator.py:193</code></a></td></tr><tr><td><span lang="en">sequence</span><span lang="fr">suite</span></td><td><code>ProductDeRham</code></td><td><a href="../product_derham.py"><code>product_derham.py:90</code></a></td></tr><tr><td><span lang="en">named derivative</span><span lang="fr">dérivée nommée</span></td><td><code>local_discrete_derivative</code></td><td><a href="../derham.py"><code>derham.py:552</code></a></td></tr></tbody></table></div></div>
+</section>
+<section id="discarded">
+<h2 lang="en">What the averaged projection discards, and sequences of two degrees</h2>
+<h2 lang="fr">Ce que jette la projection moyennée, et suites de deux degrés</h2>
+<p lang="en"><code>product_projection(rule="average")</code> takes the target's moments of \(\mathcal P(x,u_h)\) in every cell and averages the values that the cells around a shared entity disagree on. The part it throws away,</p>
+<p lang="fr"><code>product_projection(rule="average")</code> prend les moments cible de \(\mathcal P(x,u_h)\) dans chaque maille et moyenne les valeurs sur lesquelles les mailles autour d'une entité partagée ne s'accordent pas. La partie qu'elle jette,</p>
+<div class="math">\[ (Ru)_K=\mathrm{moments}_K\big(\mathcal P(\cdot,u_h)\big)-(Pu)|_K, \]</div>
+<p lang="en">has one value per cell and per local function: an element of the broken target space. The map \(u_h\mapsto Pu\) may miss a whole family of discontinuous fields (the alternating ones average to zero); \(R\) sees exactly those, and is small on a smooth field. <code>product_defect</code> is the sparse matrix of \(R\) (entries below <code>tol</code> times the largest moment are dropped, so a product that the target holds exactly leaves no row), <code>discarded_product</code> assembles it per mode of a product sequence, with the factor's symbols, as an operator of the broken member, and <code>broken_sizes</code> gives the sizes of its blocks.</p>
+<p lang="fr">a une valeur par maille et par fonction locale : un élément de l'espace cible brisé. L'application \(u_h\mapsto Pu\) peut manquer toute une famille de champs discontinus (les champs alternés ont une moyenne nulle) ; \(R\) voit exactement ceux-là, et est petit sur un champ lisse. <code>product_defect</code> est la matrice creuse de \(R\) (les entrées sous <code>tol</code> fois le plus grand moment sont écartées, de sorte qu'un produit que la cible tient exactement ne laisse aucune ligne), <code>discarded_product</code> l'assemble par mode d'une suite produit, avec les symboles du facteur, comme opérateur du membre brisé, et <code>broken_sizes</code> donne les tailles de ses blocs.</p>
+<p lang="en"><strong>An energy for it.</strong> <code>broken_mass(sequence, kind, power)</code> is the energy \(\tfrac c2\int h_K^{p}\,|Ru|^2\) of the discarded part (a symmetric block-diagonal mass with the member's metric, cell masses <code>cell_masses</code> scaled by \(h_K^p\), \(h_K=|K|^{1/d}\) from <code>cell_sizes</code>), which gives those fields a stiffness again. The power is a choice without a good answer at \(k=0\) (the docstring): the interpolant of a smooth field has jumps, \(Ru=O(h)\), so \(h^{-2}\) (a missing derivative, \(|Ru|/h\)) adds an \(O(1)\) energy that does not vanish with the mesh, while a constant (<code>power=0</code>) is consistent but does not follow the grid. From \(k=1\) on, \(Ru\) is of higher order. The default is <code>power=-2</code>.</p>
+<p lang="fr"><strong>Une énergie pour elle.</strong> <code>broken_mass(sequence, kind, power)</code> est l'énergie \(\tfrac c2\int h_K^{p}\,|Ru|^2\) de la partie jetée (une masse symétrique diagonale par blocs avec la métrique du membre, masses de maille <code>cell_masses</code> pondérées par \(h_K^p\), \(h_K=|K|^{1/d}\) par <code>cell_sizes</code>), qui redonne une raideur à ces champs. La puissance est un choix sans bonne réponse en \(k=0\) (la docstring) : l'interpolant d'un champ lisse a des sauts, \(Ru=O(h)\), donc \(h^{-2}\) (une dérivée manquante, \(|Ru|/h\)) ajoute une énergie \(O(1)\) qui ne s'annule pas avec le maillage, alors qu'une constante (<code>power=0</code>) est consistante mais ne suit pas la grille. À partir de \(k=1\), \(Ru\) est d'ordre supérieur. La valeur par défaut est <code>power=-2</code>.</p>
+<p lang="en"><strong>Tests</strong> (<code>test_discarded_product.py</code>): nothing is discarded where the projection is exact (the product by 1 on H(div)); the discarded part averages to zero over the cells around each entity; on a smooth field its mass norm shrinks by a factor below 0.55 when the O-grid doubles its resolution (first order); the broken mass equals the member's mass on conforming fields.</p>
+<p lang="fr"><strong>Tests</strong> (<code>test_discarded_product.py</code>) : rien n'est jeté là où la projection est exacte (le produit par 1 sur H(div)) ; la partie jetée a une moyenne nulle sur les mailles autour de chaque entité ; sur un champ lisse sa norme de masse est divisée par plus de 1,8 quand la O-grille double sa résolution (premier ordre) ; la masse brisée égale la masse du membre sur les champs conformes.</p>
+<p lang="en"><strong>Two degrees.</strong> A product projected on a space of one degree more needs no such term. <code>ProductDeRham.operator(rows, cols, terms, source=other)</code> takes the argument's members from another sequence on the same section with the same factor (a different degree), so that the operator is rectangular, its columns sized by <code>source.sizes(cols)</code>; two sequences with different factors or meshes raise <code>ValueError</code>.</p>
+<p lang="fr"><strong>Deux degrés.</strong> Un produit projeté sur un espace de degré supérieur d'un cran n'a pas besoin d'un tel terme. <code>ProductDeRham.operator(rows, cols, terms, source=other)</code> prend les membres de l'argument dans une autre suite sur la même section avec le même facteur (un autre degré), de sorte que l'opérateur est rectangulaire, ses colonnes ayant la taille <code>source.sizes(cols)</code> ; deux suites de facteurs ou de maillages différents lèvent <code>ValueError</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">matrix of \(R\)</span><span lang="fr">matrice de \(R\)</span></td><td><code>product_defect</code></td><td><a href="../discarded_product.py"><code>linear_approximation/basis/discarded_product.py:51</code></a></td></tr><tr><td><span lang="en">\(R\) per mode of the sequence</span><span lang="fr">\(R\) par mode de la suite</span></td><td><code>discarded_product</code></td><td><a href="../discarded_product.py"><code>linear_approximation/basis/discarded_product.py:172</code></a></td></tr><tr><td><span lang="en">energy of the discarded part</span><span lang="fr">énergie de la partie jetée</span></td><td><code>broken_mass</code></td><td><a href="../discarded_product.py"><code>linear_approximation/basis/discarded_product.py:205</code></a></td></tr><tr><td><span lang="en">cell masses and sizes</span><span lang="fr">masses et tailles de maille</span></td><td><code>cell_masses / cell_sizes</code></td><td><a href="../discarded_product.py"><code>linear_approximation/basis/discarded_product.py:101, 140</code></a></td></tr><tr><td><span lang="en">operator, rectangular with <code>source</code></span><span lang="fr">opérateur, rectangulaire avec <code>source</code></span></td><td><code>ProductDeRham.operator</code></td><td><a href="../product_derham.py"><code>linear_approximation/basis/product_derham.py:193</code></a></td></tr></tbody></table></div></div>
+</section>
+</div>
+</html>

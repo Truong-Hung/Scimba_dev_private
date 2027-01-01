@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Espaces et variables">
+<title>Spaces and variables</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · nonlinear approximation · approximation spaces · mathematical documentation</span><span lang="fr">scimba · jax · approximation non linéaire · espaces d'approximation · documentation mathématique</span></div>
+<h1 lang="en" class="site">Approximation spaces and their variables</h1>
+<h1 lang="fr" class="site">Espaces d'approximation et leurs variables</h1>
+<p lang="en">What an approximation space is in <code>scimba_jax.nonlinear_approximation.approximation_spaces</code>: a set of parametric models, the variables built from them, the calculus these variables carry (from <code>model_class</code>), the intermediate values a space may compute once per evaluation, and the least-squares loss a projector minimises on them. Each section names the file and the function that implement it.</p>
+<p lang="fr">Ce qu'est un espace d'approximation dans <code>scimba_jax.nonlinear_approximation.approximation_spaces</code> : un ensemble de modèles paramétriques, les variables construites à partir d'eux, le calcul que portent ces variables (issu de <code>model_class</code>), les valeurs intermédiaires qu'un espace peut calculer une fois par évaluation, et la perte des moindres carrés qu'un projecteur minimise sur eux. Chaque section nomme le fichier et la fonction qui les implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_spaces_and_variables.html" aria-current="page"><span lang="en">1 · Spaces and variables</span><span lang="fr">1 · Espaces et variables</span></a>
+<a class="tab" href="02_structured_neural_spaces.html"><span lang="en">2 · Windows, shocks, operators</span><span lang="fr">2 · Fenêtres, chocs, opérateurs</span></a>
+<a class="tab" href="03_learned_bases_through_a_solve.html"><span lang="en">3 · Learned bases through a solve</span><span lang="fr">3 · Bases apprises par une résolution</span></a>
+<a class="tab" href="04_flows_and_densities.html"><span lang="en">4 · Flows and densities</span><span lang="fr">4 · Flots et densités</span></a>
+<a class="tab" href="05_inverse_problems.html"><span lang="en">5 · Inverse problems</span><span lang="fr">5 · Problèmes inverses</span></a>
+<a class="tab" href="06_interpolation_spaces.html"><span lang="en">6 · Interpolation spaces</span><span lang="fr">6 · Espaces d'interpolation</span></a>
+</nav>
+
+<section id="space">
+<div class="path">approximation_spaces/approximation_spaces.py · AbstractApproxSpace</div>
+<h1 lang="en">1. A space of parametric functions</h1>
+<h1 lang="fr">1. Un espace de fonctions paramétriques</h1>
+<p lang="en">An approximation space holds models \(N_1,\dots,N_m\) (networks, DG variables, neural operators, flows) whose trainable parameters are gathered in one vector \(\theta\in\RR^{P}\). It produces \(m\) variables, each a function of the parameters and of the inputs</p>
+<p lang="fr">Un espace d'approximation contient des modèles \(N_1,\dots,N_m\) (réseaux, variables DG, opérateurs neuronaux, flots) dont les paramètres entraînables sont rassemblés dans un vecteur \(\theta\in\RR^{P}\). Il produit \(m\) variables, chacune fonction des paramètres et des entrées</p>
+<div class="math">\[ u_k(\theta;\,z), \qquad z=(z_1,\dots,z_q), \qquad k=1,\dots,m, \]</div>
+<p lang="en">where the inputs \(z_j\) are named by the string <code>model_type</code> in their order: <code>"x_mu"</code> gives \(u(\theta;x,\mu)\), <code>"t_x_mu"</code> gives \(u(\theta;t,x,\mu)\). The dictionary <code>dims</code> holds the dimension of each name. The constructor copies it and completes it: <code>dims["t"]</code> is 1 when <code>"t"</code> occurs in <code>model_type</code> and 0 otherwise, <code>dims["mu"]</code> is 0 when absent. A dimension 0 means the variable is absent (that is how a space without parameters still accepts <code>mu</code>).</p>
+<p lang="fr">où les entrées \(z_j\) sont désignées par la chaîne <code>model_type</code> dans leur ordre : <code>"x_mu"</code> donne \(u(\theta;x,\mu)\), <code>"t_x_mu"</code> donne \(u(\theta;t,x,\mu)\). Le dictionnaire <code>dims</code> contient la dimension de chaque nom. Le constructeur le copie et le complète : <code>dims["t"]</code> vaut 1 lorsque <code>"t"</code> figure dans <code>model_type</code> et 0 sinon, <code>dims["mu"]</code> vaut 0 lorsqu'il est absent. Une dimension 0 signifie que la variable est absente (c'est ainsi qu'un espace sans paramètres accepte tout de même <code>mu</code>).</p>
+<p lang="en">Three reserved names have a special role: <code>n</code> (the outward normal on boundary residuals), <code>dofsl</code> (an intermediate value, section 4) and <code>beta</code> (the encoded input of a neural operator, page 2). They are not batched over the sample points.</p>
+<p lang="fr">Trois noms réservés ont un rôle particulier : <code>n</code> (la normale sortante sur les résidus de bord), <code>dofsl</code> (une valeur intermédiaire, section 4) et <code>beta</code> (l'entrée encodée d'un opérateur neuronal, page 2). Ils ne sont pas vectorisés sur les points d'échantillonnage.</p>
+<p lang="en"><code>ndof</code> is the number of parameters reported by the models (<code>ScimbaModule.ndof</code>, the size of every array leaf). It is a size, and the vector the optimiser moves is decided separately by the <code>trainable</code> declarations of the models (networks, page 2).</p>
+<p lang="fr"><code>ndof</code> est le nombre de paramètres rapporté par les modèles (<code>ScimbaModule.ndof</code>, la taille de chaque feuille tableau). C'est une taille, et le vecteur que déplace l'optimiseur est décidé séparément par les déclarations <code>trainable</code> des modèles (réseaux, page 2).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class</span><span lang="fr">la classe de base</span></td><td><code>AbstractApproxSpace</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:140</code></a></td></tr><tr><td><span lang="en">dims completed, ndof</span><span lang="fr">dims complété, ndof</span></td><td><code>AbstractApproxSpace.__init__</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:165</code></a></td></tr><tr><td><span lang="en">the variables (abstract)</span><span lang="fr">les variables (abstrait)</span></td><td><code>AbstractApproxSpace.create_variables</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:202</code></a></td></tr><tr><td><span lang="en">the space of networks</span><span lang="fr">l'espace des réseaux</span></td><td><code>ApproximationSpace</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:365</code></a></td></tr><tr><td><span lang="en">\(\sum_k\) ndof of the models</span><span lang="fr">\(\sum_k\) ndof des modèles</span></td><td><code>ApproximationSpace.compute_ndof</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:401</code></a></td></tr><tr><td><span lang="en">size of the array leaves</span><span lang="fr">taille des feuilles tableaux</span></td><td><code>ScimbaModule.ndof</code></td><td><a href="../../networks/scimba_module.py"><code>networks/scimba_module.py:13</code></a></td></tr><tr><td><span lang="en">batched and unbatched names</span><span lang="fr">noms vectorisés et non vectorisés</span></td><td><code>get_vmap_axes</code></td><td><a href="../../../utils/model_type.py"><code>scimba_jax/utils/model_type.py:120</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="variables">
+<div class="path">approximation_spaces/approximation_spaces.py · typed_variable</div>
+<h1 lang="en">2. A variable: pre-processing, model, post-processing</h1>
+<h1 lang="fr">2. Une variable : prétraitement, modèle, post-traitement</h1>
+<p lang="en">In <code>ApproximationSpace</code> the variable \(k\) is the model \(N_k\) between two maps chosen by the user:</p>
+<p lang="fr">Dans <code>ApproximationSpace</code>, la variable \(k\) est le modèle \(N_k\) entre deux applications choisies par l'utilisateur :</p>
+<div class="math">\[ u_k(\theta;\,z) \;=\; P_k\Big(N_k\big(\theta;\,Q_k(z)\big),\; z\Big). \]</div>
+<ul>
+<li lang="en">\(Q_k\), the <strong>pre-processing</strong>, receives the inputs in <code>model_type</code> order and returns the network input. The default concatenates them, \(Q(z)=[z_1,\dots,z_q]\in\RR^{\sum_j \dim z_j}\).</li>
+<li lang="fr">\(Q_k\), le <strong>prétraitement</strong>, reçoit les entrées dans l'ordre de <code>model_type</code> et renvoie l'entrée du réseau. Par défaut il les concatène, \(Q(z)=[z_1,\dots,z_q]\in\RR^{\sum_j \dim z_j}\).</li>
+<li lang="en">\(P_k\), the <strong>post-processing</strong>, receives the network output \(y\) <em>and the raw inputs</em> \(z\) (the ones before \(Q_k\)). The default returns \(y\). Since it sees \(z\), it is where a hard constraint is written, for instance a Dirichlet lifting \(u = g(x) + d(x)\,y\) with \(d=0\) on the boundary, or an initial condition \(u = u_0(x) + t\,y\).</li>
+<li lang="fr">\(P_k\), le <strong>post-traitement</strong>, reçoit la sortie du réseau \(y\) <em>et les entrées brutes</em> \(z\) (celles d'avant \(Q_k\)). Par défaut il renvoie \(y\). Comme il voit \(z\), c'est là qu'une contrainte forte s'écrit, par exemple un relèvement de Dirichlet \(u = g(x) + d(x)\,y\) avec \(d=0\) sur le bord, ou une condition initiale \(u = u_0(x) + t\,y\).</li>
+</ul>
+<p lang="en">A single callable given for \(Q\) or \(P\) is repeated for every model; a list must have one entry per model (<code>per_model</code> refuses other lengths). The result is then typed: <code>"scalar"</code> (a <code>ParamScalarFunction</code>, output of size 1), <code>"field"</code> (a <code>ParamFieldFunction</code> whose size is the dimension of \(x\), so that <code>divergence</code> and <code>curl</code> make sense) or <code>"vec"</code> (a <code>ParamVecFunction</code> of a declared size). The type decides which operators the variable offers, the values are the same.</p>
+<p lang="fr">Une seule fonction donnée pour \(Q\) ou \(P\) est répétée pour chaque modèle ; une liste doit avoir une entrée par modèle (<code>per_model</code> refuse les autres longueurs). Le résultat est alors typé : <code>"scalar"</code> (une <code>ParamScalarFunction</code>, sortie de taille 1), <code>"field"</code> (une <code>ParamFieldFunction</code> dont la taille est la dimension de \(x\), afin que <code>divergence</code> et <code>curl</code> aient un sens) ou <code>"vec"</code> (une <code>ParamVecFunction</code> de taille déclarée). Le type décide des opérateurs que la variable propose ; les valeurs restent les mêmes.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(Q(z)=[z_1,\dots,z_q]\)</td><td><code>default_pre_processing</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:41</code></a></td></tr><tr><td>\(P(y,z)=y\)</td><td><code>default_post_processing</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:56</code></a></td></tr><tr><td><span lang="en">\(P_k\circ N_k\circ Q_k\), typed</span><span lang="fr">\(P_k\circ N_k\circ Q_k\), typé</span></td><td><code>typed_variable</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:80</code></a></td></tr><tr><td><span lang="en">one processing per model</span><span lang="fr">un traitement par modèle</span></td><td><code>per_model</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:113</code></a></td></tr><tr><td>\(N_k\circ Q_k\)</td><td><code>ParamFunction.compose_with_pre_processing</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:286</code></a></td></tr><tr><td><span lang="en">\(P_k(\cdot, z)\), with the raw inputs</span><span lang="fr">\(P_k(\cdot, z)\), avec les entrées brutes</span></td><td><code>ParamFunction.compose_post_processing_with</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:269</code></a></td></tr><tr><td><span lang="en">the variables of the networks</span><span lang="fr">les variables des réseaux</span></td><td><code>ApproximationSpace.create_variables</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:409</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="calculus">
+<div class="path">model_class/funcparam.py · model_class/funcparam_matrix.py</div>
+<h1 lang="en">3. The calculus on the variables</h1>
+<h1 lang="fr">3. Le calcul sur les variables</h1>
+<p lang="en">A variable is a <code>ParamFunction</code>: a triple <code>(dims, fn, f_type)</code> with <code>fn(space, *args)</code>. The first argument is the whole space, so that differentiating with respect to \(\theta\) is differentiating with respect to that argument; the other arguments are the inputs named by <code>f_type</code>. Residuals are written as expressions in these objects (<code>-u.laplacian("x") + nu * u</code>), and each operator builds a new <code>ParamFunction</code>:</p>
+<p lang="fr">Une variable est une <code>ParamFunction</code> : un triplet <code>(dims, fn, f_type)</code> avec <code>fn(space, *args)</code>. Le premier argument est l'espace entier, si bien que dériver par rapport à \(\theta\) revient à dériver par rapport à cet argument ; les autres arguments sont les entrées désignées par <code>f_type</code>. Les résidus s'écrivent comme expressions de ces objets (<code>-u.laplacian("x") + nu * u</code>), et chaque opérateur construit une nouvelle <code>ParamFunction</code> :</p>
+<ul>
+<li lang="en"><strong>Gradient</strong> \(\nabla_x u\): reverse mode (<code>scimba.grad</code>) on the scalar output, returned as a field.</li>
+<li lang="fr"><strong>Gradient</strong> \(\nabla_x u\) : mode inverse (<code>scimba.grad</code>) sur la sortie scalaire, renvoyé comme champ.</li>
+<li><strong>Laplacian</strong> \(\Delta_x u=\sum_{i=1}^{d}\partial^2_{x_i}u\): each \(\partial^2_{x_i}u\) is a forward derivative of a forward derivative along \(e_i\),
+<div class="math">\[ \partial^2_{x_i}u(x) \;=\; \frac{d^2}{ds^2}\,u(x+s\,e_i)\Big|_{s=0}, \]</div>
+so the off-diagonal entries of the Hessian are never formed. <code>d_t</code>, <code>d_tt</code> and <code>partial_derivative</code> use the same directional derivative. NOTES records the timings that motivated forward mode for these and reverse mode for the gradient.</li>
+<li lang="en"><strong>Composition and substitution</strong>: <code>f &lt;&lt; g</code>, <code>substitute</code> and <code>pullback</code> replace an input by another function (the staged schemes of page 4 are written this way); <code>ParamVecFunction.inverse</code> solves \(G(w)=b\) for one input by a fixed number of Newton steps.</li>
+<li lang="fr"><strong>Composition et substitution</strong> : <code>f &lt;&lt; g</code>, <code>substitute</code> et <code>pullback</code> remplacent une entrée par une autre fonction (les schémas échelonnés de la page 4 s'écrivent ainsi) ; <code>ParamVecFunction.inverse</code> résout \(G(w)=b\) pour une entrée par un nombre fixe d'étapes de Newton.</li>
+<li lang="en"><strong>Signatures</strong>: a binary operation between functions of different inputs promotes them to the union of their inputs, ordered by <code>CANONICAL_VARS</code>.</li>
+<li lang="fr"><strong>Signatures</strong> : une opération binaire entre fonctions d'entrées différentes les promeut à la réunion de leurs entrées, ordonnée par <code>CANONICAL_VARS</code>.</li>
+<li lang="en"><strong>Freezing</strong>: <code>freeze("model")</code> applies <code>stop_gradient</code> to the space argument, so the result has no derivative in \(\theta\) and keeps its derivatives in \(x\).</li>
+<li lang="fr"><strong>Gel</strong> : <code>freeze("model")</code> applique <code>stop_gradient</code> à l'argument espace, si bien que le résultat n'a aucune dérivée en \(\theta\) et conserve ses dérivées en \(x\).</li>
+</ul>
+<p lang="en">An expression is a DAG whose nodes re-evaluate their operands. At the root call a cache keyed on the node and its arguments is opened, so a subexpression shared by several parents (the stages of a Runge-Kutta step) is evaluated once per call. The batched evaluation over the sample points is a <code>vmap</code> whose axes come from the signature: 0 for the sampled inputs, <code>None</code> for <code>dofsl</code>, <code>beta</code> and the space.</p>
+<p lang="fr">Une expression est un DAG dont chaque nœud réévalue ses opérandes. À la racine, un cache indexé par le nœud et ses arguments est ouvert, de sorte qu'une sous-expression partagée par plusieurs parents (les étages d'un pas de Runge-Kutta) n'est évaluée qu'une fois par appel. L'évaluation par lots sur les points d'échantillonnage est un <code>vmap</code> dont les axes viennent de la signature : 0 pour les entrées échantillonnées, <code>None</code> pour <code>dofsl</code>, <code>beta</code> et l'espace.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>ParamFunction</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:134</code></a></td></tr><tr><td><span lang="en">evaluation with the shared-node cache</span><span lang="fr">évaluation avec le cache des nœuds partagés</span></td><td><code>ParamFunction.__call__</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:196</code></a></td></tr><tr><td><span lang="en">batched evaluation</span><span lang="fr">évaluation par lots</span></td><td><code>ParamFunction.vmap_on_physical_variables</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:217</code></a></td></tr><tr><td><span lang="en">\(\frac{d^k}{ds^k}u(z+s\,v)\) by nested jvp</span><span lang="fr">\(\frac{d^k}{ds^k}u(z+s\,v)\) par jvp imbriqués</span></td><td><code>directional_derivative</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:70</code></a></td></tr><tr><td>\(\sum_i\partial^2_{x_i}\)</td><td><code>axis_second_derivatives</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:97</code></a></td></tr><tr><td>\(\partial_t\), \(\partial_{tt}\)</td><td><code>ParamFunction.d_t / d_tt</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:927, 948</code></a></td></tr><tr><td>\(\nabla_x u\)</td><td><code>ParamScalarFunction.gradient_wrt_arg</code></td><td><a href="../../model_class/funcparam_matrix.py"><code>model_class/funcparam_matrix.py:980</code></a></td></tr><tr><td>\(\Delta_x u\)</td><td><code>ParamScalarFunction.laplacian / laplacian_wrt_arg</code></td><td><a href="../../model_class/funcparam_matrix.py"><code>model_class/funcparam_matrix.py:1190, 1164</code></a></td></tr><tr><td><span lang="en">Newton solve in one input</span><span lang="fr">résolution de Newton dans une entrée</span></td><td><code>ParamVecFunction.inverse</code></td><td><a href="../../model_class/funcparam_matrix.py"><code>model_class/funcparam_matrix.py:472</code></a></td></tr><tr><td><span lang="en">promotion of two signatures</span><span lang="fr">promotion de deux signatures</span></td><td><code>ParamFunction.get_paramfunc_promoted</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:651</code></a></td></tr><tr><td><span lang="en">no derivative in \(\theta\)</span><span lang="fr">aucune dérivée en \(\theta\)</span></td><td><code>ParamFunction.freeze</code></td><td><a href="../../model_class/funcparam.py"><code>model_class/funcparam.py:548</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="intermediate">
+<div class="path">approximation_spaces/approximation_spaces.py · get_intermediate_values</div>
+<h1 lang="en">4. Intermediate values</h1>
+<h1 lang="fr">4. Valeurs intermédiaires</h1>
+<p lang="en">Some spaces compute, from \(\theta\) alone, a quantity that every variable needs at every point: the DOFs of a Galerkin or collocation solve (page 3), the encoded input of a neural operator (page 2), the solved field parameters of a bilevel space (page 4). The space returns them as a tuple</p>
+<p lang="fr">Certains espaces calculent, à partir de \(\theta\) seul, une grandeur dont chaque variable a besoin en chaque point : les DOFs d'une résolution de Galerkin ou de collocation (page 3), l'entrée encodée d'un opérateur neuronal (page 2), le champ résolu des paramètres d'un espace biniveau (page 4). L'espace les renvoie sous forme de tuple</p>
+<div class="math">\[ w(\theta) = \big(w_1(\theta),\dots,w_r(\theta)\big) \qquad (\texttt{get\_intermediate\_values}), \]</div>
+<p lang="en">computed once per evaluation of the loss and appended to the inputs of every variable: \(u_k(\theta;\,z,\,w(\theta))\). The signature then ends with <code>dofsl</code>, which is not batched. For the network spaces of this page the tuple is empty.</p>
+<p lang="fr">calculé une fois par évaluation de la perte et ajouté aux entrées de chaque variable : \(u_k(\theta;\,z,\,w(\theta))\). La signature se termine alors par <code>dofsl</code>, qui n'est pas vectorisé. Pour les espaces de réseaux de cette page, le tuple est vide.</p>
+<p lang="en">A Gauss-Newton or natural-gradient optimiser needs the Jacobian of each residual in \(\theta\). With intermediate values it is assembled by the chain rule, the second factor computed once for all the points:</p>
+<p lang="fr">Un optimiseur de Gauss-Newton ou de gradient naturel a besoin de la jacobienne de chaque résidu en \(\theta\). Avec des valeurs intermédiaires, elle est assemblée par la règle de dérivation en chaîne, le second facteur étant calculé une fois pour tous les points :</p>
+<div class="math">\[ \frac{d\,r(z_i)}{d\theta} \;=\; \frac{\partial r}{\partial\theta}\Big|_{w}(z_i) \;+\; \frac{\partial r}{\partial w}(z_i)\,\frac{dw}{d\theta}, \qquad \frac{dw}{d\theta}\in\RR^{\dim w\times P}. \]</div>
+<p lang="en">The generic \(dw/d\theta\) is the reverse-mode Jacobian of \(\theta\mapsto w(\theta)\), taken with the same partition of the parameters as the optimiser (otherwise the two Jacobians would have different column counts). Its row count is <code>prod(get_intermediate_values_shapes()[i])</code>, so this shape must be the shape of the array that <code>get_intermediate_values</code> returns. The Galerkin and collocation spaces replace it by the implicit formulas of page 3.</p>
+<p lang="fr">Le \(dw/d\theta\) générique est la jacobienne en mode inverse de \(\theta\mapsto w(\theta)\), prise avec la même partition des paramètres que l'optimiseur (sinon les deux jacobiennes n'auraient pas le même nombre de colonnes). Son nombre de lignes vaut <code>prod(get_intermediate_values_shapes()[i])</code>, de sorte que cette forme doit être celle du tableau que renvoie <code>get_intermediate_values</code>. Les espaces de Galerkin et de collocation la remplacent par les formules implicites de la page 3.</p>
+<p lang="en"><code>local_evaluate(x, ...)</code> evaluates every variable at one point with the intermediate values appended, and <code>evaluate</code> vmaps it over a batch: a space can be evaluated without a projector (plots, distributions, post-processing).</p>
+<p lang="fr"><code>local_evaluate(x, ...)</code> évalue chaque variable en un point avec les valeurs intermédiaires ajoutées, et <code>evaluate</code> la vectorise sur un lot : un espace peut être évalué sans projecteur (tracés, distributions, post-traitement).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(w(\theta)\), empty by default</span><span lang="fr">\(w(\theta)\), vide par défaut</span></td><td><code>AbstractApproxSpace.get_intermediate_values</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:307</code></a></td></tr><tr><td><span lang="en">their shapes</span><span lang="fr">leurs formes</span></td><td><code>AbstractApproxSpace.get_intermediate_values_shapes</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:315</code></a></td></tr><tr><td><span lang="en">\(dw_i/d\theta\) by jacrev</span><span lang="fr">\(dw_i/d\theta\) par jacrev</span></td><td><code>AbstractApproxSpace.jac_intermediate_value_theta</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:323</code></a></td></tr><tr><td><span lang="en">one point, \(w\) appended</span><span lang="fr">un point, \(w\) ajouté</span></td><td><code>AbstractApproxSpace.local_evaluate</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:211</code></a></td></tr><tr><td><span lang="en">a batch</span><span lang="fr">un lot</span></td><td><code>AbstractApproxSpace.evaluate</code></td><td><a href="../approximation_spaces.py"><code>approximation_spaces/approximation_spaces.py:241</code></a></td></tr><tr><td><span lang="en">the chain rule in the residual Jacobians</span><span lang="fr">la règle de dérivation en chaîne dans les jacobiennes de résidus</span></td><td><code>_residual_jacobians</code></td><td><a href="../../optimizers/optimizers.py"><code>optimizers/optimizers.py:1275</code></a></td></tr><tr><td><span lang="en">the parameter partition</span><span lang="fr">la partition des paramètres</span></td><td><code>auto_partition / auto_combine</code></td><td><a href="../../numerical_solvers/partition_parameters.py"><code>numerical_solvers/partition_parameters.py:254, 286</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="loss">
+<div class="path">optimizers/losses.py · numerical_solvers/projectors.py</div>
+<h1 lang="en">5. The loss a projector minimises</h1>
+<h1 lang="fr">5. La perte que minimise un projecteur</h1>
+<p lang="en">A physical model attaches residuals to labels: the interior equation, one per boundary group, the initial condition, data. Residual \(\ell\) is an operator \(\mathcal R_\ell\) applied to the variables with a right-hand side \(f_\ell\). For each label the sampler draws \(N_\ell\) points \(z^{\ell}_i\) (integration docs), and the loss is</p>
+<p lang="fr">Un modèle physique attache des résidus à des étiquettes : l'équation intérieure, un résidu par groupe de bord, la condition initiale, les données. Le résidu \(\ell\) est un opérateur \(\mathcal R_\ell\) appliqué aux variables, avec un second membre \(f_\ell\). Pour chaque étiquette, l'échantillonneur tire \(N_\ell\) points \(z^{\ell}_i\) (documentation de l'intégration), et la perte vaut</p>
+<div class="math">\[ L(\theta) \;=\; \sum_{\ell} w_\ell\,\frac{1}{N_\ell}\sum_{i=1}^{N_\ell}\big|\mathcal R_\ell[u_\theta](z^{\ell}_i)-f_\ell(z^{\ell}_i)\big|^2 . \]</div>
+<p lang="en">With uniform points on a domain \(\Omega_\ell\) of measure \(|\Omega_\ell|\), each term is the Monte Carlo estimate of \(\frac{w_\ell}{|\Omega_\ell|}\int_{\Omega_\ell}|\mathcal R_\ell[u_\theta]-f_\ell|^2\), with an error of order \(N_\ell^{-1/2}\). The weight \(w_\ell\) is a pytree child (<code>dynamic()</code>), so a batch of models may carry different weights. Other losses share the form \(g\big(\frac1N\sum_i f(\text{lhs}_i,\text{rhs}_i)\big)\): absolute error, mean of the left-hand side (an energy).</p>
+<p lang="fr">Pour des points uniformes sur un domaine \(\Omega_\ell\) de mesure \(|\Omega_\ell|\), chaque terme est l'estimation de Monte Carlo de \(\frac{w_\ell}{|\Omega_\ell|}\int_{\Omega_\ell}|\mathcal R_\ell[u_\theta]-f_\ell|^2\), avec une erreur d'ordre \(N_\ell^{-1/2}\). Le poids \(w_\ell\) est un enfant du pytree (<code>dynamic()</code>), si bien qu'un lot de modèles peut porter des poids différents. Les autres pertes partagent la forme \(g\big(\frac1N\sum_i f(\text{lhs}_i,\text{rhs}_i)\big)\) : erreur absolue, moyenne du membre de gauche (une énergie).</p>
+<p lang="en">This loss is the same for every space of these pages. What changes is how \(u_\theta\) depends on \(\theta\): directly through a network (this page and page 2), through a solve (page 3), through a flow (page 4).</p>
+<p lang="fr">Cette perte est la même pour chaque espace de ces pages. Ce qui change est la façon dont \(u_\theta\) dépend de \(\theta\) : directement à travers un réseau (cette page et la page 2), à travers une résolution (page 3), à travers un flot (page 4).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(w\,\frac1N\sum_i f(\text{lhs}_i,\text{rhs}_i)\)</td><td><code>ScimbaWeightedLoss.__call__</code></td><td><a href="../../optimizers/losses.py"><code>optimizers/losses.py:90</code></a></td></tr><tr><td>\(f=(\text{lhs}-\text{rhs})^2\)</td><td><code>ScimbaMSE</code></td><td><a href="../../optimizers/losses.py"><code>optimizers/losses.py:95</code></a></td></tr><tr><td>\(g\big(\frac1N\sum_i f\big)\)</td><td><code>ScimbaLoss.__call__</code></td><td><a href="../../optimizers/losses.py"><code>optimizers/losses.py:71</code></a></td></tr><tr><td><span lang="en">residuals at the samples, then the losses</span><span lang="fr">résidus aux échantillons, puis pertes</span></td><td><code>Projector.assembly_post_sampling / build_losses_function</code></td><td><a href="../../numerical_solvers/projectors.py"><code>numerical_solvers/projectors.py:843, 890</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code> from the repository root).<br>
+Sources: <a href="../approximation_spaces.py">approximation_spaces.py</a>, <a href="../../model_class/funcparam.py">model_class/funcparam.py</a>, <a href="../../model_class/funcparam_matrix.py">model_class/funcparam_matrix.py</a>; design notes in <a href="../NOTES.md">approximation_spaces/NOTES.md</a> and <a href="../../model_class/NOTES.md">model_class/NOTES.md</a>; sampling in <a href="../../integration/doc_math/index.html">integration docs</a>; what \(\theta\) contains in <a href="../../networks/doc_math/02_what_is_learned.html">networks docs, page 2</a>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code> depuis la racine du dépôt).<br>
+Sources : <a href="../approximation_spaces.py">approximation_spaces.py</a>, <a href="../../model_class/funcparam.py">model_class/funcparam.py</a>, <a href="../../model_class/funcparam_matrix.py">model_class/funcparam_matrix.py</a> ; notes de conception dans <a href="../NOTES.md">approximation_spaces/NOTES.md</a> et <a href="../../model_class/NOTES.md">model_class/NOTES.md</a> ; échantillonnage dans <a href="../../integration/doc_math/index.html">integration docs</a> ; ce que contient \(\theta\) dans <a href="../../networks/doc_math/02_what_is_learned.html">networks docs, page 2</a>.</span>
+</footer>
+</div>
+</html>

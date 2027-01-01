@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Guide : un nouveau schéma en temps pour les EDO">
+<title>Guide: a new ODE time scheme</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+
+table.api{table-layout:fixed}.api td:first-child,.api th:first-child{width:40%;white-space:normal;overflow-wrap:anywhere}.api td code{white-space:pre-wrap;overflow-wrap:anywhere}
+.guide-toc{max-width:70ch}
+details{max-width:78ch;margin:10px 0}
+summary{cursor:pointer;color:var(--accent);font-weight:500}
+.cap{font-size:12.5px;color:var(--ink-3);margin:14px 0 -8px;font-family:"IBM Plex Mono",ui-monospace,monospace}
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · developer guide · how-to</span><span lang="fr">scimba · guide développeur · pas à pas</span></div>
+<h1 lang="en" class="site">Adding a time scheme for ODEs</h1>
+<h1 lang="fr" class="site">Ajouter un schéma en temps pour les EDO</h1>
+<p lang="en">A time scheme for ODE systems in scimba is a <em>flow</em>: a pytree whose <code>step</code> maps the state \(x_n\) to \(x_{n+1}\) for a vector field that may be a neural network. This guide shows the mathematics of the two families (explicit and diagonally implicit Runge-Kutta), the exact contract of a flow class, two flows that run as tests (Ralston's explicit RK2 and a 2-stage L-stable SDIRK), and where a new flow plugs into rollouts and training.</p>
+<p lang="fr">Un schéma en temps pour les systèmes d'EDO dans scimba est un <em>flot</em> : un pytree dont <code>step</code> envoie l'état \(x_n\) sur \(x_{n+1}\) pour un champ de vecteurs qui peut être un réseau de neurones. Ce guide donne les mathématiques des deux familles (Runge-Kutta explicite et diagonalement implicite), le contrat exact d'une classe de flot, deux flots qui s'exécutent comme tests (RK2 explicite de Ralston et un SDIRK L-stable à 2 étages), et l'endroit où un nouveau flot se branche dans les déroulements et l'entraînement.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="#scope"><span lang="en">0 · Scope</span><span lang="fr">0 · Périmètre</span></a>
+<a class="tab" href="#maths"><span lang="en">1 · Maths</span><span lang="fr">1 · Maths</span></a>
+<a class="tab" href="#contract"><span lang="en">2 · Contract</span><span lang="fr">2 · Contrat</span></a>
+<a class="tab" href="#example"><span lang="en">3 · Worked examples</span><span lang="fr">3 · Exemples</span></a>
+<a class="tab" href="#plug"><span lang="en">4 · Where it plugs</span><span lang="fr">4 · Où ça se branche</span></a>
+<a class="tab" href="#checklist"><span lang="en">5 · Checklist</span><span lang="fr">5 · Liste de contrôle</span></a>
+<a class="tab" href="#pitfalls"><span lang="en">6 · Pitfalls</span><span lang="fr">6 · Pièges</span></a>
+</nav>
+
+<section id="scope">
+<div class="path">ode_approx/ · time_discrete/</div>
+<h1 lang="en">0. Scope: two time-scheme families</h1>
+<h1 lang="fr">0. Périmètre : deux familles de schémas en temps</h1>
+<div class="tablewrap"><table class="api">
+<thead><tr><th></th><th><span lang="en">ODE flows (this guide)</span><span lang="fr">Flots d'EDO (ce guide)</span></th><th><span lang="en">PDE time schemes (<a href="guide_pde_time_scheme.html">other guide</a>)</span><span lang="fr">Schémas en temps d'EDP (<a href="guide_pde_time_scheme.html">autre guide</a>)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">Where</span><span lang="fr">Où</span></td><td><code>ode_approx/basic_discrete_ode_nets.py</code>, <code>symplec_discrete_ode_nets.py</code></td><td><code>time_discrete/</code>, <code>linear_approximation/galerkin/*/time_discrete_*_scheme.py</code></td></tr>
+<tr><td><span lang="en">State</span><span lang="fr">État</span></td><td><span lang="en">a vector \(x\in\RR^{d}\) (a parameter vector, a reduced state)</span><span lang="fr">un vecteur \(x\in\RR^{d}\) (vecteur de paramètres, état réduit)</span></td><td><span lang="en">the DOFs of a field on a mesh or a network</span><span lang="fr">les DDL d'un champ sur un maillage ou un réseau</span></td></tr>
+<tr><td><span lang="en">Scheme is written as</span><span lang="fr">Le schéma s'écrit</span></td><td><span lang="en">an algebra of <code>ParamFunction</code>s in <code>scheme(f)</code>, once at construction</span><span lang="fr">une algèbre de <code>ParamFunction</code> dans <code>scheme(f)</code>, une fois à la construction</span></td><td><span lang="en">a <code>ButcherTableau</code> read by a stage loop</span><span lang="fr">un <code>ButcherTableau</code> lu par une boucle d'étages</span></td></tr>
+<tr><td><span lang="en">Implicit stage</span><span lang="fr">Étage implicite</span></td><td><span lang="en">fixed number of Newton iterations inside the step (<code>ParamVecFunction.inverse</code>)</span><span lang="fr">nombre fixe d'itérations de Newton dans le pas (<code>ParamVecFunction.inverse</code>)</span></td><td><span lang="en">a nonlinear solve with implicit differentiation (<code>solve_with_implicit_diff</code>)</span><span lang="fr">une résolution non linéaire avec dérivation implicite (<code>solve_with_implicit_diff</code>)</span></td></tr>
+<tr><td><span lang="en">Adjoint</span><span lang="fr">Adjoint</span></td><td><span lang="en">reverse-mode autodiff of the scan, optional checkpointing</span><span lang="fr">autodiff en mode inverse du scan, points de contrôle facultatifs</span></td><td><span lang="en">autodiff of the scan or <code>DiscreteTimeAdjoint</code></span><span lang="fr">autodiff du scan ou <code>DiscreteTimeAdjoint</code></span></td></tr>
+</tbody></table></div>
+<p lang="en">The ODE flows do not read <code>ButcherTableau</code>: each library scheme (<code>Rk2Flow</code>, <code>Rk4Flow</code>, <code>ImplicitEulerFlow</code>, <code>ImexEulerFlow</code>, exponential and symplectic flows) is written out stage by stage. A new Runge-Kutta flow is written the same way, from the tableau on paper. A tableau-driven generic ODE flow does not exist in the library.</p>
+<p lang="fr">Les flots d'EDO ne lisent pas <code>ButcherTableau</code> : chaque schéma de la bibliothèque (<code>Rk2Flow</code>, <code>Rk4Flow</code>, <code>ImplicitEulerFlow</code>, <code>ImexEulerFlow</code>, flots exponentiels et symplectiques) est écrit étage par étage. Un nouveau flot de Runge-Kutta s'écrit de la même façon, d'après le tableau sur papier. Un flot d'EDO générique piloté par un tableau n'existe pas dans la bibliothèque.</p>
+</section>
+
+<section id="maths">
+<div class="path">ode_approx/basic_discrete_ode_nets.py</div>
+<h1 lang="en">1. The mathematics</h1>
+<h1 lang="fr">1. Les mathématiques</h1>
+<h2 lang="en">1.1 Runge-Kutta in stage form</h2>
+<h2 lang="fr">1.1 Runge-Kutta sous forme d'étages</h2>
+<p lang="en">For \(x'=F(t,x;\mu)\) with a time step \(h\), an \(s\)-stage method with coefficients \((A,b,c)\) computes</p>
+<p lang="fr">Pour \(x'=F(t,x;\mu)\) avec un pas de temps \(h\), une méthode à \(s\) étages de coefficients \((A,b,c)\) calcule</p>
+<div class="math">\[ X_i=x_n+h\sum_{j=1}^{s}a_{ij}\,F(t_n+c_jh,\,X_j),\qquad x_{n+1}=x_n+h\sum_{i=1}^{s}b_i\,F(t_n+c_ih,\,X_i). \]</div>
+<p lang="en">The method is explicit when \(A\) is strictly lower triangular and diagonally implicit (DIRK) when it is lower triangular; a DIRK stage is then an \(d\)-dimensional nonlinear solve \(X_i-h\,a_{ii}F(t_i,X_i)=r_i\) with \(r_i=x_n+h\sum_{j&lt;i}a_{ij}F_j\). Order 1 needs \(\sum b_i=1\), order 2 adds \(\sum b_ic_i=\tfrac12\) (and \(c_i=\sum_j a_{ij}\)).</p>
+<p lang="fr">La méthode est explicite quand \(A\) est strictement triangulaire inférieure et diagonalement implicite (DIRK) quand elle est triangulaire inférieure ; un étage DIRK est alors une résolution non linéaire de dimension \(d\) : \(X_i-h\,a_{ii}F(t_i,X_i)=r_i\) avec \(r_i=x_n+h\sum_{j&lt;i}a_{ij}F_j\). L'ordre 1 demande \(\sum b_i=1\), l'ordre 2 ajoute \(\sum b_ic_i=\tfrac12\) (et \(c_i=\sum_j a_{ij}\)).</p>
+<h2 lang="en">1.2 The two example methods</h2>
+<h2 lang="fr">1.2 Les deux méthodes de l'exemple</h2>
+<p lang="en"><b>Ralston</b> (explicit, order 2, smallest leading error among 2-stage methods): \(c=(0,\tfrac23)\), \(a_{21}=\tfrac23\), \(b=(\tfrac14,\tfrac34)\), that is</p>
+<p lang="fr"><b>Ralston</b> (explicite, ordre 2, plus petite erreur principale parmi les méthodes à 2 étages) : \(c=(0,\tfrac23)\), \(a_{21}=\tfrac23\), \(b=(\tfrac14,\tfrac34)\), soit</p>
+<div class="math">\[ k_1=F(t,x),\quad k_2=F\!\left(t+\tfrac23h,\;x+\tfrac23h\,k_1\right),\quad x_{n+1}=x_n+h\left(\tfrac14k_1+\tfrac34k_2\right). \]</div>
+<p lang="en"><b>SDIRK2</b> (Alexander): \(\gamma=1-\tfrac{1}{\sqrt2}\), \(A=\begin{pmatrix}\gamma&0\\1-\gamma&\gamma\end{pmatrix}\), \(b=(1-\gamma,\gamma)\), \(c=(\gamma,1)\). Both stages carry the same diagonal entry, so one Newton matrix structure serves both. For the test equation \(x'=\lambda x\), \(z=h\lambda\):</p>
+<p lang="fr"><b>SDIRK2</b> (Alexander) : \(\gamma=1-\tfrac{1}{\sqrt2}\), \(A=\begin{pmatrix}\gamma&0\\1-\gamma&\gamma\end{pmatrix}\), \(b=(1-\gamma,\gamma)\), \(c=(\gamma,1)\). Les deux étages portent la même diagonale, une seule structure de matrice de Newton sert donc aux deux. Pour l'équation test \(x'=\lambda x\), \(z=h\lambda\) :</p>
+<div class="math">\[ R(z)=\frac{1+(1-2\gamma)z}{(1-\gamma z)^2}=1+z+\tfrac12z^2+O(z^3),\qquad R(z)\to0\ \ (|z|\to\infty). \]</div>
+<p lang="en">The expansion holds because \(\gamma^2-2\gamma+\tfrac12=0\). The limit \(R(\infty)=0\) is L-stability: on \(x'=-10^4x\) with \(h=0.1\) the flow damps the state, whereas Ralston, with \(|R(-10^3)|\gg1\), blows up. The stage values are \(b\)-weighted with \(b\) equal to the last row of \(A\), so \(x_{n+1}=X_2\) (stiffly accurate) and no final combination is needed.</p>
+<p lang="fr">Le développement tient car \(\gamma^2-2\gamma+\tfrac12=0\). La limite \(R(\infty)=0\) est la L-stabilité : sur \(x'=-10^4x\) avec \(h=0.1\) le flot amortit l'état, alors que Ralston, avec \(|R(-10^3)|\gg1\), explose. Les poids \(b\) sont égaux à la dernière ligne de \(A\), donc \(x_{n+1}=X_2\) (raide-précis) et aucune combinaison finale n'est nécessaire.</p>
+<h2 lang="en">1.3 Differentiating a flow</h2>
+<h2 lang="fr">1.3 Dériver un flot</h2>
+<p lang="en">A flow is a map \(x_{n+1}=\Phi_\theta(t_n,x_n)\) where \(\theta\) are the declared trainable leaves of the vector field. For a loss \(L(x_1,\dots,x_N)\) the discrete adjoint is the backward recursion</p>
+<p lang="fr">Un flot est une application \(x_{n+1}=\Phi_\theta(t_n,x_n)\) où \(\theta\) désigne les feuilles entraînables déclarées du champ de vecteurs. Pour une perte \(L(x_1,\dots,x_N)\), l'adjoint discret est la récurrence rétrograde</p>
+<div class="math">\[ \lambda_N=\partial_{x_N}L,\qquad \lambda_n=\partial_{x_n}L+\Big(\frac{\partial\Phi_\theta}{\partial x_n}\Big)^{T}\lambda_{n+1},\qquad \frac{dL}{d\theta}=\sum_{n}\Big(\frac{\partial\Phi_\theta}{\partial\theta}\Big)^{T}\lambda_{n+1}. \]</div>
+<p lang="en">JAX runs this recursion when it differentiates the <code>lax.scan</code> of the rollout; nothing is written by hand. For an implicit stage the step contains a fixed number \(m\) of Newton iterations, \(X^{(k+1)}=X^{(k)}-G_X(X^{(k)})^{-1}G(X^{(k)})\), and autodiff differentiates those iterations. Newton converges quadratically, so after enough iterations the result agrees with the implicit-function derivative \(\partial X/\partial x=-G_X^{-1}G_x\) to rounding. The memory of the backward pass is \(O(N)\) states plus the residuals of every stage; <code>remat</code> in the rollout engine trades recomputation for that memory.</p>
+<p lang="fr">JAX exécute cette récurrence quand il dérive le <code>lax.scan</code> du déroulement ; rien n'est écrit à la main. Pour un étage implicite, le pas contient un nombre fixe \(m\) d'itérations de Newton, \(X^{(k+1)}=X^{(k)}-G_X(X^{(k)})^{-1}G(X^{(k)})\), et l'autodiff dérive ces itérations. Newton converge quadratiquement : après assez d'itérations, le résultat coïncide avec la dérivée de la fonction implicite \(\partial X/\partial x=-G_X^{-1}G_x\) à l'arrondi près. La mémoire de la passe arrière est de \(O(N)\) états plus les résidus de chaque étage ; <code>remat</code> dans le moteur de déroulement échange du recalcul contre cette mémoire.</p>
+</section>
+
+<section id="contract">
+<div class="path">ode_approx/basic_discrete_ode_nets.py · utils/rollout.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+<h2 lang="en">2.1 The class to write</h2>
+<h2 lang="fr">2.1 La classe à écrire</h2>
+<p lang="en">Subclass <code>_OneStepFlow</code> (ode_approx/basic_discrete_ode_nets.py:303) and write <code>scheme</code>. <code>_OneStepFlow.__init__</code> stores the fields, builds the signature and assigns <code>self.step = self.scheme(_make_paramfunc(vector_field, ...))</code>. Every library one-step flow is that and nothing else.</p>
+<p lang="fr">Sous-classer <code>_OneStepFlow</code> (ode_approx/basic_discrete_ode_nets.py:303) et écrire <code>scheme</code>. <code>_OneStepFlow.__init__</code> range les champs, construit la signature et affecte <code>self.step = self.scheme(_make_paramfunc(vector_field, ...))</code>. Tout flot à un pas de la bibliothèque est cela et rien d'autre.</p>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Signature and meaning</span><span lang="fr">Signature et sens</span></th><th><span lang="en">Rule</span><span lang="fr">Règle</span></th></tr></thead>
+<tbody>
+<tr><td><code>__init__</code></td><td><code>(dim, vector_field, dt=0.01, time_dependent=False, params_dim=0, state_var="u")</code></td><td><span lang="en">inherited. <code>vector_field</code> is an <code>AbstractApproxSpace</code> with <code>model_type</code> equal to the flow's <code>f_type</code>, or a callable <code>F(t, x, mu)</code> (the <code>t</code> argument only if <code>time_dependent</code>) returning <code>(dim * field_size,)</code>. <code>self.F</code> is read live at each call, so its declared trainable leaves get gradients.</span><span lang="fr">hérité. <code>vector_field</code> est un <code>AbstractApproxSpace</code> de <code>model_type</code> égal au <code>f_type</code> du flot, ou un callable <code>F(t, x, mu)</code> (l'argument <code>t</code> seulement si <code>time_dependent</code>) rendant <code>(dim * field_size,)</code>. <code>self.F</code> est lu à chaque appel, donc ses feuilles entraînables déclarées reçoivent des gradients.</span></td></tr>
+<tr><td>extra options</td><td><code>def __init__(self, *args, newton_iter=8, **kw): self.newton_iter = ...; super().__init__(*args, **kw)</code></td><td><span lang="en">assign new fields <b>before</b> <code>super().__init__</code>: it calls <code>scheme</code>, which reads them. Plain numbers and strings are static fields (part of the compile key).</span><span lang="fr">affecter les nouveaux champs <b>avant</b> <code>super().__init__</code> : il appelle <code>scheme</code>, qui les lit. Nombres et chaînes simples sont des champs statiques (partie de la clé de compilation).</span></td></tr>
+<tr><td><code>field_size</code></td><td>class attribute, default <code>1</code></td><td><span lang="en">output size of \(F\) in units of <code>dim</code> (2 for \([a,\nu]\) of the exponential flows, 3 for \([a,\nu,g]\)).</span><span lang="fr">taille de sortie de \(F\) en unités de <code>dim</code> (2 pour \([a,\nu]\) des flots exponentiels, 3 pour \([a,\nu,g]\)).</span></td></tr>
+<tr><td><code>scheme</code></td><td><code>(self, f: ParamVecFunction) -> ParamVecFunction</code></td><td><span lang="en">the whole scheme. <code>f</code> has the signature <code>(t?, x, mu)</code>; return a <code>ParamVecFunction</code> of the same signature, size <code>dim</code>, computing \(x_{n+1}\). Built once, called as <code>step(flow, t?, x, mu)</code> with the flow as first argument.</span><span lang="fr">tout le schéma. <code>f</code> a la signature <code>(t?, x, mu)</code> ; rendre une <code>ParamVecFunction</code> de même signature, de taille <code>dim</code>, qui calcule \(x_{n+1}\). Construite une fois, appelée par <code>step(flot, t?, x, mu)</code> avec le flot en premier argument.</span></td></tr>
+<tr><td>algebra</td><td><code>arg(f, var)</code>, <code>+ - *</code>, <code>f &lt;&lt; {var: g}</code>, <code>g.inverse(b, wrt, x0, n_iter)</code>, <code>f[a:b]</code>, <code>ParamVecFunction.cat</code>, <code>pullback</code></td><td><span lang="en"><code>arg(f, "x")</code> is the identity on the state. <code>f &lt;&lt; {"x": g}</code> substitutes the state by the function \(g\) of the same signature (this is how a stage evaluates \(F\) at \(X_i\)). Products and sums broadcast over the output.</span><span lang="fr"><code>arg(f, "x")</code> est l'identité sur l'état. <code>f &lt;&lt; {"x": g}</code> substitue l'état par la fonction \(g\) de même signature (c'est ainsi qu'un étage évalue \(F\) en \(X_i\)). Produits et sommes se diffusent sur la sortie.</span></td></tr>
+<tr><td><code>self._stage(state, time_shift)</code></td><td><code>-> dict</code></td><td><span lang="en">the substitution of a stage: <code>{state_var: state}</code>, plus <code>t -> t + time_shift(dt)</code> when time dependent. <code>f &lt;&lt; self._stage(X_i, lambda dt: c * dt)</code> evaluates \(F(t+c\,h, X_i)\). Forgetting the time shift integrates a time-dependent field at order 1 (measured on \(u'=\cos t\): error 1.6e-3 instead of 4.0e-5 for RK2).</span><span lang="fr">la substitution d'un étage : <code>{state_var: state}</code>, plus <code>t -> t + time_shift(dt)</code> si dépendant du temps. <code>f &lt;&lt; self._stage(X_i, lambda dt: c * dt)</code> évalue \(F(t+c\,h, X_i)\). Oublier le décalage en temps intègre un champ dépendant du temps à l'ordre 1 (mesuré sur \(u'=\cos t\) : erreur 1,6e-3 au lieu de 4,0e-5 pour RK2).</span></td></tr>
+<tr><td><code>self._dt(like, scale=None)</code></td><td><code>-> ParamFunction</code></td><td><span lang="en">the live time step \(h\) (or <code>scale(h)</code>) as a function with the signature of <code>like</code>. Always use it, never the constructor's float: an array <code>dt</code> is a traced leaf (a new value does not recompile and has a gradient), a Python float is a constant built at construction. <code>scale</code> is applied in Python to the number, so <code>dt / 6</code> stays a Python division.</span><span lang="fr">le pas de temps courant \(h\) (ou <code>scale(h)</code>) comme fonction de signature celle de <code>like</code>. Toujours l'employer, jamais le flottant du constructeur : un <code>dt</code> tableau est une feuille tracée (une nouvelle valeur ne recompile pas et a un gradient), un flottant Python est une constante construite à la construction. <code>scale</code> s'applique en Python au nombre, donc <code>dt / 6</code> reste une division Python.</span></td></tr>
+<tr><td><span lang="en">product order</span><span lang="fr">ordre des produits</span></td><td><code>f * self._dt(f)</code></td><td><span lang="en">write <code>function * dt</code>, the operand order of the library: another order changes rounding and a bitwise comparison with the old flows fails.</span><span lang="fr">écrire <code>fonction * dt</code>, l'ordre d'opérandes de la bibliothèque : un autre ordre change l'arrondi et une comparaison bit à bit avec les anciens flots échoue.</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">2.2 Implicit stages: <code>inverse</code></h2>
+<h2 lang="fr">2.2 Étages implicites : <code>inverse</code></h2>
+<p lang="en"><code>g.inverse(b, wrt="x", x0=guess, n_iter=m)</code> returns the function of the call arguments that solves \(g(\dots,X,\dots)=b\) for \(X\) by \(m\) Newton iterations (<code>lax.fori_loop</code>, \(m\) static). <code>b</code> and <code>x0</code> are evaluated once at the call arguments, so <code>arg(g, "x")</code> inside <code>b</code> means the value passed in, not the unknown. The Jacobian is the dense \(d\times d\) one of <code>scimba.jacobian</code>; the system must be square. Two stages in sequence (SDIRK) are two <code>inverse</code> calls, the second with a right-hand side built from the first. <code>pin={name: value}</code> holds another variable fixed while iterating (the Verlet flows use it).</p>
+<p lang="fr"><code>g.inverse(b, wrt="x", x0=guess, n_iter=m)</code> rend la fonction des arguments d'appel qui résout \(g(\dots,X,\dots)=b\) en \(X\) par \(m\) itérations de Newton (<code>lax.fori_loop</code>, \(m\) statique). <code>b</code> et <code>x0</code> sont évalués une fois aux arguments d'appel, donc <code>arg(g, "x")</code> dans <code>b</code> désigne la valeur passée et non l'inconnue. La jacobienne est la dense \(d\times d\) de <code>scimba.jacobian</code> ; le système doit être carré. Deux étages en séquence (SDIRK) sont deux appels à <code>inverse</code>, le second avec un second membre construit à partir du premier. <code>pin={nom: valeur}</code> garde une autre variable fixe pendant l'itération (les flots de Verlet l'emploient).</p>
+<h2 lang="en">2.3 Static, traced, host</h2>
+<h2 lang="fr">2.3 Statique, tracé, hôte</h2>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">Item</span><span lang="fr">Élément</span></th><th><span lang="en">Where it lives</span><span lang="fr">Où il vit</span></th></tr></thead>
+<tbody>
+<tr><td><code>self.step</code></td><td><span lang="en">in the flow's <code>aux_data</code> as <code>_DerivedStep</code>, equal to every other step (hash 0): a rebuilt identical flow shares its compiled program. The other fields key the program.</span><span lang="fr">dans l'<code>aux_data</code> du flot sous la forme <code>_DerivedStep</code>, égal à tout autre pas (hash 0) : un flot identique reconstruit partage son programme compilé. Les autres champs servent de clé au programme.</span></td></tr>
+<tr><td><code>dim</code>, <code>newton_iter</code>, <code>time_dependent</code>, <code>state_var</code></td><td><span lang="en">static fields (compile constants).</span><span lang="fr">champs statiques (constantes de compilation).</span></td></tr>
+<tr><td><code>dt</code></td><td><span lang="en">Python float: constant. Array: pytree leaf, traced (<code>flow.with_dt(arr)</code> shares the program).</span><span lang="fr">flottant Python : constante. Tableau : feuille du pytree, tracée (<code>flot.with_dt(tab)</code> partage le programme).</span></td></tr>
+<tr><td><span lang="en">vector field weights</span><span lang="fr">poids du champ</span></td><td><span lang="en">pytree leaves read live (<code>getattr(flow, "F")</code>), active only where declared <code>trainable(True)</code>.</span><span lang="fr">feuilles du pytree lues à chaque appel (<code>getattr(flow, "F")</code>), actives seulement là où déclarées <code>trainable(True)</code>.</span></td></tr>
+<tr><td><span lang="en">a plain function as field</span><span lang="fr">une fonction simple comme champ</span></td><td><span lang="en">sits in <code>aux_data</code>; networks it reaches through a closure are constants of the step with no gradient. <code>_make_paramfunc</code> warns. Pass a pytree callable (<code>GridStateField</code>, a <code>ScimbaPytree</code> with <code>__call__</code>).</span><span lang="fr">va dans l'<code>aux_data</code> ; les réseaux qu'elle atteint par fermeture sont des constantes du pas sans gradient. <code>_make_paramfunc</code> avertit. Passer un callable pytree (<code>GridStateField</code>, un <code>ScimbaPytree</code> avec <code>__call__</code>).</span></td></tr>
+<tr><td><code>scheme(f)</code></td><td><span lang="en">host code, runs once at construction: build the algebra here. Only the resulting function is traced.</span><span lang="fr">code hôte, exécuté une fois à la construction : construire l'algèbre ici. Seule la fonction obtenue est tracée.</span></td></tr>
+</tbody></table></div>
+<h2 lang="en">2.4 Other shapes of flow</h2>
+<h2 lang="fr">2.4 Autres formes de flot</h2>
+<ul>
+<li lang="en"><b>Multistep</b> (<code>_AdamsBashforthFlow</code>): the window variables <code>un, unm1, ...</code> are named arguments; <code>scheme</code> returns \(x_{n+1}\) only. <code>MultistepFlowsApproxSpace</code> shifts the window. A starter (<code>bootstrap_multistep_window</code>) gives the first \(k-1\) states.</li>
+<li lang="fr"><b>Multipas</b> (<code>_AdamsBashforthFlow</code>) : les variables de fenêtre <code>un, unm1, ...</code> sont des arguments nommés ; <code>scheme</code> rend seulement \(x_{n+1}\). <code>MultistepFlowsApproxSpace</code> décale la fenêtre. Un démarreur (<code>bootstrap_multistep_window</code>) donne les \(k-1\) premiers états.</li>
+<li lang="en"><b>Two fields</b> (<code>ImexEulerFlow</code>, subclass of <code>_Flow</code>): <code>scheme(fi, fe)</code> with an implicit and an explicit vector field, each built by <code>_make_paramfunc</code>. The IMEX flows here are first-order Euler and a Lie splitting; there is no IMEX Runge-Kutta ODE flow.</li>
+<li lang="fr"><b>Deux champs</b> (<code>ImexEulerFlow</code>, sous-classe de <code>_Flow</code>) : <code>scheme(fi, fe)</code> avec un champ implicite et un champ explicite, construits chacun par <code>_make_paramfunc</code>. Les flots IMEX d'ici sont l'Euler du premier ordre et un splitting de Lie ; il n'existe pas de flot d'EDO IMEX de Runge-Kutta.</li>
+<li lang="en"><b>Symplectic</b> (<code>symplec_discrete_ode_nets.py</code>): \(q\) and \(p\) stay separate, signature <code>(t?, q, p, mu)</code>, potentials \([K,U]\) or a Hamiltonian \(H\); subclass <code>_SeparableFlow</code> or <code>_NonSeparableFlow</code>.</li>
+<li lang="fr"><b>Symplectique</b> (<code>symplec_discrete_ode_nets.py</code>) : \(q\) et \(p\) restent séparés, signature <code>(t?, q, p, mu)</code>, potentiels \([K,U]\) ou hamiltonien \(H\) ; sous-classer <code>_SeparableFlow</code> ou <code>_NonSeparableFlow</code>.</li>
+</ul>
+</section>
+
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_ode_time_scheme.py</div>
+<h1 lang="en">3. Worked examples (they run)</h1>
+<h1 lang="fr">3. Exemples complets (ils s'exécutent)</h1>
+<p lang="en">Imports:</p><p lang="fr">Imports :</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_ode_time_scheme.py : imports</div><pre><code>from scimba_jax.nonlinear_approximation.approximation_spaces.flow_approximation_spaces import (  # noqa: E501
+    FlowsApproximationSpace,
+)
+from scimba_jax.nonlinear_approximation.model_class.funcparam_vectorial import (
+    ParamVecFunction,
+    arg,
+)
+from scimba_jax.ode_approx.basic_discrete_ode_nets import _OneStepFlow</code></pre>
+<h2 lang="en">3.1 An explicit flow: Ralston</h2>
+<h2 lang="fr">3.1 Un flot explicite : Ralston</h2>
+<p lang="en">The stage \(k_2\) substitutes the state and the time of \(F\); the final combination weights \(k_1,k_2\) and the step is \(x+h\,k\).</p>
+<p lang="fr">L'étage \(k_2\) substitue l'état et le temps de \(F\) ; la combinaison finale pondère \(k_1,k_2\) et le pas est \(x+h\,k\).</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_ode_time_scheme.py : ralston</div><pre><code>def _frac(c):
+    &quot;&quot;&quot;``dt -&gt; c dt``, applied to the live ``flow.dt`` (a float stays a float).&quot;&quot;&quot;
+    return lambda dt: c * dt
+
+
+class RalstonFlow(_OneStepFlow):
+    &quot;&quot;&quot;Ralston&#x27;s explicit RK2: ``x+ = x + dt (k1 / 4 + 3 k2 / 4)``.
+
+        k1 = F(t,            x)
+        k2 = F(t + 2 dt / 3, x + 2 dt / 3 k1)
+
+    Args:
+        dim: Dimension of the state x.
+        vector_field: Network or callable mapping ``[x, cond] -&gt; F``.
+        dt: Time step.
+        time_dependent: Whether t is part of the signature.
+        params_dim: Dimension of mu.
+        state_var: Name of the state variable in ``self.step``&#x27;s f_type.
+    &quot;&quot;&quot;
+
+    def scheme(self, f: ParamVecFunction) -&gt; ParamVecFunction:
+        x = arg(f, self.state_var)
+        k1 = f
+        # stage 2: substitute the state by x + (2/3) dt k1, and t by t + (2/3) dt
+        k2 = f &lt;&lt; self._stage(x + k1 * self._dt(k1, _frac(2 / 3)), _frac(2 / 3))
+        k = 0.25 * k1 + 0.75 * k2
+        return x + k * self._dt(k)</code></pre>
+<h2 lang="en">3.2 An implicit flow: 2-stage SDIRK</h2>
+<h2 lang="fr">3.2 Un flot implicite : SDIRK à 2 étages</h2>
+<p lang="en">Each stage is a Newton solve of \(X-\gamma h\,F(t+c\,h,X)=\mathrm{rhs}\). <code>stage_map(c)</code> builds the left-hand side as a function of the unknown; <code>inverse</code> solves it. Stage 2 uses the stage-1 value \(X_1\) (itself a function of \(x\)) in its right-hand side and as the Newton starting point.</p>
+<p lang="fr">Chaque étage est une résolution de Newton de \(X-\gamma h\,F(t+c\,h,X)=\mathrm{rhs}\). <code>stage_map(c)</code> construit le membre de gauche comme fonction de l'inconnue ; <code>inverse</code> le résout. L'étage 2 emploie la valeur \(X_1\) de l'étage 1 (elle-même fonction de \(x\)) dans son second membre et comme point de départ de Newton.</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_ode_time_scheme.py : sdirk2</div><pre><code>class Sdirk2Flow(_OneStepFlow):
+    &quot;&quot;&quot;Alexander&#x27;s 2-stage L-stable SDIRK, ``gamma = 1 - 1/sqrt(2)``.
+
+        X1 = x + gamma dt F(t + gamma dt, X1)
+        X2 = x + dt ((1 - gamma) F(t + gamma dt, X1) + gamma F(t + dt, X2))
+        x+ = X2                                  (stiffly accurate)
+
+    Each stage is the root of ``X - gamma dt F(X) = rhs`` found by a fixed
+    number of Newton iterations (``ParamVecFunction.inverse``).
+
+    Args:
+        dim: Dimension of the state x.
+        vector_field: Network or callable mapping ``[x, cond] -&gt; F``.
+        dt: Time step.
+        time_dependent: Whether t is part of the signature.
+        params_dim: Dimension of mu.
+        newton_iter: Newton iterations per stage (fixed, ``lax.fori_loop``).
+        state_var: Name of the state variable in ``self.step``&#x27;s f_type.
+    &quot;&quot;&quot;
+
+    GAMMA = 1.0 - 1.0 / 2.0**0.5
+
+    def __init__(self, *args, newton_iter: int = 8, **kwargs):
+        self.newton_iter = newton_iter  # before super().__init__, which calls scheme
+        super().__init__(*args, **kwargs)
+
+    def scheme(self, f: ParamVecFunction) -&gt; ParamVecFunction:
+        g = self.GAMMA
+        x = arg(f, self.state_var)
+
+        def stage_map(c):
+            # X -&gt; X - gamma dt F(t + c dt, X): a function of the unknown X
+            return x - (f &lt;&lt; self._stage(x, _frac(c))) * self._dt(f, _frac(g))
+
+        # stage 1 solves  stage_map(g)(X1) = x_old ; &quot;x&quot; is both target and guess
+        x_old = arg(f, self.state_var)
+        x1 = stage_map(g).inverse(
+            x_old, wrt=self.state_var, x0=x_old, n_iter=self.newton_iter
+        )
+        # stage 2: right-hand side x + (1 - gamma) dt F(t + gamma dt, X1)
+        f1 = f &lt;&lt; self._stage(x1, _frac(g))
+        rhs = x_old + f1 * self._dt(f1, _frac(1.0 - g))
+        return stage_map(1.0).inverse(
+            rhs, wrt=self.state_var, x0=x1, n_iter=self.newton_iter
+        )</code></pre>
+<h2 lang="en">3.3 Use: roll out and measure</h2>
+<h2 lang="fr">3.3 Emploi : dérouler et mesurer</h2>
+<p lang="en">The flow goes into a <code>FlowsApproximationSpace</code>, whose <code>rollout_trajectory</code> is a compiled scan of <code>step</code>. The test problem is \(u'=-2u+\cos t\), \(u(0)=1\), with its closed-form solution.</p>
+<p lang="fr">Le flot entre dans un <code>FlowsApproximationSpace</code>, dont <code>rollout_trajectory</code> est un scan compilé de <code>step</code>. Le problème test est \(u'=-2u+\cos t\), \(u(0)=1\), de solution explicite.</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_ode_time_scheme.py : run</div><pre><code>space = FlowsApproximationSpace(
+    state_dim=1, model=flow, model_type=&quot;t_u_mu&quot;, rollout=1
+)
+traj = space.rollout_trajectory(
+    space, scimba.xp.asarray([1.0]), MU, n_steps, t=scimba.xp.asarray([0.0])
+)  # (n_steps + 1, 1), starts with the initial state</code></pre>
+<p lang="en">Measured on this problem at \(T=1\) (10, 20, 40 steps): Ralston error 5.9e-4, 1.3e-4, 3.1e-5 (observed orders 2.16, 2.08); SDIRK2 error 1.5e-4, 3.8e-5, 9.3e-6 (orders 2.03, 2.01). Tests: <code>test_second_order_convergence</code> (both flows, orders between 1.9 and 2.3), <code>test_ralston_matches_its_tableau_by_hand</code> (one step against the written-out formulas), <code>test_sdirk2_is_l_stable_on_a_stiff_problem</code> (\(|x|<10^{-6}\) for SDIRK2, \(>10^6\) for Ralston), <code>test_gradient_through_the_flow_and_a_runtime_dt</code> (<code>scimba.grad</code> through the Newton loop and the scan, with respect to a declared trainable rate, against a centred finite difference at 1e-6; <code>dt</code> passed as an array).</p>
+<p lang="fr">Mesuré sur ce problème à \(T=1\) (10, 20, 40 pas) : erreur de Ralston 5,9e-4, 1,3e-4, 3,1e-5 (ordres observés 2,16 et 2,08) ; erreur de SDIRK2 1,5e-4, 3,8e-5, 9,3e-6 (ordres 2,03 et 2,01). Tests : <code>test_second_order_convergence</code> (les deux flots, ordres entre 1,9 et 2,3), <code>test_ralston_matches_its_tableau_by_hand</code> (un pas contre les formules écrites à la main), <code>test_sdirk2_is_l_stable_on_a_stiff_problem</code> (\(|x|<10^{-6}\) pour SDIRK2, \(>10^6\) pour Ralston), <code>test_gradient_through_the_flow_and_a_runtime_dt</code> (<code>scimba.grad</code> à travers la boucle de Newton et le scan, par rapport à un taux entraînable déclaré, contre une différence finie centrée à 1e-6 ; <code>dt</code> passé comme tableau).</p>
+<p lang="en">Run: <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_ode_time_scheme.py</code> (5 tests, about 1.5 s). The same file passes on torch (<code>SCIMBA_BACKEND=torch</code>), 5 of 5.</p>
+<p lang="fr">Exécution : <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_ode_time_scheme.py</code> (5 tests, environ 1,5 s). Le même fichier passe sur torch (<code>SCIMBA_BACKEND=torch</code>), 5 sur 5.</p>
+</section>
+
+<section id="plug">
+<div class="path">where to register</div>
+<h1 lang="en">4. Where it plugs</h1>
+<h1 lang="fr">4. Où ça se branche</h1>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Where</span><span lang="fr">Où</span></th><th><span lang="en">What to do</span><span lang="fr">Que faire</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">The flow class</span><span lang="fr">La classe de flot</span></td><td><code>ode_approx/basic_discrete_ode_nets.py:625</code></td><td><span lang="en">add it to <code>basic_discrete_ode_nets.py</code> (or the symplectic module). There is no registry: the user instantiates the class. The <code>ode_approx/__init__.py</code> only has a docstring.</span><span lang="fr">l'ajouter à <code>basic_discrete_ode_nets.py</code> (ou au module symplectique). Il n'y a pas de registre : l'utilisateur instancie la classe. Le <code>ode_approx/__init__.py</code> ne contient qu'une docstring.</span></td></tr>
+<tr><td><span lang="en">Rollout and training space</span><span lang="fr">Espace de déroulement et d'entraînement</span></td><td><code>nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py:311</code>, <code>MultistepFlowsApproxSpace</code>, <code>PhaseSpaceFlowApproximationSpace</code>, <code>MultistepPhaseSpaceApproxSpace</code></td><td><span lang="en">a merged-state flow goes into the first; windows and \((q,p)\) splits have their own spaces. <code>rollout_trajectory(space, x0, mu, n_steps, t=None)</code> returns <code>(n_steps+1, dim)</code>; <code>create_variables()</code> gives the training variable (<code>rollout</code> steps, flat).</span><span lang="fr">un flot à état fusionné va dans le premier ; les fenêtres et les découpes \((q,p)\) ont leurs propres espaces. <code>rollout_trajectory(space, x0, mu, n_steps, t=None)</code> rend <code>(n_steps+1, dim)</code> ; <code>create_variables()</code> donne la variable d'entraînement (<code>rollout</code> pas, à plat).</span></td></tr>
+<tr><td><span lang="en">Engine</span><span lang="fr">Moteur</span></td><td><code>utils/rollout.py:94</code></td><td><span lang="en"><code>rollout_steps(step, state0, t0, dt, n, mu, keep=, remat=)</code>: <code>keep</code> "last", "all" or every \(k\)-th; <code>remat</code> "step" or \(k\) for checkpointing (memory about \(n/k+k\) states).</span><span lang="fr"><code>rollout_steps(step, state0, t0, dt, n, mu, keep=, remat=)</code> : <code>keep</code> « last », « all » ou tous les \(k\) ; <code>remat</code> « step » ou \(k\) pour les points de contrôle (mémoire environ \(n/k+k\) états).</span></td></tr>
+<tr><td><span lang="en">Training</span><span lang="fr">Entraînement</span></td><td><code>Projector</code> (<a href="guide_fem_optimiser.html">optimiser guide</a>)</td><td><span lang="en">the trainable leaves of the vector field are the active ones; <code>ndof()</code> is <code>n_trainable(flow)</code>, the optimiser's <code>n_theta</code>.</span><span lang="fr">les feuilles entraînables du champ sont les actives ; <code>ndof()</code> vaut <code>n_trainable(flot)</code>, le <code>n_theta</code> de l'optimiseur.</span></td></tr>
+<tr><td><span lang="en">Implicit solve with the stiff solver</span><span lang="fr">Résolution implicite avec le solveur raide</span></td><td><code>time_discrete/</code>, <code>solvers/</code></td><td><span lang="en">for a stiff field of large dimension, a dense \(d\times d\) Newton inside the step is the limit of <code>inverse</code>. Larger systems are time-stepped with the classical stage loop (<a href="guide_pde_time_scheme.html">PDE guide</a>).</span><span lang="fr">pour un champ raide de grande dimension, un Newton dense \(d\times d\) dans le pas est la limite d'<code>inverse</code>. Les systèmes plus grands s'avancent avec la boucle d'étages classique (<a href="guide_pde_time_scheme.html">guide EDP</a>).</span></td></tr>
+
+</tbody></table></div>
+</section>
+
+<section id="checklist">
+<div class="path">checklist</div>
+<h1 lang="en">5. Checklist</h1>
+<h1 lang="fr">5. Liste de contrôle</h1>
+<ul>
+<li lang="en">Subclass of <code>_OneStepFlow</code>, <code>scheme</code> only, options assigned before <code>super().__init__</code>, docstring in the library's Google style (Args and Returns).</li>
+<li lang="fr">Sous-classe de <code>_OneStepFlow</code>, <code>scheme</code> seulement, options affectées avant <code>super().__init__</code>, docstring au style Google de la bibliothèque (Args et Returns).</li>
+<li lang="en">Every \(F\) evaluation goes through <code>_stage</code> with the node \(c_i\) of the tableau; every \(h\) goes through <code>_dt</code>.</li>
+<li lang="fr">Chaque évaluation de \(F\) passe par <code>_stage</code> avec le nœud \(c_i\) du tableau ; chaque \(h\) passe par <code>_dt</code>.</li>
+<li lang="en">Tests: order of convergence on a problem with a closed form and a time-dependent field (three step sizes, observed order within 0.3 of the theory); one step against the formulas written by hand; stability claim (L-stability, SSP) on a stiff problem; <code>scimba.grad</code> through a rollout against a finite difference; an array <code>dt</code> gives the same trajectory as the float and does not recompile.</li>
+<li lang="fr">Tests : ordre de convergence sur un problème à forme close avec un champ dépendant du temps (trois pas, ordre observé à 0,3 de la théorie) ; un pas contre les formules écrites à la main ; propriété de stabilité (L-stabilité, SSP) sur un problème raide ; <code>scimba.grad</code> à travers un déroulement contre une différence finie ; un <code>dt</code> tableau donne la même trajectoire que le flottant et ne recompile pas.</li>
+<li lang="en">Performance: the rollout compiles once per structure and step count (<code>_compiled_rollout</code>); count compilations in a test as <code>test_rollout_perf_guard.py</code> does. A rebuilt identical flow must share the program (<code>rebuild_same_flow</code> guard).</li>
+<li lang="fr">Performance : le déroulement compile une fois par structure et nombre de pas (<code>_compiled_rollout</code>) ; compter les compilations dans un test comme le fait <code>test_rollout_perf_guard.py</code>. Un flot identique reconstruit doit partager le programme (garde <code>rebuild_same_flow</code>).</li>
+<li lang="en">Torch smoke: run the test file with <code>SCIMBA_BACKEND=torch</code>.</li>
+<li lang="fr">Fumée torch : lancer le fichier de test avec <code>SCIMBA_BACKEND=torch</code>.</li>
+<li lang="en">Documentation: a section in <code>ode_approx/NOTES.md</code> and the page <code>ode_approx/doc_math/01_discrete_flows.html</code> (bilingual EN/FR, with the tableau or the stage equations).</li>
+<li lang="fr">Documentation : une section dans <code>ode_approx/NOTES.md</code> et la page <code>ode_approx/doc_math/01_discrete_flows.html</code> (bilingue EN/FR, avec le tableau ou les équations d'étages).</li>
+</ul>
+</section>
+
+<section id="pitfalls">
+<div class="path">ode_approx/NOTES.md · git history</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<ul>
+<li lang="en"><b>Stage times.</b> RK2 and RK4 once evaluated every stage at \(t\), integrating a time-dependent field at order 1. Autonomous test problems cannot see it: test with a field that depends on \(t\).</li>
+<li lang="fr"><b>Temps des étages.</b> RK2 et RK4 évaluaient jadis chaque étage en \(t\), intégrant un champ dépendant du temps à l'ordre 1. Les problèmes tests autonomes ne le voient pas : tester avec un champ qui dépend de \(t\).</li>
+<li lang="en"><b>Rollout time advance.</b> Rollouts advance \(t\) by <code>flow.dt</code> at each step. A raw-callable model keeps \(t\) as a fixed conditioning input (a horizon). Implicit Euler and the IMEX flows read \(F\) at \(t_n\), and the Verlet half steps read \(H\) at \(t\): first order in time for a time-dependent field, as written.</li>
+<li lang="fr"><b>Avance du temps dans les déroulements.</b> Les déroulements avancent \(t\) de <code>flow.dt</code> à chaque pas. Un modèle callable brut garde \(t\) comme entrée de conditionnement fixe (un horizon). Euler implicite et les flots IMEX lisent \(F\) en \(t_n\), et les demi-pas de Verlet lisent \(H\) en \(t\) : premier ordre en temps pour un champ dépendant du temps, tel qu'écrit.</li>
+<li lang="en"><b>Baked weights.</b> <code>Rk4Flow(vector_field=lambda u, mu: fno(u))</code> had 0 trainable reals for an FNO of 7665 and trained nothing. Pass a pytree callable. A closure that freezes a pre-trained network is legitimate, hence a warning and not an error.</li>
+<li lang="fr"><b>Poids figés.</b> <code>Rk4Flow(vector_field=lambda u, mu: fno(u))</code> avait 0 réel entraînable pour un FNO de 7665 et n'entraînait rien. Passer un callable pytree. Une fermeture qui gèle un réseau préentraîné est légitime, d'où un avertissement et non une erreur.</li>
+<li lang="en"><b>Compile identity.</b> A lambda field is a new object at each build and recompiles; a plain float <code>dt</code> and every static option key the program. A <code>dt</code> constant made inside one trace and reused in the next broke a chunked training loop on JAX 0.11 ("Execution supplied 7 arguments but compiled program expected 16"): <code>live_dt</code> builds the constant at construction.</li>
+<li lang="fr"><b>Identité de compilation.</b> Un champ lambda est un nouvel objet à chaque construction et recompile ; un <code>dt</code> flottant et chaque option statique servent de clé au programme. Un <code>dt</code> constant créé dans une trace et réutilisé dans la suivante a cassé une boucle d'entraînement par blocs sous JAX 0.11 (« Execution supplied 7 arguments but compiled program expected 16 ») : <code>live_dt</code> construit la constante à la construction.</li>
+<li lang="en"><b>Fixed Newton count.</b> <code>inverse</code> runs exactly <code>n_iter</code> iterations with no convergence test: too few silently under-solves a stiff stage, too many costs one dense factorisation each. The test of L-stability uses 4 iterations on a linear field, where Newton is exact after one.</li>
+<li lang="fr"><b>Nombre fixe d'itérations de Newton.</b> <code>inverse</code> exécute exactement <code>n_iter</code> itérations sans test de convergence : trop peu sous-résout en silence un étage raide, trop coûte une factorisation dense chacune. Le test de L-stabilité emploie 4 itérations sur un champ linéaire, où Newton est exact dès la première.</li>
+<li lang="en"><b>Operand order and bitwise checks.</b> The flows were rewritten to read a live <code>dt</code> and checked bit for bit against their predecessors; <code>f * dt</code> and <code>dt * f</code> round differently.</li>
+<li lang="fr"><b>Ordre des opérandes et comparaisons bit à bit.</b> Les flots ont été réécrits pour lire un <code>dt</code> vivant et comparés bit à bit à leurs prédécesseurs ; <code>f * dt</code> et <code>dt * f</code> arrondissent différemment.</li>
+<li lang="en"><b>A step assigned by hand</b> (<code>flow.step = other</code>) on a flow otherwise equal to another shares the other's program, since steps compare equal in the treedef.</li>
+<li lang="fr"><b>Un pas affecté à la main</b> (<code>flot.step = autre</code>) sur un flot par ailleurs égal à un autre partage le programme de cet autre, puisque les pas sont égaux dans le treedef.</li>
+<li lang="en"><b>Two descriptions of Runge-Kutta.</b> ODE flows spell each method out; PDE schemes and discrete PINNs read a <code>ButcherTableau</code> (whose first-row convention is described in the PDE guide). A coefficient typed in one place is not shared with the other; check both against the same tableau on paper.</li>
+<li lang="fr"><b>Deux descriptions de Runge-Kutta.</b> Les flots d'EDO écrivent chaque méthode en toutes lettres ; les schémas d'EDP et les PINN discrets lisent un <code>ButcherTableau</code> (dont la convention de première ligne est décrite dans le guide EDP). Un coefficient tapé à un endroit n'est pas partagé avec l'autre ; vérifier les deux contre le même tableau sur papier.</li>
+<li lang="en"><b>Backward cost.</b> Reverse mode through \(N\) steps keeps every stage's residuals. For long rollouts use <code>remat</code>; for implicit stages the Newton iterations are differentiated one by one, so \(m\) larger multiplies the memory.</li>
+<li lang="fr"><b>Coût de la passe arrière.</b> Le mode inverse sur \(N\) pas garde les résidus de chaque étage. Pour de longs déroulements employer <code>remat</code> ; pour les étages implicites les itérations de Newton sont dérivées une à une, donc un \(m\) plus grand multiplie la mémoire.</li>
+</ul>
+</section>
+
+<footer>
+<span lang="en">Sources: <code>ode_approx/basic_discrete_ode_nets.py</code>, <code>ode_approx/symplec_discrete_ode_nets.py</code>, <code>nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py</code>, <code>utils/rollout.py</code>; design notes in <code>ode_approx/NOTES.md</code> and <code>ode_approx/doc_math</code>. The code blocks are copied from <code>tests/test_jax/dev_guides/test_guide_ode_time_scheme.py</code>.</span>
+<span lang="fr">Sources : <code>ode_approx/basic_discrete_ode_nets.py</code>, <code>ode_approx/symplec_discrete_ode_nets.py</code>, <code>nonlinear_approximation/approximation_spaces/flow_approximation_spaces.py</code>, <code>utils/rollout.py</code> ; notes de conception dans <code>ode_approx/NOTES.md</code> et <code>ode_approx/doc_math</code>. Les blocs de code sont copiés de <code>tests/test_jax/dev_guides/test_guide_ode_time_scheme.py</code>.</span>
+</footer>
+</div>
+</html>

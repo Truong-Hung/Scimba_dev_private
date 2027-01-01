@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="La boucle sur les étages">
+<title>The stage loop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · time_discrete · mathematical documentation</span><span lang="fr">scimba · jax · time_discrete · documentation mathématique</span></div>
+<h1 lang="en" class="site">The stage loop of the linear time schemes</h1>
+<h1 lang="fr" class="site">La boucle sur les étages des schémas en temps linéaires</h1>
+<p lang="en">One recurrence, written once in <code>AbstractTimeDiscreteLinearSolver</code>, advances the collocation, CG-FEM, DG and FV time schemes: each stage is a stationary problem in its own unknown, built from the known stages by the bookkeeping of page 1 and solved by the stationary machinery of the spatial method. This page gives the recurrence, the hooks that differ between methods, the transforms and initial guesses a user can insert, and the compiled time loop. Each section names the file and the function that implement it.</p>
+<p lang="fr">Une seule récurrence, écrite une fois dans <code>AbstractTimeDiscreteLinearSolver</code>, fait avancer les schémas en temps de collocation, EF continus, DG et VF : chaque étage est un problème stationnaire en sa propre inconnue, construit à partir des étages connus par la gestion décrite en page 1 et résolu par la machinerie stationnaire de la méthode spatiale. Cette page donne la récurrence, les hooks qui diffèrent d'une méthode à l'autre, les transformations et les itérés initiaux qu'un utilisateur peut insérer, et la boucle en temps compilée. Chaque section nomme le fichier et la fonction qui l'implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_butcher_tableaux.html"><span lang="en">1 · Butcher tableaux</span><span lang="fr">1 · Tableaux de Butcher</span></a>
+<a class="tab on" href="02_stage_loop.html" aria-current="page"><span lang="en">2 · The stage loop</span><span lang="fr">2 · La boucle sur les étages</span></a>
+<a class="tab" href="03_time_adjoint.html"><span lang="en">3 · Differentiating the loop</span><span lang="fr">3 · Différentiation de la boucle</span></a>
+<a class="tab" href="04_schur_crank_nicolson.html"><span lang="en">4 · Schur Crank-Nicolson</span><span lang="fr">4 · Crank-Nicolson de Schur</span></a>
+</nav>
+
+<section id="recurrence">
+<div class="path">time_discrete/abstract_time_discrete_linear_solver.py · step</div>
+<h1 lang="en">1. The recurrence</h1>
+<h1 lang="fr">1. La récurrence</h1>
+<p lang="en">The problem is \(\partial_t u + A(u,t) = 0\) after discretisation in space, with \(A\) a strong-form residual (collocation), a weak form \(a(u,v)-l(v,t)\) (FEM, DG) or the integrated FV balance. With \(\mathcal M\) the mass operator of the method (the identity in collocation and FV, the mass matrix in FEM and DG), the stage \(s\) of an explicit or diagonally implicit method solves</p>
+<p lang="fr">Le problème est \(\partial_t u + A(u,t) = 0\) après discrétisation en espace, avec \(A\) un résidu sous forme forte (collocation), une forme faible \(a(u,v)-l(v,t)\) (EF, DG) ou le bilan VF intégré. Avec \(\mathcal M\) l'opérateur de masse de la méthode (l'identité en collocation et en VF, la matrice de masse en EF et en DG), l'étage \(s\) d'une méthode explicite ou diagonalement implicite résout</p>
+<div class="math">\[ \mathcal M U_s + a_{ss}\Delta t\,A(U_s,t_s) \;=\; \mathcal M u_n - \Delta t\sum_{(w,j)} w\,A\big(U_{[j]},t_{[j]}\big), \qquad t_s=t_n+c_s\Delta t , \]</div>
+<p lang="en">with \((w,j)\) the weights and slots of <code>stage_terms</code> (page 1) and \(U_{[0]}=u_n\). The last stage is \(u_{n+1}\). <code>step</code> runs:</p>
+<p lang="fr">avec \((w,j)\) les poids et les slots de <code>stage_terms</code> (page 1) et \(U_{[0]}=u_n\). Le dernier étage est \(u_{n+1}\). <code>step</code> exécute :</p>
+<div class="algo"><div lang="en" class="title">One step from \((u_n,t_n)\)</div>
+<div lang="fr" class="title">Un pas à partir de \((u_n,t_n)\)</div><ol>
+<li lang="en">\(u_n\leftarrow\) transform at position 0; <code>ctx</code> \(=\) <code>_step_context</code>\((u_n)\) (per-step data).</li>
+<li lang="fr">\(u_n\leftarrow\) transformation à la position 0 ; <code>ctx</code> \(=\) <code>_step_context</code>\((u_n)\) (données par pas).</li>
+<li lang="en">Known stages: slot 0 is \(u_n\), with its data <code>_stage_data</code>\((t_n,\) <code>ctx</code>\()\).</li>
+<li lang="fr">Étages connus : le slot 0 est \(u_n\), avec ses données <code>_stage_data</code>\((t_n,\) <code>ctx</code>\()\).</li>
+<li lang="en">For \(s=1,\dots,n_{\text{stages}}\): \(a_{ss}\) (0 for an explicit scheme), the terms of the half in use, \(c_s\), \(t_s\); <code>data_s</code> \(=\) <code>_stage_data</code>\((t_s,\) <code>ctx</code>\()\); the first iterate (section 3); \(U_s=\) <code>_solve_stage</code>(known terms, \(u_n\), \(a_{ss}\), \(t_s\), <code>data_s</code>, <code>ctx</code>, first iterate, <code>adjoint_init</code>); \(U_s\leftarrow\) transform at position \(s\); append \((U_s,\) <code>data_s</code>\()\) to the known stages.</li>
+<li lang="fr">Pour \(s=1,\dots,n_{\text{stages}}\) : \(a_{ss}\) (0 pour un schéma explicite), les termes de la moitié utilisée, \(c_s\), \(t_s\) ; <code>data_s</code> \(=\) <code>_stage_data</code>\((t_s,\) <code>ctx</code>\()\) ; le premier itéré (section 3) ; \(U_s=\) <code>_solve_stage</code>(termes connus, \(u_n\), \(a_{ss}\), \(t_s\), <code>data_s</code>, <code>ctx</code>, premier itéré, <code>adjoint_init</code>) ; \(U_s\leftarrow\) transformation à la position \(s\) ; ajouter \((U_s,\) <code>data_s</code>\()\) aux étages connus.</li>
+<li lang="en">Return the last stage.</li>
+<li lang="fr">Renvoyer le dernier étage.</li>
+</ol></div>
+<p lang="en">The data of a stage are built once and reused for its own implicit term and later as a known term of the following stages. IMEX tableaux are rejected by all the linear schemes (<code>_reject_imex_tableau</code>): mixing an explicit and an implicit part is a different scheme.</p>
+<p lang="fr">Les données d'un étage sont construites une seule fois et réutilisées pour son propre terme implicite, puis comme terme connu des étages suivants. Les tableaux IMEX sont rejetés par tous les schémas linéaires (<code>_reject_imex_tableau</code>) : mélanger une partie explicite et une partie implicite est un autre schéma.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class</span><span lang="fr">la classe de base</span></td><td><code>AbstractTimeDiscreteLinearSolver</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:156</code></a></td></tr><tr><td><span lang="en">one step, every stage</span><span lang="fr">un pas, tous les étages</span></td><td><code>AbstractTimeDiscreteLinearSolver.step</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:324</code></a></td></tr><tr><td><span lang="en">purely explicit or purely implicit</span><span lang="fr">purement explicite ou purement implicite</span></td><td><code>AbstractTimeDiscreteLinearSolver._reject_imex_tableau</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:173</code></a></td></tr><tr><td><span lang="en">the two-step interface (<code>initialize</code>, <code>solve</code>)</span><span lang="fr">l'interface en deux temps (<code>initialize</code>, <code>solve</code>)</span></td><td><code>AbstractTimeDiscreteSolver</code></td><td><a href="../abstract_time_discrete_solver.py"><code>time_discrete/abstract_time_discrete_solver.py:16</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="hooks">
+<div class="path">time_discrete/abstract_time_discrete_linear_solver.py · hooks</div>
+<h1 lang="en">2. The hooks and their implementations</h1>
+<h1 lang="fr">2. Les hooks et leurs implémentations</h1>
+<p lang="en">The stage loop and the outer loop are shared; the operator at one stage is not. Four hooks carry the difference, and every implementation calls back into the stationary scheme of its method (no assembly is rewritten):</p>
+<p lang="fr">La boucle sur les étages et la boucle externe sont partagées ; l'opérateur à un étage ne l'est pas. Quatre hooks portent la différence, et chaque implémentation rappelle le schéma stationnaire de sa méthode (aucun assemblage n'est réécrit) :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Hook</span><span lang="fr">Hook</span></th><th><span lang="en">Collocation</span><span lang="fr">Collocation</span></th><th><span lang="en">CG-FEM</span><span lang="fr">EF continus</span></th><th><span lang="en">DG</span><span lang="fr">DG</span></th><th><span lang="en">FV</span><span lang="fr">VF</span></th></tr></thead>
+<tbody>
+<tr><td><code>_step_context</code></td><td><span lang="en">none</span><span lang="fr">aucun</span></td><td><span lang="en">none</span><span lang="fr">aucun</span></td><td><span lang="en">artificial-viscosity flags from \(u_n\), \(\mathcal M u_n\)</span><span lang="fr">indicateurs de viscosité artificielle à partir de \(u_n\), \(\mathcal M u_n\)</span></td><td><span lang="en">none</span><span lang="fr">aucun</span></td></tr>
+<tr><td><code>_stage_data</code>\((t)\)</td><td><span lang="en">the interior residual at \(t\)</span><span lang="fr">le résidu intérieur en \(t\)</span></td><td><span lang="en">the spatial weak form at \(t\)</span><span lang="fr">la forme faible spatiale en \(t\)</span></td><td><span lang="en">the whole DG operator at \(t\)</span><span lang="fr">l'opérateur DG complet en \(t\)</span></td><td><span lang="en">None</span><span lang="fr">None</span></td></tr>
+<tr><td><code>_solve_stage</code></td><td><span lang="en">an <code>EllipticCollocationScheme</code> on the strong-form stage residual</span><span lang="fr">un <code>EllipticCollocationScheme</code> sur le résidu d'étage sous forme forte</span></td><td><span lang="en">an <code>EllipticFEscheme</code> on the synthesised stage weak form, Dirichlet data at \(t_s\)</span><span lang="fr">un <code>EllipticFEscheme</code> sur la forme faible d'étage synthétisée, donnée de Dirichlet en \(t_s\)</span></td><td><span lang="en">a <code>GalerkinStage</code> residual \(\mathcal M U-\mathcal M u_n+a_{ss}\Delta t A_s(U)+\Delta t\sum w A_j(U_j)\); explicit variant: \(u_n-\Delta t\,\mathcal M^{-1}\sum w A_j(U_j)\) by stored cell-mass factors</span><span lang="fr">un résidu <code>GalerkinStage</code> \(\mathcal M U-\mathcal M u_n+a_{ss}\Delta t A_s(U)+\Delta t\sum w A_j(U_j)\) ; variante explicite : \(u_n-\Delta t\,\mathcal M^{-1}\sum w A_j(U_j)\) par des facteurs de masse par cellule stockés</span></td><td><span lang="en">\(u_n+\Delta t\sum w\,L(U_j)\), no solve</span><span lang="fr">\(u_n+\Delta t\sum w\,L(U_j)\), sans résolution</span></td></tr>
+<tr><td><code>_before_solve</code></td><td><span lang="en">none</span><span lang="fr">aucun</span></td><td><span lang="en">boundary-geometry cache, built outside the trace</span><span lang="fr">cache de géométrie du bord, construit hors de la trace</span></td><td><span lang="en">mass and stage templates, built outside the trace</span><span lang="fr">modèles de masse et d'étage, construits hors de la trace</span></td><td><span lang="en">none</span><span lang="fr">aucun</span></td></tr>
+</tbody></table></div>
+<p lang="en">For CG-FEM, the stage weak form is</p>
+<p lang="fr">Pour les EF continus, la forme faible d'étage est</p>
+<div class="math">\[ m(U_s,v)+a_{ss}\Delta t\,a(U_s,v) = m(u_n,v)+a_{ss}\Delta t\,l(v,t_s)-\Delta t\sum_j w_j\big(a(U_j,v)-l(v,t_j)\big), \]</div>
+<p lang="en">with \(m\) the L2 pairing (or the spatial form's own <code>mass_form</code>), the known \(U_j\) read as fields. The collocation version is the same recurrence without the test function (<a href="../../linear_approximation/collocation/doc_math/03_time_discrete.html">collocation, page 3</a>).</p>
+<p lang="fr">avec \(m\) l'appariement L2 (ou la <code>mass_form</code> propre de la forme spatiale), les \(U_j\) connus étant lus comme des champs. La version en collocation est la même récurrence sans fonction test (<a href="../../linear_approximation/collocation/doc_math/03_time_discrete.html">collocation, page 3</a>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the hooks</span><span lang="fr">les hooks</span></td><td><code>AbstractTimeDiscreteLinearSolver._step_context / _stage_data / _solve_stage / _before_solve</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:192, 197, 202, 220</code></a></td></tr><tr><td><span lang="en">collocation stage</span><span lang="fr">étage de collocation</span></td><td><code>TimeDiscreteCollocationScheme._solve_stage</code></td><td><a href="../../linear_approximation/collocation/time_discrete_collocation_scheme.py"><code>linear_approximation/collocation/time_discrete_collocation_scheme.py:321</code></a></td></tr><tr><td><span lang="en">CG-FEM stage weak form</span><span lang="fr">forme faible d'étage EF continus</span></td><td><code>_RKStageWeakForm.bilinear_form / linear_form</code></td><td><a href="../../linear_approximation/galerkin/fem/time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:194, 234</code></a></td></tr><tr><td><span lang="en">CG-FEM stage</span><span lang="fr">étage EF continus</span></td><td><code>TimeDiscreteFEscheme._solve_stage</code></td><td><a href="../../linear_approximation/galerkin/fem/time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:769</code></a></td></tr><tr><td><span lang="en">Galerkin stage residual</span><span lang="fr">résidu d'étage de Galerkin</span></td><td><code>GalerkinStage.assembly</code></td><td><a href="../../linear_approximation/galerkin/time_discrete_galerkin_scheme.py"><code>linear_approximation/galerkin/time_discrete_galerkin_scheme.py:157</code></a></td></tr><tr><td><span lang="en">DG stage, implicit and explicit</span><span lang="fr">étage DG, implicite et explicite</span></td><td><code>TimeDiscreteDGscheme._solve_stage / ExplicitTimeDiscreteDGscheme._solve_stage</code></td><td><a href="../../linear_approximation/galerkin/dg/time_discrete_dg_scheme.py"><code>linear_approximation/galerkin/dg/time_discrete_dg_scheme.py:273, 434</code></a></td></tr><tr><td><span lang="en">FV stage</span><span lang="fr">étage VF</span></td><td><code>TimeDiscreteFVscheme._solve_stage</code></td><td><a href="../../linear_approximation/finite_volume/time_discrete_fv_scheme.py"><code>linear_approximation/finite_volume/time_discrete_fv_scheme.py:76</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="transforms">
+<div class="path">time_discrete/abstract_time_discrete_linear_solver.py · stage_transforms · stage_initial_guess</div>
+<h1 lang="en">3. Transforms and initial guesses</h1>
+<h1 lang="fr">3. Transformations et itérés initiaux</h1>
+<p lang="en"><strong>Stage transforms</strong> (<code>stage_transforms</code>, a mapping position \(\to\) hook) change the state inside the recurrence: a tableau with \(n_{\text{stages}}\) stages has \(n_{\text{stages}}+1\) positions, 0 before the first stage and \(s\) after stage \(s\); negative positions count from the end (\(-1\) is after the last stage, \(u_{n+1}\)), and an out-of-range position raises. A hook receives the raw DOF vector and a <code>StepTransformContext</code> (\(t\), \(\Delta t\), the space, the model at \(t\), the position, the node \(c\)). A transform at an intermediate position changes the scheme (a stage-wise limiter, for instance): the formal order of the tableau no longer applies. The DOFs are nodal values for Lagrange elements only; in DG they are modal coefficients, for RT/Nédélec edge fluxes.</p>
+<p lang="fr"><strong>Transformations d'étage</strong> (<code>stage_transforms</code>, une application position \(\to\) hook) modifient l'état à l'intérieur de la récurrence : un tableau à \(n_{\text{stages}}\) étages a \(n_{\text{stages}}+1\) positions, 0 avant le premier étage et \(s\) après l'étage \(s\) ; les positions négatives se comptent depuis la fin (\(-1\) est après le dernier étage, \(u_{n+1}\)), et une position hors bornes lève une erreur. Un hook reçoit le vecteur brut de DOFs et un <code>StepTransformContext</code> (\(t\), \(\Delta t\), l'espace, le modèle en \(t\), la position, le nœud \(c\)). Une transformation à une position intermédiaire change le schéma (un limiteur par étage, par exemple) : l'ordre formel du tableau ne s'applique plus. Les DOFs sont des valeurs nodales pour les seuls éléments de Lagrange ; en DG ce sont des coefficients modaux, pour RT/Nédélec des flux d'arêtes.</p>
+<p lang="en"><strong>Initial guesses</strong> (<code>stage_initial_guess</code>) only seed the iteration of an implicit stage: the solve converges to the same DOFs from any start, so a learned predictor cannot corrupt the result, only change the iteration count. \(u_n\) stays the base of the recurrence; the guess is a separate argument. The node \(c\) in the context lets a whole-step predictor scale itself to the stage (NOTES: on Pareschi-Russo, handing the full-step prediction to both stages made the guess 2.4x worse than \(u_n\) at the first one). NOTES measure the gain of a better guess on a 3D anisotropic diffusion stage (4913 DOFs, CG to \(10^{-10}\)): 34 Krylov iterations from \(u_n\), 28 / 23 / 15 from a guess 90 % / 99 % / 99.99 % of the way, about five iterations per decade, as \(\sqrt\kappa\log(\|e_0\|/\text{tol})\) predicts.</p>
+<p lang="fr"><strong>Les itérés initiaux</strong> (<code>stage_initial_guess</code>) ne servent qu'à amorcer l'itération d'un étage implicite : la résolution converge vers les mêmes DOFs depuis n'importe quel départ, si bien qu'un prédicteur appris ne peut pas corrompre le résultat, seulement changer le nombre d'itérations. \(u_n\) reste la base de la récurrence ; l'itéré est un argument séparé. Le nœud \(c\) dans le contexte permet à un prédicteur de pas entier de se mettre à l'échelle de l'étage (NOTES : sur Pareschi-Russo, fournir la prédiction du pas entier aux deux étages rendait l'itéré 2,4 fois plus mauvais que \(u_n\) au premier). NOTES mesurent le gain d'un meilleur itéré sur un étage de diffusion anisotrope 3D (4913 DOFs, GC à \(10^{-10}\)) : 34 itérations de Krylov depuis \(u_n\), 28 / 23 / 15 depuis un itéré à 90 % / 99 % / 99,99 % du chemin, soit environ cinq itérations par décade, comme le prédit \(\sqrt\kappa\log(\|e_0\|/\text{tol})\).</p>
+<p lang="en"><code>ExtrapolatedGuess(n)</code> starts a stage from the polynomial through the last \(n\) known states (the previous step's stages, \(u_n\), this step's stages), at the stage's node: an error \(O(\Delta t^n)\) against \(O(\Delta t)\) for \(u_n\). The states are known to the solver tolerance only, and the Lagrange weights amplify that noise: \(n=2\) is the safe choice. The algebraic DOFs (mass weight 0, a pressure), whose noise is divided by \(a_{ii}\Delta t\), start from the latest state.</p>
+<p lang="fr"><code>ExtrapolatedGuess(n)</code> fait partir un étage du polynôme passant par les \(n\) derniers états connus (les étages du pas précédent, \(u_n\), les étages de ce pas), au nœud de l'étage : une erreur \(O(\Delta t^n)\) contre \(O(\Delta t)\) pour \(u_n\). Les états ne sont connus qu'à la tolérance du solveur, et les poids de Lagrange amplifient ce bruit : \(n=2\) est le choix sûr. Les degrés de liberté algébriques (poids de masse 0, une pression), dont le bruit est divisé par \(a_{ii}\Delta t\), partent du dernier état.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">positions resolved, out-of-range refused</span><span lang="fr">positions résolues, hors bornes refusées</span></td><td><code>AbstractTimeDiscreteLinearSolver.validate_stage_transforms</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:231</code></a></td></tr><tr><td><span lang="en">apply the transform of a position</span><span lang="fr">appliquer la transformation d'une position</span></td><td><code>AbstractTimeDiscreteLinearSolver._transform</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:267</code></a></td></tr><tr><td><span lang="en">the first iterate of an implicit stage</span><span lang="fr">le premier itéré d'un étage implicite</span></td><td><code>AbstractTimeDiscreteLinearSolver._initial_guess</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:308</code></a></td></tr><tr><td><span lang="en">the record handed to a hook</span><span lang="fr">l'enregistrement transmis à un hook</span></td><td><code>StepTransformContext</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:30</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="scan">
+<div class="path">time_discrete/abstract_time_discrete_linear_solver.py · solve · _make_solve_fn</div>
+<h1 lang="en">4. The compiled time loop</h1>
+<h1 lang="fr">4. La boucle en temps compilée</h1>
+<p lang="en"><code>solve(dofsl_init, t0, nt)</code> runs <code>step</code> for \(t_n=t_0+n\Delta t\), \(n=0,\dots,n_t-1\), in one <code>lax.scan</code> under <code>jit</code>. The jitted function is cached per class and per static arguments (<code>nt</code>, <code>verbose</code>, <code>no_tqdm</code>, <code>keep_history</code>), and the scheme enters as an argument, so a new scheme of the same structure reuses the compiled loop. A scan body closing over the scheme was retraced and recompiled at every call (NOTES). <code>_before_solve</code> runs once, eagerly, before the scan. With <code>keep_history=True</code> the result also holds the \(n_t+1\) states (concatenated leafwise, for a block-structured state); <code>False</code> avoids that array, which ran a machine out of memory on an explicit run of about 2e5 steps on a 10 060-cell disk (NOTES). The differentiation of the loop is chosen by the scheme's <code>time_adjoint</code> (page 3).</p>
+<p lang="fr"><code>solve(dofsl_init, t0, nt)</code> exécute <code>step</code> pour \(t_n=t_0+n\Delta t\), \(n=0,\dots,n_t-1\), dans un unique <code>lax.scan</code> sous <code>jit</code>. La fonction compilée est mise en cache par classe et par arguments statiques (<code>nt</code>, <code>verbose</code>, <code>no_tqdm</code>, <code>keep_history</code>), et le schéma entre comme argument, de sorte qu'un nouveau schéma de même structure réutilise la boucle compilée. Un corps de scan capturant le schéma était retracé et recompilé à chaque appel (NOTES). <code>_before_solve</code> s'exécute une fois, en mode eager, avant le scan. Avec <code>keep_history=True</code> le résultat contient aussi les \(n_t+1\) états (concaténés feuille par feuille, pour un état à structure par blocs) ; <code>False</code> évite ce tableau, qui avait épuisé la mémoire d'une machine sur un calcul explicite d'environ 2e5 pas sur un disque de 10 060 cellules (NOTES). La différentiation de la boucle est choisie par le <code>time_adjoint</code> du schéma (page 3).</p>
+<p lang="en">What a run measures (a force, a functional, the iterations of the solver) is an observer: <code>solve(..., observe=fn)</code> evaluates <code>fn(record)</code> after every step, inside the scan, and returns the stacked values instead of the history. The <code>StepRecord</code> holds \(u_n\), the stages, the reports of the implicit stage solves (FEM) and the rate \(d_tu\) at \(t_{n+1}\) (<code>final_rate_weights</code>, page 1). A run longer than the memory of its history is a loop of <code>solve</code> calls of one length: one executable.</p>
+<p lang="fr">Ce qu'un calcul mesure (une force, une fonctionnelle, les itérations du solveur) est un observateur : <code>solve(..., observe=fn)</code> évalue <code>fn(record)</code> après chaque pas, dans le scan, et renvoie les valeurs empilées à la place de l'historique. Le <code>StepRecord</code> porte \(u_n\), les étages, les rapports des résolutions implicites (EF) et le taux \(d_tu\) en \(t_{n+1}\) (<code>final_rate_weights</code>, page 1). Un calcul plus long que la mémoire de son historique est une boucle d'appels de <code>solve</code> de même longueur : un seul exécutable.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the loop: before-solve hook, adjoint, history</span><span lang="fr">la boucle : hook avant résolution, adjoint, historique</span></td><td><code>AbstractTimeDiscreteLinearSolver.solve</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:484</code></a></td></tr><tr><td><span lang="en">the cached jitted scan</span><span lang="fr">le scan compilé mis en cache</span></td><td><code>AbstractTimeDiscreteLinearSolver._make_solve_fn</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:444</code></a></td></tr><tr><td><span lang="en">one step of the scan</span><span lang="fr">un pas du scan</span></td><td><code>_scan_body</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:143</code></a></td></tr><tr><td><span lang="en">the record of a step</span><span lang="fr">l'enregistrement d'un pas</span></td><td><code>StepRecord</code></td><td><a href="../abstract_time_discrete_linear_solver.py"><code>time_discrete/abstract_time_discrete_linear_solver.py:64</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="trained">
+<div class="path">time_discrete/abstract_time_discrete_nonlinear_solver.py</div>
+<h1 lang="en">5. The trained time steppers</h1>
+<h1 lang="fr">5. Les intégrateurs en temps entraînés</h1>
+<p lang="en"><code>DiscretePINN</code> (a trained projector per stage, IMEX allowed) represents \(u\) by a network instead of DOFs. It shares the stage bookkeeping (<code>stage_terms</code>) and, through <code>AbstractTimeDiscreteNonlinearSolver</code>, the fit of the initial condition (a projection of \(u_0\) trained by a <code>Projector</code>, loaded from a file when asked) and the immutable update of the approximation space. How a step trains is theirs.</p>
+<p lang="fr"><code>DiscretePINN</code> (un projecteur entraîné par étage, IMEX autorisé) représente \(u\) par un réseau de neurones plutôt que par des DOFs. Il partage la gestion des étages (<code>stage_terms</code>) et, via <code>AbstractTimeDiscreteNonlinearSolver</code>, l'ajustement de la condition initiale (une projection de \(u_0\) entraînée par un <code>Projector</code>, chargée depuis un fichier sur demande) et la mise à jour immuable de l'espace d'approximation. La façon dont un pas s'entraîne leur est propre.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">fit of \(u_0\) by a projector</span><span lang="fr">ajustement de \(u_0\) par un projecteur</span></td><td><code>AbstractTimeDiscreteNonlinearSolver.initialize</code></td><td><a href="../abstract_time_discrete_nonlinear_solver.py"><code>time_discrete/abstract_time_discrete_nonlinear_solver.py:55</code></a></td></tr><tr><td><span lang="en">a copy carrying a new space</span><span lang="fr">une copie portant un nouvel espace</span></td><td><code>AbstractTimeDiscreteNonlinearSolver._with_space</code></td><td><a href="../abstract_time_discrete_nonlinear_solver.py"><code>time_discrete/abstract_time_discrete_nonlinear_solver.py:47</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/time_discrete/doc_math</code> from the repository root; the function names are the stable reference.<br>
+Sources: <a href="../abstract_time_discrete_linear_solver.py">abstract_time_discrete_linear_solver.py</a>, <a href="../abstract_time_discrete_solver.py">abstract_time_discrete_solver.py</a>, <a href="../abstract_time_discrete_nonlinear_solver.py">abstract_time_discrete_nonlinear_solver.py</a>; design notes in <a href="../NOTES.md">time_discrete/NOTES.md</a>; tests in <code>tests/test_jax/linear_approximation/test_time_discrete_compiled_loop.py</code>, <code>test_time_discrete_fe.py</code>, <code>test_time_discrete_dg.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/time_discrete/doc_math</code> depuis la racine du dépôt ; les noms de fonctions sont la référence stable.<br>
+Sources : <a href="../abstract_time_discrete_linear_solver.py">abstract_time_discrete_linear_solver.py</a>, <a href="../abstract_time_discrete_solver.py">abstract_time_discrete_solver.py</a>, <a href="../abstract_time_discrete_nonlinear_solver.py">abstract_time_discrete_nonlinear_solver.py</a> ; notes de conception dans <a href="../NOTES.md">time_discrete/NOTES.md</a> ; tests dans <code>tests/test_jax/linear_approximation/test_time_discrete_compiled_loop.py</code>, <code>test_time_discrete_fe.py</code>, <code>test_time_discrete_dg.py</code>.</span>
+</footer>
+</div>
+</html>

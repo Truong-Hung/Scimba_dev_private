@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}Domains &amp; meshes · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="code.html#jax">← Back to the code overview</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Domains &amp; meshes</h1>
+    <p>
+      Every <code>scimba_jax</code> solver is attached to a domain. There are
+      two kinds of domains. <strong>Meshless domains</strong> are sampled on
+      the fly for collocation methods like PINNs, random features or kernel
+      methods. <strong>Meshes</strong> (structured, unstructured,
+      block-structured or tensor-product) are built once and reused by
+      classical DG/FEM solvers.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="diagram-intro">
+      <div class="section-header">
+        <span class="section-eyebrow">1 · No mesh</span>
+        <h2>Meshless domains</h2>
+        <p>
+          These domains are sampled on the fly, at every optimization step. A
+          domain is defined by a level set and a mapping, and a solver only uses
+          the points drawn from it by a sampler.
+        </p>
+        <p class="detail-diagram-caption">
+          Every <code>VolumetricDomain</code> is defined by a <strong>level set</strong>
+          (a signed distance function, tested as <code>sdf(x) &lt; 0</code>) and reshaped
+          by a <strong>mapping</strong>. The bottom panel of the figure shows a main
+          domain built this way, with a subdomain and a hole, sampled by a
+          <code>DomainSampler</code> (interior points, boundary points and normals).
+        </p>
+      </div>
+      <img class="detail-diagram" src="static/img/meshless-domain-diagram.svg"
+           alt="A level set (signed distance contours) reshaped by a mapping into a curved domain, and below it a composite meshless domain made of an outer square, an inner subdomain and a hole, sampled by random interior and boundary points with normals." />
+    </div>
+
+    <div class="detail-row">
+      <div>
+        <h3>1. A volumetric domain, with a subdomain and a hole</h3>
+        <p>
+          A <code>VolumetricDomain</code> that is a <em>main domain</em> can be
+          extended with subdomains, holes and a mapping. Each piece carries its own
+          label, which shows up as a key in the dictionaries returned by samplers.
+        </p>
+        <p>
+          <code>Square2D</code> and <code>Disk2D</code> come from
+          <code>domains/meshless_domains/</code>; arbitrary-dimension equivalents
+          (<code>HypercubeND</code>, <code>BallND</code>) are in
+          <code>domains_nd.py</code>. Each of them is defined by a level set and a
+          mapping, as explained below.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-domain">Copy</button>
+        <pre id="code-domain"><code class="hl">{{ code.domain }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>2. Defining a domain from a level set and a mapping</h3>
+        <p>
+          A <code>VolumetricDomain</code> is a <code>SignedDistance</code>
+          (the level set: <code>&lt; 0</code> inside, <code>&gt; 0</code> outside) plus
+          bounds. <code>Square2D</code>, <code>Disk2D</code> and similar classes are
+          thin wrappers around this pattern. The same domain can be written
+          directly, and then reshaped with a <code>Mapping</code>.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-levelset">Copy</button>
+        <pre id="code-levelset"><code class="hl">{{ code.levelset }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row">
+      <div>
+        <h3>3. Mappings of subdomains and holes</h3>
+        <p>
+          Calling <code>set_mapping</code> on a composite main domain (like
+          <code>outer</code> from step 1) reshapes it, and automatically applies
+          the same mapping to its subdomains and holes. Built-in mappings cover
+          common cases such as rotations. Custom mappings are JAX-traceable
+          functions, so <code>vmap</code> and automatic differentiation (e.g. for
+          normals) can be used directly.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-mapping">Copy</button>
+        <pre id="code-mapping"><code class="hl">{{ code.mapping }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row">
+      <div>
+        <h3>4. Boundary domains as parameterized curves</h3>
+        <p>
+          A boundary piece is a <code>SurfacicDomain</code>: a 1D
+          <code>parametric_domain</code> (an interval) mapped into physical space by
+          a <code>surface</code> (a <code>DomainMapping</code>). <code>Segment2D</code>,
+          <code>Circle2D</code> and <code>ArcCircle2D</code> are built this way.
+          For instance, <code>ArcCircle2D</code> maps an angle interval through
+          <code>Mapping.circle</code>.
+        </p>
+        <p>
+          The boundary of <code>hole</code> can be split into two named arcs,
+          registered with <code>add_bc_domain</code>. Each arc can then be treated
+          independently, e.g. with different boundary conditions on the north and
+          south arcs.
+        </p>
+        <p class="detail-diagram-caption">
+          In the figure, a boundary curve is a parametric domain (here an angle
+          interval) mapped through a <code>surface</code> mapping. Splitting
+          <code>[0, 2π]</code> into <code>[0, π]</code> and <code>[π, 2π]</code>
+          and mapping each half with <code>Mapping.circle</code> gives two
+          independent boundary pieces. This is the construction used by
+          <code>ArcCircle2D</code> above, and it allows different boundary
+          conditions on the north and south parts of <code>hole</code>.
+        </p>
+      </div>
+      <div class="code-with-diagram">
+        <div class="code-block">
+          <button class="copy-btn" type="button" data-copy-target="code-boundary">Copy</button>
+          <pre id="code-boundary"><code class="hl">{{ code.boundary }}</code></pre>
+        </div>
+        <img class="detail-diagram" src="static/img/boundary-domains-diagram.svg"
+             alt="A parametric angle interval [0, 2π], split into [0, π] and [π, 2π], mapped via Mapping.circle onto a physical circle whose top half is the 'bc hole north' arc and bottom half is the 'bc hole south' arc, with arrows showing the parameterization direction." />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">2 · Built once</span>
+      <h2>Meshes</h2>
+      <p>
+        There are four kinds of meshes, and the choice depends on the geometry:
+        a single mapped grid, an arbitrary boundary imported through Gmsh, a few
+        smooth patches, or the product of two existing meshes.
+      </p>
+    </div>
+
+    <div class="detail-row with-figure">
+      <div class="row-text">
+        <h3>1. A structured mesh for the DG/FEM solver</h3>
+        <p>
+          Classical solvers (<code>linear_approximation/dg/</code>) use a
+          <code>Mesh</code>, which is a Cartesian grid of <code>n_cells</code>
+          reference cells, each with its own Gauss quadrature
+          (<code>ref_quad</code>), mapped to physical space through the same
+          <code>Mapping</code> abstraction as the meshless domains above.
+        </p>
+        <p>
+          Adapted from the diffusion-advection DG example:
+          <a href="https://gitlab.com/scimba/scimba/-/blob/main/examples/examples_jax/dg/solve/classical_approach/solve_2d_system_diffusion_advection.py" target="_blank" rel="noopener">view source ↗</a>.
+        </p>
+      </div>
+      <div class="row-figure">
+        <img class="detail-diagram" src="static/img/structured-mesh-diagram.svg"
+             alt="A structured reference cell mapped through a Mapping object onto a curved physical mesh, with Gauss quadrature points." />
+        <p class="detail-diagram-caption">
+          One reference cell, <code>[0, 1]²</code>, mapped onto a physical
+          <code>Mesh</code> by the same <code>Mapping</code> abstraction (here onto a
+          curved sector). Every cell has its own Gauss quadrature points.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-mesh">Copy</button>
+        <pre id="code-mesh"><code class="hl">{{ code.mesh }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row with-figure stacked">
+      <div class="row-text">
+        <h3>2. Unstructured quads, imported through Gmsh</h3>
+        <p>
+          An unstructured mesh is useful when a curved or arbitrary boundary is
+          not naturally described by a single mapping. Gmsh returns a <code>MacroMesh</code>
+          with complete tensor-product quadrilaterals;
+          <code>UnstructuredMesh.from_macro_mesh</code> turns it into the mesh
+          consumed by a solver.
+        </p>
+        <p>
+          Gmsh is an optional dependency, installed with <code>scimba[mesh]</code>.
+          The requested geometry order is kept, including the nodes on curved
+          cell edges.
+        </p>
+      </div>
+      <div class="row-figure">
+        <img class="detail-diagram" src="static/img/unstructured-mesh-diagram.svg"
+             alt="A mesh of quadrilateral cells following a smooth curved boundary, with one cell K highlighted and its four corner nodes marked, and a box listing what a mesh file holds: nodes (physical coordinates), cells (each quad's 4 nodes) and faces (the edges shared by two neighbouring cells)." />
+        <p class="detail-diagram-caption">
+          A mesh is made of points (<code>nodes</code>), the quads they form
+          (<code>cells</code>), and the edges shared by neighbouring quads
+          (<code>faces</code>). Cells are smaller near a tight curve and larger where
+          the boundary is flat. A curved cell is described in the same way, with
+          moved corner nodes.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-unstructured">Copy</button>
+        <pre id="code-unstructured"><code class="hl">{{ code.unstructured }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row with-figure">
+      <div class="row-text">
+        <h3>3. Block-structured meshes for patchwise geometry</h3>
+        <p>
+          This representation is useful when a domain is made of a small number
+          of smooth patches, for example an O-grid around a disk or a hole. Each
+          patch has its own mapped Cartesian grid, and the container stores the
+          interface pairings. Patches may use different resolutions when an
+          interface is non-conforming.
+        </p>
+        <p>
+          For DG, an interface uses the same numerical flux as an interior face.
+          For continuous FEM, an explicit Nitsche/SIPG interface flux has to be
+          given, since no default penalty is provided.
+        </p>
+      </div>
+      <div class="row-figure">
+        <img class="detail-diagram" src="static/img/block-structured-mesh-diagram.svg"
+             alt="Five patches around a curved boundary: a square grid in the middle and four curved grids around it, meeting exactly at their shared edges, with a box listing three properties: one grid per patch, edges match exactly, and curved patches are allowed." />
+        <p class="detail-diagram-caption">
+          Each patch is a regular grid. Here, five patches with matching edges form
+          a single mesh, whose outer boundary is round while each patch stays
+          simple.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-block-mesh">Copy</button>
+        <pre id="code-block-mesh"><code class="hl">{{ code.block_mesh }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row with-figure stacked">
+      <div class="row-text">
+        <h3>4. Tensor meshes: product of two existing meshes</h3>
+        <p>
+          <code>tensor_mesh(mesh_a, mesh_b)</code> does not introduce a new mesh
+          class. A cell of the product is <code>cell_a × cell_b</code>, its
+          quadrature is <code>quad_a ⊗ quad_b</code>, and the result is a
+          <code>Mesh</code>, <code>BlockStructuredMesh</code> or
+          <code>UnstructuredMesh</code>, depending on which of the two factors is
+          the <em>least</em> structured. All the existing features of that class
+          (faces, fluxes, fast Cartesian paths) can then be used.
+        </p>
+        <p>
+          A space-time slab, a phase-space mesh or a toroidal tokamak
+          cross-section are built in this way, as the product of two meshes. The
+          argument <code>names</code> lets the physics be written as
+          <code>f(x, t)</code> instead of slices of a flat array, and
+          <code>periodic_directions</code> makes an axis of the product periodic
+          (for instance, the toroidal angle).
+        </p>
+      </div>
+      <div class="row-figure">
+        <img class="detail-diagram" src="static/img/tensor-mesh-diagram.svg"
+             alt="mesh_a, a 1-D structured mesh in x, and mesh_b, a 1-D structured mesh in t, combined by tensor_mesh into mesh_a times mesh_b: a 2-D Mesh named (x, t), with one cell K equal to cell_a times cell_b highlighted. A box lists three properties: kind (least structured of the two), periodic (glue an axis, e.g. tokamak angle) and names (so physics reads f of x and t)." />
+        <p class="detail-diagram-caption">
+          The product of two 1D meshes gives a 2D mesh. Here, the product is a
+          <code>Mesh</code> since both factors are. The basis and the physics are
+          the same as on each factor, and the tensor structure is only contained in
+          the mesh and its connectivity.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-tensor-mesh">Copy</button>
+        <pre id="code-tensor-mesh"><code class="hl">{{ code.tensor_mesh }}</code></pre>
+      </div>
+    </div>
+    <div class="detail-row stacked">
+      <div>
+        <h3>5. Curved meshes, nested hierarchies and multipatch interfaces</h3>
+        <p>
+          <code>macro_mesh_from_loops</code> meshes a boundary made of exact circles and splines with Gmsh, and the cells are curved (isoparametric) quadrilaterals of any degree. <code>unstructured_mesh_hierarchy</code> and <code>mesh_hierarchy</code> split every cell into four to give the nested levels used by <a href="multigrid.html">multigrid</a>, and the named boundary sides are inherited by the fine levels.
+        </p>
+        <p>
+          For multipatch domains, <code>MacroMesh.from_segments</code> takes the adjacency between patch sides as a list of segments, which may cover only part of a side, so that the interfaces between patches are not restricted to whole edges. The spline spaces of the <a href="basis-functions.html">Basis functions</a> page are built on these meshes.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

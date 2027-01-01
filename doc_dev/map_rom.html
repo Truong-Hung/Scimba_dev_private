@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Carte des concepts : modèles réduits">
+<title>Concept map: reduced-order models</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared/doc_dev.css">
+<script src="shared/doc_dev.js"></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow">scimba · jax · developer documentation · concept map</div>
+<h1 lang="en" class="site">Concept map: reduced-order models</h1>
+<h1 lang="fr" class="site">Carte des concepts : modèles réduits</h1>
+<p lang="en">Reduced-order models built on top of FEM and DG full-order solves. File paths are relative to <code>src/scimba_jax/rom/</code>.</p>
+<p lang="fr">Modèles réduits construits sur des résolutions EF et DG pleine taille. Les chemins sont relatifs à <code>src/scimba_jax/rom/</code>.</p>
+
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="map_linear_approximation.html"><span lang="en">Linear approximation</span><span lang="fr">Approximation linéaire</span></a>
+<a class="tab" href="map_nonlinear_approximation.html"><span lang="en">Nonlinear approximation</span><span lang="fr">Approximation non linéaire</span></a>
+<a class="tab" href="map_physical_models.html"><span lang="en">Physical models</span><span lang="fr">Modèles physiques</span></a>
+<a class="tab" href="map_time_discrete.html"><span lang="en">Time discretisation</span><span lang="fr">Discrétisation en temps</span></a>
+<a class="tab" href="map_mapping.html"><span lang="en">Geometry and mappings</span><span lang="fr">Géométrie et applications</span></a>
+<a class="tab on" href="map_rom.html" aria-current="page"><span lang="en">Reduced-order models</span><span lang="fr">Modèles réduits</span></a>
+<a class="tab" href="decision_trees.html"><span lang="en">Decision trees</span><span lang="fr">Arbres de décision</span></a>
+<a class="tab" href="graphs/index.html"><span lang="en">Import graphs</span><span lang="fr">Graphes d'imports</span></a>
+</nav>
+<section>
+<h2 lang="en">The chain</h2>
+<h2 lang="fr">La chaîne</h2>
+<div class="chain">
+<div class="box"><h3><span class="n">1</span><span lang="en">Parametric problem</span><span lang="fr">Problème paramétrique</span></h3><div class="file">problem.py, detect.py</div><dl><dt><span lang="en">Contract</span><span lang="fr">Contrat</span></dt><dd><span lang="en"><code>ParametricProblem</code>: <code>mu -&gt; scheme</code>, its solves and its pointwise data; <code>ProblemStructure</code> detects whether the problem is linear in <code>u</code> and where <code>mu</code> enters.</span><span lang="fr"><code>ParametricProblem</code> : <code>mu -&gt; schéma</code>, ses résolutions et ses données ponctuelles ; <code>ProblemStructure</code> détecte si le problème est linéaire en <code>u</code> et où entre <code>mu</code>.</span></dd><dt><span lang="en">Main implementations</span><span lang="fr">Implémentations principales</span></dt><dd><span lang="en">One class.</span><span lang="fr">Une seule classe.</span></dd><dt><span lang="en">Consumes</span><span lang="fr">Consomme</span></dt><dd><span lang="en">A scheme factory.</span><span lang="fr">Une fabrique de schémas.</span></dd><dt><span lang="en">Produces</span><span lang="fr">Produit</span></dt><dd><span lang="en">Batched full-order solves.</span><span lang="fr">Résolutions pleine taille par lot.</span></dd></dl></div>
+<div class="arrow">&darr;</div>
+<div class="box"><h3><span class="n">2</span><span lang="en">Snapshots</span><span lang="fr">Snapshots</span></h3><div class="file">snapshots.py</div><dl><dt><span lang="en">Contract</span><span lang="fr">Contrat</span></dt><dd><span lang="en"><code>Snapshots</code>, <code>FOMResidual</code>.</span><span lang="fr"><code>Snapshots</code>, <code>FOMResidual</code>.</span></dd><dt><span lang="en">Main implementations</span><span lang="fr">Implémentations principales</span></dt><dd><span lang="en">One class.</span><span lang="fr">Une seule classe.</span></dd><dt><span lang="en">Consumes</span><span lang="fr">Consomme</span></dt><dd><span lang="en">A parametric problem, parameter samples.</span><span lang="fr">Un problème paramétrique, des échantillons de paramètres.</span></dd><dt><span lang="en">Produces</span><span lang="fr">Produit</span></dt><dd><span lang="en">Solution snapshots.</span><span lang="fr">Snapshots de solutions.</span></dd></dl></div>
+<div class="arrow">&darr;</div>
+<div class="box"><h3><span class="n">3</span><span lang="en">Reduced basis</span><span lang="fr">Base réduite</span></h3><div class="file">basis.py, inner_product.py, structure.py, supremizer.py</div><dl><dt><span lang="en">Contract</span><span lang="fr">Contrat</span></dt><dd><span lang="en"><code>AbstractBasisBuilder</code> builds a <code>ReducedBasis</code> (or <code>StructuredReducedBasis</code>) in an <code>InnerProduct</code>.</span><span lang="fr"><code>AbstractBasisBuilder</code> construit une <code>ReducedBasis</code> (ou <code>StructuredReducedBasis</code>) dans un <code>InnerProduct</code>.</span></dd><dt><span lang="en">Main implementations</span><span lang="fr">Implémentations principales</span></dt><dd><span lang="en"><code>POD</code>, <code>StrongGreedy</code>, <code>WeakGreedy</code>; <code>supremizer</code> enrichment for saddle-point problems.</span><span lang="fr"><code>POD</code>, <code>StrongGreedy</code>, <code>WeakGreedy</code> ; enrichissement par supremizer pour les problèmes de point-selle.</span></dd><dt><span lang="en">Consumes</span><span lang="fr">Consomme</span></dt><dd><span lang="en">Snapshots.</span><span lang="fr">Snapshots.</span></dd><dt><span lang="en">Produces</span><span lang="fr">Produit</span></dt><dd><span lang="en">A reduced basis.</span><span lang="fr">Une base réduite.</span></dd></dl></div>
+<div class="arrow">&darr;</div>
+<div class="box"><h3><span class="n">4</span><span lang="en">Reduced model</span><span lang="fr">Modèle réduit</span></h3><div class="file">linear.py, nonlinear.py, reduced_solve.py, field.py, hyperreduction/</div><dl><dt><span lang="en">Contract</span><span lang="fr">Contrat</span></dt><dd><span lang="en"><code>LinearROM</code> and <code>NonlinearROM</code> (with <code>ReducedGaussNewton</code>); <code>ReducedField</code> puts a reduced solution back into the FE or DG spaces.</span><span lang="fr"><code>LinearROM</code> et <code>NonlinearROM</code> (avec <code>ReducedGaussNewton</code>) ; <code>ReducedField</code> replace une solution réduite dans les espaces EF ou DG.</span></dd><dt><span lang="en">Main implementations</span><span lang="fr">Implémentations principales</span></dt><dd><span lang="en">Hyper-reduction in <code>hyperreduction/</code>: <code>residual_deim.py</code>, <code>operator_eim.py</code>, <code>quadrature.py</code> (ECSW), <code>learned.py</code>.</span><span lang="fr">Hyper-réduction dans <code>hyperreduction/</code> : <code>residual_deim.py</code>, <code>operator_eim.py</code>, <code>quadrature.py</code> (ECSW), <code>learned.py</code>.</span></dd><dt><span lang="en">Consumes</span><span lang="fr">Consomme</span></dt><dd><span lang="en">A reduced basis, a parametric problem.</span><span lang="fr">Une base réduite, un problème paramétrique.</span></dd><dt><span lang="en">Produces</span><span lang="fr">Produit</span></dt><dd><span lang="en">Reduced solves for new parameters.</span><span lang="fr">Résolutions réduites pour de nouveaux paramètres.</span></dd></dl></div>
+</div>
+</section>
+</div>
+</html>

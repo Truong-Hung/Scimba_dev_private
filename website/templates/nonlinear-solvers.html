@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Nonlinear solvers · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="mesh-based-solvers.html">← Back to Mesh-based solvers</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Nonlinear solvers</h1>
+    <p>
+      The discretizations presented so far assume a <em>linear</em> problem,
+      where one matrix is assembled and one linear system is solved. This is
+      no longer the case when the coefficients of the PDE depend on the
+      unknown, for instance
+    </p>
+    <p class="equation">\(-\nabla\cdot(A(u)\nabla u) = f\)</p>
+    <p>
+      with a coefficient <code>A</code> that depends on <code>u</code>. The
+      four strategies below handle this case.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row">
+      <div>
+        <h3>1. Fixed point iterations</h3>
+        <p class="equation">\(-\nabla\cdot(A(u_k)\nabla u_{k+1}) = f\)</p>
+        <p>
+          This is the oldest strategy, but it is not the default
+          choice. The coefficient <code>A</code> is evaluated at the previous
+          iterate and treated as a known function of <code>x</code>. The
+          resulting linear problem is then solved with the FEM or DG solvers
+          from the previous pages. These steps are repeated until two
+          successive iterates agree. The convergence is linear at best, and
+          is not guaranteed when the coefficient is not monotone in
+          <code>u</code>.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-nl-fixedpoint">Copy</button>
+        <pre id="code-nl-fixedpoint"><code class="hl">{{ code.fixedpoint }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row">
+      <div>
+        <h3>2. Newton's method</h3>
+        <p class="equation">\(J(u_k)\,\delta u = -R(u_k), \qquad u_{k+1} = u_k + \delta u\)</p>
+        <p>
+          Newton's method computes a correction using the exact Jacobian,
+          where <code>A(u)</code> is differentiated with respect to
+          <code>u</code>. It converges quadratically once it is close to the
+          solution. In practice, it is the fastest method whenever it
+          converges, so the default nonlinear solver of scimba_jax is plain
+          Newton. Acceleration or damping strategies (line search, Anderson
+          acceleration, Levenberg-Marquardt) are only turned on when a
+          specific problem needs them.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-nl-newton">Copy</button>
+        <pre id="code-nl-newton"><code class="hl">{{ code.newton }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>3. Newton preconditioned by multigrid</h3>
+        <p>
+          On a fine mesh, the inner linear solve of Newton's method is the
+          most expensive part, and <a href="multigrid.html">Multigrid</a>
+          can be used to precondition it. However, the preconditioned
+          operator changes at every Newton step, so the multigrid has to be
+          updated at each step, without a full rebuild.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-nl-newtonmg">Copy</button>
+        <pre id="code-nl-newtonmg"><code class="hl">{{ code.newtonmg }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>4. FAS: nonlinear multigrid</h3>
+        <p>
+          The Full Approximation Scheme (FAS) does not linearize the problem.
+          It applies a multigrid cycle directly to the nonlinear residual, and
+          corrects the right-hand side of the coarse level so that the coarse
+          problem is consistent with the fine one (Brandt's "tau" correction).
+          This method requires neither Newton steps, nor a Jacobian, nor a
+          Krylov loop. In exchange, the problem on the coarsest level is
+          nonlinear, and the smoother must be applied to the current
+          operator, which changes at each iteration.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-nl-fas">Copy</button>
+        <pre id="code-nl-fas"><code class="hl">{{ code.fas }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>5. Newton-Krylov with load continuation</h3>
+        <p>
+          <code>NewtonKrylov</code> solves each linearization with a Krylov method (CG, GMRES, FGMRES) and a preconditioner, typically the <a href="multigrid.html">multigrid</a> above. <code>natural_continuation</code> raises a parameter, such as the load of a hyperelastic solid, in steps that are refused and reduced when Newton fails, each solve starting from the previous solution, so that strongly nonlinear problems reach large deformations (see the <a href="gallery.html#hyperelasticity">hyperelasticity example</a>).
+        </p>
+      </div>
+    </div>
+
+    <p class="equation">\(-\nabla\cdot\big((1 + 10 u^2)\nabla u\big) = f\)</p>
+    <p style="color: var(--color-text-muted);">
+      Measurements on the equation above, with a 64&times;64 mesh and 3
+      levels: Newton preconditioned by a multigrid updated at every step
+      needs 9 outer steps and 30 conjugate gradient iterations in total, for
+      0.4&nbsp;s. The same Newton loop with a multigrid built once and never
+      updated needs 33&thinsp;800 conjugate gradient iterations for the same
+      result, for 46&nbsp;s. FAS reaches the same accuracy in 14 cycles and
+      1.3&nbsp;s, without any linear solve.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

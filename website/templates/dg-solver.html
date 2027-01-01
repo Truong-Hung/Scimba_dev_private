@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}DG solver · Scimba{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="static/vendor/katex/katex.min.css" />
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="static/vendor/katex/katex.min.js"></script>
+<script src="static/vendor/katex/auto-render.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderMathInElement(document.body, {
+      delimiters: [{ left: "\\(", right: "\\)", display: false }],
+      throwOnError: false,
+    });
+  });
+</script>
+{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="mesh-based-solvers.html">← Back to Mesh-based solvers</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>DG solver</h1>
+    <p>
+      In the Discontinuous Galerkin (DG) method, each cell has its own degrees
+      of freedom, which are not shared with neighbouring cells. Continuity
+      between cells is <strong>enforced weakly</strong>, by a numerical flux
+      computed at every face.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="detail-row stacked">
+      <div>
+        <h3>1. 2D Laplacian problem, with one block per cell</h3>
+        <p class="equation">\(-\Delta u = f\)</p>
+        <p>
+          Compared to the FEM solver, the mesh and the
+          <a href="basis-functions.html">basis family</a> are the same, but
+          the <code>Variables</code> class is different: <code>VariablesDG</code>
+          stores a full set of degrees of freedom per cell, and nodes are not
+          shared. The cells are instead coupled by a <strong>flux</strong>,
+          added on every interior and boundary face. Here, this flux is
+          <code>SIPGFlux</code> (symmetric interior penalty).
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-dg-hello">Copy</button>
+        <pre id="code-dg-hello"><code class="hl">{{ code.hello }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row">
+      <div>
+        <h3>2. Numerical fluxes</h3>
+        <p class="equation">\(\widehat{F} = \{\nabla u\}\cdot n - \dfrac{\sigma}{h}\,[\![u]\!]\)</p>
+        <p>
+          All DG schemes use fluxes in the same way. Given the values on both
+          sides of a face (trace, gradient and outward normal), the flux
+          returns the quantity exchanged between the two sides.
+          <code>SIPGFlux</code> is the default flux for diffusion terms. An
+          <strong>upwind</strong> flux follows the same interface for
+          advection terms, and so does a Riemann solver for hyperbolic
+          systems.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-dg-flux">Copy</button>
+        <pre id="code-dg-flux"><code class="hl">{{ code.flux }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>3. Time-dependent problems</h3>
+        <p class="equation">\(\partial_t u - \Delta u = 0\)</p>
+        <p>
+          <code>TimeDiscreteDGscheme</code> solves an elliptic DG problem at
+          every stage of a Butcher tableau, like
+          <code>TimeDiscreteFEscheme</code> on the FEM page. The interior
+          penalty flux makes the problem stiffer than the operator alone, so
+          on the same mesh an explicit tableau requires a smaller time step
+          than for FEM. An implicit tableau does not have this restriction.
+        </p>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" type="button" data-copy-target="code-dg-time">Copy</button>
+        <pre id="code-dg-time"><code class="hl">{{ code.time }}</code></pre>
+      </div>
+    </div>
+
+    <div class="detail-row stacked">
+      <div>
+        <h3>4. Coupled systems, multigrid and well-balanced bases</h3>
+        <p>
+          A system of equations lives on one DG space with several components, and its nonlinear terms are handled by the Newton solve of each time stage (see the Gray-Scott example of the <a href="gallery.html#dg_gray_scott">gallery</a>). Block Jacobi and block Gauss-Seidel smoothers make <a href="multigrid.html">multigrid</a> available for DG, including for Stokes and Navier-Stokes.
+        </p>
+        <p>
+          For balance laws with a known steady state, such as shallow water over a bathymetry, the Taylor basis can be enriched with a prior (for instance a physics-informed network), so that the steady state is almost contained in the discrete space and is preserved in time (<code>enriched_approach</code> examples).
+        </p>
+      </div>
+    </div>
+
+    <p style="color: var(--color-text-muted);">
+      The block structure of DG also affects the choice of an efficient
+      solver. The <a href="multigrid.html">Multigrid</a> page presents a
+      block-Jacobi smoother, which uses the dense block of each cell instead
+      of a single diagonal entry, and the
+      <a href="nonlinear-solvers.html">Nonlinear solvers</a> page covers
+      nonlinear fluxes.
+    </p>
+  </div>
+</section>
+
+{% endblock %}

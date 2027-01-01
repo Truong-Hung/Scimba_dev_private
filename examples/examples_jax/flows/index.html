@@ -1,0 +1,217 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba Lagrangian PINN examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · Lagrangian PINN (density flow) examples</div>
+<h1 class="site">Lagrangian PINN examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#flows" data-key="flows">flows<span class="count">6</span></a>
+</nav>
+<main>
+<section id="flows" class="folder"><div class="path">examples/examples_jax/flows/</div><h1>Lagrangian PINNs (density flows)</h1><p>Transport problems solved by learning the backward characteristic map instead of the solution: the density is then the initial density pulled back along that map. The time interval can be split into several flows, trained one after the other.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>flows</th>
+<th>compared with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="lagrangian_pinn_transport_multiflows.py"><code>lagrangian_pinn_transport_multiflows.py</code></a></td>
+<td>single-vortex deformation, \((0,1)^2\)</td>
+<td>1 against 2</td>
+<td>each other (level set)</td>
+</tr>
+<tr>
+<td><a href="lagrangian_pinn_transport_multiflows_rotating_transport.py"><code>lagrangian_pinn_transport_multiflows_rotating_transport.py</code></a></td>
+<td>rigid rotation, unit disk</td>
+<td>2</td>
+<td>exact solution, classical PINN</td>
+</tr>
+<tr>
+<td><a href="lagrangian_pinn_diffusion_multiflow.py"><code>lagrangian_pinn_diffusion_multiflow.py</code></a></td>
+<td>rotation with diffusion, unit disk</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="lagrangian_pinn_linear_vlasov.py"><code>lagrangian_pinn_linear_vlasov.py</code></a></td>
+<td>Vlasov 1D1V, given field \(\sin x\)</td>
+<td>4 (benchmark 1, 2, 4)</td>
+<td>backward characteristics</td>
+</tr>
+<tr>
+<td><a href="lagrangian_pinn_linear_vlasov_2d2v.py"><code>lagrangian_pinn_linear_vlasov_2d2v.py</code></a></td>
+<td>Vlasov 2D2V, given field</td>
+<td>8</td>
+<td>backward characteristics</td>
+</tr>
+<tr>
+<td><a href="lagrangian_pinn_linear_vlasov_2d2v_postprocess.py"><code>lagrangian_pinn_linear_vlasov_2d2v_postprocess.py</code></a></td>
+<td>post-processing of the previous one</td>
+<td></td>
+<td>backward characteristics</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><span class="label">Problem</span> A density \(\rho\) transported by a divergence-free field \(\mathbf a\):</p>
+<div class="math">\[
+\partial_t\rho+\mathbf a\cdot\nabla\rho=0,\qquad \rho(0,\cdot)=\rho_0 .
+\]</div>
+<p><strong>Lagrangian formulation.</strong> Let \(\Phi(t,\mathbf x)\) be the foot at time 0 of the characteristic through \(\mathbf x\) at time \(t\). It solves a transport equation of its own, and gives the density by a change of variables:</p>
+<div class="math">\[
+\partial_t\Phi+(\mathbf a\cdot\nabla)\Phi=0,\quad \Phi(0,\mathbf x)=\mathbf x,
+\qquad
+\rho(t,\mathbf x)=\rho_0\big(\Phi(t,\mathbf x)\big)\,\big|\det\nabla_{\mathbf x}\Phi(t,\mathbf x)\big| .
+\]</div>
+<p>The network represents \(\Phi\) (<code>DensityFlowApproximationSpace</code>), and the loss is either the residual of the equation on \(\Phi\) (<code>type_loss=&quot;flow&quot;</code>, the default except for diffusion) or the residual of the equation on \(\rho\) (<code>type_loss=&quot;density&quot;</code>). With the flow loss, \(\Phi\) does not depend on \(\rho_0\): one training serves every initial density.</p>
+<p><strong>Several flows.</strong> \([0,T]\) is split into intervals \([t_k,t_{k+1}]\), each with its own network \(\Phi_k\), with <span class="mdisp">\[\Phi_k(t_k,\mathbf x)=\mathbf x\,.\]</span> For \(t\in[t_k,t_{k+1}]\),</p>
+<div class="math">\[
+\Phi(t,\cdot)=\Phi_0(t_1,\cdot)\circ\cdots\circ\Phi_{k-1}(t_k,\cdot)\circ\Phi_k(t,\cdot).
+\]</div>
+<p>The flows are trained in order, the previous ones frozen (<code>space.idx_current_flow = k</code>); <code>inference_mode</code> then picks the flow from \(t\).</p>
+<p><strong>Networks.</strong> <code>type_net=&quot;MLP&quot;</code>: an MLP on \((\mathbf x,t)\), optionally a perturbation of the identity \(\Phi=\mathbf x+h\,N_\theta\) (<code>add_id=True</code>). <code>type_net=&quot;invertible&quot;</code>: an invertible network (<code>DensityFlowInvertibleApproximationSpace</code>), coupling layers or, for Vlasov, a periodic symplectic network. All files train with ENG.</p>
+<hr />
+<h2>1. Single-vortex deformation, one flow against two</h2>
+<p><a href="lagrangian_pinn_transport_multiflows.py"><code>lagrangian_pinn_transport_multiflows.py</code></a></p>
+<p><span class="label">Problem</span> \((0,1)^2\), \(T=8\), the deformation field reversed at \(T/2\), so that the solution at \(T\) is the initial one:</p>
+<div class="math">\[
+\mathbf a(t,\mathbf x)=\cos(\pi t/T)\,\big(-\sin^2(\pi x)\sin(2\pi y),\ \sin^2(\pi y)\sin(2\pi x)\big).
+\]</div>
+<p><span class="mdisp">\[\rho_0=|\mathbf x-(0.5,0.75)|^2-0.15^2\]</span> is a level-set function: its zero level is a circle stretched into a thin filament, then brought back.</p>
+<p><span class="label">Method</span> Flow loss, MLP with sine activation, \(\Phi=N_\theta\) (<code>add_id=False</code>); weights 0.3 (PDE) and 10 (initial condition); ENG with strong-Wolfe line search and Cholesky. One flow on \([0,8]\) (MLP \([16]\times4\), 800 epochs) against two flows on \([0,4]\) and \([4,8]\) (MLP \([20]\times4\), 400 epochs each).</p>
+<p><span class="label">Results</span> None recorded; the zero level set of both runs is plotted at \(T/2\), \(3T/4\) and \(T\), and the range of the intermediate map is printed (outside \((0,1)^2\), the earlier flow is evaluated out of its training domain).</p>
+<hr />
+<h2>2. Rigid rotation, flow PINN against classical PINN</h2>
+<p><a href="lagrangian_pinn_transport_multiflows_rotating_transport.py"><code>lagrangian_pinn_transport_multiflows_rotating_transport.py</code></a></p>
+<p><span class="label">Problem</span> Unit disk, \(\mathbf a=2\pi(-y,x)\), \(T=1\) (one turn); exact solution <span class="mdisp">\[\rho(t,\mathbf x)=\rho_0(R_{-2\pi t}\mathbf x)\,.\]</span> Three initial densities: a Gaussian centred at \((0.3,0)\) (\(\sigma=0.08\)), a cross, and a cone with a slotted cylinder (the Zalesak test).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Lagrangian PINN: 2 flows on \([0,0.5]\) and \([0.5,1]\), MLP \([14]\times5\), flow loss, 100 epochs per flow. Trained once, then reused for the three densities by swapping <code>space.initial_density</code>.</li>
+<li>Classical PINN for each density: MLP \([20]\times4\) on \((\mathbf x,t)\) with the residual \(\partial_t\rho+\mathbf a\cdot\nabla\rho\), 100 epochs.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; for each density, both solutions and their errors to the exact solution are plotted.</p>
+<p class="warn">Evaluate the last snapshot of the training loop: in an earlier one, the later flows are still random, and a compactly supported density (cross, slotted cylinder) gives an exact 0 after their time.</p>
+<hr />
+<h2>3. Rotation with diffusion</h2>
+<p><a href="lagrangian_pinn_diffusion_multiflow.py"><code>lagrangian_pinn_diffusion_multiflow.py</code></a></p>
+<p><span class="label">Problem</span> Unit disk, \(\mathbf a=2\pi(-y,x)\), \(D=0.08\), \(T=0.2\), \(\rho_0\) the Gaussian of section 2:</p>
+<div class="math">\[
+\partial_t\rho+\mathbf a\cdot\nabla\rho-D\Delta\rho=0 .
+\]</div>
+<p><span class="label">Method</span> One flow, MLP \([16]\times4\), <code>type_loss=&quot;density&quot;</code>: the residual above on <span class="mdisp">\[\rho=\rho_0(\Phi)\,|\det\nabla\Phi|\,;\]</span> weights 1 and 8, 120 epochs. The flow loss is also coded: diffusion then enters as the extra velocity \(-D\nabla\log\rho\).</p>
+<p><span class="label">Results</span> None recorded; the density and the components of the flow are plotted.</p>
+<hr />
+<h2>4. Vlasov 1D1V in a given field</h2>
+<p><a href="lagrangian_pinn_linear_vlasov.py"><code>lagrangian_pinn_linear_vlasov.py</code></a></p>
+<p><span class="label">Problem</span> Phase space \((x,v)\in[0,2\pi)\times(-6,6)\), periodic in \(x\), \(T=4.5\):</p>
+<div class="math">\[
+\partial_tf+v\,\partial_xf+\sin x\,\partial_vf=0,\qquad f_0(x,v)=\frac1{\sqrt{2\pi}}e^{-v^2/2}.
+\]</div>
+<p><span class="label">Method</span></p>
+<ul>
+<li>Flow loss, \(\Phi=\mathbf x+h\,N_\theta\); MLP with a periodic embedding of \(x\), or <code>PeriodicGSymplecticNet</code> (<code>type_net=&quot;invertible&quot;</code>); weights 0.3 and 5, <code>matrix_regularization=1e-7</code>.</li>
+<li>Reference: each grid point is traced back to \(t=0\) by RK4 on the characteristics \(\dot x=v\), \(\dot v=\sin x\) (called SL in the file).</li>
+<li>Single run: 4 flows, MLP \([12]\times5\), \(h=1\), 200 epochs per flow; figures in <code>fig/</code>.</li>
+<li>Benchmark (<code>bench=True</code>, on by default): MLP and symplectic networks with 1, 2 and 4 flows; \(L^2\), \(L^\infty\) and relative errors, mass and energy drift and training time, written to <code>benchmark_vlasov/</code> (in the working directory) as CSV and PDF.</li>
+<li><code>compare=True</code> adds a comparison with the reference at three resolutions, in accuracy and time.</li>
+</ul>
+<p><span class="label">Results</span> None recorded in the file; the benchmark prints its summary table.</p>
+<hr />
+<h2>5. Vlasov 2D2V in a given field</h2>
+<p><a href="lagrangian_pinn_linear_vlasov_2d2v.py"><code>lagrangian_pinn_linear_vlasov_2d2v.py</code></a>, <a href="lagrangian_pinn_linear_vlasov_2d2v_postprocess.py"><code>lagrangian_pinn_linear_vlasov_2d2v_postprocess.py</code></a></p>
+<p><span class="label">Problem</span> <span class="mdisp">\[(x_1,x_2,v_1,v_2)\in[0,2\pi)^2\times(-6,6)^2\,,\]</span> periodic in \(x\), \(T=4.5\), \(f_0\) the 2D Maxwellian:</p>
+<div class="math">\[
+\partial_tf+\mathbf v\cdot\nabla_{\mathbf x}f+\mathbf E\cdot\nabla_{\mathbf v}f=0,\qquad \mathbf E=(\sin x_1,\sin x_2).
+\]</div>
+<p><span class="label">Method</span> 8 flows, MLP \([20]\times3\) with periodic embedding of \((x_1,x_2)\), \(\Phi=\mathbf x+0.05\,N_\theta\), flow loss, 10 000 points, 500 epochs per flow. The trained space is pickled to <code>models/model.pkl</code>, next to the script. The post-processing script reloads it and plots the density, the reference and the error at \(T\) on the plane \((x_1,v_1)\) (with \(x_2=\pi\), \(v_2=0\)) or \((x_1,x_2)\).</p>
+<p><span class="label">Results</span> None recorded; the figures are written to <code>fig/</code>.</p>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Conditions aux limites">
+<title>Boundary conditions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",bF:"\\mathbf{F}",bA:"\\mathbf{A}",bb:"\\mathbf{b}",bE:"\\mathbf{E}",bx:"\\mathbf{x}",bf:"\\mathbf{f}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bK:"\\mathbf{K}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · physical_models · mathematical documentation</span><span lang="fr">scimba · jax · physical_models · documentation mathématique</span></div>
+<h1 lang="en" class="site">Boundary conditions and boundary residuals</h1>
+<h1 lang="fr" class="site">Conditions aux limites et résidus de bord</h1>
+<p lang="en">The boundary conditions of the Galerkin and finite-volume models (<code>weak_boundary_conditions.py</code>) and the boundary and initial residuals of the residual methods (<code>boundary_residuals.py</code>, <code>initial_residuals.py</code>). A condition describes the physics; each scheme decides how to impose it. The derivations below fix the signs the code uses.</p>
+<p lang="fr">Les conditions aux limites des modèles de Galerkin et de volumes finis (<code>weak_boundary_conditions.py</code>) et les résidus de bord et initiaux des méthodes à résidu (<code>boundary_residuals.py</code>, <code>initial_residuals.py</code>). Une condition décrit la physique ; chaque schéma décide comment l'imposer. Les dérivations ci-dessous fixent les signes utilisés par le code.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_framework.html"><span lang="en">1 · Models, residuals, weak forms</span><span lang="fr">1 · Modèles, résidus, formes faibles</span></a>
+<a class="tab on" href="02_boundary_conditions.html" aria-current="page"><span lang="en">2 · Boundary conditions</span><span lang="fr">2 · Conditions aux limites</span></a>
+<a class="tab" href="03_elliptic.html"><span lang="en">3 · Elliptic problems</span><span lang="fr">3 · Problèmes elliptiques</span></a>
+<a class="tab" href="04_elasticity_stokes.html"><span lang="en">4 · Elasticity, Stokes, Navier-Stokes</span><span lang="fr">4 · Élasticité, Stokes, Navier-Stokes</span></a>
+<a class="tab" href="05_waves.html"><span lang="en">5 · Waves and vector fields</span><span lang="fr">5 · Ondes et champs vectoriels</span></a>
+<a class="tab" href="06_time_conservative.html"><span lang="en">6 · Time-dependent and conservative PDEs</span><span lang="fr">6 · EDP dépendant du temps et conservatives</span></a>
+<a class="tab" href="07_ode_data.html"><span lang="en">7 · ODE, data and fitting</span><span lang="fr">7 · EDO, données et ajustement</span></a>
+<a class="tab" href="08_post_processing.html"><span lang="en">8 · Post-processing as a representation</span><span lang="fr">8 · Le post-traitement comme représentation</span></a>
+</nav>
+<section id="where">
+<div class="path">weak_boundary_conditions.py</div>
+<h1 lang="en">1. Where a condition applies</h1>
+<h1 lang="fr">1. Où s'applique une condition</h1>
+<p lang="en">The key a condition is registered under names its boundary, as <code>physical_residuals[label]</code> does on the residual side. <code>"boundary"</code> (or <code>"all"</code>) is the whole boundary; otherwise the key is a side of <code>mesh.boundary_groups</code>: <code>"west"</code>/<code>"east"</code> (axis 0), <code>"south"</code>/<code>"north"</code> (axis 1), <code>"bottom"</code>/<code>"top"</code> (axis 2), <code>"axis{i}-"</code>/<code>"axis{i}+"</code> beyond. The residual spelling <code>"boundary west"</code> is accepted. A system of several spaces adds the space INDEX in front: <code>"0/west"</code>, <code>"1/west"</code> (spaces have no names: <code>"u/west"</code> is refused with a <code>KeyError</code>); a key without <code>/</code> has no space part.</p>
+<p lang="fr">La clé sous laquelle une condition est enregistrée désigne son bord, comme le fait <code>physical_residuals[label]</code> côté résidu. <code>"boundary"</code> (ou <code>"all"</code>) est le bord entier ; sinon la clé est un côté de <code>mesh.boundary_groups</code> : <code>"west"</code>/<code>"east"</code> (axe 0), <code>"south"</code>/<code>"north"</code> (axe 1), <code>"bottom"</code>/<code>"top"</code> (axe 2), <code>"axis{i}-"</code>/<code>"axis{i}+"</code> au-delà. L'écriture <code>"boundary west"</code> des résidus est acceptée. Un système à plusieurs espaces ajoute l'INDEX de l'espace devant : <code>"0/west"</code>, <code>"1/west"</code> (les espaces n'ont pas de nom : <code>"u/west"</code> est refusé par une <code>KeyError</code>) ; une clé sans <code>/</code> n'a pas de partie espace.</p>
+<p lang="en">A scheme may weight each condition: <code>BoundaryScale</code> packs one factor per condition name in a single leaf and looks it up by name, which stays correct after JAX reorders the dictionary by key at a jit boundary.</p>
+<p lang="fr">Un schéma peut pondérer chaque condition : <code>BoundaryScale</code> regroupe un facteur par nom de condition dans une seule feuille et le retrouve par son nom, ce qui reste correct après que JAX a réordonné le dictionnaire par clé à une frontière de jit.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">space part and side of a key</span><span lang="fr">partie espace et côté d'une clé</span></td><td><code>split_space_key</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:471</code></a></td></tr><tr><td><span lang="en">face indices of a named boundary</span><span lang="fr">indices des faces d'un bord nommé</span></td><td><code>boundary_faces</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:490</code></a></td></tr><tr><td><span lang="en">one weight per condition, by name</span><span lang="fr">un poids par condition, par nom</span></td><td><code>BoundaryScale.__getitem__</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:528</code></a></td></tr><tr><td><span lang="en">building it from a scheme argument</span><span lang="fr">construction à partir d'un argument du schéma</span></td><td><code>make_boundary_scale</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:533</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="dirichlet">
+<div class="path">weak_boundary_conditions.py</div>
+<h1 lang="en">2. Constraints: Dirichlet and Wall</h1>
+<h1 lang="fr">2. Contraintes : Dirichlet et Wall</h1>
+<p lang="en"><code>Dirichlet(g)</code> prescribes \(u=g\). It is a constraint on the solution and contributes no integral of its own. CG-FEM imposes it on the boundary DOFs by lifting (the datum at the boundary nodes, the free DOFs solved for); DG has no boundary DOF, so its boundary flux uses \(g\) as the exterior state. <code>Wall()</code> carries no data: the exterior state is the mirror of the interior one, as the physics defines it, <code>AbstractConservativePDE.reflect(w, n)</code>. For Euler, density and energy are kept and the normal momentum is reversed,</p>
+<p lang="fr"><code>Dirichlet(g)</code> prescrit \(u=g\). C'est une contrainte sur la solution, qui ne contribue aucune intégrale propre. Les EF continus l'imposent sur les DOFs du bord par relèvement (la donnée aux nœuds du bord, les DOFs libres étant résolus) ; le DG n'a pas de DOF de bord, son flux de bord utilise donc \(g\) comme état extérieur. <code>Wall()</code> ne porte aucune donnée : l'état extérieur est le miroir de l'état intérieur, comme le définit la physique, <code>AbstractConservativePDE.reflect(w, n)</code>. Pour Euler, la densité et l'énergie sont conservées et la quantité de mouvement normale est inversée,</p>
+<div class="math">\[ \mathrm{reflect}(\rho,\ \rho\bv,\ E;\ \bn) = \big(\rho,\ \rho\bv - 2(\rho\bv\cdot\bn)\,\bn,\ E\big), \]</div>
+<p lang="en">and the wall is then the Riemann problem between the state and its mirror image, whose solution has zero normal velocity.</p>
+<p lang="fr">et la paroi est alors le problème de Riemann entre l'état et son image miroir, dont la solution a une vitesse normale nulle.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">prescribed data and its value</span><span lang="fr">donnée prescrite et sa valeur</span></td><td><code>AbstractBoundaryCondition.value</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:38</code></a></td></tr><tr><td>u = g</td><td><code>Dirichlet</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:50</code></a></td></tr><tr><td><span lang="en">reflecting wall</span><span lang="fr">paroi réfléchissante</span></td><td><code>Wall</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:57</code></a></td></tr><tr><td><span lang="en">Euler mirror state</span><span lang="fr">état miroir d'Euler</span></td><td><code>EulerPDE.reflect</code></td><td><a href="../conservative_pde/euler.py"><code>physical_models/conservative_pde/euler.py:60</code></a></td></tr><tr><td><span lang="en">FV boundary face: datum or mirror as exterior state</span><span lang="fr">face de bord en volumes finis : donnée ou miroir comme état extérieur</span></td><td><code>FiniteVolumeScheme._boundary_face_flux</code></td><td><a href="../../linear_approximation/finite_volume/finite_volume_scheme.py"><code>scimba_jax/linear_approximation/finite_volume/finite_volume_scheme.py:273</code></a></td></tr><tr><td><span lang="en">CG-FEM lifting of the Dirichlet data</span><span lang="fr">relèvement des données de Dirichlet en EF continus</span></td><td><code>_lift_dirichlet</code></td><td><a href="../../linear_approximation/galerkin/fem/elliptic_fe_scheme.py"><code>scimba_jax/linear_approximation/galerkin/fem/elliptic_fe_scheme.py:151</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="natural">
+<div class="path">weak_boundary_conditions.py</div>
+<h1 lang="en">3. Boundary weak forms: Neumann and Robin</h1>
+<h1 lang="fr">3. Formes faibles de bord : Neumann et Robin</h1>
+<p lang="en">Every other condition is an <code>AbstractBoundaryWeakForm</code>: a weak form integrated on its boundary, with the interface of an interior form, contributing</p>
+<p lang="fr">Toute autre condition est une <code>AbstractBoundaryWeakForm</code> : une forme faible intégrée sur son bord, avec l'interface d'une forme intérieure, qui contribue</p>
+<div class="math">\[ \int_{\Gamma_b} \big[a_b(u,v) - l_b(v)\big]\,ds \]</div>
+<p lang="en">to the residual (a part left <code>None</code> contributes nothing). The trial and test functions arrive with the normal and the local mesh size in their signature (<code>with_normals().with_local_size()</code>); <code>normal(u)</code> and <code>local_size(u)</code> expose them as fields, so \(\nabla u\cdot\bn\) is written <code>u.gradient("x").dot(self.normal(u))</code>, the same line as in a <code>BoundaryResidual</code>.</p>
+<p lang="fr">au résidu (une partie laissée à <code>None</code> ne contribue pas). Les fonctions d'essai et test arrivent avec la normale et la taille locale du maillage dans leur signature (<code>with_normals().with_local_size()</code>) ; <code>normal(u)</code> et <code>local_size(u)</code> les exposent comme champs, de sorte que \(\nabla u\cdot\bn\) s'écrit <code>u.gradient("x").dot(self.normal(u))</code>, la même ligne que dans un <code>BoundaryResidual</code>.</p>
+<p lang="en">The signs come from the integration by parts of the interior form. For \(-\nabla\cdot(\bA\nabla u)=f\), whose interior integrand is \(\bA\nabla u\cdot\nabla v - f v\),</p>
+<p lang="fr">Les signes viennent de l'intégration par parties de la forme intérieure. Pour \(-\nabla\cdot(\bA\nabla u)=f\), dont l'intégrande intérieur est \(\bA\nabla u\cdot\nabla v - f v\),</p>
+<div class="math">\[ \int_\Omega -\nabla\cdot(\bA\nabla u)\,v \;=\; \int_\Omega \bA\nabla u\cdot\nabla v \;-\; \int_{\partial\Omega} (\bA\nabla u\cdot\bn)\,v , \]</div>
+<p lang="en">so a condition that prescribes the conormal flux \(\bA\nabla u\cdot\bn\) replaces it in the boundary term:</p>
+<p lang="fr">une condition qui prescrit le flux conormal \(\bA\nabla u\cdot\bn\) le remplace dans le terme de bord :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Class</span><span lang="fr">Classe</span></th><th><span lang="en">Condition</span><span lang="fr">Condition</span></th><th>\(a_b(u,v)\)</th><th>\(l_b(v)\)</th></tr></thead>
+<tbody>
+<tr><td><code>Neumann(g)</code></td><td>\(\bA\nabla u\cdot\bn = g\)</td><td><span lang="en">none</span><span lang="fr">aucune</span></td><td>\(g\,v\)</td></tr>
+<tr><td><code>Robin(beta, g, alpha=1)</code></td><td>\(\alpha\,\bA\nabla u\cdot\bn + \beta u = g\), \(\alpha\ne0\)</td><td>\((\beta/\alpha)\,u\,v\)</td><td>\((g/\alpha)\,v\)</td></tr>
+</tbody></table></div>
+<p lang="en">The classes never see \(\bA\): the flux they prescribe is the one the interior form's integration by parts produces. Neumann is natural (no constraint, no penalty, the same in FEM and DG); Robin adds \(\alpha u v\) to the Jacobian, and as \(\alpha\) grows it tends to a penalised Dirichlet condition. \(\alpha\) is a number or a callable \(x\mapsto\alpha(x)\).</p>
+<p lang="fr">Les classes ne voient jamais \(\bA\) : le flux qu'elles prescrivent est celui que produit l'intégration par parties de la forme intérieure. Neumann est naturelle (ni contrainte ni pénalisation, identique en EF et en DG) ; Robin ajoute \(\alpha u v\) au jacobien et, quand \(\alpha\) croît, tend vers une condition de Dirichlet pénalisée. \(\alpha\) est un nombre ou une fonction \(x\mapsto\alpha(x)\).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">base class, normal and mesh size</span><span lang="fr">classe de base, normale et taille de maille</span></td><td><code>AbstractBoundaryWeakForm.normal / AbstractBoundaryWeakForm.local_size</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:120, 133</code></a></td></tr><tr><td><span lang="en">Neumann: g v</span><span lang="fr">Neumann : g v</span></td><td><code>Neumann.linear_form</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:202</code></a></td></tr><tr><td><span lang="en">Robin: alpha u v and g v</span><span lang="fr">Robin : alpha u v et g v</span></td><td><code>Robin.bilinear_form / Robin.linear_form</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:269, 284</code></a></td></tr><tr><td><span lang="en">assembly of a boundary weak form on one face</span><span lang="fr">assemblage d'une forme faible de bord sur une face</span></td><td><code>EllipticFEscheme._assembly_local_boundary_face_pure</code></td><td><a href="../../linear_approximation/galerkin/fem/elliptic_fe_scheme.py"><code>scimba_jax/linear_approximation/galerkin/fem/elliptic_fe_scheme.py:721</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="nitsche">
+<div class="path">weak_boundary_conditions.py</div>
+<h1 lang="en">4. Nitsche</h1>
+<h1 lang="fr">4. Nitsche</h1>
+<p lang="en"><code>Nitsche(g, sigma, A=1.0)</code> imposes \(u=g\) weakly for \(-\nabla\cdot(\bA\nabla u)\):</p>
+<p lang="fr"><code>Nitsche(g, sigma, A=1.0)</code> impose \(u=g\) faiblement pour \(-\nabla\cdot(\bA\nabla u)\) :</p>
+<div class="math">\[ a_N(u,v) = -\int_\Gamma (\partial_{n,\bA} u)\,v \;-\; \int_\Gamma u\,(\partial_{n,\bA} v) \;+\; \frac{\sigma\,|\bA|}{h}\int_\Gamma u\,v, \qquad l_N(v) = -\int_\Gamma g\,(\partial_{n,\bA} v) \;+\; \frac{\sigma\,|\bA|}{h}\int_\Gamma g\,v, \]</div>
+<p lang="en">with the conormal derivative \(\partial_{n,\bA} u=(\bA\nabla u)\cdot\bn=\nabla u\cdot(\bA^T\bn)\) and \(|\bA|\) the Frobenius norm at the point (an upper bound of the largest eigenvalue). \(\bA\) is the interior form's diffusion, passed again (a scalar, an array or \(x\mapsto\bA(x)\)); the default \(1\) is the Laplacian. The first term cancels the natural boundary term of the integration by parts (consistency), the second makes the form symmetric (adjoint consistency, needed for the \(L^2\) order through the Aubin-Nitsche argument), and the penalty restores coercivity; \(\sigma\) must exceed an inverse-inequality constant of order \(p^2\). The default is <code>sigma=10.0</code>; the notes record \(10\,p(p+1)\) as a safe value in the examples. \(h\) is the local size supplied by the assembly, <code>stop_gradient</code>-ed. Nitsche never evaluates \(g\) at a point, which is why it suits spline spaces whose DOFs are not point values.</p>
+<p lang="fr">avec la dérivée conormale \(\partial_{n,\bA} u=(\bA\nabla u)\cdot\bn=\nabla u\cdot(\bA^T\bn)\) et \(|\bA|\) la norme de Frobenius au point (un majorant de la plus grande valeur propre). \(\bA\) est la diffusion de la forme intérieure, passée de nouveau (un scalaire, un tableau ou \(x\mapsto\bA(x)\)) ; la valeur par défaut \(1\) correspond au laplacien. Le premier terme annule le terme de bord naturel de l'intégration par parties (consistance), le deuxième rend la forme symétrique (consistance adjointe, nécessaire à l'ordre en \(L^2\) par l'argument d'Aubin-Nitsche), et la pénalisation restaure la coercivité ; \(\sigma\) doit dépasser une constante d'inégalité inverse d'ordre \(p^2\). La valeur par défaut est <code>sigma=10.0</code> ; les notes retiennent \(10\,p(p+1)\) comme valeur sûre dans les exemples. \(h\) est la taille locale fournie par l'assemblage, passée par <code>stop_gradient</code>. Nitsche n'évalue jamais \(g\) en un point, ce qui la rend adaptée aux espaces de splines dont les DOFs ne sont pas des valeurs ponctuelles.</p>
+<div lang="en" class="warn">Fixed (2026-10-31, user decision). The normal derivative was \(\nabla u\cdot\bn\), without a diffusion tensor: the consistent terms for \(\bA=\bI\) only. The three terms now use \((\bA\nabla u)\cdot\bn\) and the penalty is scaled by \(|\bA|\); on an anisotropic \(\bA\), Q1 converges at order 2 in \(L^2\) (1.97, 1.99) where the former terms gave 1.32, 1.08 (<code>test_nitsche_anisotropic.py</code>).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, décision de l'utilisateur). La dérivée normale était \(\nabla u\cdot\bn\), sans tenseur de diffusion : seuls les termes consistants pour \(\bA=\bI\). Les trois termes utilisent maintenant \((\bA\nabla u)\cdot\bn\) et la pénalisation est mise à l'échelle par \(|\bA|\) ; pour un \(\bA\) anisotrope, Q1 converge à l'ordre 2 en \(L^2\) (1,97 ; 1,99) là où les anciens termes donnaient 1,32 ; 1,08 (<code>test_nitsche_anisotropic.py</code>).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">Nitsche bilinear part</span><span lang="fr">partie bilinéaire de Nitsche</span></td><td><code>Nitsche.bilinear_form</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:649</code></a></td></tr><tr><td><span lang="en">Nitsche linear part</span><span lang="fr">partie linéaire de Nitsche</span></td><td><code>Nitsche.linear_form</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:665</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="complex">
+<div class="path">weak_boundary_conditions.py</div>
+<h1 lang="en">5. Complex Robin and Sommerfeld</h1>
+<h1 lang="fr">5. Robin complexe et Sommerfeld</h1>
+<p lang="en">A complex field is stored in real form, \(u=(u_\text{Re},u_\text{Im})\), and the forms return the real and imaginary equations together (page 5). The Helmholtz form is written for \(\Delta u + \kappa u = f\), with interior integrand \(-\nabla u\cdot\nabla v + \kappa uv - fv\), so its boundary term is \(+\int_{\partial\Omega}(\partial_n u)\,v\). Substituting \(\partial_n u = g - \beta u\), \(\beta=\beta_\text{Re}+i\beta_\text{Im}\):</p>
+<p lang="fr">Un champ complexe est stocké sous forme réelle, \(u=(u_\text{Re},u_\text{Im})\), et les formes renvoient ensemble les équations réelle et imaginaire (page 5). La forme de Helmholtz est écrite pour \(\Delta u + \kappa u = f\), d'intégrande intérieur \(-\nabla u\cdot\nabla v + \kappa uv - fv\), son terme de bord est donc \(+\int_{\partial\Omega}(\partial_n u)\,v\). En substituant \(\partial_n u = g - \beta u\), \(\beta=\beta_\text{Re}+i\beta_\text{Im}\) :</p>
+<div class="math">\[ a_b(u,v) = -\beta\,u\,v, \qquad l_b(v) = -g\,v , \]</div>
+<p lang="en">the complex product \(\beta u\) being computed by <code>complex_product</code> (page 5). <code>Sommerfeld(k)</code> is the first-order absorbing condition \(\partial_n u - iku = 0\), that is <code>ComplexRobin(0, -k)</code>; for a heterogeneous medium \(k\) is the value on the boundary. The impedance condition of Maxwell is on page 5.</p>
+<p lang="fr">le produit complexe \(\beta u\) étant calculé par <code>complex_product</code> (page 5). <code>Sommerfeld(k)</code> est la condition absorbante du premier ordre \(\partial_n u - iku = 0\), c'est-à-dire <code>ComplexRobin(0, -k)</code> ; pour un milieu hétérogène, \(k\) est la valeur au bord. La condition d'impédance de Maxwell se trouve à la page 5.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">d_n u + beta u = g on a complex field</span><span lang="fr">d_n u + beta u = g sur un champ complexe</span></td><td><code>ComplexRobin.bilinear_form / ComplexRobin.linear_form</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:341, 357</code></a></td></tr><tr><td><span lang="en">absorbing condition</span><span lang="fr">condition absorbante</span></td><td><code>Sommerfeld</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:373</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="nonlocal">
+<div class="path">weak_boundary_conditions.py · linear_approximation/galerkin/nonlocal_boundary.py</div>
+<h1 lang="en">6. Nonlocal boundary forms</h1>
+<h1 lang="fr">6. Formes de bord non locales</h1>
+<p lang="en">A Dirichlet-to-Neumann map written as an integral operator couples every boundary point to every other:</p>
+<p lang="fr">Une application Dirichlet-vers-Neumann écrite comme opérateur intégral couple chaque point du bord à tous les autres :</p>
+<div class="math">\[ a(u,v) = a_\text{loc}(u,v) + \frac12\int_\Gamma\int_\Gamma \big(u(x)-u(y)\big)\,k(x,y)\,\big(v(x)-v(y)\big)\,ds_x\,ds_y . \]</div>
+<p lang="en">The difference form is symmetric, blind to constants, and keeps a hypersingular kernel (\(k\sim|x-y|^{-2}\)) integrable. The scheme symmetrises the kernel, \(\tfrac12(k(x,y)+k(y,x))\), integrates both variables on the boundary faces' quadrature, and assembles a dense operator on the boundary DOFs once. On the diagonal the integrand has the finite limit \((\partial_t u)(\partial_t v)\,c(x)\), \(c(x)=\lim_{y\to x}|x-y|^2k(x,y)\), given by <code>kernel_diagonal</code> (2D); without it the diagonal is dropped, which is first-order accurate.</p>
+<p lang="fr">La forme en différence est symétrique, insensible aux constantes, et garde intégrable un noyau hypersingulier (\(k\sim|x-y|^{-2}\)). Le schéma symétrise le noyau, \(\tfrac12(k(x,y)+k(y,x))\), intègre les deux variables sur la quadrature des faces du bord, et assemble une seule fois un opérateur plein sur les DOFs du bord. Sur la diagonale, l'intégrande a la limite finie \((\partial_t u)(\partial_t v)\,c(x)\), \(c(x)=\lim_{y\to x}|x-y|^2k(x,y)\), donnée par <code>kernel_diagonal</code> (2D) ; sans elle la diagonale est omise, ce qui est précis à l'ordre un.</p>
+<p lang="en"><code>LaplaceCircleFarField(c)</code> is the exact far field of \(-\nabla\cdot(c\nabla u)=f\) outside a circle holding every source: kernel \(c/(\pi|x-y|^2)\), diagonal \(c/\pi\). Mode by mode it reproduces \(-c\,\partial_n u = c\,(n/R)\,u_n\); it needs a zero net source and leaves \(u\) defined up to a constant. Measured in <code>test_nonlocal_boundary.py</code> (half-disk far field, Q2, \(h=0.4,0.2,0.1\)), as recorded in the notes: errors \(5.2\cdot10^{-3},\ 2.0\cdot10^{-3},\ 9.7\cdot10^{-4}\) with the diagonal dropped, \(2.3\cdot10^{-3},\ 2.1\cdot10^{-4},\ 3.6\cdot10^{-5}\) with it.</p>
+<p lang="fr"><code>LaplaceCircleFarField(c)</code> est le champ lointain exact de \(-\nabla\cdot(c\nabla u)=f\) à l'extérieur d'un cercle contenant toutes les sources : noyau \(c/(\pi|x-y|^2)\), diagonale \(c/\pi\). Mode par mode, il reproduit \(-c\,\partial_n u = c\,(n/R)\,u_n\) ; il exige une source nette nulle et laisse \(u\) défini à une constante près. Mesuré dans <code>test_nonlocal_boundary.py</code> (champ lointain d'un demi-disque, Q2, \(h=0.4,0.2,0.1\)), tel que consigné dans les notes : erreurs \(5.2\cdot10^{-3},\ 2.0\cdot10^{-3},\ 9.7\cdot10^{-4}\) avec la diagonale omise, \(2.3\cdot10^{-3},\ 2.1\cdot10^{-4},\ 3.6\cdot10^{-5}\) avec elle.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the nonlocal form: kernel and diagonal limit</span><span lang="fr">la forme non locale : noyau et limite diagonale</span></td><td><code>NonlocalBoundaryWeakForm.kernel / NonlocalBoundaryWeakForm.kernel_diagonal</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:395, 412</code></a></td></tr><tr><td><span lang="en">far field outside a circle</span><span lang="fr">champ lointain à l'extérieur d'un cercle</span></td><td><code>LaplaceCircleFarField.kernel / LaplaceCircleFarField.kernel_diagonal</code></td><td><a href="../weak_boundary_conditions.py"><code>physical_models/weak_boundary_conditions.py:446, 459</code></a></td></tr><tr><td><span lang="en">symmetrised kernel coupling</span><span lang="fr">couplage par noyau symétrisé</span></td><td><code>_kernel_laplacian</code></td><td><a href="../../linear_approximation/galerkin/nonlocal_boundary.py"><code>scimba_jax/linear_approximation/galerkin/nonlocal_boundary.py:131</code></a></td></tr><tr><td><span lang="en">diagonal weights</span><span lang="fr">poids diagonaux</span></td><td><code>_diagonal_weights</code></td><td><a href="../../linear_approximation/galerkin/nonlocal_boundary.py"><code>scimba_jax/linear_approximation/galerkin/nonlocal_boundary.py:145</code></a></td></tr><tr><td><span lang="en">dense boundary operator</span><span lang="fr">opérateur plein sur le bord</span></td><td><code>nonlocal_operator / build_nonlocal_operators</code></td><td><a href="../../linear_approximation/galerkin/nonlocal_boundary.py"><code>scimba_jax/linear_approximation/galerkin/nonlocal_boundary.py:195, 230</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="residuals">
+<div class="path">boundary_residuals.py · initial_residuals.py</div>
+<h1 lang="en">7. Boundary and initial residuals</h1>
+<h1 lang="fr">7. Résidus de bord et initiaux</h1>
+<p lang="en">On the residual side a boundary condition is a <code>BoundaryResidual</code> \(\mathcal R(u)=f\) on the boundary label it is registered under, with \(n\) in its signature (page 1). The coded cases:</p>
+<p lang="fr">Côté résidu, une condition aux limites est un <code>BoundaryResidual</code> \(\mathcal R(u)=f\) sur l'étiquette de bord sous laquelle il est enregistré, avec \(n\) dans sa signature (page 1). Les cas codés :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Class</span><span lang="fr">Classe</span></th><th>\(\mathcal R(u)\)</th><th><span lang="en">Remarks</span><span lang="fr">Remarques</span></th></tr></thead>
+<tbody>
+<tr><td><code>DirichletResidual</code></td><td>\(u\)</td><td><span lang="en">\(f\) is the datum</span><span lang="fr">\(f\) est la donnée</span></td></tr>
+<tr><td><code>NeumannResidual</code></td><td>\(\nabla u\cdot\bn\)</td><td><span lang="en">scalar \(u\)</span><span lang="fr">\(u\) scalaire</span></td></tr>
+<tr><td><code>RobinResidual</code></td><td>\(\alpha\,(\bA\nabla u)\cdot\bn + \beta\,u\)</td><td><span lang="en">defaults \(\alpha=0\), \(\beta=1\) (a Dirichlet residual); \(\bA=\)<code>None</code> is no flux term (pass the identity for the normal derivative)</span><span lang="fr">valeurs par défaut \(\alpha=0\), \(\beta=1\) (un résidu de Dirichlet) ; \(\bA=\)<code>None</code> signifie pas de terme de flux (passer l'identité pour la dérivée normale)</span></td></tr>
+<tr><td><code>PeriodicDirichletResidual</code></td><td>\(u(t,x)-u(t,x_\text{sum}-x)\)</td><td><span lang="en">on the whole boundary group, \(x_\text{sum}=x_\text{left}+x_\text{right}\)</span><span lang="fr">sur tout le groupe de bord, \(x_\text{sum}=x_\text{left}+x_\text{right}\)</span></td></tr>
+<tr><td><code>ProjectionResidual</code></td><td>\(u(t_0,\cdot)\)</td><td><span lang="en">initial condition, \(f\) the initial datum</span><span lang="fr">condition initiale, \(f\) la donnée initiale</span></td></tr>
+</tbody></table></div>
+<div lang="en" class="warn">Fixed (2026-10-31, user decision). The names differed between the two sides: in <code>RobinResidual</code> \(\alpha\) multiplies the flux and \(\beta\) the value, while the weak <code>Robin</code> called \(\alpha\) the coefficient of the value (the flux had coefficient 1). Both now write \(\alpha\,(\bA\nabla u)\cdot\bn+\beta u=g\). The weak <code>Robin(beta, g, alpha=1)</code> keeps its positional order, so a call <code>Robin(c, g)</code> imposes the same condition as before; it refuses \(\alpha=0\) (a Dirichlet condition, imposed by <code>Dirichlet</code> or <code>Nitsche</code>), while <code>RobinResidual</code> keeps its defaults \(\alpha=0\), \(\beta=1\), a Dirichlet residual (<code>test_robin_one_convention.py</code>).</div>
+<div lang="fr" class="warn">Corrigé (2026-10-31, décision de l'utilisateur). Les noms différaient entre les deux côtés : dans <code>RobinResidual</code>, \(\alpha\) multiplie le flux et \(\beta\) la valeur, alors que la forme faible <code>Robin</code> appelait \(\alpha\) le coefficient de la valeur (le flux avait le coefficient 1). Les deux écrivent désormais \(\alpha\,(\bA\nabla u)\cdot\bn+\beta u=g\). La forme faible <code>Robin(beta, g, alpha=1)</code> garde son ordre positionnel, de sorte qu'un appel <code>Robin(c, g)</code> impose la même condition qu'avant ; elle refuse \(\alpha=0\) (une condition de Dirichlet, imposée par <code>Dirichlet</code> ou <code>Nitsche</code>), tandis que <code>RobinResidual</code> garde ses valeurs par défaut \(\alpha=0\), \(\beta=1\), un résidu de Dirichlet (<code>test_robin_one_convention.py</code>).</div>
+<p lang="en">A residual method imposes these conditions in its loss; a space that satisfies them by construction is used with <code>bc="strong"</code>, and the model then registers no boundary residual.</p>
+<p lang="fr">Une méthode à résidu impose ces conditions dans sa fonction de perte ; un espace qui les satisfait par construction s'utilise avec <code>bc="strong"</code>, et le modèle n'enregistre alors aucun résidu de bord.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">u on the boundary</span><span lang="fr">u au bord</span></td><td><code>DirichletResidual.construct_residual</code></td><td><a href="../boundary_residuals.py"><code>physical_models/boundary_residuals.py:53</code></a></td></tr><tr><td><span lang="en">normal derivative</span><span lang="fr">dérivée normale</span></td><td><code>NeumannResidual.construct_residual</code></td><td><a href="../boundary_residuals.py"><code>physical_models/boundary_residuals.py:94</code></a></td></tr><tr><td><span lang="en">alpha A grad u . n + beta u</span><span lang="fr">alpha A grad u . n + beta u</span></td><td><code>RobinResidual.construct_residual</code></td><td><a href="../boundary_residuals.py"><code>physical_models/boundary_residuals.py:175</code></a></td></tr><tr><td><span lang="en">coefficient normalisation</span><span lang="fr">normalisation des coefficients</span></td><td><code>RobinResidual._set_a_alpha_beta</code></td><td><a href="../boundary_residuals.py"><code>physical_models/boundary_residuals.py:162</code></a></td></tr><tr><td><span lang="en">periodicity by mirror point</span><span lang="fr">périodicité par point miroir</span></td><td><code>PeriodicDirichletResidual.construct_residual</code></td><td><a href="../boundary_residuals.py"><code>physical_models/boundary_residuals.py:236</code></a></td></tr><tr><td><span lang="en">u at the initial time</span><span lang="fr">u au temps initial</span></td><td><code>ProjectionResidual.construct_residual</code></td><td><a href="../initial_residuals.py"><code>physical_models/initial_residuals.py:50</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code>; the function names are the stable reference.<br>
+Design notes: <a href="../NOTES.md">physical_models/NOTES.md</a> (Galerkin boundary conditions); test of the far field in <code>tests/test_jax/linear_approximation/test_nonlocal_boundary.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/physical_models/doc_math</code> ; les noms de fonctions sont la référence stable.<br>
+Notes de conception : <a href="../NOTES.md">physical_models/NOTES.md</a> (conditions aux limites de Galerkin) ; test du champ lointain dans <code>tests/test_jax/linear_approximation/test_nonlocal_boundary.py</code>.</span>
+</footer>
+</div>
+</html>

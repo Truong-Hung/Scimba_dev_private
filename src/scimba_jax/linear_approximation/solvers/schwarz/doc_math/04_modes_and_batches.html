@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Blocs de modes et lots">
+<title>Mode blocks and batches</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · schwarz · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · schwarz · documentation mathématique</span></div>
+<h1 lang="en" class="site">Toroidal mode blocks, and Schwarz in a batch of solves</h1>
+<h1 lang="fr" class="site">Blocs de modes toroïdaux, et Schwarz dans un lot de résolutions</h1>
+<p lang="en">Two uses of the framework beyond spatial subdomains. On a section \(\times\) Fourier space the patches are the toroidal modes: an additive Schwarz without overlap, exact for coefficients independent of \(\varphi\), with a fast extraction and three local solvers (dense LU, block-tridiagonal LU, a section multigrid). Then the batch rule for Schwarz: built per solve on each member's operator, frozen only when declared shared.</p>
+<p lang="fr">Deux usages du cadre au-delà des sous-domaines spatiaux. Sur un espace section \(\times\) Fourier, les patchs sont les modes toroïdaux : un Schwarz additif sans recouvrement, exact pour des coefficients indépendants de \(\varphi\), avec une extraction rapide et trois solveurs locaux (LU dense, LU bloc-tridiagonale, un multigrille de section). Puis la règle de lot pour Schwarz : construit par résolution sur l'opérateur de chaque membre, gelé seulement quand il est déclaré partagé.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="../../doc_math/index.html"><span lang="en">← Solvers</span><span lang="fr">← Solveurs</span></a>
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_schwarz_methods.html"><span lang="en">1 · Patches and combinations</span><span lang="fr">1 · Patchs et combinaisons</span></a>
+<a class="tab" href="02_transmission.html"><span lang="en">2 · Transmission, ORAS</span><span lang="fr">2 · Transmission, ORAS</span></a>
+<a class="tab" href="03_coarse_spaces.html"><span lang="en">3 · Coarse spaces</span><span lang="fr">3 · Espaces grossiers</span></a>
+<a class="tab on" href="04_modes_and_batches.html" aria-current="page"><span lang="en">4 · Mode blocks, batches</span><span lang="fr">4 · Blocs de modes, lots</span></a>
+<a class="tab" href="05_singular_point_stars.html"><span lang="en">5 · Singular-point stars</span><span lang="fr">5 · Étoiles des points singuliers</span></a>
+<a class="tab" href="06_thin_cell_strips.html"><span lang="en">6 · Strips of thin cells</span><span lang="fr">6 · Bandes de mailles minces</span></a>
+<a class="tab" href="07_frequency_blocks.html"><span lang="en">7 · Frequency blocks</span><span lang="fr">7 · Blocs de fréquences</span></a>
+</nav>
+<section id="modes">
+<div class="path">schwarz/modes.py</div>
+<h1 lang="en">1. Modes as patches</h1>
+<h1 lang="fr">1. Les modes comme patchs</h1>
+<p lang="en">A section \(\times\) Fourier space (<code>TensorBasis(section, fourier_basis(...))</code>) numbers its DOFs \(k\,n_b+j\), \(k\) a section node and \(j\) a Fourier function, in the order \(1,\ \cos n\varphi,\ \sin n\varphi,\dots\). An operator whose coefficients do not depend on \(\varphi\) is block diagonal in the mode number \(n\), with \(2\times2\) blocks of section operators (the helix couples \(\cos n\varphi\) and \(\sin n\varphi\)). With \(\bR_n\) the restriction to the DOFs of mode \(n\) (or of a group of modes),</p>
+<p lang="fr">Un espace section \(\times\) Fourier (<code>TensorBasis(section, fourier_basis(...))</code>) numérote ses DOFs \(k\,n_b+j\), \(k\) un nœud de section et \(j\) une fonction de Fourier, dans l'ordre \(1,\ \cos n\varphi,\ \sin n\varphi,\dots\). Un opérateur dont les coefficients ne dépendent pas de \(\varphi\) est bloc diagonal en le numéro de mode \(n\), avec des blocs \(2\times2\) d'opérateurs de section (l'hélice couple \(\cos n\varphi\) et \(\sin n\varphi\)). Avec \(\bR_n\) la restriction aux DOFs du mode \(n\) (ou d'un groupe de modes),</p>
+<div class="math">\[ \bM^{-1}=\sum_n\bR_n^T\,\bA_n^{-1}\,\bR_n,\qquad \bA_n=\bR_n\bA\bR_n^T , \]</div>
+<p lang="en">exact when \(\bA\) is block diagonal in \(n\), a preconditioner otherwise (a \(\varphi\)-dependent coefficient, or <code>model=</code>, the \(\varphi\)-averaged coefficients, JOREK's choice). <code>ModePatches(groups)</code> is this rule for the generic <code>Schwarz</code> (the reference); <code>ModeBlocks</code> is the same preconditioner with a fast extraction.</p>
+<p lang="fr">exact quand \(\bA\) est bloc diagonal en \(n\), un préconditionneur sinon (un coefficient dépendant de \(\varphi\), ou <code>model=</code>, les coefficients moyennés en \(\varphi\), le choix de JOREK). <code>ModePatches(groups)</code> est cette règle pour le <code>Schwarz</code> générique (la référence) ; <code>ModeBlocks</code> est le même préconditionneur avec une extraction rapide.</p>
+<p lang="en"><strong>Fast extraction.</strong> The mode patches are coupled through every cell (a tensor cell holds all the modes), so the generic probing would need one product per slot. Instead: a distance-2 colouring of the section nodes (two probed columns never share a row, from the pattern of \(\bG^2\), \(\bG\) the node graph), times two classes of Fourier functions (\(\{1,\cos\}\) and \(\{\sin\}\)), all the modes in one probe:</p>
+<p lang="fr"><strong>Extraction rapide.</strong> Les patchs de modes sont couplés à travers chaque cellule (une cellule tensorielle contient tous les modes), donc le sondage générique demanderait un produit par emplacement. À la place : une coloration à distance 2 des nœuds de section (deux colonnes sondées ne partagent jamais une ligne, d'après le motif de \(\bG^2\), \(\bG\) le graphe des nœuds), fois deux classes de fonctions de Fourier (\(\{1,\cos\}\) et \(\{\sin\}\)), tous les modes dans une sonde :</p>
+<div class="math">\[ \bp_{c,\kappa} = \sum_{k:\,\mathrm{col}(k)=c}\ \sum_{j\in\kappa}\be_{k n_b+j},\qquad \kappa\in\{\{1,\cos\},\{\sin\}\}, \]</div>
+<p lang="en">\(2\times n_{\mathrm{colours}}\) products whatever the number of modes; exact when the operator is block diagonal in \(n\) (or on a model operator). Equal to the generic extraction to \(10^{-13}\) (NOTES). The probes go through the operator in batches of <code>probe_batch</code>.</p>
+<p lang="fr">\(2\times n_{\mathrm{colours}}\) produits quel que soit le nombre de modes ; exact quand l'opérateur est bloc diagonal en \(n\) (ou sur un opérateur modèle). Égal à l'extraction générique à \(10^{-13}\) près (NOTES). Les sondes traversent l'opérateur par lots de <code>probe_batch</code>.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the mode-block preconditioner</span><span lang="fr">le préconditionneur par blocs de modes</span></td><td><code>ModeBlocks</code></td><td><a href="../modes.py"><code>schwarz/modes.py:142</code></a></td></tr><tr><td><span lang="en">probes of every mode at once</span><span lang="fr">sondes de tous les modes à la fois</span></td><td><code>ModeBlocks._probe</code></td><td><a href="../modes.py"><code>schwarz/modes.py:219</code></a></td></tr><tr><td><span lang="en">dense mode blocks</span><span lang="fr">blocs de modes denses</span></td><td><code>ModeBlocks.blocks</code></td><td><a href="../modes.py"><code>schwarz/modes.py:284</code></a></td></tr><tr><td><span lang="en">DOFs of a mode group</span><span lang="fr">DOFs d'un groupe de modes</span></td><td><code>mode_dofs</code></td><td><a href="../modes.py"><code>schwarz/modes.py:77</code></a></td></tr><tr><td><span lang="en">the rule for Schwarz</span><span lang="fr">la règle pour Schwarz</span></td><td><code>ModePatches</code></td><td><a href="../modes.py"><code>schwarz/modes.py:100</code></a></td></tr><tr><td><span lang="en">Fourier functions of the factor</span><span lang="fr">fonctions de Fourier du facteur</span></td><td><code>fourier_functions</code></td><td><a href="../modes.py"><code>schwarz/modes.py:45</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="local">
+<div class="path">schwarz/modes.py · schwarz/block_tridiagonal.py</div>
+<h1 lang="en">2. Local solvers per mode</h1>
+<h1 lang="fr">2. Solveurs locaux par mode</h1>
+<ul>
+<li lang="en"><code>"lu"</code>: a dense LU per mode, batched over the modes (up to a few thousand DOFs per mode).</li>
+<li lang="fr"><code>"lu"</code> : une LU dense par mode, par lot sur les modes (jusqu'à quelques milliers de DOFs par mode).</li>
+<li><code>"block_tridiagonal"</code>, for large sections. The section nodes are numbered by breadth-first levels from a pseudo-peripheral node (Cuthill-McKee level sets: an edge joins the same or adjacent levels), so every mode block is block tridiagonal, \(\operatorname{tridiag}(\bB_\ell,\bD_\ell,\bC_\ell)\), each level at its own width. Its block LU is the recurrence
+<div class="math">\[ \bS_0=\bD_0,\qquad \bL_\ell=\bB_\ell\bS_{\ell-1}^{-1},\qquad \bS_\ell=\bD_\ell-\bL_\ell\bC_{\ell-1}, \]</div>
+then a forward substitution \(\by_\ell=\br_\ell-\bL_\ell\by_{\ell-1}\) and a backward one \(\bx_\ell=\bS_\ell^{-1}(\by_\ell-\bC_\ell\bx_{\ell+1})\); the transpose solves with \(\bU^T\bL^T\). Storage: the sum of the levels' squares instead of the square of their sum (NOTES, JET section, 3 367 Q2 nodes: 40 levels, 32 MB per mode, 6.5 GB at 201 modes in double precision against 72 GB of dense blocks). The probed entries are scattered straight into the level blocks.</li>
+<li lang="en"><code>"mg"</code>: an <code>MG</code> built beforehand on a hierarchy of sections \(\times\) the same modes (<code>FactorTransfer</code>), smoothed by <code>ModeJacobi</code> (the diagonal from the same cheap probing); on a block-diagonal operator one cycle is a cycle per mode.</li>
+<li lang="fr"><code>"mg"</code> : un <code>MG</code> construit au préalable sur une hiérarchie de sections \(\times\) les mêmes modes (<code>FactorTransfer</code>), lissé par <code>ModeJacobi</code> (la diagonale issue du même sondage bon marché) ; sur un opérateur bloc diagonal, un cycle est un cycle par mode.</li>
+</ul>
+<p lang="en"><code>ModeBlocks.freeze(scheme)</code> returns a <code>FrozenModeBlocks</code> pytree (the factors as children), for the stages of a time loop. Measured (NOTES, rectangle section Q2 8x8, BiCGStab to \(10^{-10}\)): axisymmetric, none 33 iterations, LU 1, MG 5; with \(1+0.3\sin\varphi\) on the coefficient, none 105, LU on its own blocks 7, LU on the \(\varphi\)-averaged model 6, MG 6.</p>
+<p lang="fr"><code>ModeBlocks.freeze(scheme)</code> renvoie un pytree <code>FrozenModeBlocks</code> (les facteurs en enfants), pour les étages d'une boucle en temps. Mesuré (NOTES, section rectangle Q2 8x8, BiCGStab jusqu'à \(10^{-10}\)) : axisymétrique, aucun 33 itérations, LU 1, MG 5 ; avec \(1+0.3\sin\varphi\) sur le coefficient, aucun 105, LU sur ses propres blocs 7, LU sur le modèle moyenné en \(\varphi\) 6, MG 6.</p>
+<p lang="en"><strong>Mode Jacobi as a Krylov preconditioner</strong> (<code>mode_jacobi(scheme, probe_batch)</code>): the diagonal of the operator at zero from the same \(2\times\) colours products as <code>ModeBlocks.diagonal</code>, returned as a <code>ColouredJacobi</code>. The generic <code>coloured_jacobi</code> either reads the diagonal off stored element matrices, \((n_a(2N+1))^2\) entries a cell, or probes one product per local function and colour, all batched at once; on the JET flux-aligned section (3169 cells) the first took 4 GB at \(N=8\) and the second went above 10 GB. The mode probes fit a matrix-free (<code>linearization="jvp"</code>) scheme with many modes. Same diagonal as <code>coloured_jacobi</code> to rounding, same Krylov count (test).</p>
+<p lang="fr"><strong>Jacobi par modes comme préconditionneur de Krylov</strong> (<code>mode_jacobi(scheme, probe_batch)</code>) : la diagonale de l'opérateur en zéro, tirée des mêmes \(2\times\) couleurs produits que <code>ModeBlocks.diagonal</code>, renvoyée comme un <code>ColouredJacobi</code>. Le <code>coloured_jacobi</code> générique lit la diagonale sur les matrices élémentaires stockées, \((n_a(2N+1))^2\) entrées par cellule, ou sonde un produit par fonction locale et par couleur, tous en lot ; sur la section alignée au flux de JET (3169 cellules), le premier prenait 4 Go à \(N=8\) et le second dépassait 10 Go. Les sondes par modes conviennent à un schéma sans matrice (<code>linearization="jvp"</code>) avec beaucoup de modes. Même diagonale que <code>coloured_jacobi</code> à l'arrondi près, même nombre d'itérations de Krylov (test).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">factored blocks and tables</span><span lang="fr">blocs factorisés et tables</span></td><td><code>ModeBlocks.state</code></td><td><a href="../modes.py"><code>schwarz/modes.py:449</code></a></td></tr><tr><td><span lang="en">application</span><span lang="fr">application</span></td><td><code>ModeBlocks.apply</code></td><td><a href="../modes.py"><code>schwarz/modes.py:484</code></a></td></tr><tr><td><span lang="en">level-set blocks</span><span lang="fr">blocs par ensembles de niveau</span></td><td><code>ModeBlocks.tridiagonal_blocks</code></td><td><a href="../modes.py"><code>schwarz/modes.py:351</code></a></td></tr><tr><td><span lang="en">level sets</span><span lang="fr">ensembles de niveau</span></td><td><code>level_sets</code></td><td><a href="../block_tridiagonal.py"><code>schwarz/block_tridiagonal.py:24</code></a></td></tr><tr><td><span lang="en">block LU recurrence</span><span lang="fr">récurrence de LU par blocs</span></td><td><code>factor</code></td><td><a href="../block_tridiagonal.py"><code>schwarz/block_tridiagonal.py:61</code></a></td></tr><tr><td><span lang="en">forward and backward substitutions</span><span lang="fr">substitutions avant et arrière</span></td><td><code>solve</code></td><td><a href="../block_tridiagonal.py"><code>schwarz/block_tridiagonal.py:94</code></a></td></tr><tr><td><span lang="en">frozen form</span><span lang="fr">forme gelée</span></td><td><code>ModeBlocks.freeze / FrozenModeBlocks</code></td><td><a href="../modes.py"><code>schwarz/modes.py:552, 660</code></a></td></tr><tr><td><span lang="en">Jacobi of a mode hierarchy</span><span lang="fr">Jacobi d'une hiérarchie de modes</span></td><td><code>ModeJacobi.build_inverse</code></td><td><a href="../modes.py"><code>schwarz/modes.py:719</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="batch">
+<div class="path">schwarz/schwarz.py</div>
+<h1 lang="en">3. Schwarz in a batch of solves</h1>
+<h1 lang="fr">3. Schwarz dans un lot de résolutions</h1>
+<p lang="en">The batch rule of the solvers (<a href="../../doc_math/06_batches.html">solvers page 6</a>) asks that each member of a batch be preconditioned by the preconditioner of its own operator. For Schwarz:</p>
+<p lang="fr">La règle de lot des solveurs (<a href="../../doc_math/06_batches.html">page 6 des solveurs</a>) demande que chaque membre d'un lot soit préconditionné par le préconditionneur de son propre opérateur. Pour Schwarz :</p>
+<ul>
+<li lang="en"><code>Schwarz.build</code> already sets the patches, local factors and coarse space up on the operator the solve hands over, traced: inside <code>solve_pure_batch</code> each member gets its own (tested for RAS, the multiplicative sweep on vertex stars, ORAS, and the geometric, GDSW and GenEO coarse spaces: vmap equal to the loop, 0 compilations for new parameters). It declares <code>sets_up_on_solved_scheme</code>, so <code>per_solve(schwarz)</code> returns it unchanged.</li>
+<li lang="fr"><code>Schwarz.build</code> met déjà en place les patchs, les facteurs locaux et l'espace grossier sur l'opérateur que la résolution lui transmet, tracé : dans <code>solve_pure_batch</code>, chaque membre reçoit le sien (testé pour RAS, le balayage multiplicatif sur étoiles de sommets, ORAS, et les espaces grossiers géométrique, GDSW et GenEO : vmap égal à la boucle, 0 compilation pour de nouveaux paramètres). Il déclare <code>sets_up_on_solved_scheme</code>, donc <code>per_solve(schwarz)</code> le renvoie inchangé.</li>
+<li lang="en">With a fixed <code>model</code> (a shifted operator) the preconditioner is the same for every member: <code>per_solve</code> refuses it, and <code>build</code> raises inside a batch whose operator blocks vary.</li>
+<li lang="fr">Avec un <code>model</code> fixe (un opérateur décalé), le préconditionneur est le même pour chaque membre : <code>per_solve</code> le refuse, et <code>build</code> lève une erreur dans un lot dont les blocs d'opérateur varient.</li>
+<li lang="en">A <code>FrozenSchwarz</code> refuses a batch whose operator blocks vary (<code>refuse_frozen_in_batch</code>) unless frozen with <code>shared_in_batch=True</code>; <code>per_solve(frozen)</code> refuses (its rule was dropped at freezing).</li>
+<li lang="fr">Un <code>FrozenSchwarz</code> refuse un lot dont les blocs d'opérateur varient (<code>refuse_frozen_in_batch</code>) sauf s'il est gelé avec <code>shared_in_batch=True</code> ; <code>per_solve(frozen)</code> refuse (sa règle a été abandonnée au gel).</li>
+<li lang="en">The patch topology reads the concrete mesh; it is cached (<code>_TOPOLOGY</code>, bounded caches) and read back under a trace. A coordinate bisection reads the mesh nodes, which are tracers inside a solve: <code>Schwarz.prepare(scheme)</code> computes it on the concrete scheme (<code>solve_pure</code> and <code>solve_pure_batch</code> call it) and the cache, keyed by the cells, is read back in the trace.</li>
+<li lang="fr">La topologie des patchs lit le maillage concret ; elle est mise en cache (<code>_TOPOLOGY</code>, caches bornés) et relue sous une trace. Une bissection par coordonnées lit les nœuds du maillage, qui sont des traceurs à l'intérieur d'une résolution : <code>Schwarz.prepare(scheme)</code> la calcule sur le schéma concret (<code>solve_pure</code> et <code>solve_pure_batch</code> l'appellent) et le cache, indexé par les cellules, est relu dans la trace.</li>
+</ul>
+<p lang="en">Measured (solvers NOTES, Q1 16x16, 4x4 subdomains, a <code>ParametricField</code> coefficient, three members): CG iterations per member, set up on each member against frozen on the first one: RAS 8/10/9 against 8/138/59; RAS + GDSW 6/6/6 against 6/800/192; RAS + GenEO 5/6/6 against 5/800/264.</p>
+<p lang="fr">Mesuré (NOTES des solveurs, Q1 16x16, sous-domaines 4x4, un coefficient <code>ParametricField</code>, trois membres) : itérations de GC par membre, mis en place sur chaque membre contre gelé sur le premier : RAS 8/10/9 contre 8/138/59 ; RAS + GDSW 6/6/6 contre 6/800/192 ; RAS + GenEO 5/6/6 contre 5/800/264.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">set up per solve, or not</span><span lang="fr">mis en place par résolution, ou non</span></td><td><code>Schwarz.sets_up_on_solved_scheme / Schwarz.per_solve_refusal</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:770, 783</code></a></td></tr><tr><td><span lang="en">bisection before the trace</span><span lang="fr">bissection avant la trace</span></td><td><code>Schwarz.prepare</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:887</code></a></td></tr><tr><td><span lang="en">cached topology</span><span lang="fr">topologie en cache</span></td><td><code>Schwarz._topology</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:912</code></a></td></tr><tr><td><span lang="en">frozen refusal</span><span lang="fr">refus du gel</span></td><td><code>FrozenSchwarz.per_solve_refusal / FrozenSchwarz.build</code></td><td><a href="../schwarz.py"><code>schwarz/schwarz.py:2249, 2261</code></a></td></tr><tr><td><span lang="en">structural test</span><span lang="fr">test structurel</span></td><td><code>refuse_frozen_in_batch</code></td><td><a href="../../preconditioners.py"><code>solvers/preconditioners.py:141</code></a></td></tr></tbody></table></div></div>
+<div lang="en" class="warn"><code>ModeJacobi.build_inverse</code> returns a closure over the inverted diagonal, where the other smoothers return a <code>(factory, data)</code> pair whose arrays the smoother state carries as children (solvers NOTES, "Pytree layout"): a multigrid smoothed by it keeps that diagonal as a captured value.</div>
+<div lang="fr" class="warn"><code>ModeJacobi.build_inverse</code> renvoie une fermeture sur la diagonale inversée, là où les autres lisseurs renvoient un couple <code>(factory, data)</code> dont l'état du lisseur porte les tableaux en enfants (NOTES des solveurs, "Pytree layout") : un multigrille lissé par lui garde cette diagonale comme valeur capturée.</div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources: <a href="../modes.py">modes.py</a>, <a href="../block_tridiagonal.py">block_tridiagonal.py</a>, <a href="../schwarz.py">schwarz.py</a>; design notes in <a href="../NOTES.md">schwarz/NOTES.md</a> (sections "Toroidal modes as patches", "In a batch of solves"); tests <code>test_schwarz_modes.py</code>, <code>test_per_solve_compliance.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/schwarz/doc_math</code>.<br>
+Sources : <a href="../modes.py">modes.py</a>, <a href="../block_tridiagonal.py">block_tridiagonal.py</a>, <a href="../schwarz.py">schwarz.py</a> ; notes de conception dans <a href="../NOTES.md">schwarz/NOTES.md</a> (sections "Toroidal modes as patches", "In a batch of solves") ; tests <code>test_schwarz_modes.py</code>, <code>test_per_solve_compliance.py</code>.</span>
+</footer>
+</div>
+</html>

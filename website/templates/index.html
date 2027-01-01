@@ -1,0 +1,214 @@
+{% extends "base.html" %} {% block title %}Scimba · Scientific Machine Learning
+for PDEs{% endblock %} {% block content %}
+
+<section class="hero hero--split">
+    <div class="hero-visual" aria-hidden="true" title="Vortex shedding behind a cylinder, computed with Scimba"></div>
+    <div class="container hero-grid">
+        <div>
+            <span class="hero-eyebrow">Open source · JAX or PyTorch</span>
+            <h1>Scientific Machine Learning for PDEs</h1>
+        </div>
+        <div>
+            <p class="lead">
+                Scimba composes classical numerical methods (finite elements,
+                finite volumes, discontinuous Galerkin) with nonlinear ones
+                (PINNs, neural operators, reduced models). One code base runs on
+                <strong>JAX</strong> or <strong>PyTorch</strong>.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="code.html">Explore the code →</a>
+                <a class="btn btn-ghost" href="{{ docs_root }}index.html">Read the documentation</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Gallery</span>
+            <h2>Computed with Scimba</h2>
+            <p>A few of the Scimba examples, with their code.</p>
+        </div>
+
+        <div class="grid grid-3">
+            {% for item in featured_gallery %}
+            <a class="gallery-card" href="gallery.html#{{ item.id }}">
+                <div class="gallery-thumb">
+                    <img
+                        src="{{ item.img }}"
+                        alt="{{ item.title }}"
+                        loading="lazy"
+                    />
+                </div>
+                <div class="gallery-body">
+                    <span class="gallery-tag">{{ item.category }}</span>
+                    <h3>{{ item.title }}</h3>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <p style="text-align: center; margin-top: 2rem">
+            <a class="btn btn-ghost" href="gallery.html"
+                >View the full gallery →</a
+            >
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Goal of Scimba</span>
+            <h2>Scimba is a library for hybrid numerical methods</h2>
+            <p>
+                It includes classical methods, like finite elements, finite
+                volumes or discontinuous Galerkin, as well as nonlinear ones,
+                like PINNs or neural operators. Scimba's end goal is to provide
+                hybrid numerical methods, which compose classical and nonlinear
+                ones, to help high-dimensional simulations achieve greater
+                efficiency and accuracy by combining the best of both worlds.
+            </p>
+        </div>
+
+        <div class="grid grid-3 approx-groups">
+            <div class="approx-group approx-group--nonlinear">
+                <h3 class="approx-group-title">Nonlinear approximation</h3>
+                <div class="approx-items">
+                    <div class="approx-item">
+                        <h4>PINNs</h4>
+                        <p>
+                            Physics-informed networks trained directly on the
+                            PDE residual.
+                        </p>
+                    </div>
+                    <div class="approx-item">
+                        <h4>Optimizers</h4>
+                        <p>
+                            Adam, L-BFGS, SS-BFGS, SS-Broyden and
+                            natural-gradient methods for neural models.
+                        </p>
+                    </div>
+                    <div class="approx-item">
+                        <h4>Neural operators</h4>
+                        <p>
+                            Operator-learning architectures for parametric
+                            solution maps.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="approx-group approx-group--linear">
+                <h3 class="approx-group-title">Linear approximation</h3>
+                <div class="approx-items">
+                    <div class="approx-item">
+                        <h4>DG / FEM / FV</h4>
+                        <p>
+                            Finite element, discontinuous Galerkin and finite
+                            volume schemes on structured, unstructured and
+                            multipatch meshes, with Lagrange, B-spline,
+                            Hermite-Bezier and de Rham spaces, and multigrid,
+                            Schwarz and sparse direct solvers.
+                        </p>
+                    </div>
+                    <div class="approx-item">
+                        <h4>Kernel methods</h4>
+                        <p>RBF and kernel-based approximation spaces.</p>
+                    </div>
+                    <div class="approx-item">
+                        <h4>ROMs</h4>
+                        <p>
+                            Linear and nonlinear reduced-order models built
+                            from snapshots, with hyper-reduction.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="approx-group approx-group--hybrid">
+                <h3 class="approx-group-title">Hybrid methods</h3>
+                <div class="approx-items">
+                    <div class="approx-item">
+                        <h4>Hybrid approximation spaces</h4>
+                        <p>
+                            Combine network-based and classical linear spaces
+                            within the same least-squares training loop.
+                        </p>
+                    </div>
+                    <div class="approx-item">
+                        <h4>Hybrid ROMs</h4>
+                        <p>
+                            Reduced-order models enriched with nonlinear
+                            manifold corrections.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Backends</span>
+            <h2>One code, JAX or PyTorch</h2>
+            <p>
+                Every module is written once through the <code>scimba</code>
+                backend layer. The Code page gives more details.
+            </p>
+        </div>
+
+        <div class="backend-grid">
+            <div class="backend-card jax">
+                <span class="badge">Default</span>
+                <h3>JAX</h3>
+                <p>
+                    Fast automatic differentiation, <code>jit</code> compiled
+                    programs and vmapped (batched) classical solvers: a batch
+                    of problems is one compiled program.
+                </p>
+                <a class="btn btn-ghost" href="code.html#jax"
+                    >Discover the code →</a
+                >
+            </div>
+            <div class="backend-card torch">
+                <span class="badge">Same code</span>
+                <h3>PyTorch</h3>
+                <p>
+                    <code>SCIMBA_BACKEND=torch</code> runs the same code on
+                    PyTorch, tested in CI on both backends. For now the
+                    PyTorch backend is slower than JAX.
+                </p>
+                <a class="btn btn-ghost" href="code.html#jax"
+                    >How the backend layer works →</a
+                >
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<section class="section section-alt">
+    <div class="container">
+        <div class="cta-banner">
+            <div>
+                <h2>Installation instructions</h2>
+                <p>
+                    Install Scimba with <code>uv add "scimba[jax]"</code>
+                    (add the <code>torch</code> extra,
+                    <code>uv add "scimba[jax,torch]"</code>, to run on
+                    PyTorch) and follow the tutorials.
+                </p>
+            </div>
+            <a class="btn btn-primary" href="{{ docs_root }}index.html"
+                >Get started →</a
+            >
+        </div>
+    </div>
+</section>
+
+{% endblock %}

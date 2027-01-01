@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Applications de domaine">
+<title>Domain mappings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · domains · mathematical documentation</span><span lang="fr">scimba · jax · domains · documentation mathématique</span></div>
+<h1 lang="en" class="site">Domain mappings</h1>
+<h1 lang="fr" class="site">Applications de domaine</h1>
+<p lang="en">A <code>DomainMapping</code> is a map between two spaces with its Jacobian and, when known, its inverse. It is used for mapped domains, for the parametrisations of boundaries and, as a map to the real line, for signed distance functions.</p>
+<p lang="fr">Un <code>DomainMapping</code> est une application entre deux espaces, munie de sa jacobienne et, lorsqu'elle est connue, de son inverse. Il sert pour les domaines transformés, pour les paramétrisations des frontières et, comme application vers la droite réelle, pour les fonctions distance signée.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_domain_mappings.html" aria-current="page"><span lang="en">1 · Domain mappings</span><span lang="fr">1 · Applications de domaine</span></a>
+<a class="tab" href="02_signed_distances.html"><span lang="en">2 · Signed distances</span><span lang="fr">2 · Distances signées</span></a>
+<a class="tab" href="03_domains.html"><span lang="en">3 · Domains, boundaries, normals</span><span lang="fr">3 · Domaines, frontières, normales</span></a>
+<a class="tab" href="04_catalogue.html"><span lang="en">4 · Catalogue of domains</span><span lang="fr">4 · Catalogue de domaines</span></a>
+</nav>
+<section id="object">
+<div class="path">domains/domain_mapping.py · DomainMapping</div>
+<h1 lang="en">1. A mapping between two spaces</h1>
+<h1 lang="fr">1. Une application entre deux espaces</h1>
+<p lang="en">A <code>DomainMapping</code> describes a map \(\Phi:\RR^{m}\to\RR^{n}\) (<code>from_dim</code> \(=m\), <code>to_dim</code> \(=n\)) through up to four <em>pointwise</em> functions:</p>
+<p lang="fr">Un <code>DomainMapping</code> décrit une application \(\Phi:\RR^{m}\to\RR^{n}\) (<code>from_dim</code> \(=m\), <code>to_dim</code> \(=n\)) au moyen d'au plus quatre fonctions <em>ponctuelles</em> :</p>
+<div class="math">\[ \texttt{map}:\ x\mapsto\Phi(x),\qquad \texttt{jac}:\ x\mapsto D\Phi(x)\in\RR^{n\times m},\qquad \texttt{inv}:\ y\mapsto\Phi^{-1}(y),\qquad \texttt{jac\_inv}:\ y\mapsto D(\Phi^{-1})(y). \]</div>
+<p lang="en">Only <code>map</code> is required. The class never stores a batched function: every batched evaluator is built on call by <code>vmap</code> of the pointwise one, and a missing Jacobian is replaced by <code>jacfwd</code> of the map (forward mode, one column per input direction, the cheap side when \(m\le n\)). The mapping is invertible exactly when <code>inv</code> is given; the inverse Jacobian then falls back to <code>jacfwd(inv)</code>.</p>
+<p lang="fr">Seule <code>map</code> est requise. La classe ne stocke jamais de fonction vectorisée : chaque évaluateur par lot est construit à l'appel par <code>vmap</code> de la fonction ponctuelle, et une jacobienne manquante est remplacée par <code>jacfwd</code> de l'application (mode direct, une colonne par direction d'entrée, le côté le moins coûteux quand \(m\le n\)). L'application est inversible exactement lorsque <code>inv</code> est fournie ; la jacobienne inverse se rabat alors sur <code>jacfwd(inv)</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Call</span><span lang="fr">Appel</span></th><th><span lang="en">Input</span><span lang="fr">Entrée</span></th><th><span lang="en">Output</span><span lang="fr">Sortie</span></th><th><span lang="en">Computed as</span><span lang="fr">Calculé comme</span></th></tr></thead>
+<tbody>
+<tr><td><code>evaluate</code>, <code>__call__</code></td><td>\((N,m)\)</td><td>\((N,n)\)</td><td><code>vmap(map)</code></td></tr>
+<tr><td><code>evaluate_jacobian</code></td><td>\((N,m)\)</td><td>\((N,n,m)\)</td><td><code>vmap(jac or jacfwd(map))</code></td></tr>
+<tr><td><code>evaluate_inverse</code></td><td>\((N,n)\)</td><td>\((N,m)\)</td><td><span lang="en"><code>vmap(inv)</code>, raises if absent</span><span lang="fr"><code>vmap(inv)</code>, lève une erreur si absente</span></td></tr>
+<tr><td><code>evaluate_jacobian_inverse</code></td><td>\((N,n)\)</td><td>\((N,m,n)\)</td><td><code>vmap(jac_inv or jacfwd(inv))</code></td></tr>
+<tr><td><code>*_pointwise</code></td><td><span lang="en">one point</span><span lang="fr">un point</span></td><td><span lang="en">one value</span><span lang="fr">une valeur</span></td><td><span lang="en">the stored function itself</span><span lang="fr">la fonction stockée elle-même</span></td></tr>
+</tbody></table></div>
+<p lang="en">The class has no <code>jit</code> of its own: the samplers and the residuals that call it are compiled, and the mapping is traced inside them (design note "DomainMapping" in <code>meshless_domains/NOTES.md</code>).</p>
+<p lang="fr">La classe n'a pas de <code>jit</code> propre : les échantillonneurs et les résidus qui l'appellent sont compilés, et l'application est tracée à l'intérieur (note de conception « DomainMapping » dans <code>meshless_domains/NOTES.md</code>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DomainMapping</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:12</code></a></td></tr><tr><td><span lang="en">Jacobian or its forward-mode default</span><span lang="fr">Jacobienne ou son défaut en mode direct</span></td><td><code>DomainMapping._jacobian</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:43</code></a></td></tr><tr><td><span lang="en">inverse Jacobian or its default</span><span lang="fr">jacobienne inverse ou son défaut</span></td><td><code>DomainMapping._jacobian_inverse</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:51</code></a></td></tr><tr><td><span lang="en">batched \(\Phi\), \(D\Phi\)</span><span lang="fr">\(\Phi\), \(D\Phi\) par lot</span></td><td><code>DomainMapping.evaluate / evaluate_jacobian</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:57, 79</code></a></td></tr><tr><td><span lang="en">batched \(\Phi^{-1}\), \(D(\Phi^{-1})\)</span><span lang="fr">\(\Phi^{-1}\), \(D(\Phi^{-1})\) par lot</span></td><td><code>DomainMapping.evaluate_inverse / evaluate_jacobian_inverse</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:101, 125</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="compose">
+<div class="path">domains/domain_mapping.py · compose, invert</div>
+<h1 lang="en">2. Composition and inversion</h1>
+<h1 lang="fr">2. Composition et inversion</h1>
+<p lang="en"><code>compose(map1, map2)</code> is \(\Phi_2\circ\Phi_1\) (first <code>map1</code>, then <code>map2</code>; it checks <code>map1.to_dim == map2.from_dim</code>). Its four functions follow the chain rule:</p>
+<p lang="fr"><code>compose(map1, map2)</code> est \(\Phi_2\circ\Phi_1\) (d'abord <code>map1</code>, puis <code>map2</code> ; elle vérifie <code>map1.to_dim == map2.from_dim</code>). Ses quatre fonctions suivent la règle de dérivation en chaîne :</p>
+<div class="math">\[ (\Phi_2\circ\Phi_1)(x)=\Phi_2(\Phi_1(x)),\qquad D(\Phi_2\circ\Phi_1)(x)=D\Phi_2\big(\Phi_1(x)\big)\,D\Phi_1(x), \]</div>
+<div class="math">\[ (\Phi_2\circ\Phi_1)^{-1}(y)=\Phi_1^{-1}\big(\Phi_2^{-1}(y)\big),\qquad D\big((\Phi_2\circ\Phi_1)^{-1}\big)(y)=D(\Phi_1^{-1})\big(\Phi_2^{-1}(y)\big)\,D(\Phi_2^{-1})(y). \]</div>
+<p lang="en">Each composed function is kept only if <em>both</em> factors provide it; otherwise it is <code>None</code> and the defaults of section 1 apply to the composition as a whole (so a composition with one analytic and one missing Jacobian is differentiated by <code>jacfwd</code> end to end). <code>invert(map)</code> swaps the roles: <code>(map, jac, inv, jac_inv)</code> becomes <code>(inv, jac_inv, map, jac)</code>, and it refuses a mapping without inverse.</p>
+<p lang="fr">Chaque fonction composée n'est conservée que si <em>les deux</em> facteurs la fournissent ; sinon elle vaut <code>None</code> et les défauts de la section 1 s'appliquent à la composition dans son ensemble (une composition dont une jacobienne est analytique et l'autre manquante est donc dérivée par <code>jacfwd</code> de bout en bout). <code>invert(map)</code> échange les rôles : <code>(map, jac, inv, jac_inv)</code> devient <code>(inv, jac_inv, map, jac)</code>, et refuse une application sans inverse.</p>
+<p lang="en">The composition is how a mapped domain acts on its boundary: a boundary parametrised by \(\gamma\) of a domain mapped by \(\Phi\) is sampled through \(\Phi\circ\gamma\) (<code>surface_o_mapping</code>, page 3).</p>
+<p lang="fr">La composition est la manière dont un domaine transformé agit sur sa frontière : une frontière paramétrée par \(\gamma\) d'un domaine transformé par \(\Phi\) est échantillonnée via \(\Phi\circ\gamma\) (<code>surface_o_mapping</code>, page 3).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\Phi_2\circ\Phi_1\) with the chain rule</span><span lang="fr">\(\Phi_2\circ\Phi_1\) avec la règle de dérivation en chaîne</span></td><td><code>DomainMapping.compose</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:159</code></a></td></tr><tr><td><span lang="en">\(\Phi^{-1}\) as a mapping</span><span lang="fr">\(\Phi^{-1}\) comme application</span></td><td><code>DomainMapping.invert</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:203</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="affine">
+<div class="path">domains/domain_mapping.py · affine, rotations</div>
+<h1 lang="en">3. Affine maps and rotations</h1>
+<h1 lang="fr">3. Applications affines et rotations</h1>
+<p lang="en">The one affine constructor is</p>
+<p lang="fr">L'unique constructeur affine est</p>
+<div class="math">\[ \Phi(x)=Ax+b,\qquad D\Phi=A,\qquad \Phi^{-1}(y)=A^{-1}(y-b),\qquad D(\Phi^{-1})=A^{-1}, \]</div>
+<p lang="en">with \(A\) of shape <code>(to_dim, from_dim)</code>, \(b\) a vector or a scalar, and \(A^{-1}\) passed by the caller as <code>inverse</code> (it is never computed; without it the mapping has no inverse). The other linear constructors are built on it:</p>
+<p lang="fr">avec \(A\) de forme <code>(to_dim, from_dim)</code>, \(b\) un vecteur ou un scalaire, et \(A^{-1}\) fournie par l'appelant via <code>inverse</code> (elle n'est jamais calculée ; sans elle l'application n'a pas d'inverse). Les autres constructeurs linéaires s'appuient sur lui :</p>
+<ul>
+<li lang="en"><strong>Rotation about a centre</strong> \(c\): \(x\mapsto R(x-c)+c\), that is <code>affine(R, c - R c, R^T)</code>, inverted by the transpose.</li>
+<li lang="fr"><strong>Rotation autour d'un centre</strong> \(c\) : \(x\mapsto R(x-c)+c\), c'est-à-dire <code>affine(R, c - R c, R^T)</code>, inversée par la transposée.</li>
+<li lang="en"><strong><code>rot_2d(angle, center)</code></strong>: \(R=\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}\), counter-clockwise for \(\theta>0\).</li>
+<li lang="fr"><strong><code>rot_2d(angle, center)</code></strong> : \(R=\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}\), dans le sens trigonométrique pour \(\theta>0\).</li>
+<li><strong><code>rot_3d(axis, angle, center)</code></strong>: Rodrigues' formula with the unit axis \(a\) (normalised in the constructor), \(P=aa^T\) and the cross-product matrix \(Q\), \(Qv=a\times v\):
+<div class="math">\[ R = P+\cos\theta\,(I-P)+\sin\theta\,Q,\qquad Q=\begin{pmatrix}0&-a_3&a_2\\ a_3&0&-a_1\\ -a_2&a_1&0\end{pmatrix}. \]</div></li>
+<li lang="en"><strong><code>rectangle(origin, x_dir, y_dir)</code></strong>: \((s,t)\mapsto o+s\,e_x+t\,e_y\), the matrix \([e_x\ e_y]\) of shape \((n,2)\); it checks \(e_x\cdot e_y=0\) and has no inverse.</li>
+<li lang="fr"><strong><code>rectangle(origin, x_dir, y_dir)</code></strong> : \((s,t)\mapsto o+s\,e_x+t\,e_y\), la matrice \([e_x\ e_y]\) de forme \((n,2)\) ; elle vérifie \(e_x\cdot e_y=0\) et n'a pas d'inverse.</li>
+<li lang="en"><strong><code>hypersquare(origin, basis)</code></strong>: \(s\in\RR^{n-1}\mapsto o+\sum_k s_k\,b_k\), the rows \(b_k\) of <code>basis</code> (shape \((n-1,n)\)) checked mutually orthogonal; matrix <code>basis.T</code>, no inverse. With \(s\in[0,1]^{n-1}\) it is a flat face of a box (page 4).</li>
+<li lang="fr"><strong><code>hypersquare(origin, basis)</code></strong> : \(s\in\RR^{n-1}\mapsto o+\sum_k s_k\,b_k\), les lignes \(b_k\) de <code>basis</code> (de forme \((n-1,n)\)) étant vérifiées mutuellement orthogonales ; matrice <code>basis.T</code>, pas d'inverse. Avec \(s\in[0,1]^{n-1}\), c'est une face plane d'un pavé (page 4).</li>
+</ul>
+<p lang="en"><code>identity</code> and <code>minus_identity</code> are written as plain functions with constant Jacobians \(\pm I\): as affine maps they would add a matrix product, and a dtype promotion, to every unmapped domain (NOTES).</p>
+<p lang="fr"><code>identity</code> et <code>minus_identity</code> sont écrites comme de simples fonctions de jacobiennes constantes \(\pm I\) : en tant qu'applications affines, elles ajouteraient un produit matriciel, et une promotion de type, à chaque domaine non transformé (NOTES).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td>\(Ax+b\)</td><td><code>DomainMapping.affine</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:222</code></a></td></tr><tr><td>\(x\mapsto x\), \(x\mapsto -x\)</td><td><code>DomainMapping.identity / minus_identity</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:258, 273</code></a></td></tr><tr><td>\(R(x-c)+c\)</td><td><code>DomainMapping._rotation</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:479</code></a></td></tr><tr><td><span lang="en">plane and Rodrigues rotations</span><span lang="fr">rotations planes et de Rodrigues</span></td><td><code>DomainMapping.rot_2d / rot_3d</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:484, 500</code></a></td></tr><tr><td><span lang="en">flat rectangles and faces</span><span lang="fr">rectangles et faces planes</span></td><td><code>DomainMapping.rectangle / hypersquare</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:427, 454</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="parametrisations">
+<div class="path">domains/domain_mapping.py · circle, sphere, n_sphere, segment</div>
+<h1 lang="en">4. Parametrisations of curves and spheres</h1>
+<h1 lang="fr">4. Paramétrisations de courbes et de sphères</h1>
+<p lang="en">These mappings go from a parameter space of dimension \(m\) to \(\RR^{m+1}\): they parametrise the boundaries of page 3.</p>
+<p lang="fr">Ces applications vont d'un espace de paramètres de dimension \(m\) vers \(\RR^{m+1}\) : elles paramètrent les frontières de la page 3.</p>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Constructor</span><span lang="fr">Constructeur</span></th><th>\(\Phi\)</th><th>\(D\Phi\)</th><th><span lang="en">Inverse</span><span lang="fr">Inverse</span></th></tr></thead>
+<tbody>
+<tr><td><code>circle(c, R)</code>, \(1\to2\)</td><td>\(c+R(\cos\theta,\sin\theta)\)</td><td><span lang="en">\(R(-\sin\theta,\cos\theta)^T\), analytic</span><span lang="fr">\(R(-\sin\theta,\cos\theta)^T\), analytique</span></td><td><span lang="en">none</span><span lang="fr">aucune</span></td></tr>
+<tr><td><code>sphere(c, R)</code>, \(2\to3\)</td><td>\(c+R(\cos\theta_0,\ \sin\theta_0\cos\theta_1,\ \sin\theta_0\sin\theta_1)\)</td><td><span lang="en">analytic, columns \(\partial_{\theta_0}\), \(\partial_{\theta_1}\)</span><span lang="fr">analytique, colonnes \(\partial_{\theta_0}\), \(\partial_{\theta_1}\)</span></td><td><span lang="en">none</span><span lang="fr">aucune</span></td></tr>
+<tr><td><code>n_sphere(c, R)</code>, \((n-1)\to n\)</td><td><span lang="en">\(c+R\,(x_1,\dots,x_n)\), hyperspherical coordinates below</span><span lang="fr">\(c+R\,(x_1,\dots,x_n)\), coordonnées hypersphériques ci-dessous</span></td><td><code>jacfwd</code></td><td><span lang="en">none</span><span lang="fr">aucune</span></td></tr>
+<tr><td><code>segment(p_1, p_2)</code>, \(1\to n\)</td><td>\(p_1+s\,(p_2-p_1)\)</td><td><span lang="en">\((p_2-p_1)\) as a column</span><span lang="fr">\((p_2-p_1)\) en colonne</span></td><td>\(\|y-p_1\|/\|p_2-p_1\|\)</td></tr>
+</tbody></table></div>
+<p lang="en">The hyperspherical coordinates of <code>n_sphere</code>, for \(\theta\in\RR^{n-1}\):</p>
+<p lang="fr">Les coordonnées hypersphériques de <code>n_sphere</code>, pour \(\theta\in\RR^{n-1}\) :</p>
+<div class="math">\[ x_i=\Big(\prod_{k\lt i}\sin\theta_k\Big)\cos\theta_i\quad(i=0,\dots,n-2),\qquad x_{n-1}=\prod_{k=0}^{n-2}\sin\theta_k , \]</div>
+<p lang="en">on the box \([0,\pi]^{n-2}\times[0,2\pi]\) chosen by <code>SphereND</code> (page 4). For \(n=3\) this is the same formula as <code>sphere</code>; <code>SphereND</code> uses <code>n_sphere</code> in every dimension.</p>
+<p lang="fr">sur le pavé \([0,\pi]^{n-2}\times[0,2\pi]\) choisi par <code>SphereND</code> (page 4). Pour \(n=3\), c'est la même formule que <code>sphere</code> ; <code>SphereND</code> utilise <code>n_sphere</code> en toute dimension.</p>
+<div lang="en" class="warn">The inverse of <code>segment</code> is the distance to \(p_1\) over the length: it is the inverse only on the segment itself (a point off the segment is not projected), and its Jacobian is left to <code>jacfwd</code>.</div>
+<div lang="fr" class="warn">L'inverse de <code>segment</code> est la distance à \(p_1\) rapportée à la longueur : ce n'est l'inverse que sur le segment lui-même (un point hors du segment n'est pas projeté), et sa jacobienne est laissée à <code>jacfwd</code>.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">circle, 2-sphere</span><span lang="fr">cercle, 2-sphère</span></td><td><code>DomainMapping.circle / sphere</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:288, 321</code></a></td></tr><tr><td><span lang="en">hyperspherical coordinates</span><span lang="fr">coordonnées hypersphériques</span></td><td><code>DomainMapping.n_sphere</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:357</code></a></td></tr><tr><td><span lang="en">straight segment in \(\RR^n\)</span><span lang="fr">segment de droite dans \(\RR^n\)</span></td><td><code>DomainMapping.segment</code></td><td><a href="../domain_mapping.py"><code>domains/domain_mapping.py:394</code></a></td></tr></tbody></table></div></div>
+</section>
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-10-31; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/domains/doc_math</code> from the repository root).<br>
+Sources: <a href="../domain_mapping.py">domain_mapping.py</a>; design notes in <a href="../meshless_domains/NOTES.md">meshless_domains/NOTES.md</a> (section DomainMapping); tests in <code>tests/test_jax/domains/test_domain_mapping.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-10-31 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/domains/doc_math</code> depuis la racine du dépôt).<br>
+Sources : <a href="../domain_mapping.py">domain_mapping.py</a> ; notes de conception dans <a href="../meshless_domains/NOTES.md">meshless_domains/NOTES.md</a> (section DomainMapping) ; tests dans <code>tests/test_jax/domains/test_domain_mapping.py</code>.</span>
+</footer>
+</div>
+</html>

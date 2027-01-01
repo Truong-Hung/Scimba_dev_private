@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Mesh-based solvers · Scimba{% endblock %}
+
+{% block header %}
+<header class="page-header">
+  <div class="container">
+    <a class="detail-back" href="code.html#jax">← Back to the code overview</a>
+    <span class="section-eyebrow" style="margin-top: 1.2rem;">Module · scimba_jax</span>
+    <h1>Mesh-based solvers</h1>
+    <p>
+      Once a domain has a <a href="domains-and-meshes.html">mesh</a>, three
+      classical families of methods can solve a PDE on it: the finite element
+      method (FEM), the discontinuous Galerkin method (DG) and the finite
+      volume method (FV). All three replace the unknown function by a finite
+      number of degrees of freedom, and turn the PDE into a (possibly
+      nonlinear) system of equations for these degrees of freedom. Every
+      solver is written in JAX, so it is <strong>differentiable</strong> end
+      to end: an optimizer can use the gradient of the forward solve, which
+      is how <a href="inverse-problems.html">inverse problems</a> are solved.
+    </p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Common structure</span>
+      <h2>Three ways to represent the unknown</h2>
+      <p>
+        The three methods differ by the location of the degrees of freedom
+        and by the continuity imposed between neighbouring cells. The rest of
+        the pipeline (assembling the system, solving it, refining the mesh)
+        is shared between the three methods.
+      </p>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>FEM: shared nodes</h3>
+        <p>
+          Each degree of freedom is located at a node and is
+          <strong>shared</strong> by all the cells that contain this node. The
+          solution is continuous by construction. The matrix is sparse and,
+          for a diffusion problem, symmetric.
+        </p>
+      </div>
+      <div class="card">
+        <h3>DG: one block per cell</h3>
+        <p>
+          Each cell has its own degrees of freedom, which are not shared with
+          other cells. Continuity is <strong>enforced weakly</strong> by a
+          numerical flux at every face, as in finite volume schemes.
+        </p>
+      </div>
+      <div class="card">
+        <h3>FV: one value per cell</h3>
+        <p>
+          This is the simplest of the three methods, with a single value per
+          cell (the cell average) and no local polynomial. As for DG, cells
+          are coupled by a <strong>flux</strong> through each face, and FV can
+          be seen as the order 0 member of the DG family.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">What is available</span>
+      <h2>Spaces, solvers and time schemes</h2>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Spaces</h3>
+        <p>Lagrange, Taylor and B-spline bases, spline de Rham spaces
+          (H1, H(curl), H(div), L2) on one or several patches, Hermite-Bezier
+          elements, and Nedelec and Raviart-Thomas elements.</p>
+      </div>
+      <div class="card">
+        <h3>Linear solvers</h3>
+        <p>Krylov methods, multigrid (Galerkin coarse levels, Chebyshev,
+          block and Hiptmair smoothers, h-hierarchies and p-steps),
+          Schwarz methods (additive, restricted, multiplicative,
+          ORAS, with GenEO and other coarse spaces) and a sparse direct solver
+          with an optional compiled backend, <code>scimba-native</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Nonlinear and time-dependent</h3>
+        <p>Newton and Newton-Krylov with continuation, FAS, and Butcher
+          tableaux with implicit stages, including a Schur-complement
+          Crank-Nicolson scheme. Reduced-order models (reduced bases,
+          hyper-reduction) are built on these solvers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-eyebrow">Pick a page</span>
+      <h2>Where to go next</h2>
+    </div>
+    <div class="grid grid-3">
+      <a class="card card-link" href="fem-solver.html">
+        <h3>FEM solver <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Continuous finite elements, illustrated on a 2D Laplacian problem,
+          with mixed problems, elasticity and time stepping.</p>
+      </a>
+      <a class="card card-link" href="dg-solver.html">
+        <h3>DG solver <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>The same problem, with one block per cell and a numerical flux
+          between cells.</p>
+      </a>
+      <a class="card card-link" href="finite-volumes.html">
+        <h3>Finite volumes <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Cell averages and a two-point flux. This is the cheapest
+          discretization in the library.</p>
+      </a>
+      <a class="card card-link" href="multigrid.html">
+        <h3>Multigrid <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Preconditioners that keep the number of Krylov iterations constant as
+          the mesh is refined (multigrid and Schwarz methods), available for FEM
+          and DG.</p>
+      </a>
+      <a class="card card-link" href="basis-functions.html">
+        <h3>Basis functions <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Lagrange, Taylor and B-spline families, spline de Rham spaces,
+          Hermite-Bezier and vector elements.</p>
+      </a>
+      <a class="card card-link" href="nonlinear-solvers.html">
+        <h3>Nonlinear solvers <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Fixed point, Newton, Newton preconditioned by multigrid and FAS,
+          for nonlinear PDEs.</p>
+      </a>
+      <a class="card card-link" href="inverse-problems.html">
+        <h3>Inverse problems <span class="card-link-arrow" aria-hidden="true">→</span></h3>
+        <p>Recovering an unknown coefficient from data, by differentiating
+          through the forward solve.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

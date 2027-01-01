@@ -1,0 +1,79 @@
+files: ^(src/|tests/|examples/|regression_tests/) # Only run on files in these directories.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-xml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: fix-byte-order-marker
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: check-case-conflict
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Ruff version.
+    rev: v0.9.0
+    hooks:
+      # Run the linter.
+      - id: ruff
+        args: [--show-fixes, --fix]
+      # Run the formatter.
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv lock --check (lockfile up to date)
+        # always_run: pyproject.toml and uv.lock are outside the global
+        # `files` filter, and the check only takes a few milliseconds.
+        language: system
+        entry: uv lock --check
+        pass_filenames: false
+        always_run: true
+      - id: pydoclint
+        name: pydoclint (docstring-google)
+        language: system
+        entry: pydoclint --config=pyproject.toml --quiet
+        types: [python]
+        require_serial: false
+      - id: reuse
+        name: reuse lint (licensing information)
+        # always_run: the licensing annotations live in REUSE.toml and in
+        # LICENSES/, both outside the global `files` filter, and they apply to
+        # every tracked file rather than to the Python sources only.
+        language: system
+        entry: reuse lint
+        pass_filenames: false
+        always_run: true
+      - id: pytest-common
+        name: pytest (scimba_common)
+        #stages: [pre-push]
+        language: system
+        entry: pytest ./tests/test_common
+        pass_filenames: false
+        always_run: true
+      - id: pytest-torch
+        name: pytest (scimba_torch)
+        #stages: [pre-push]
+        language: system
+        entry: pytest ./tests/test_torch
+        pass_filenames: false
+        always_run: true
+      - id: pytest-jax
+        name: pytest (scimba_jax)
+        #stages: [pre-push]
+        language: system
+        entry: pytest ./tests/test_jax
+        pass_filenames: false
+        always_run: true
+      - id: sphinx-build
+        name: sphinx-build (doc)
+        #stages: [manual]
+        language: system
+        entry: sphinx-build --fail-on-warning -b html docs/ public/
+        pass_filenames: false
+        always_run: true
+        # Variables d'environnement pour sphinx
+        require_serial: true

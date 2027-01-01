@@ -1,0 +1,559 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scimba kernel collocation examples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;opacity:.75}
+section.folder{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+.mdisp{display:block;overflow-x:auto;overflow-y:hidden;margin:8px 0;padding:2px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+strong.lead{font-weight:500;color:var(--ink-2)}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+</style>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="eyebrow">scimba · jax · kernel collocation examples</div>
+<h1 class="site">Kernel collocation examples</h1>
+<p>Every example folder, read mathematically: the problem, the discretisation as it is coded, the solver, and the results measured in the files. One tab per folder, one section per test case; file names link to the source.</p>
+</header>
+<nav aria-label="Folders">
+<a class="tab" href="#stationary" data-key="stationary">stationary<span class="count">15</span></a>
+<a class="tab" href="#time_dependent" data-key="time_dependent">time dependent<span class="count">8</span></a>
+</nav>
+<main>
+<section id="stationary" class="folder"><div class="path">examples/examples_jax/kernel/</div><h1>Kernel collocation, stationary problems</h1><p>Elliptic problems solved by collocation on a basis of Gaussian kernels: the linear coefficients come from a least-squares solve, with no training. The last three cases also learn the kernel itself (widths, centers or a feature map) by an outer optimisation.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>domain</th>
+<th>kernel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="laplacian_2d_square.py"><code>laplacian_2d_square.py</code></a></td>
+<td>Poisson</td>
+<td>\((-1,1)^2\)</td>
+<td>Gaussian, \(\sigma=0.5\)</td>
+</tr>
+<tr>
+<td><a href="laplacian_2d_flower.py"><code>laplacian_2d_flower.py</code></a></td>
+<td>Poisson</td>
+<td>flower</td>
+<td>Gaussian, \(\sigma=0.5\)</td>
+</tr>
+<tr>
+<td><a href="laplacian_2d_batman.py"><code>laplacian_2d_batman.py</code></a></td>
+<td>Poisson</td>
+<td>Batman shape</td>
+<td>Gaussian, \(\sigma=0.5\)</td>
+</tr>
+<tr>
+<td><a href="helmholtz_2d_square.py"><code>helmholtz_2d_square.py</code></a></td>
+<td>\(-\Delta u+k^2u=f\), \(k=2\)</td>
+<td>\((-1,1)^2\)</td>
+<td>Gaussian, \(\sigma=0.5\)</td>
+</tr>
+<tr>
+<td><a href="advection_reaction_diffusion_1d_segment.py"><code>advection_reaction_diffusion_1d_segment.py</code></a></td>
+<td>ADR, variable diffusion</td>
+<td>\((-1,1)\)</td>
+<td>Gaussian, \(\sigma=0.2\)</td>
+</tr>
+<tr>
+<td><a href="advection_reaction_diffusion_2d_square_isotropic_diffusion.py"><code>advection_reaction_diffusion_2d_square_isotropic_diffusion.py</code></a></td>
+<td>ADR, \(d=I\)</td>
+<td>\((-1,1)^2\)</td>
+<td>Gaussian, \(\sigma=0.5\)</td>
+</tr>
+<tr>
+<td><a href="advection_reaction_diffusion_2d_square_anisotropic_diffusion.py"><code>advection_reaction_diffusion_2d_square_anisotropic_diffusion.py</code></a></td>
+<td>ADR, \(d=(1+x)I\)</td>
+<td>\((-1,1)^2\)</td>
+<td>Gaussian, \(\sigma=0.5\)</td>
+</tr>
+<tr>
+<td><a href="advection_reaction_diffusion_2d_square_convection_dominated.py"><code>advection_reaction_diffusion_2d_square_convection_dominated.py</code></a></td>
+<td>ADR, \(\mathbf b=(10,0)\)</td>
+<td>\((-1,1)^2\)</td>
+<td>Gaussian, \(\sigma=0.4\)</td>
+</tr>
+<tr>
+<td><a href="laplacian_2d_square_learn_variance.py"><code>laplacian_2d_square_learn_variance.py</code></a></td>
+<td>Poisson</td>
+<td>\((0,1)^2\)</td>
+<td>fixed against learned widths</td>
+</tr>
+<tr>
+<td><a href="laplacian_2d_square_learn_variance_centers.py"><code>laplacian_2d_square_learn_variance_centers.py</code></a></td>
+<td>Poisson</td>
+<td>\((0,1)^2\)</td>
+<td>fixed against learned centers and features</td>
+</tr>
+<tr>
+<td><a href="laplacian_2d_flower_learnable.py"><code>laplacian_2d_flower_learnable.py</code></a></td>
+<td>\(-\Delta u=1\)</td>
+<td>flower</td>
+<td>fixed against learned centers and widths</td>
+</tr>
+<tr>
+<td><a href="linear_elasticity_cantilever_kernel.py"><code>linear_elasticity_cantilever_kernel.py</code></a></td>
+<td>linear elasticity, cantilever</td>
+<td>\((0,8)\times(-\frac12,\frac12)\)</td>
+<td>Gaussian, \(\sigma=0.8\)</td>
+</tr>
+<tr>
+<td><a href="linear_elasticity_cantilever_random_features.py"><code>linear_elasticity_cantilever_random_features.py</code></a></td>
+<td>linear elasticity, cantilever</td>
+<td>\((0,8)\times(-\frac12,\frac12)\)</td>
+<td>random features (RFM), 5 patches \(\times\) 200</td>
+</tr>
+<tr>
+<td><a href="linear_elasticity_cantilever_random_features_global.py"><code>linear_elasticity_cantilever_random_features_global.py</code></a></td>
+<td>linear elasticity, cantilever</td>
+<td>\((0,8)\times(-\frac12,\frac12)\)</td>
+<td>global random features, 1000, no POU</td>
+</tr>
+<tr>
+<td><a href="linear_elasticity_cantilever_learned_bases.py"><code>linear_elasticity_cantilever_learned_bases.py</code></a></td>
+<td>linear elasticity, cantilever</td>
+<td>\((0,8)\times(-\frac12,\frac12)\)</td>
+<td>4 learned bases of 100 functions (Projector)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><strong>Approximation.</strong> With centers \(\mathbf y_j\) and a Gaussian kernel (<code>KernelBasis</code>, <code>GaussianKernel</code>),</p>
+<div class="math">\[
+u_h(\mathbf x)=\sum_{j=1}^{M}\alpha_j\,k(\mathbf x,\mathbf y_j),\qquad k(\mathbf x,\mathbf y)=\exp\Big(-\frac{|\mathbf x-\mathbf y|^2}{2\sigma^2}\Big).
+\]</div>
+<p><strong>Collocation</strong> (<code>EllipticCollocationScheme</code>). The residuals of the physical model are imposed at \(N\) interior and \(N_b\) boundary points: the PDE inside, Dirichlet (\(u=g\)) on the boundary. This gives an overdetermined system in \(\alpha\), solved in the least-squares sense by Newton (<code>solve</code>); the problems here are linear, so one or two iterations suffice. Unless stated otherwise, the centers are the interior collocation points (\(M=N\)), drawn at random.</p>
+<p><strong>Learned kernels.</strong> The kernel parameters \(\theta\) become trainable, and \(\alpha(\theta)\) is the collocation solution for these parameters (<code>CollocationEllipticApproximationSpace</code>, differentiated through the solve). <code>Projector</code> (ENG) then minimises the PDE and boundary residuals of \(u_h(\theta,\alpha(\theta))\) at fresh random points.</p>
+<hr />
+<h2>1. Poisson on simple and complex domains</h2>
+<p><a href="laplacian_2d_square.py"><code>laplacian_2d_square.py</code></a>, <a href="laplacian_2d_flower.py"><code>laplacian_2d_flower.py</code></a>, <a href="laplacian_2d_batman.py"><code>laplacian_2d_batman.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=f\), \(u=g\) on the boundary, with \(u=\sin(\pi x)\sin(\pi y)\):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>domain</th>
+<th>points (interior, boundary)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>square</td>
+<td>\((-1,1)^2\), \(g=0\)</td>
+<td>1000, 100</td>
+</tr>
+<tr>
+<td>flower</td>
+<td>\(r&lt;0.35+0.15\cos 6\theta\) around \((0.5,0.5)\)</td>
+<td>1000, 100</td>
+</tr>
+<tr>
+<td>Batman</td>
+<td>the Batman curve, in \((-7.2,7.2)\times(-3.5,3.5)\)</td>
+<td>1000, 300</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="label">Method</span> The flower and Batman domains are <code>VolumetricDomain</code>s defined in the file by a level set (for sampling the interior) and a parametrised boundary curve (for sampling the boundary).</p>
+<p><span class="label">Results</span> None recorded; the relative \(L^2\) error is printed and the solution plotted (with its error on the Batman shape).</p>
+<hr />
+<h2>2. Helmholtz</h2>
+<p><a href="helmholtz_2d_square.py"><code>helmholtz_2d_square.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u+4u=f\) on \((-1,1)^2\), \(u=0\) on the boundary, \(u=\sin(\pi x)\sin(\pi y)\); residual written in the file.</p>
+<p><span class="label">Method</span> 1000 interior and 200 boundary points, 2 Newton iterations.</p>
+<p><span class="label">Results</span> None recorded; the relative \(L^2\) error is printed, solution and error plotted.</p>
+<hr />
+<h2>3. Advection-reaction-diffusion</h2>
+<p><a href="advection_reaction_diffusion_1d_segment.py"><code>advection_reaction_diffusion_1d_segment.py</code></a>, <a href="advection_reaction_diffusion_2d_square_isotropic_diffusion.py"><code>advection_reaction_diffusion_2d_square_isotropic_diffusion.py</code></a>, <a href="advection_reaction_diffusion_2d_square_anisotropic_diffusion.py"><code>advection_reaction_diffusion_2d_square_anisotropic_diffusion.py</code></a>, <a href="advection_reaction_diffusion_2d_square_convection_dominated.py"><code>advection_reaction_diffusion_2d_square_convection_dominated.py</code></a></p>
+<p><span class="label">Problem</span> In divergence form, with Dirichlet data and \(f\) from the exact solution \(u=\sin(\pi x)\) in 1D, \(\sin(\pi x)\sin(\pi y)\) in 2D:</p>
+<div class="math">\[
+-\nabla\cdot(d\,\nabla u)+\mathbf b\cdot\nabla u+c\,u=f .
+\]</div>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>\(d\)</th>
+<th>\(\mathbf b\)</th>
+<th>\(c\)</th>
+<th>points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1D</td>
+<td>\(1+0.5x\)</td>
+<td>\(1\)</td>
+<td>1</td>
+<td>500, 2</td>
+</tr>
+<tr>
+<td>isotropic</td>
+<td>\(I\)</td>
+<td>\((1,0)\)</td>
+<td>1</td>
+<td>1000, 200</td>
+</tr>
+<tr>
+<td>anisotropic</td>
+<td>\((1+x)\,I\)</td>
+<td>\((1,0)\)</td>
+<td>1</td>
+<td>1000, 200</td>
+</tr>
+<tr>
+<td>convection dominated</td>
+<td>\(I\)</td>
+<td>\((10,0)\)</td>
+<td>1</td>
+<td>500, 300</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="label">Method</span> The operator is the library's <code>GeneralEllipticResidual</code> / <code>GeneralElliptic</code>. Each file first checks at one point that the manufactured \(f\) satisfies the PDE.</p>
+<p><span class="label">Results</span> None recorded; the relative \(L^2\) and maximum errors are printed, solution and error plotted.</p>
+<hr />
+<h2>4. Learned kernel widths and centers</h2>
+<p><a href="laplacian_2d_square_learn_variance.py"><code>laplacian_2d_square_learn_variance.py</code></a>, <a href="laplacian_2d_square_learn_variance_centers.py"><code>laplacian_2d_square_learn_variance_centers.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=f\) on \((0,1)^2\), \(u=0\) on the boundary, \(u=\sin(\pi x)\sin(\pi y)\).</p>
+<p><span class="label">Method</span> Both files compare a classical and a learned kernel basis on the same 81 centers (\(9\times9\) grid), with 300 interior and 100 boundary collocation points.</p>
+<ul>
+<li>Classical: <code>GaussianKernel</code>, fixed \(\sigma=0.3\), one collocation solve.</li>
+<li><code>learn_variance</code>: one width \(\sigma_j\) per center (<code>GaussianKernelLocal</code>), trained 80 epochs.</li>
+<li><code>learn_variance_centers</code>: <code>DeepFeatureGaussianKernel</code>, <span class="mdisp">\[k(\mathbf x,\mathbf y)=\exp\big(-\sum_iw_i(\phi_i(\mathbf x)-\phi_i(\mathbf y))^2\big)\]</span> with <span class="mdisp">\[\phi(\mathbf x)=\mathbf x+\text{MLP}(\mathbf x)\,;\]</span> the weights, the MLP and the centers are trained, 80 epochs.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; both \(L^2\) errors and times are printed, and the solutions, errors, loss history and (for centers) the kernel footprints are plotted.</p>
+<hr />
+<h2>5. Learned kernel on the flower</h2>
+<p><a href="laplacian_2d_flower_learnable.py"><code>laplacian_2d_flower_learnable.py</code></a></p>
+<p><span class="label">Problem</span> \(-\Delta u=1\) on the flower of section 1, \(u=0\) on the boundary; no closed form.</p>
+<p><span class="label">Method</span> Classical: \(\sigma=0.5\), centers on the 300 interior collocation points. Learned: 81 random centers, trainable together with one width per center, 100 ENG epochs.</p>
+<p><span class="label">Results</span> None recorded; both solutions and their PDE residuals are plotted.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>time_dependent/</code>: the same bases in time-stepping schemes.</li>
+<li><code>benchmarks/benchmarks_jax/kernel</code>: kernel collocation benchmarks (benchopt).</li>
+</ul>
+<hr />
+<h2>Linear elasticity: the Timoshenko-Goodier cantilever</h2>
+<p><a href="linear_elasticity_cantilever_kernel.py"><code>linear_elasticity_cantilever_kernel.py</code></a>, <a href="linear_elasticity_cantilever_random_features.py"><code>linear_elasticity_cantilever_random_features.py</code></a>, <a href="linear_elasticity_cantilever_random_features_global.py"><code>linear_elasticity_cantilever_random_features_global.py</code></a>, <a href="linear_elasticity_cantilever_learned_bases.py"><code>linear_elasticity_cantilever_learned_bases.py</code></a></p>
+<p><span class="label">Problem</span> The case of the FEM example <code>fem/solve/classical_approach/elasticity/solve_2d_linear_elasticity_cantilever.py</code>, in strong form (<code>LinearElasticityND</code>), plane stress, \(E=10^3\), \(\nu=0.3\):</p>
+<div class="math">\[
+-\mu\,\Delta u-(\lambda+\mu)\,\nabla(\nabla\cdot u)=0,\qquad
+\sigma(u)\,n=\big(2\mu\,\varepsilon(u)+\lambda\,\mathrm{tr}\,\varepsilon(u)\,I\big)\,n .
+\]</div>
+<p>The exact displacement (a cubic) is imposed on the west side, the exact parabolic shear traction on the east side, the long faces are free (\(\sigma n=0\)).</p>
+<p><span class="label">Method</span> One displacement field with two components. Each side has its own collocation points (<code>bc_collocation_points={side: points}</code>) and its own residual: 1600 interior points, 40 on each end, 320 on each long face. The interior and traction rows are weighted by \(1/\mu^2\). The system is linear and solved by one SVD (<code>LinearLeastSquares</code>). The kernel width decides the accuracy: narrow kernels (\(\sigma \le 0.25\)) return \(u\approx0\), wide ones suit the smooth (cubic) solution.</p>
+<ul>
+<li>kernels: Gaussian, \(\sigma=0.8\), centred on the interior points;</li>
+<li>random features (<code>RandomFeaturePOUBasis</code>): 5 patches centred on \(x=0,2,\dots,8\), radii \((1, \tfrac{0.5}{0.75})\), 200 <code>tanh</code> features each. The patches must cover the beam where their windows sum to one (flat part \(|t|\le0.75\)): centred in their cells, the windows fall to \(1/2\) on the faces and the solution is lost.</li>
+<li>global random features (<code>RandomFeaturesBasis</code>): 1000 frozen <code>tanh</code> features centred on interior points, bandwidth \(s=2\), no patches. Nothing to lay out on the geometry, which matters where a partition of unity is hard to build. Bandwidth at 1000 features: \(s=0.5\): \(1.3\cdot10^{-7}\), \(1\): \(7.5\cdot10^{-9}\), \(2\): \(2.5\cdot10^{-10}\), \(4\): \(8.8\cdot10^{-10}\).</li>
+</ul>
+<p><span class="label">Results</span></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>basis</th>
+<th>functions</th>
+<th>relative \(L^2\) error</th>
+<th>tip deflection (exact 2.0700)</th>
+<th>time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gaussian kernels</td>
+<td>1600</td>
+<td>\(1.8\cdot10^{-2}\)</td>
+<td>2.0343</td>
+<td>8 s</td>
+</tr>
+<tr>
+<td>random features, POU</td>
+<td>1000</td>
+<td>\(7.9\cdot10^{-8}\)</td>
+<td>2.0700</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>global random features</td>
+<td>1000</td>
+<td>\(4.9\cdot10^{-10}\)</td>
+<td>2.0700</td>
+<td>3 s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Learned bases</strong> (<a href="linear_elasticity_cantilever_learned_bases.py"><code>linear_elasticity_cantilever_learned_bases.py</code></a>). Only 100 functions per basis, whose parameters are trained: the coefficients come from the collocation solve on 400 fixed interior points, and a <code>Projector</code> minimises the PINN loss of the same strong form (<code>LinearElasticityND(model_type=&quot;x_dofsl&quot;)</code>) on points drawn anew at each epoch, the gradient going through the solve by its implicit adjoint (<code>CollocationEllipticApproximationSpace</code>). 100 epochs of ENG:</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>basis (100 functions)</th>
+<th>learned</th>
+<th>error before</th>
+<th>after</th>
+<th>time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gaussian kernels</td>
+<td>centres, \(\sigma\)</td>
+<td>\(1.0\)</td>
+<td>\(6.7\cdot10^{-4}\)</td>
+<td>24 s</td>
+</tr>
+<tr>
+<td>global random features</td>
+<td>centres, \(w\), \(b\)</td>
+<td>\(7.5\cdot10^{-5}\)</td>
+<td>\(6.3\cdot10^{-5}\)</td>
+<td>24 s</td>
+</tr>
+<tr>
+<td>random features, POU (2 patches \(\times\) 50)</td>
+<td>\(w\), \(b\)</td>
+<td>\(9.1\cdot10^{-2}\)</td>
+<td>\(2.0\cdot10^{-4}\)</td>
+<td>27 s</td>
+</tr>
+<tr>
+<td><code>DeepBasis</code> (MLP 2-32-100)</td>
+<td>the MLP</td>
+<td>\(1.0\)</td>
+<td>\(1.9\cdot10^{-3}\)</td>
+<td>22 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 100 functions the POU needs few, rich patches: 3 patches of 33 or 5 of 20 give 1.0 with the fixed basis.</p>
+</section>
+<section id="time_dependent" class="folder"><div class="path">examples/examples_jax/kernel/time_dependent/</div><h1>Kernel collocation, time-dependent problems</h1><p>Time stepping with a collocation basis in space: each Runge-Kutta stage is a collocation solve for the linear coefficients. The basis is a Gaussian kernel, an untrained network (<code>DeepBasis</code>) or a basis trained beforehand.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>problem</th>
+<th>basis</th>
+<th>time scheme</th>
+<th>checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="time_dependent/heat_1d_segment.py"><code>heat_1d_segment.py</code></a></td>
+<td>heat, \((0,1)\)</td>
+<td>Gaussian, 20 points</td>
+<td>Pareschi-Russo</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent/heat_1d_segment_parametric_rbf.py"><code>heat_1d_segment_parametric_rbf.py</code></a></td>
+<td>heat, diffusivity \(\alpha\)</td>
+<td>Gaussian, 20 points</td>
+<td>implicit Euler</td>
+<td>2000 values of \(\alpha\) in one <code>vmap</code></td>
+</tr>
+<tr>
+<td><a href="time_dependent/1d_heat_equation_parametric_deep_basis.py"><code>1d_heat_equation_parametric_deep_basis.py</code></a></td>
+<td>heat, diffusivity \(\alpha\)</td>
+<td>untrained <code>DeepBasis</code>, one per run</td>
+<td>implicit Euler</td>
+<td>2000 values of \(\alpha\) in one <code>vmap</code></td>
+</tr>
+<tr>
+<td><a href="time_dependent/nonlinear_reaction_diffusion_1d_segment.py"><code>nonlinear_reaction_diffusion_1d_segment.py</code></a></td>
+<td>\(\partial_tu-u&#x27;&#x27;+u^2=f\)</td>
+<td>Gaussian, 20 points</td>
+<td>Crank-Nicolson</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent/advection_reaction_diffusion_2d_square_isotropic_diffusion.py"><code>advection_reaction_diffusion_2d_square_isotropic_diffusion.py</code></a></td>
+<td>ADR, \((-1,1)^2\)</td>
+<td>Gaussian, \(16\times16\)</td>
+<td>Pareschi-Russo</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent/wave_2d_square.py"><code>wave_2d_square.py</code></a></td>
+<td>wave as a first-order system</td>
+<td>Gaussian, \(20\times20\)</td>
+<td>Crank-Nicolson</td>
+<td>finite differences</td>
+</tr>
+<tr>
+<td><a href="time_dependent/2d_heat_equation_deep_basis.py"><code>2d_heat_equation_deep_basis.py</code></a></td>
+<td>heat, \((0,1)^2\)</td>
+<td><code>DeepBasis</code>, fixed against trained</td>
+<td>implicit Euler</td>
+<td>exact solution</td>
+</tr>
+<tr>
+<td><a href="time_dependent/2d_heat_equation_learn_variance_centers.py"><code>2d_heat_equation_learn_variance_centers.py</code></a></td>
+<td>heat, \((0,1)^2\)</td>
+<td>Gaussian, fixed against learned</td>
+<td>implicit Euler</td>
+<td>exact solution</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Common setting</h2>
+<p><strong>Semi-discrete problem.</strong> The PDE is written <span class="mdisp">\[\partial_tU+A(U,t)=0\,,\]</span> \(A\) the spatial residual, source included. With a basis \(\varphi_j\) (here <span class="mdisp">\[\varphi_j(\mathbf x)=k(\mathbf x,\mathbf y_j)\]</span> for a Gaussian kernel), <span class="mdisp">\[U(t,\mathbf x)=\sum_j\alpha_j(t)\,\varphi_j(\mathbf x)\,,\]</span> and \(\alpha(0)\) comes from collocating \(u_0\) (<code>initialize</code>).</p>
+<p><strong>Stages</strong> (<code>TimeDiscreteCollocationScheme</code>). For a Butcher tableau \((a_{ij})\), stage \(i\) solves at the collocation points</p>
+<div class="math">\[
+U_i-U_n+a_{ii}\,\Delta t\,A(U_i,t_i)+\Delta t\sum_{j&lt;i}a_{ij}\,A(U_j,t_j)=0,
+\]</div>
+<p>with Dirichlet imposed weakly at boundary collocation points. Each stage is an <code>EllipticCollocationScheme</code> Newton solve, linear in \(\alpha\) whatever the basis, so one iteration suffices for a linear \(A\).</p>
+<p><strong>Kernel width.</strong> <span class="mdisp">\[\sigma=\texttt{SIGMA\_FACTOR}\times\]</span> the point spacing. Collocating a Laplacian with narrow kernels gives badly conditioned systems: a factor around 2 to 3 is needed for diffusion.</p>
+<p><strong>Learned bases.</strong> The basis parameters are trained by <code>Projector</code> (SS-Broyden) on <code>RKStageConsistencyResidual</code>, with two components: the residual of the last implicit stage, \(u_i+a_{ii}\Delta t\,A(u_i)-u_n\), and the initial condition \(u_0-u_0(\mathbf x)\) (weights 1 and 50). <code>TimeDiscreteCollocationApproximationSpace</code> runs the time stepping inside the loss.</p>
+<hr />
+<h2>1. Heat 1D</h2>
+<p><a href="time_dependent/heat_1d_segment.py"><code>heat_1d_segment.py</code></a></p>
+<p><span class="label">Problem</span> \(\partial_tu-u&#x27;&#x27;=0\) on \((0,1)\), \(u=0\) at both ends, \(u_0=\sin(\pi x)\), \(T=0.1\); \(u=e^{-\pi^2t}\sin(\pi x)\).</p>
+<p><span class="label">Method</span> 20 equispaced centers, which are also the collocation points; \(\texttt{SIGMA\_FACTOR}=3\); Pareschi-Russo, 8 steps.</p>
+<p><span class="label">Results</span> None recorded; the relative \(L^2\) and maximum errors at \(T\) are printed.</p>
+<hr />
+<h2>2. Parametric heat 1D, batched</h2>
+<p><a href="time_dependent/heat_1d_segment_parametric_rbf.py"><code>heat_1d_segment_parametric_rbf.py</code></a>, <a href="time_dependent/1d_heat_equation_parametric_deep_basis.py"><code>1d_heat_equation_parametric_deep_basis.py</code></a></p>
+<p><span class="label">Problem</span> <span class="mdisp">\[\partial_tu-\alpha u&#x27;&#x27;=0\]</span> on \((0,1)\), \(u=0\) at both ends, \(u_0=\sin(\pi x)\), \(T=0.1\), 2000 draws of \(\alpha\); <span class="mdisp">\[u=e^{-\alpha\pi^2t}\sin(\pi x)\,.\]</span></p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>\(\alpha\) is a <code>jnp</code> field of the residual, so <code>jax.vmap</code> solves the 2000 problems in one compiled program; implicit Euler, 100 steps.</li>
+<li>Gaussian basis: 20 points, \(\texttt{SIGMA\_FACTOR}=3\).</li>
+<li><code>DeepBasis</code>: a randomly initialised MLP with 20 outputs (\([20,20]\) hidden), never trained; only the coefficients are solved for, as in extreme learning machines. Each run draws its own network, so the statistics cover the random basis as well as \(\alpha\).</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the time of one draw against the whole batch and the error statistics over the draws are printed, the mean solution and error (with their spread) plotted.</p>
+<hr />
+<h2>3. Nonlinear reaction-diffusion</h2>
+<p><a href="time_dependent/nonlinear_reaction_diffusion_1d_segment.py"><code>nonlinear_reaction_diffusion_1d_segment.py</code></a></p>
+<p><span class="label">Problem</span> On \((0,1)\), \(u=0\) at both ends, \(T=0.1\), \(f\) manufactured from \(u=e^{-t}\sin(\pi x)\):</p>
+<div class="math">\[
+\partial_tu-u&#x27;&#x27;+u^2=f,\qquad f=(\pi^2-1)\,u+u^2 .
+\]</div>
+<p><span class="label">Method</span> Residual written in the file, \(u^2\) as <code>rho * rho</code>; 20 points, \(\texttt{SIGMA\_FACTOR}=2\); Crank-Nicolson, 100 steps, a Newton solve per stage.</p>
+<p><span class="label">Results</span> None recorded; the relative \(L^2\) and maximum errors are printed.</p>
+<hr />
+<h2>4. Advection-reaction-diffusion 2D</h2>
+<p><a href="time_dependent/advection_reaction_diffusion_2d_square_isotropic_diffusion.py"><code>advection_reaction_diffusion_2d_square_isotropic_diffusion.py</code></a></p>
+<p><span class="label">Problem</span> \((-1,1)^2\), \(d=I\), \(\mathbf b=(1,0)\), \(c=1\), \(u=0\) on the boundary, \(T=0.1\); \(f\) manufactured from <span class="mdisp">\[u=e^{-t}\sin(\pi x)\sin(\pi y)\,:\]</span></p>
+<div class="math">\[
+\partial_tu-\nabla\cdot(d\nabla u)+\mathbf b\cdot\nabla u+cu=f .
+\]</div>
+<p><span class="label">Method</span> <code>GeneralEllipticResidual</code>, rebuilt at each stage time because \(f\) depends on \(t\); \(16\times16\) grid of centers and collocation points, \(\texttt{SIGMA\_FACTOR}=3\); Pareschi-Russo, 8 steps.</p>
+<p><span class="label">Results</span> None recorded; the relative \(L^2\) and maximum errors at \(T\) are printed.</p>
+<hr />
+<h2>5. Wave equation as a first-order system</h2>
+<p><a href="time_dependent/wave_2d_square.py"><code>wave_2d_square.py</code></a></p>
+<p><span class="label">Problem</span> With \(v=\partial_tu\) and <span class="mdisp">\[\mathbf w=-c^2\nabla u\,,\]</span> \(c=1\), on \((0,1)^2\):</p>
+<div class="math">\[
+\partial_tv+\nabla\cdot\mathbf w=0,\qquad \partial_t\mathbf w+c^2\nabla v=0,
+\]</div>
+<p><span class="mdisp">\[u_0=e^{-75|\mathbf x-\mathbf x_c|^2}\,,\]</span> so \(v_0=0\) and <span class="mdisp">\[\mathbf w_0=-c^2\nabla u_0\,;\]</span> \(v=0\) on the boundary, \(\mathbf w\) free there; \(T=0.2\).</p>
+<p><span class="label">Method</span></p>
+<ul>
+<li>One 3-component Gaussian basis on a \(20\times20\) grid; the residual returns \((\nabla\cdot\mathbf w,\ c^2\nabla v)\).</li>
+<li>Dirichlet on \(v\) only: boundary weights \((1,0,0)\).</li>
+<li><span class="mdisp">\[\texttt{SIGMA\_FACTOR}=1.2\,,\]</span> much narrower than for diffusion, because the pulse is narrow (standard deviation \(0.08\)); wide kernels give an overshoot at the edges. Crank-Nicolson, \(\Delta t=10^{-2}\), 20 steps.</li>
+<li>Reference: leapfrog finite differences on \(u\) with \(u=0\) on the boundary, \((v,\mathbf w)\) read off by differences.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the relative \(L^2\) gap of each field to the reference is printed and the fields are plotted. <span class="mdisp">\[\texttt{SIGMA\_FACTOR}=1.2\]</span> halves these gaps compared with 3.</p>
+<hr />
+<h2>6. Fixed against trained bases, heat 2D</h2>
+<p><a href="time_dependent/2d_heat_equation_deep_basis.py"><code>2d_heat_equation_deep_basis.py</code></a>, <a href="time_dependent/2d_heat_equation_learn_variance_centers.py"><code>2d_heat_equation_learn_variance_centers.py</code></a></p>
+<p><span class="label">Problem</span> <span class="mdisp">\[\partial_tu-\alpha\Delta u=0\]</span> on \((0,1)^2\), \(\alpha=1.2\), \(u=0\) on the boundary, <span class="mdisp">\[u_0=\sin(2\pi x)\sin(2\pi y)\,,\]</span> \(T=0.01\).</p>
+<p><span class="label">Method</span> Implicit Euler, 50 steps; 200 interior and 150 boundary collocation points for the time stepping; training on 1500 points, 250 SS-Broyden epochs.</p>
+<ul>
+<li><code>deep_basis</code>: a <code>DeepBasis</code> with 20 functions (\([20,20]\) hidden), untrained against trained.</li>
+<li><code>learn_variance_centers</code>: 25 Gaussian centers (\(5\times5\)), fixed (\(\sigma=0.3\)) against a <code>DeepFeatureGaussianKernel</code> with trainable centers.</li>
+</ul>
+<p><span class="label">Results</span> None recorded; the \(L^2\) errors and times of both bases are printed, solutions and errors plotted.</p>
+<hr />
+<h2>See also</h2>
+<ul>
+<li><code>../</code>: the stationary problems and the learned kernels.</li>
+<li><code>comparative_studies_jax/kernel/</code>: time and space convergence of the heat 1D and ADR 2D cases.</li>
+<li><code>benchmarks/benchmarks_jax/kernel</code>: the <code>heat_1d</code> and <code>advection_reaction_diffusion_2d</code> datasets.</li>
+<li><code>dg/time_dependent/</code>, <code>fem/solve/time_dependent/</code>: the parametric heat equation by DG and FEM.</li>
+</ul>
+</section>
+</main>
+<footer>Generated from the <code>README.md</code> of each folder by <code>docs/scripts/build_examples_pages.py</code>: edit the READMEs, then run it again. The numbers are the measurements written in the examples' docstrings.</footer>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  var secs=[].slice.call(document.querySelectorAll("section.folder"));
+  function show(key){
+    if(!secs.some(function(s){return s.id===key;})) key=secs.length?secs[0].id:"";
+    secs.forEach(function(s){s.hidden=s.id!==key;});
+    tabs.forEach(function(t){t.classList.toggle("on",t.dataset.key===key);t.setAttribute("aria-current",t.dataset.key===key?"page":"false");});
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(e){e.preventDefault();show(t.dataset.key);try{history.replaceState(null,"","#"+t.dataset.key);}catch(err){}window.scrollTo({top:0});});});
+  show((location.hash||"").slice(1));
+})();
+</script>

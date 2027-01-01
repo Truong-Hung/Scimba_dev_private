@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Krylov et adjoints">
+<title>Krylov and adjoints</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · linear_approximation · solvers · mathematical documentation</span><span lang="fr">scimba · jax · linear_approximation · solvers · documentation mathématique</span></div>
+<h1 lang="en" class="site">Krylov methods and implicit differentiation</h1>
+<h1 lang="fr" class="site">Méthodes de Krylov et différentiation implicite</h1>
+<p lang="en">The matrix-free Krylov methods of <code>krylov.py</code> (CG, BiCGStab, MINRES, flexible CG, flexible GMRES, CGLS, and jax's GMRES), what they report and how a name selects one; then the gradient of a solve by the implicit function theorem: the adjoint system, its two routes (transpose and complex symmetric), the transposed preconditioner, warm starts of the adjoint and a batch of solves sharing data.</p>
+<p lang="fr">Les méthodes de Krylov sans matrice de <code>krylov.py</code> (CG, BiCGStab, MINRES, CG flexible, GMRES flexible, CGLS, et le GMRES de jax), ce qu'elles rapportent et comment un nom en sélectionne une ; puis le gradient d'une résolution par le théorème des fonctions implicites : le système adjoint, ses deux voies (transposée et complexe symétrique), le préconditionneur transposé, les démarrages à chaud de l'adjoint et un lot de résolutions partageant des données.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_nonlinear_solves.html"><span lang="en">1 · Nonlinear solves</span><span lang="fr">1 · Résolutions non linéaires</span></a>
+<a class="tab on" href="02_krylov_and_adjoints.html" aria-current="page"><span lang="en">2 · Krylov methods, adjoints</span><span lang="fr">2 · Méthodes de Krylov, adjoints</span></a>
+<a class="tab" href="03_preconditioners_smoothers.html"><span lang="en">3 · Preconditioners, smoothers</span><span lang="fr">3 · Préconditionneurs, lisseurs</span></a>
+<a class="tab" href="04_multigrid.html"><span lang="en">4 · Multigrid</span><span lang="fr">4 · Multigrille</span></a>
+<a class="tab" href="05_block_schur.html"><span lang="en">5 · Coupled systems, Schur</span><span lang="fr">5 · Systèmes couplés, Schur</span></a>
+<a class="tab" href="06_batches.html"><span lang="en">6 · Batches of solves</span><span lang="fr">6 · Lots de résolutions</span></a>
+<a class="tab" href="../schwarz/doc_math/index.html"><span lang="en">Schwarz →</span><span lang="fr">Schwarz →</span></a>
+<a class="tab" href="12_mode_solvers.html"><span lang="en">12 · Mode solvers</span><span lang="fr">12 · Solveurs par mode</span></a>
+<a class="tab" href="13_sparse_direct.html"><span lang="en">13 · Native sparse direct</span><span lang="fr">13 · Direct creux natif</span></a>
+</nav>
+<section id="contract">
+<div class="path">solvers/krylov.py</div>
+<h1 lang="en">1. What every Krylov method shares</h1>
+<h1 lang="fr">1. Ce que toutes les méthodes de Krylov partagent</h1>
+<p lang="en">All methods solve \(\bA\bx=\bb\) for an operator given as a function \(\bv\mapsto\bA\bv\) on flat vectors, with an optional preconditioner \(\br\mapsto\bM^{-1}\br\), and return the triple <code>(x, n_iter, residual_norm)</code>. They are written on <code>lax.while_loop</code> so that they report their iteration count, the cheapest window into how hard a preconditioner works. Common conventions:</p>
+<p lang="fr">Toutes les méthodes résolvent \(\bA\bx=\bb\) pour un opérateur donné comme une fonction \(\bv\mapsto\bA\bv\) sur des vecteurs aplatis, avec un préconditionneur optionnel \(\br\mapsto\bM^{-1}\br\), et renvoient le triplet <code>(x, n_iter, residual_norm)</code>. Elles sont écrites sur <code>lax.while_loop</code> afin de rapporter leur nombre d'itérations, la fenêtre la moins chère sur l'effort que fournit un préconditionneur. Conventions communes :</p>
+<ul>
+<li lang="en">The stopping test is <strong>absolute</strong>, \(\|\br_k\|_2\le\mathtt{tol}\) (MINRES and FGMRES test a recurrence estimate inside and the true residual at the end of a cycle, sections 4 and 6). The tolerance may be a traced value: an adaptive inexact-Newton tolerance costs no recompilation.</li>
+<li lang="fr">Le test d'arrêt est <strong>absolu</strong>, \(\|\br_k\|_2\le\mathtt{tol}\) (MINRES et FGMRES testent à l'intérieur une estimation par récurrence et le vrai résidu en fin de cycle, sections 4 et 6). La tolérance peut être une valeur tracée : une tolérance adaptative de Newton inexact ne coûte aucune recompilation.</li>
+<li lang="en"><code>max_iter</code> defaults to the problem size \(n\).</li>
+<li lang="fr"><code>max_iter</code> vaut par défaut la taille \(n\) du problème.</li>
+<li lang="en"><code>x0</code> is an optional starting iterate; without it, \(\bx_0=0\) and \(\br_0=\bb\) without a product (<code>_initial_state</code>).</li>
+<li lang="fr"><code>x0</code> est un itéré initial optionnel ; sans lui, \(\bx_0=0\) et \(\br_0=\bb\) sans produit (<code>_initial_state</code>).</li>
+<li lang="en">The returned residual is the one the loop carries (no extra product), except where said.</li>
+<li lang="fr">Le résidu renvoyé est celui que porte la boucle (aucun produit supplémentaire), sauf indication contraire.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">start from zero or from x0</span><span lang="fr">départ à zéro ou à partir de x0</span></td><td><code>_initial_state</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:12</code></a></td></tr><tr><td><span lang="en">dispatch by name</span><span lang="fr">aiguillage par nom</span></td><td><code>linear_solve</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:519</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="cg">
+<div class="path">solvers/krylov.py</div>
+<h1 lang="en">2. Conjugate gradients (PCG)</h1>
+<h1 lang="fr">2. Gradients conjugués (PCG)</h1>
+<p lang="en">For \(\bA\) and \(\bM\) symmetric positive definite. The body of <code>cg_lax</code> applies the preconditioner at its top:</p>
+<p lang="fr">Pour \(\bA\) et \(\bM\) symétriques définies positives. Le corps de <code>cg_lax</code> applique le préconditionneur en tête :</p>
+<div class="math">\[ \bz_k=\bM^{-1}\br_k,\quad \rho_k=\br_k^T\bz_k,\quad \bp_k=\bz_k+\beta_k\bp_{k-1},\ \ \beta_0=0,\ \beta_k=\rho_k/\rho_{k-1},\quad \alpha_k=\frac{\rho_k}{\bp_k^T\bA\bp_k},\quad \bx_{k+1}=\bx_k+\alpha_k\bp_k,\ \ \br_{k+1}=\br_k-\alpha_k\bA\bp_k . \]</div>
+<p lang="en">The first application is not hoisted out of the loop (the textbook form): hoisted, \(\bM^{-1}\) appears twice in the graph, which is free for a diagonal and doubles the compilation of a multigrid cycle (NOTES: 14 s of XLA against 7 s on a Schwarz V(2,2)). With \(\beta_0=0\) the two forms coincide; the initial \(\rho_{-1}=1\) only makes the division exist.</p>
+<p lang="fr">La première application n'est pas sortie de la boucle (la forme classique) : sortie, \(\bM^{-1}\) apparaît deux fois dans le graphe, ce qui ne coûte rien pour une diagonale et double la compilation d'un cycle multigrille (NOTES : 14 s de XLA contre 7 s sur un V(2,2) de Schwarz). Avec \(\beta_0=0\) les deux formes coïncident ; le \(\rho_{-1}=1\) initial sert seulement à ce que la division existe.</p>
+<p lang="en">A preconditioner that is not symmetric breaks the conjugacy of the directions: CG then stalls instead of failing. A multiplicative Schwarz sweep is such a preconditioner (measured 2.5 % asymmetry; CG stuck at \(1.35\times10^{-6}\) after 5000 iterations at 118k DOFs). Such an operator may carry a <code>symmetric</code> form; <code>preconditioner_for(solver, M)</code> returns it for CG (<code>"lax"</code>) and MINRES, and <code>M</code> itself for the other methods. <code>linear_solve</code> calls it, and so does the adjoint solve before taking the transpose (<a href="../schwarz/doc_math/01_schwarz_methods.html#symmetric-sweep">Schwarz page 1</a>).</p>
+<p lang="fr">Un préconditionneur non symétrique détruit la conjugaison des directions : CG stagne alors au lieu d'échouer. Un balayage de Schwarz multiplicatif est un tel préconditionneur (asymétrie mesurée 2,5 % ; CG bloqué à \(1{,}35\times10^{-6}\) après 5000 itérations à 118k DOFs). Un tel opérateur peut porter une forme <code>symmetric</code> ; <code>preconditioner_for(solver, M)</code> la renvoie pour CG (<code>"lax"</code>) et MINRES, et <code>M</code> lui-même pour les autres méthodes. <code>linear_solve</code> l'appelle, de même que la résolution adjointe avant de prendre la transposée (<a href="../schwarz/doc_math/01_schwarz_methods.html#symmetric-sweep">page 1 de Schwarz</a>).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">PCG</span><span lang="fr">PCG</span></td><td><code>cg_lax</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:24</code></a></td></tr><tr><td><span lang="en">the form a method needs</span><span lang="fr">la forme qu'une méthode exige</span></td><td><code>preconditioner_for</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:497</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="bicgstab">
+<div class="path">solvers/krylov.py</div>
+<h1 lang="en">3. BiCGStab</h1>
+<h1 lang="fr">3. BiCGStab</h1>
+<p lang="en">For any operator (advection, cross couplings), with short recurrences: constant memory, two products and two preconditioner applications per iteration. Right-preconditioned form, \(\hat\br\) the shadow residual (\(\hat\br=\br_0\)):</p>
+<p lang="fr">Pour tout opérateur (advection, couplages croisés), avec des récurrences courtes : mémoire constante, deux produits et deux applications du préconditionneur par itération. Forme à préconditionnement à droite, \(\hat\br\) le résidu fantôme (\(\hat\br=\br_0\)) :</p>
+<div class="math">\[ \begin{aligned}
+&\rho_k=\hat\br^T\br_k,\quad \beta_k=\frac{\rho_k}{\rho_{k-1}}\frac{\alpha_{k-1}}{\omega_{k-1}},\quad \bp_k=\br_k+\beta_k(\bp_{k-1}-\omega_{k-1}\bv_{k-1}),\\
+&\hat\bp=\bM^{-1}\bp_k,\ \ \bv_k=\bA\hat\bp,\ \ \alpha_k=\frac{\rho_k}{\hat\br^T\bv_k},\ \ \bs=\br_k-\alpha_k\bv_k,\ \ \hat\bs=\bM^{-1}\bs,\ \ \bt=\bA\hat\bs,\ \ \omega_k=\frac{\bt^T\bs}{\bt^T\bt},\\
+&\bx_{k+1}=\bx_k+\alpha_k\hat\bp+\omega_k\hat\bs,\qquad \br_{k+1}=\bs-\omega_k\bt .
+\end{aligned} \]</div>
+<p lang="en"><strong>Breakdowns.</strong> The recurrence divides by \(\rho_{k-1}\), \(\omega_{k-1}\), \(\hat\br^T\bv_k\) and \(\bt^T\bt\). The code restarts only on an <em>exact</em> zero: if \(\rho_k=0\), \(\omega_{k-1}=0\) or \(\hat\br^T\bv=0\) at the previous step, it sets \(\hat\br\leftarrow\br_k\), \(\rho_k\leftarrow\br_k^T\br_k\), \(\beta_k=0\) (so \(\bp_k=\br_k\)); \(\hat\br^T\bv_k=0\) skips the BiCG half step (\(\alpha_k=0\)); \(\bt^T\bt=0\) gives \(\omega_k=0\). A trajectory without breakdown is the textbook one bit for bit. A relative threshold was tried and rejected (it restarted on near-breakdowns the recurrence survives; NOTES). A pivot breakdown right after a restart (a skew operator, \(\br^T\bA\br=0\)) cannot be cured: the iteration stagnates and reports its true residual.</p>
+<p lang="fr"><strong>Ruptures.</strong> La récurrence divise par \(\rho_{k-1}\), \(\omega_{k-1}\), \(\hat\br^T\bv_k\) et \(\bt^T\bt\). Le code ne redémarre que sur un zéro <em>exact</em> : si \(\rho_k=0\), \(\omega_{k-1}=0\) ou \(\hat\br^T\bv=0\) au pas précédent, il pose \(\hat\br\leftarrow\br_k\), \(\rho_k\leftarrow\br_k^T\br_k\), \(\beta_k=0\) (donc \(\bp_k=\br_k\)) ; \(\hat\br^T\bv_k=0\) saute le demi-pas BiCG (\(\alpha_k=0\)) ; \(\bt^T\bt=0\) donne \(\omega_k=0\). Une trajectoire sans rupture est la trajectoire classique au bit près. Un seuil relatif a été essayé et rejeté (il redémarrait sur des quasi-ruptures que la récurrence supporte ; NOTES). Une rupture de pivot juste après un redémarrage (un opérateur antisymétrique, \(\br^T\bA\br=0\)) ne peut pas être guérie : l'itération stagne et rapporte son vrai résidu.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">BiCGStab with exact-zero restarts</span><span lang="fr">BiCGStab avec redémarrages sur zéro exact</span></td><td><code>bicgstab_lax</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:69</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="minres">
+<div class="path">solvers/krylov.py</div>
+<h1 lang="en">4. MINRES</h1>
+<h1 lang="fr">4. MINRES</h1>
+<p lang="en">For a symmetric operator of any signature (a saddle point \(\begin{bmatrix}\bA&\bB^T\\\bB&0\end{bmatrix}\)) with a symmetric positive definite preconditioner; neither property is checked. The Paige-Saunders recurrence (preconditioned Lanczos plus Givens rotations) minimises \(\|\br_k\|_{\bM^{-1}}\) over the Krylov space, so that norm never grows. Two choices of the code:</p>
+<p lang="fr">Pour un opérateur symétrique de signature quelconque (un point selle \(\begin{bmatrix}\bA&\bB^T\\\bB&0\end{bmatrix}\)) avec un préconditionneur symétrique défini positif ; aucune de ces propriétés n'est vérifiée. La récurrence de Paige-Saunders (Lanczos préconditionné plus rotations de Givens) minimise \(\|\br_k\|_{\bM^{-1}}\) sur l'espace de Krylov, de sorte que cette norme ne croît jamais. Deux choix du code :</p>
+<ul>
+<li lang="en">The inner loop stops on its estimate \(\bar\phi_k=\|\br_k\|_{\bM^{-1}}\) rescaled by \(\|\br_0\|_2/\|\br_0\|_{\bM^{-1}}\), so that <code>tol</code> means the same as for the other methods at the first iteration.</li>
+<li lang="fr">La boucle interne s'arrête sur son estimation \(\bar\phi_k=\|\br_k\|_{\bM^{-1}}\) remise à l'échelle par \(\|\br_0\|_2/\|\br_0\|_{\bM^{-1}}\), de sorte que <code>tol</code> signifie la même chose que pour les autres méthodes à la première itération.</li>
+<li lang="en">An estimate of another norm can stop short (NOTES: true residual \(1.9\cdot10^{-8}\) for <code>tol</code> \(=10^{-8}\) on a preconditioned Stokes). After each run the true \(\|\bb-\bA\bx\|_2\) is computed (one product) and MINRES restarts from \(\bx\) while it exceeds <code>tol</code>, at most 10 restarts and within <code>max_iter</code> in total. The returned residual is the true one.</li>
+<li lang="fr">L'estimation d'une autre norme peut arrêter trop tôt (NOTES : vrai résidu \(1.9\cdot10^{-8}\) pour <code>tol</code> \(=10^{-8}\) sur un Stokes préconditionné). Après chaque exécution le vrai \(\|\bb-\bA\bx\|_2\) est calculé (un produit) et MINRES redémarre depuis \(\bx\) tant qu'il dépasse <code>tol</code>, au plus 10 redémarrages et dans la limite de <code>max_iter</code> au total. Le résidu renvoyé est le vrai.</li>
+</ul>
+<p lang="en">A Lanczos breakdown (\(\beta=0\)) is exact convergence and stops the run.</p>
+<p lang="fr">Une rupture de Lanczos (\(\beta=0\)) est une convergence exacte et arrête l'exécution.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">MINRES with true-residual restarts</span><span lang="fr">MINRES avec redémarrages sur le vrai résidu</span></td><td><code>minres_lax</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:146</code></a></td></tr><tr><td><span lang="en">one MINRES run</span><span lang="fr">une exécution de MINRES</span></td><td><code>_minres_cycle</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:190</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="fcg">
+<div class="path">solvers/krylov.py</div>
+<h1 lang="en">5. Flexible CG (Notay 2000)</h1>
+<h1 lang="fr">5. CG flexible (Notay 2000)</h1>
+<p lang="en">PCG assumes a fixed symmetric \(\bM^{-1}\); a preconditioner that varies between applications (a multigrid in single precision under a double-precision Krylov, an inner iteration) slows it down or stalls it. FCG orthogonalises each direction explicitly against the last \(m=\) <code>truncation</code> ones:</p>
+<p lang="fr">PCG suppose un \(\bM^{-1}\) symétrique fixe ; un préconditionneur qui varie d'une application à l'autre (un multigrille en simple précision sous un Krylov en double précision, une itération interne) le ralentit ou le fait stagner. FCG orthogonalise explicitement chaque direction contre les \(m=\) <code>truncation</code> dernières :</p>
+<div class="math">\[ \bz_k=\bM^{-1}\br_k,\qquad \bp_k=\bz_k-\sum_{i=k-m}^{k-1}\frac{\bz_k^T\bA\bp_i}{\bp_i^T\bA\bp_i}\,\bp_i,\qquad \alpha_k=\frac{\bp_k^T\br_k}{\bp_k^T\bA\bp_k}. \]</div>
+<p lang="en">The past \(\bp_i\), \(\bA\bp_i\) and curvatures \(\bp_i^T\bA\bp_i\) sit in a ring buffer of \(m\) slots; an empty slot has curvature \(+\infty\), so its coefficient is zero. With a fixed \(\bM^{-1}\) and \(m=1\) it gives the PCG iterates up to rounding.</p>
+<p lang="fr">Les \(\bp_i\), \(\bA\bp_i\) et courbures \(\bp_i^T\bA\bp_i\) passés sont dans un tampon circulaire de \(m\) emplacements ; un emplacement vide a une courbure \(+\infty\), donc son coefficient est nul. Avec un \(\bM^{-1}\) fixe et \(m=1\) il redonne les itérés de PCG aux erreurs d'arrondi près.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">flexible CG</span><span lang="fr">CG flexible</span></td><td><code>fcg_lax</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:248</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="fgmres">
+<div class="path">solvers/krylov.py</div>
+<h1 lang="en">6. Flexible GMRES(m) (Saad 1993)</h1>
+<h1 lang="fr">6. GMRES(m) flexible (Saad 1993)</h1>
+<p lang="en">Right preconditioning with the preconditioned directions stored, so that the preconditioner may change from one application to the next (an inner Krylov, the least-squares commutator of page 5). One cycle of length \(m\) (<code>restart</code>, 30 by default) from \(\bx_0\), \(\beta=\|\br_0\|\), \(\bv_1=\br_0/\beta\):</p>
+<p lang="fr">Préconditionnement à droite avec stockage des directions préconditionnées, de sorte que le préconditionneur peut changer d'une application à l'autre (un Krylov interne, le commutateur aux moindres carrés de la page 5). Un cycle de longueur \(m\) (<code>restart</code>, 30 par défaut) depuis \(\bx_0\), \(\beta=\|\br_0\|\), \(\bv_1=\br_0/\beta\) :</p>
+<div class="math">\[ \bz_j=\bM_j^{-1}\bv_j,\qquad \bw=\bA\bz_j,\qquad h_{ij}=\bv_i^T\bw\ (i\le j),\qquad \bv_{j+1}=\frac{\bw-\sum_i h_{ij}\bv_i}{h_{j+1,j}}, \qquad \bx_m=\bx_0+\bZ_m\by_m,\ \ \by_m=\arg\min_{\by}\|\beta\be_1-\bar\bH_m\by\|. \]</div>
+<p lang="en">Because \(\bx\) is corrected with \(\bZ_m=[\bz_1,\dots,\bz_m]\), the residual minimised is the true \(\|\bb-\bA\bx\|_2\), and <code>tol</code> means what it means for CG. Implementation choices:</p>
+<p lang="fr">Comme \(\bx\) est corrigé avec \(\bZ_m=[\bz_1,\dots,\bz_m]\), le résidu minimisé est le vrai \(\|\bb-\bA\bx\|_2\), et <code>tol</code> signifie ce qu'il signifie pour CG. Choix d'implémentation :</p>
+<ul>
+<li lang="en">Arnoldi by classical Gram-Schmidt (two products with the whole basis, which vectorise), with a second pass only when the first lost precision: the DGKS criterion, \(\|\bw_{\mathrm{after}}\|&lt;\|\bw_{\mathrm{before}}\|/\sqrt2\), a <code>lax.cond</code>.</li>
+<li lang="fr">Arnoldi par Gram-Schmidt classique (deux produits avec toute la base, qui se vectorisent), avec une seconde passe seulement quand la première a perdu en précision : le critère DGKS, \(\|\bw_{\mathrm{after}}\|&lt;\|\bw_{\mathrm{before}}\|/\sqrt2\), un <code>lax.cond</code>.</li>
+<li lang="en">The Hessenberg matrix is reduced by Givens rotations as it grows; the inner loop stops on the rotated residual \(|g_j|\le\mathtt{tol}\).</li>
+<li lang="fr">La matrice de Hessenberg est réduite par rotations de Givens au fur et à mesure qu'elle grandit ; la boucle interne s'arrête sur le résidu tourné \(|g_j|\le\mathtt{tol}\).</li>
+<li lang="en">Unused Hessenberg columns become the identity with a zero right-hand side, so one fixed-size triangular solve gives \(\by=0\) there.</li>
+<li lang="fr">Les colonnes de Hessenberg inutilisées deviennent l'identité avec un second membre nul, de sorte qu'une résolution triangulaire de taille fixe donne \(\by=0\) à cet endroit.</li>
+<li lang="en">After each cycle the true residual is recomputed (one product): the estimate drifts after a restart. <code>max_iter</code> caps the total number of inner iterations over all cycles.</li>
+<li lang="fr">Après chaque cycle le vrai résidu est recalculé (un produit) : l'estimation dérive après un redémarrage. <code>max_iter</code> plafonne le nombre total d'itérations internes sur tous les cycles.</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">flexible GMRES</span><span lang="fr">GMRES flexible</span></td><td><code>fgmres_lax</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:313</code></a></td></tr><tr><td><span lang="en">DGKS ratio</span><span lang="fr">rapport DGKS</span></td><td><code>_DGKS</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:310</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="cgls">
+<div class="path">solvers/krylov.py</div>
+<h1 lang="en">7. CGLS, and jax's GMRES</h1>
+<h1 lang="fr">7. CGLS, et le GMRES de jax</h1>
+<p lang="en"><strong>CGLS</strong> solves \(\min_\bx\|\bA\bx-\bb\|_2\) for a rectangular \(\bA\) (a collocation Jacobian, more points than coefficients) without forming \(\bA^T\bA\), so the conditioning that matters is \(\kappa(\bA)\). It is CG on the normal equations written with \(\bs_k=\bA^T\br_k\):</p>
+<p lang="fr"><strong>CGLS</strong> résout \(\min_\bx\|\bA\bx-\bb\|_2\) pour un \(\bA\) rectangulaire (une jacobienne de collocation, plus de points que de coefficients) sans former \(\bA^T\bA\), de sorte que le conditionnement qui compte est \(\kappa(\bA)\). C'est le CG sur les équations normales écrit avec \(\bs_k=\bA^T\br_k\) :</p>
+<div class="math">\[ \bq=\bA\bp_k,\ \ \alpha_k=\frac{\|\bs_k\|^2}{\|\bq\|^2},\ \ \bx_{k+1}=\bx_k+\alpha_k\bp_k,\ \ \br_{k+1}=\br_k-\alpha_k\bq,\ \ \bs_{k+1}=\bA^T\br_{k+1},\ \ \bp_{k+1}=\bs_{k+1}+\frac{\|\bs_{k+1}\|^2}{\|\bs_k\|^2}\bp_k . \]</div>
+<p lang="en">It needs <code>rmatvec</code> \(=\bv\mapsto\bA^T\bv\), stops on the normal-equation residual \(\|\bA^T(\bb-\bA\bx)\|\le\mathtt{tol}\) (equal to \(\|\bA\bx-\bb\|\) only for an exact fit) and takes no preconditioner.</p>
+<p lang="fr">Il demande <code>rmatvec</code> \(=\bv\mapsto\bA^T\bv\), s'arrête sur le résidu des équations normales \(\|\bA^T(\bb-\bA\bx)\|\le\mathtt{tol}\) (égal à \(\|\bA\bx-\bb\|\) seulement pour un ajustement exact) et n'accepte aucun préconditionneur.</p>
+<p lang="en"><strong>jax's GMRES</strong> (<code>"gmres"</code>, <code>"gmres:50"</code> for a restart of 50) reports no count: 0 is returned for it, and the residual \(\|\bb-\bA\bx\|\) is measured after the solve (one product). <code>max_iter</code> is then the number of restart cycles.</p>
+<p lang="fr"><strong>Le GMRES de jax</strong> (<code>"gmres"</code>, <code>"gmres:50"</code> pour un redémarrage de 50) ne rapporte aucun compte : 0 est renvoyé, et le résidu \(\|\bb-\bA\bx\|\) est mesuré après la résolution (un produit). <code>max_iter</code> est alors le nombre de cycles de redémarrage.</p>
+<h3 lang="en">Which name for which system</h3>
+<h3 lang="fr">Quel nom pour quel système</h3>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Name</span><span lang="fr">Nom</span></th><th><span lang="en">Method</span><span lang="fr">Méthode</span></th><th><span lang="en">Operator</span><span lang="fr">Opérateur</span></th><th><span lang="en">Preconditioner</span><span lang="fr">Préconditionneur</span></th></tr></thead>
+<tbody>
+<tr><td><code>"lax"</code></td><td><span lang="en">PCG</span><span lang="fr">PCG</span></td><td><span lang="en">SPD</span><span lang="fr">SPD</span></td><td><span lang="en">fixed, SPD</span><span lang="fr">fixe, SPD</span></td></tr>
+<tr><td><code>"fcg"</code>, <code>"fcg:k"</code></td><td><span lang="en">flexible CG</span><span lang="fr">CG flexible</span></td><td><span lang="en">SPD</span><span lang="fr">SPD</span></td><td><span lang="en">may vary (single-precision multigrid)</span><span lang="fr">peut varier (multigrille en simple précision)</span></td></tr>
+<tr><td><code>"minres"</code></td><td><span lang="en">MINRES</span><span lang="fr">MINRES</span></td><td><span lang="en">symmetric, any signature</span><span lang="fr">symétrique, signature quelconque</span></td><td><span lang="en">fixed, SPD (block diagonal \(\operatorname{diag}(\bA,-\bS)\))</span><span lang="fr">fixe, SPD (bloc diagonal \(\operatorname{diag}(\bA,-\bS)\))</span></td></tr>
+<tr><td><code>"bicgstab"</code></td><td><span lang="en">BiCGStab</span><span lang="fr">BiCGStab</span></td><td><span lang="en">any square</span><span lang="fr">carré quelconque</span></td><td><span lang="en">fixed</span><span lang="fr">fixe</span></td></tr>
+<tr><td><code>"fgmres"</code>, <code>"fgmres:m"</code></td><td><span lang="en">flexible GMRES(m)</span><span lang="fr">GMRES(m) flexible</span></td><td><span lang="en">any square</span><span lang="fr">carré quelconque</span></td><td><span lang="en">may vary (block triangular, inner solves)</span><span lang="fr">peut varier (triangulaire par blocs, résolutions internes)</span></td></tr>
+<tr><td><code>"gmres"</code>, <code>"gmres:m"</code></td><td><span lang="en">jax's GMRES(m)</span><span lang="fr">GMRES(m) de jax</span></td><td><span lang="en">any square</span><span lang="fr">carré quelconque</span></td><td><span lang="en">fixed; no count reported</span><span lang="fr">fixe ; aucun compte rapporté</span></td></tr>
+<tr><td><code>"cgls"</code></td><td><span lang="en">CGLS</span><span lang="fr">CGLS</span></td><td><span lang="en">rectangular</span><span lang="fr">rectangulaire</span></td><td><span lang="en">none</span><span lang="fr">aucun</span></td></tr>
+</tbody></table></div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">CGLS</span><span lang="fr">CGLS</span></td><td><code>cgls_lax</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:440</code></a></td></tr><tr><td><span lang="en">dispatch, jax GMRES</span><span lang="fr">aiguillage, GMRES de jax</span></td><td><code>linear_solve</code></td><td><a href="../krylov.py"><code>solvers/krylov.py:519</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="implicit">
+<div class="path">solvers/base.py</div>
+<h1 lang="en">8. The gradient of a solve: implicit differentiation</h1>
+<h1 lang="fr">8. Le gradient d'une résolution : différentiation implicite</h1>
+<p lang="en">Let \(\bu^*(\theta)\) satisfy \(\bF(\theta,\bu^*)=0\) with \(\bJ=\partial_\bu\bF\) invertible. Differentiating the identity gives</p>
+<p lang="fr">Soit \(\bu^*(\theta)\) vérifiant \(\bF(\theta,\bu^*)=0\) avec \(\bJ=\partial_\bu\bF\) inversible. Différencier l'identité donne</p>
+<div class="math">\[ \frac{d\bu^*}{d\theta} = -\bJ^{-1}\,\frac{\partial\bF}{\partial\theta}. \]</div>
+<p lang="en">For a loss \(L(\bu^*)\) with cotangent \(\bar\bu=\partial L/\partial\bu\), the vector-Jacobian product is obtained from one adjoint solve:</p>
+<p lang="fr">Pour une fonction de perte \(L(\bu^*)\) de cotangent \(\bar\bu=\partial L/\partial\bu\), le produit vecteur-jacobienne s'obtient par une seule résolution adjointe :</p>
+<div class="math">\[ \bJ^T\boldsymbol\lambda = -\bar\bu, \qquad \bar\theta = \Big(\frac{\partial\bF}{\partial\theta}\Big)^{T}\boldsymbol\lambda , \]</div>
+<p lang="en">since \(\bar\bu^T d\bu^*/d\theta = -\bar\bu^T\bJ^{-1}\partial_\theta\bF=\boldsymbol\lambda^T\partial_\theta\bF\). The second product is a VJP of \(\theta\mapsto\bF(\theta,\bu^*)\), taken by the backend's <code>vjp</code> through the assembly. Nothing of the forward loop is differentiated, so any strategy gets the same gradient, and the forward loop can stop on a real test.</p>
+<p lang="fr">puisque \(\bar\bu^T d\bu^*/d\theta = -\bar\bu^T\bJ^{-1}\partial_\theta\bF=\boldsymbol\lambda^T\partial_\theta\bF\). Le second produit est un VJP de \(\theta\mapsto\bF(\theta,\bu^*)\), pris par le <code>vjp</code> du backend à travers l'assemblage. Rien de la boucle directe n'est différentié, donc toute stratégie obtient le même gradient, et la boucle directe peut s'arrêter sur un vrai test.</p>
+<div class="algo"><div lang="en" class="title">solve_with_implicit_diff (a custom_vjp)</div>
+<div lang="fr" class="title">solve_with_implicit_diff (un custom_vjp)</div><ol>
+<li lang="en">Forward: run the strategy, keep \((\text{scheme},\bu^*)\).</li>
+<li lang="fr">Avant : exécuter la stratégie, conserver \((\text{scheme},\bu^*)\).</li>
+<li lang="en">Backward: \(\boldsymbol\lambda=\) <code>solver.adjoint_solve(scheme, u*, -ū)</code>.</li>
+<li lang="fr">Arrière : \(\boldsymbol\lambda=\) <code>solver.adjoint_solve(scheme, u*, -ū)</code>.</li>
+<li lang="en">\(\bar\theta=\) VJP of <code>assembly_fn(·, u*)</code> applied to \(\boldsymbol\lambda\); the cotangent of the report is ignored.</li>
+<li lang="fr">\(\bar\theta=\) VJP de <code>assembly_fn(·, u*)</code> appliqué à \(\boldsymbol\lambda\) ; le cotangent du rapport est ignoré.</li>
+</ol></div>
+<p lang="en">The solver, the assembly, Jacobian, JVP and linearisation functions are non-differentiable arguments (hence hashable, frozen dataclasses). A pytree preconditioner is taken out of the solver and passed as an ordinary argument: inside the solve's <code>jit</code> it is made of tracers, which <code>nondiff_argnums</code> cannot hold. Its cotangent is a symbolic zero: the preconditioner shapes the iteration, the solution does not depend on it.</p>
+<p lang="fr">Le solveur, l'assemblage, la jacobienne, le JVP et les fonctions de linéarisation sont des arguments non différentiables (d'où des dataclasses figées, hachables). Un préconditionneur pytree est sorti du solveur et passé comme argument ordinaire : à l'intérieur du <code>jit</code> de la résolution il est fait de traceurs, que <code>nondiff_argnums</code> ne peut pas contenir. Son cotangent est un zéro symbolique : le préconditionneur façonne l'itération, la solution n'en dépend pas.</p>
+<h3 lang="en">The adjoint solve of each strategy</h3>
+<h3 lang="fr">La résolution adjointe de chaque stratégie</h3>
+<ul>
+<li lang="en"><strong>Default</strong> (dense strategies): assemble \(\bJ(\bu^*)\) and <code>linalg.solve</code>\((\bJ^T,\cdot)\).</li>
+<li lang="fr"><strong>Défaut</strong> (stratégies denses) : assembler \(\bJ(\bu^*)\) et <code>linalg.solve</code>\((\bJ^T,\cdot)\).</li>
+<li lang="en"><strong><code>NewtonKrylov</code>, <code>LinearKrylov</code>, <code>adjoint="transpose"</code></strong>: the same Krylov method on \(\bJ^T\). \(\bJ^T\bv\) is the transpose of the forward's linearised operator (<code>linear_transpose</code>; with <code>linearization="blocks"</code>, the element matrices applied backwards), or a VJP of the residual when no linearisation is available. The preconditioner is built as in the forward, handed the operator, and applied through its <code>transpose</code> when it has one (a Schwarz operator), untransposed otherwise: exact for a symmetric \(\bM\) (Jacobi, a symmetric cycle), a preconditioner of another operator in general. The Krylov method must suit \(\bJ^T\): a nonsymmetric Jacobian has a nonsymmetric transpose.</li>
+<li lang="fr"><strong><code>NewtonKrylov</code>, <code>LinearKrylov</code>, <code>adjoint="transpose"</code></strong> : la même méthode de Krylov sur \(\bJ^T\). \(\bJ^T\bv\) est la transposée de l'opérateur linéarisé de la résolution directe (<code>linear_transpose</code> ; avec <code>linearization="blocks"</code>, les matrices élémentaires appliquées à l'envers), ou un VJP du résidu quand aucune linéarisation n'est disponible. Le préconditionneur est construit comme dans la résolution directe, reçoit l'opérateur, et est appliqué par son <code>transpose</code> quand il en a un (un opérateur de Schwarz), non transposé sinon : exact pour un \(\bM\) symétrique (Jacobi, un cycle symétrique), un préconditionneur d'un autre opérateur en général. La méthode de Krylov doit convenir à \(\bJ^T\) : une jacobienne non symétrique a une transposée non symétrique.</li>
+<li><strong><code>adjoint="complex_symmetric"</code></strong>: a complex problem written in real form \(\bu=(\bu_{\mathrm{Re}},\bu_{\mathrm{Im}})\) on the last DOF axis, whose complex matrix is symmetric (\(\mathsf A^T=\mathsf A\): Helmholtz, a PML included). Then \(\bJ^T=\bP\bJ\bP\) with \(\bP=\operatorname{diag}(1,-1)\) on the two components, and
+<div class="math">\[ \boldsymbol\lambda = \bP\,\bJ^{-1}\,\bP\,\br , \]</div>
+<p lang="en" style="margin-left:22px">a forward solve, which the forward's preconditioner (a shifted-Laplacian cycle) fits. Measured (NOTES): the \(\bJ^T\) route did not converge in 2000 BiCGStab iterations with a shifted-Laplacian multigrid where the forward took 70, and nothing said so.</p>
+<p lang="fr" style="margin-left:22px">une résolution directe, à laquelle convient le préconditionneur de la résolution directe (un cycle de Laplacien décalé). Mesuré (NOTES) : la voie \(\bJ^T\) n'a pas convergé en 2000 itérations de BiCGStab avec un multigrille de Laplacien décalé là où la résolution directe en prenait 70, et rien ne le signalait.</p></li>
+<li lang="en"><strong><code>LinearKrylov(operator_source="preconditioner")</code></strong>: the adjoint uses the preconditioner's operator, like the forward (the problem is linear).</li>
+<li lang="fr"><strong><code>LinearKrylov(operator_source="preconditioner")</code></strong> : l'adjoint utilise l'opérateur du préconditionneur, comme la résolution directe (le problème est linéaire).</li>
+<li lang="en"><strong><code>FASSolver</code></strong>: an unpreconditioned GMRES on \(\bJ^T\) (page 4).</li>
+<li lang="fr"><strong><code>FASSolver</code></strong> : un GMRES non préconditionné sur \(\bJ^T\) (page 4).</li>
+</ul>
+<div lang="en" class="warn">An unconverged adjoint raises nothing: the gradient is then simply inexact. The Krylov tolerance of the adjoint is the strategy's <code>tol</code> (absolute).</div>
+<div lang="fr" class="warn">Un adjoint non convergé ne lève rien : le gradient est alors simplement inexact. La tolérance de Krylov de l'adjoint est le <code>tol</code> de la stratégie (absolu).</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">custom_vjp entry</span><span lang="fr">point d'entrée custom_vjp</span></td><td><code>solve_with_implicit_diff / _solve_with_implicit_diff</code></td><td><a href="../base.py"><code>solvers/base.py:173, 256</code></a></td></tr><tr><td><span lang="en">forward rule</span><span lang="fr">règle directe</span></td><td><code>_solve_fwd</code></td><td><a href="../base.py"><code>solvers/base.py:279</code></a></td></tr><tr><td><span lang="en">backward rule: adjoint and pullback</span><span lang="fr">règle arrière : adjoint et rétropropagation</span></td><td><code>_solve_bwd</code></td><td><a href="../base.py"><code>solvers/base.py:303</code></a></td></tr><tr><td><span lang="en">default dense adjoint</span><span lang="fr">adjoint dense par défaut</span></td><td><code>AbstractNonlinearSolver.adjoint_solve</code></td><td><a href="../base.py"><code>solvers/base.py:102</code></a></td></tr><tr><td><span lang="en">matrix-free adjoint, both routes</span><span lang="fr">adjoint sans matrice, les deux voies</span></td><td><code>NewtonKrylov.adjoint_solve</code></td><td><a href="../newton.py"><code>solvers/newton.py:939</code></a></td></tr><tr><td><span lang="en">adjoint with the preconditioner's operator</span><span lang="fr">adjoint avec l'opérateur du préconditionneur</span></td><td><code>LinearKrylov.adjoint_solve</code></td><td><a href="../newton.py"><code>solvers/newton.py:375</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="warm">
+<div class="path">solvers/base.py</div>
+<h1 lang="en">9. Warm-starting the adjoint</h1>
+<h1 lang="fr">9. Démarrage à chaud de l'adjoint</h1>
+<p lang="en">An iterative strategy starts its forward from <code>dofsl_init</code>; <code>adjoint_init</code> is the same for the adjoint Krylov. The backward pass has only one way out, the cotangents of the inputs, so the new adjoint leaves as the "cotangent" of <code>adjoint_init</code> and the solution as the cotangent of <code>dofsl_init</code>:</p>
+<p lang="fr">Une stratégie itérative démarre sa résolution directe depuis <code>dofsl_init</code> ; <code>adjoint_init</code> joue le même rôle pour le Krylov adjoint. La passe arrière n'a qu'une sortie, les cotangents des entrées, donc le nouvel adjoint sort comme « cotangent » de <code>adjoint_init</code> et la solution comme cotangent de <code>dofsl_init</code> :</p>
+<pre><code>(loss, dofs), (g_theta, lam) = jax.value_and_grad(
+    loss_fn, argnums=(0, 1), has_aux=True)(theta, lam_prev)</code></pre>
+<p lang="en">These cotangents are not derivatives (the solution does not depend on where an iteration starts): they are a contract, valid while each <code>adjoint_init</code> feeds one solve (two solves would have their adjoints summed). They buy what an optimisation loop needs: the data move little between two evaluations and the tolerance is absolute, so both solves start close and stop early. With <code>adjoint_init=None</code> the start and the cotangents are zero.</p>
+<p lang="fr">Ces cotangents ne sont pas des dérivées (la solution ne dépend pas de l'endroit où une itération démarre) : ils sont un contrat, valable tant que chaque <code>adjoint_init</code> alimente une seule résolution (deux résolutions verraient leurs adjoints sommés). Ils procurent ce dont une boucle d'optimisation a besoin : les données bougent peu entre deux évaluations et la tolérance est absolue, donc les deux résolutions démarrent près de la solution et s'arrêtent tôt. Avec <code>adjoint_init=None</code> le départ et les cotangents sont nuls.</p>
+</section>
+
+<section id="batch">
+<div class="path">solvers/base.py</div>
+<h1 lang="en">10. A batch of solves sharing data</h1>
+<h1 lang="fr">10. Un lot de résolutions partageant des données</h1>
+<p lang="en"><code>solve_batch_with_implicit_diff(solver, ..., build, shared, items, dofsl_init)</code> solves the batch \(\bF_b(\bu_b)=\bF(\mathrm{build}(\mathrm{shared},\mathrm{item}_b),\bu_b)=0\), \(b=1,\dots,B\). Forward and adjoints are those of a <code>vmap</code> of single solves; the difference is where the batch is summed in the backward pass. One <code>custom_vjp</code> wraps the batch, the adjoints \(\boldsymbol\lambda_b\) are solved batched, and one VJP of</p>
+<p lang="fr"><code>solve_batch_with_implicit_diff(solver, ..., build, shared, items, dofsl_init)</code> résout le lot \(\bF_b(\bu_b)=\bF(\mathrm{build}(\mathrm{shared},\mathrm{item}_b),\bu_b)=0\), \(b=1,\dots,B\). Les résolutions directes et les adjoints sont ceux d'un <code>vmap</code> de résolutions unitaires ; la différence est l'endroit où le lot est sommé dans la passe arrière. Un seul <code>custom_vjp</code> enveloppe le lot, les adjoints \(\boldsymbol\lambda_b\) sont résolus par lot, et un VJP de</p>
+<div class="math">\[ \Phi(\mathrm{shared},\mathrm{items}) = \sum_{b=1}^{B}\boldsymbol\lambda_b^T\,\bF\big(\mathrm{build}(\mathrm{shared},\mathrm{item}_b),\bu_b\big) \]</div>
+<p lang="en">gives the cotangents of <code>shared</code> and of <code>items</code>. The sum happens where shared data meet batched data, so the pullback through <code>shared</code> (a network evaluated at the quadrature points) runs once for the whole batch. Measured in the NOTES on the camembert FWI (FEM Q2, 6 498 DOFs, 3 frequencies x 21 shots): the per-solve VJPs cost 2.05 s of a 3.6 s objective-and-gradient, the network being pulled back 63 times.</p>
+<p lang="fr">donne les cotangents de <code>shared</code> et de <code>items</code>. La somme a lieu là où les données partagées rencontrent les données du lot, donc la rétropropagation à travers <code>shared</code> (un réseau de neurones évalué aux points de quadrature) s'exécute une seule fois pour tout le lot. Mesuré dans les NOTES sur le FWI du camembert (EF Q2, 6 498 DOFs, 3 fréquences x 21 tirs) : les VJP par résolution coûtent 2.05 s sur 3.6 s pour l'objectif et son gradient, le réseau étant rétropropagé 63 fois.</p>
+<ul>
+<li lang="en"><code>grouped=True</code>: <code>items = (group_data, member_data)</code> with leaves \((G,\dots)\) and \((G,B,\dots)\), one preconditioner per group, stacked (the frequencies of a survey, each with its own shifted-Laplacian cycle). What depends on the group only stays group data and is not recomputed per member.</li>
+<li lang="fr"><code>grouped=True</code> : <code>items = (group_data, member_data)</code> avec des feuilles \((G,\dots)\) et \((G,B,\dots)\), un préconditionneur par groupe, empilés (les fréquences d'une campagne, chacune avec son propre cycle de Laplacien décalé). Ce qui ne dépend que du groupe reste donnée de groupe et n'est pas recalculé par membre.</li>
+<li lang="en"><code>build</code> may close over traced values (the frequency of an outer <code>vmap</code>); <code>closure_convert</code> hoists them into an explicit argument that travels with <code>shared</code> and is differentiated like it (<code>_Hoisted</code>).</li>
+<li lang="fr"><code>build</code> peut capturer des valeurs tracées (la fréquence d'un <code>vmap</code> externe) ; <code>closure_convert</code> les remonte dans un argument explicite qui voyage avec <code>shared</code> et est différentié comme lui (<code>_Hoisted</code>).</li>
+</ul>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">batched entry</span><span lang="fr">point d'entrée par lot</span></td><td><code>solve_batch_with_implicit_diff</code></td><td><a href="../base.py"><code>solvers/base.py:390</code></a></td></tr><tr><td><span lang="en">build with its captured values</span><span lang="fr">build avec ses valeurs capturées</span></td><td><code>_Hoisted</code></td><td><a href="../base.py"><code>solvers/base.py:478</code></a></td></tr><tr><td><span lang="en">batched forward</span><span lang="fr">résolution directe par lot</span></td><td><code>_batch_forward</code></td><td><a href="../base.py"><code>solvers/base.py:526</code></a></td></tr><tr><td><span lang="en">batched adjoints, one pullback</span><span lang="fr">adjoints par lot, une seule rétropropagation</span></td><td><code>_solve_batch_bwd</code></td><td><a href="../base.py"><code>solvers/base.py:622</code></a></td></tr></tbody></table></div></div>
+<p lang="en">Preconditioners inside such a batch follow the rule of <a href="06_batches.html">page 6</a>: each member is preconditioned by the preconditioner of its own scheme.</p>
+<p lang="fr">Les préconditionneurs à l'intérieur d'un tel lot suivent la règle de la <a href="06_batches.html">page 6</a> : chaque membre est préconditionné par le préconditionneur de son propre schéma.</p>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are refreshed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Sources: <a href="../krylov.py">krylov.py</a>, <a href="../base.py">base.py</a>, <a href="../newton.py">newton.py</a>; design notes in <a href="../NOTES.md">solvers/NOTES.md</a> (sections "Krylov methods", "The nonlinear-solve layer", "Adjoint route"); tests <code>tests/test_jax/linear_approximation/test_krylov_solvers.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont rafraîchis à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/linear_approximation/solvers/doc_math</code>.<br>
+Sources : <a href="../krylov.py">krylov.py</a>, <a href="../base.py">base.py</a>, <a href="../newton.py">newton.py</a> ; notes de conception dans <a href="../NOTES.md">solvers/NOTES.md</a> (sections "Krylov methods", "The nonlinear-solve layer", "Adjoint route") ; tests <code>tests/test_jax/linear_approximation/test_krylov_solvers.py</code>.</span>
+</footer>
+</div>
+</html>

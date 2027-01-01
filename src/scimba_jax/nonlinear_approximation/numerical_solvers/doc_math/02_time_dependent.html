@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Solveurs instationnaires">
+<title>Time-dependent solvers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · numerical solvers · mathematical documentation</span><span lang="fr">scimba · jax · solveurs numériques · documentation mathématique</span></div>
+<h1 lang="en" class="site">Time-dependent neural solvers</h1>
+<h1 lang="fr" class="site">Solveurs neuronaux dépendant du temps</h1>
+<p lang="en">Two ways of solving an evolution problem with a sequence of projections: discrete-time PINNs (a Runge-Kutta scheme in time, one PINN per stage) and space-time PINNs chained over time windows. (The neural semi-Lagrangian solver was removed on 2026-11-18.) All reuse one <code>Projector</code> per stage or window (page 1).</p>
+<p lang="fr">Deux manières de résoudre un problème d'évolution par une suite de projections : les PINN à temps discret (un schéma de Runge-Kutta en temps, un PINN par étape) et les PINN espace-temps enchaînés sur des fenêtres de temps. (Le solveur semi-lagrangien neuronal a été supprimé le 2026-11-18.) Toutes réutilisent un <code>Projector</code> par étape ou par fenêtre (page 1).</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_projector.html"><span lang="en">1 · Projector</span><span lang="fr">1 · Projecteur</span></a>
+<a class="tab on" href="02_time_dependent.html" aria-current="page"><span lang="en">2 · Time-dependent solvers</span><span lang="fr">2 · Solveurs dépendant du temps</span></a>
+<a class="tab" href="03_operators_and_ensembles.html"><span lang="en">3 · Operators and ensembles</span><span lang="fr">3 · Opérateurs et ensembles</span></a>
+</nav>
+
+<section id="discrete-pinn">
+<div class="path">numerical_solvers/discrete_pinns.py · DiscretePINN</div>
+<h1 lang="en">1. Discrete-time PINNs</h1>
+<h1 lang="fr">1. PINN à temps discret</h1>
+<p lang="en">The problem is written with an explicit part \(\mathcal L_E\) and an implicit part \(\mathcal L_I\), each a physical model whose interior residual is the operator and whose right-hand side is the source, and a diagonal mass \(\bM\) (<code>mass</code>; the identity by default; a zero entry makes a component an algebraic constraint):</p>
+<p lang="fr">Le problème s'écrit avec une partie explicite \(\mathcal L_E\) et une partie implicite \(\mathcal L_I\), chacune étant un modèle physique dont le résidu intérieur est l'opérateur et dont le second membre est le terme source, ainsi qu'une masse diagonale \(\bM\) (<code>mass</code> ; l'identité par défaut ; une entrée nulle fait d'une composante une contrainte algébrique) :</p>
+<div class="math">\[ \bM\,\partial_t u+\big(\mathcal L_E(t;u)-f_E(t)\big)+\big(\mathcal L_I(t;u)-f_I(t)\big)=0 \]</div>
+<p lang="en">on the main domain, with the boundary residuals of the models. Either part may be missing: it is then the other part's model with a zero interior residual, rebuilt at each time so that time-dependent boundary data stay correct. A part may be given as a factory \(t\mapsto\) model, rebuilt at each stage's own time.</p>
+<p lang="fr">sur le domaine principal, avec les résidus de bord des modèles. L'une ou l'autre partie peut manquer : c'est alors le modèle de l'autre partie avec un résidu intérieur nul, reconstruit à chaque temps afin que les données de bord dépendant du temps restent correctes. Une partie peut être donnée sous forme de fabrique \(t\mapsto\) modèle, reconstruite au temps propre de chaque étape.</p>
+<h2 lang="en">1.1 One stage, one projection</h2>
+<h2 lang="fr">1.1 Une étape, une projection</h2>
+<p lang="en">With an (IMEX) Butcher tableau \((A^E,b^E,c^E)\), \((A^I,b^I,c^I)\), \(t_n=t_0+n\Delta t\), \(\Delta t=(T-t_0)/n_t\), and the known stages \(U_0=u_n\), \(U_1,\dots\), stage \(i\) is the function \(U_i\) that solves</p>
+<p lang="fr">Avec un tableau de Butcher (IMEX) \((A^E,b^E,c^E)\), \((A^I,b^I,c^I)\), \(t_n=t_0+n\Delta t\), \(\Delta t=(T-t_0)/n_t\), et les étapes connues \(U_0=u_n\), \(U_1,\dots\), l'étape \(i\) est la fonction \(U_i\) qui résout</p>
+<div class="math">\[ \bM U_i+a^I_{ii}\Delta t\,\mathcal L_I(t_n+c^I_i\Delta t;U_i)=\bM u_n-\Delta t\sum_{j}\Big[a^E_{ij}\big(\mathcal L_E(U_j)-f_E\big)+a^I_{ij}\big(\mathcal L_I(U_j)-f_I\big)\Big]+a^I_{ii}\Delta t\,f_I(t_n+c^I_i\Delta t), \]</div>
+<p lang="en">the sum over the known stages, each operator and source evaluated at that stage's own time \(t_n+c_j\Delta t\). When the weights \(b\) differ from the last row of \(A\), a final stage combines the known stages with \(b^E\), \(b^I\) and \(a_{ii}=0\). Each stage is one PINN problem: the interior residual is replaced by the left-hand side above, its right-hand side by the right-hand side above (which evaluates the networks of the known stages), and a <code>Projector</code> trains, by <code>project_scan</code>, the space starting from the previous stage's one. \(u_{n+1}\) is the last stage. The time loop is a <code>lax.scan</code> over the \(n_t\) steps.</p>
+<p lang="fr">la somme sur les étapes connues, chaque opérateur et source étant évalué au temps propre de l'étape \(t_n+c_j\Delta t\). Lorsque les poids \(b\) diffèrent de la dernière ligne de \(A\), une étape finale combine les étapes connues avec \(b^E\), \(b^I\) et \(a_{ii}=0\). Chaque étape est un problème PINN : le résidu intérieur est remplacé par le membre de gauche ci-dessus, son second membre par le second membre ci-dessus (qui évalue les réseaux des étapes connues), et un <code>Projector</code> entraîne, par <code>project_scan</code>, l'espace en partant de celui de l'étape précédente. \(u_{n+1}\) est la dernière étape. La boucle en temps est un <code>lax.scan</code> sur les \(n_t\) pas.</p>
+<p lang="en">With an exact solution, the relative \(L^2\) and \(L^\infty\) errors are evaluated after each step on <code>n_error</code> points (default 150 000), drawn from keys folded off the training key, so the training draws do not depend on whether the errors are computed.</p>
+<p lang="fr">Avec une solution exacte, les erreurs relatives \(L^2\) et \(L^\infty\) sont évaluées après chaque pas sur <code>n_error</code> points (150 000 par défaut), tirés à partir de clés dérivées de la clé d'entraînement, si bien que les tirages d'entraînement ne dépendent pas du fait que les erreurs soient calculées.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>DiscretePINN</code></td><td><a href="../discrete_pinns.py"><code>numerical_solvers/discrete_pinns.py:42</code></a></td></tr><tr><td><span lang="en">explicit and implicit parts, missing half</span><span lang="fr">parties explicite et implicite, moitié manquante</span></td><td><code>DiscretePINN.get_explicit_implicit_pdes</code></td><td><a href="../discrete_pinns.py"><code>numerical_solvers/discrete_pinns.py:151</code></a></td></tr><tr><td><span lang="en">left-hand side \(\bM U_i+a^I_{ii}\Delta t\,\mathcal L_I(U_i)\)</span><span lang="fr">membre de gauche \(\bM U_i+a^I_{ii}\Delta t\,\mathcal L_I(U_i)\)</span></td><td><code>DiscretePINN.build_implicit_pde_for_stage</code></td><td><a href="../discrete_pinns.py"><code>numerical_solvers/discrete_pinns.py:223</code></a></td></tr><tr><td><span lang="en">right-hand side from the known stages</span><span lang="fr">second membre à partir des étapes connues</span></td><td><code>DiscretePINN.build_rhs_general_rk</code></td><td><a href="../discrete_pinns.py"><code>numerical_solvers/discrete_pinns.py:252</code></a></td></tr><tr><td><span lang="en">time loop, stages, errors</span><span lang="fr">boucle en temps, étapes, erreurs</span></td><td><code>DiscretePINN.solve</code></td><td><a href="../discrete_pinns.py"><code>numerical_solvers/discrete_pinns.py:323</code></a></td></tr><tr><td><span lang="en">relative errors</span><span lang="fr">erreurs relatives</span></td><td><code>DiscretePINN.compute_relative_error</code></td><td><a href="../discrete_pinns.py"><code>numerical_solvers/discrete_pinns.py:443</code></a></td></tr><tr><td><span lang="en">known-stage weights of stage \(i\)</span><span lang="fr">poids des étapes connues de l'étape \(i\)</span></td><td><code>ButcherTableau.stage_terms</code></td><td><a href="../../../time_discrete/butcher_tableau.py"><code>scimba_jax/time_discrete/butcher_tableau.py:272</code></a></td></tr><tr><td>\(a^I_{ii}\), \(c^I_i\)</td><td><code>ButcherTableau.compute_a_imp_ii / compute_c_imp</code></td><td><a href="../../../time_discrete/butcher_tableau.py"><code>scimba_jax/time_discrete/butcher_tableau.py:194, 215</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="windows">
+<div class="path">numerical_solvers/multi_time_projector.py · multi_time_projector_scan.py</div>
+<h1 lang="en">2. Space-time PINNs over time windows</h1>
+<h1 lang="fr">2. PINN espace-temps sur des fenêtres de temps</h1>
+<p lang="en">The interval is cut into windows \([t_k,t_{k+1}]\). On window \(k\), a space-time network \(u_k(t,x)\) is trained by a <code>Projector</code> on the model rebuilt for that window, whose initial condition is the previous network at the junction:</p>
+<p lang="fr">L'intervalle est découpé en fenêtres \([t_k,t_{k+1}]\). Sur la fenêtre \(k\), un réseau espace-temps \(u_k(t,x)\) est entraîné par un <code>Projector</code> sur le modèle reconstruit pour cette fenêtre, dont la condition initiale est le réseau précédent à la jonction :</p>
+<div class="math">\[ u_k(t_k,x)=u_{k-1}(t_k,x)\quad(k\ge1),\qquad u_0(t_0,x)=f_{\text{ic},0}(x). \]</div>
+<p lang="en"><code>MultiTimeProjector</code> builds one model, one sampler (its time domain set to the window) and one projector per window, from the user's <code>model_factory(t_start, t_end, f_ic)</code> and <code>projector_factory</code>; windows may have different lengths and per-window epochs and point counts. Each window compiles its own program.</p>
+<p lang="fr"><code>MultiTimeProjector</code> construit un modèle, un échantillonneur (dont le domaine en temps est fixé à la fenêtre) et un projecteur par fenêtre, à partir de <code>model_factory(t_start, t_end, f_ic)</code> et <code>projector_factory</code> fournis par l'utilisateur ; les fenêtres peuvent avoir des longueurs différentes, ainsi que des nombres d'époques et de points propres. Chaque fenêtre compile son propre programme.</p>
+<p lang="en"><code>MultiTimeProjectorScan</code> (experimental) compiles once for all windows by passing everything that changes through the sample: the sampler draws a local time \(\tau\in[0,\Delta t]\), a traced offset \(t_k\) is added (the same law as sampling \([t_k,t_k+\Delta t]\)); the initial condition becomes a data residual whose points are drawn once per window and whose values \(u_{k-1}(t_k,x_i)\) are computed outside the graph. Hence equal window lengths and single integers for the epochs and point counts. <code>warm_start=True</code> starts window \(k\) from the weights of window \(k-1\). NOTES records a measured net loss of 6 % on CPU for this variant.</p>
+<p lang="fr"><code>MultiTimeProjectorScan</code> (expérimental) compile une seule fois pour toutes les fenêtres en faisant passer tout ce qui change par l'échantillon : l'échantillonneur tire un temps local \(\tau\in[0,\Delta t]\), auquel on ajoute un décalage \(t_k\) tracé (la même loi que l'échantillonnage de \([t_k,t_k+\Delta t]\)) ; la condition initiale devient un résidu de données dont les points sont tirés une fois par fenêtre et dont les valeurs \(u_{k-1}(t_k,x_i)\) sont calculées hors du graphe. D'où des longueurs de fenêtres égales et des entiers uniques pour les époques et les nombres de points. <code>warm_start=True</code> fait démarrer la fenêtre \(k\) avec les poids de la fenêtre \(k-1\). NOTES consigne une perte nette mesurée de 6 % sur CPU pour cette variante.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">one projector per window</span><span lang="fr">un projecteur par fenêtre</span></td><td><code>MultiTimeProjector</code></td><td><a href="../multi_time_projector.py"><code>numerical_solvers/multi_time_projector.py:103</code></a></td></tr><tr><td><span lang="en">initial condition from the previous network</span><span lang="fr">condition initiale issue du réseau précédent</span></td><td><code>MultiTimeProjector._make_ic_from_space</code></td><td><a href="../multi_time_projector.py"><code>numerical_solvers/multi_time_projector.py:187</code></a></td></tr><tr><td><span lang="en">which window holds \(t\)</span><span lang="fr">quelle fenêtre contient \(t\)</span></td><td><code>_WindowLookup.which_space</code></td><td><a href="../multi_time_projector.py"><code>numerical_solvers/multi_time_projector.py:91</code></a></td></tr><tr><td><span lang="en">one compilation for all windows</span><span lang="fr">une compilation pour toutes les fenêtres</span></td><td><code>MultiTimeProjectorScan</code></td><td><a href="../multi_time_projector_scan.py"><code>numerical_solvers/multi_time_projector_scan.py:136</code></a></td></tr><tr><td><span lang="en">time offset and IC injected in the sample</span><span lang="fr">décalage en temps et CI injectés dans l'échantillon</span></td><td><code>_ShiftedProjector.build_sample_func</code></td><td><a href="../multi_time_projector_scan.py"><code>numerical_solvers/multi_time_projector_scan.py:78</code></a></td></tr><tr><td><span lang="en">IC as a data residual</span><span lang="fr">CI comme résidu de données</span></td><td><code>_ICDataResidual</code></td><td><a href="../multi_time_projector_scan.py"><code>numerical_solvers/multi_time_projector_scan.py:44</code></a></td></tr><tr><td><span lang="en">IC points and values of a window</span><span lang="fr">points et valeurs de CI d'une fenêtre</span></td><td><code>MultiTimeProjectorScan._make_ic_block</code></td><td><a href="../multi_time_projector_scan.py"><code>numerical_solvers/multi_time_projector_scan.py:292</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/numerical_solvers/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../discrete_pinns.py">discrete_pinns.py</a>, <a href="../multi_time_projector.py">multi_time_projector.py</a>, <a href="../multi_time_projector_scan.py">multi_time_projector_scan.py</a>; design notes in <a href="../NOTES.md">numerical_solvers/NOTES.md</a>; tests in <code>tests/test_jax/nonlinear_approximation/numerical_solvers/discrete_pinns/</code> and <code>neural_semi_lagrangian/</code>; examples in <code>examples/examples_jax/time_discrete_neural_methods/</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/numerical_solvers/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../discrete_pinns.py">discrete_pinns.py</a>, <a href="../multi_time_projector.py">multi_time_projector.py</a>, <a href="../multi_time_projector_scan.py">multi_time_projector_scan.py</a> ; notes de conception dans <a href="../NOTES.md">numerical_solvers/NOTES.md</a> ; tests dans <code>tests/test_jax/nonlinear_approximation/numerical_solvers/discrete_pinns/</code> et <code>neural_semi_lagrangian/</code> ; exemples dans <code>examples/examples_jax/time_discrete_neural_methods/</code>.</span>
+</footer>
+</div>
+</html>

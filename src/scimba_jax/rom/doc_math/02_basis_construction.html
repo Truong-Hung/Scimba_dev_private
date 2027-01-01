@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Construction des bases réduites">
+<title>Building reduced bases</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · rom · mathematical documentation</span><span lang="fr">scimba · jax · rom · documentation mathématique</span></div>
+<h1 lang="en" class="site">Building reduced bases</h1>
+<h1 lang="fr" class="site">Construction des bases réduites</h1>
+<p lang="en">The algorithms that turn a snapshot matrix into a reduced basis: the common builder, the proper orthogonal decomposition (three ways of computing it), and the strong and weak greedy algorithms. The collateral (DEIM) bases, built with the same machinery, are on page 3. The notation is that of page 1: \(\bS\in\RR^{N\times N_s}\) the snapshots, \(\bX\) the inner product, \(\Phi\) the modes.</p>
+<p lang="fr">Les algorithmes qui transforment une matrice de snapshots en base réduite : le constructeur commun, la décomposition orthogonale aux valeurs propres (POD, trois manières de la calculer), et les algorithmes gloutons fort et faible. Les bases collatérales (DEIM), construites avec la même mécanique, sont en page 3. Les notations sont celles de la page 1 : \(\bS\in\RR^{N\times N_s}\) les snapshots, \(\bX\) le produit scalaire, \(\Phi\) les modes.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab" href="01_reduced_bases.html"><span lang="en">1 · Bases, inner products, reconstruction</span><span lang="fr">1 · Bases, produits scalaires, reconstruction</span></a>
+<a class="tab on" href="02_basis_construction.html" aria-current="page"><span lang="en">2 · Building the bases</span><span lang="fr">2 · Construction des bases</span></a>
+<a class="tab" href="03_hyper_reduction.html"><span lang="en">3 · Hyper-reduction</span><span lang="fr">3 · Hyper-réduction</span></a>
+<a class="tab" href="04_reduced_models.html"><span lang="en">4 · Reduced models</span><span lang="fr">4 · Modèles réduits</span></a>
+<a class="tab" href="05_nonlinear_models.html"><span lang="en">5 · Nonlinear models</span><span lang="fr">5 · Modèles non linéaires</span></a>
+<a class="tab" href="06_time_reduced_models.html"><span lang="en">6 · Time-dependent models</span><span lang="fr">6 · Modèles en temps</span></a>
+<a class="tab" href="07_structured_time_models.html"><span lang="en">7 · Structured time models</span><span lang="fr">7 · Modèles en temps structurés</span></a>
+<a class="tab" href="08_trial_manifolds.html"><span lang="en">8 · Trial manifolds</span><span lang="fr">8 · Variétés d'essai</span></a>
+<a class="tab" href="09_feature_manifolds.html"><span lang="en">9 · Feature manifolds, networks</span><span lang="fr">9 · Variétés à caractéristiques, réseaux</span></a>
+<a class="tab" href="10_collocation_sampled_decoders.html"><span lang="en">10 · Collocation, sampled decoders</span><span lang="fr">10 · Collocation, décodeurs échantillonnés</span></a>
+<a class="tab" href="11_manifold_time.html"><span lang="en">11 · Time on nonlinear manifolds</span><span lang="fr">11 · Le temps sur variété non linéaire</span></a>
+<a class="tab" href="12_training.html"><span lang="en">12 · Training</span><span lang="fr">12 · Entraînement</span></a>
+</nav>
+
+<section id="builder">
+<div class="path">rom/basis.py · AbstractBasisBuilder</div>
+<h1 lang="en">1. The common builder</h1>
+<h1 lang="fr">1. Le constructeur commun</h1>
+<p lang="en">Every algorithm is a subclass of <code>AbstractBasisBuilder</code>, configured once and applied to snapshots with <code>build</code>:</p>
+<p lang="fr">Chaque algorithme est une sous-classe de <code>AbstractBasisBuilder</code>, configurée une fois et appliquée aux snapshots par <code>build</code> :</p>
+<pre><code>builder = POD(r=8, space=variables)            # or tol=1e-6, StrongGreedy, WeakGreedy (CollateralBasis: page 3)
+basis = builder.build(snapshots)               # snapshots: (N, Ns) array or a Snapshots object</code></pre>
+<p lang="en">The arguments shared by all builders are:</p>
+<p lang="fr">Les arguments communs à tous les constructeurs sont :</p>
+<ul>
+<li lang="en"><code>r</code> <em>or</em> <code>tol</code>: the size of each block, given directly or through a tolerance whose meaning depends on the algorithm (exactly one of the two per block; decision Q1); with <code>tol</code>, optionally <code>r_max</code> (section 1.2);</li>
+<li lang="fr"><code>r</code> <em>ou</em> <code>tol</code> : la taille de chaque bloc, donnée directement ou par une tolérance dont le sens dépend de l'algorithme (exactement l'un des deux par bloc ; décision Q1) ; avec <code>tol</code>, éventuellement <code>r_max</code> (section 1.2) ;</li>
+<li lang="en"><code>space</code>: the variables of the snapshots (one space, or the list of a multi-space scheme). It decides the blocks and the default inner product;</li>
+<li lang="fr"><code>space</code> : les variables des snapshots (un espace, ou la liste d'un schéma multi-espaces). Il décide des blocs et du produit scalaire par défaut ;</li>
+<li lang="en"><code>inner_product</code>: an <code>InnerProduct</code>, a rule (<code>"l2"</code> by default, <code>"lumped"</code>, <code>"identity"</code>) or one of these per block;</li>
+<li lang="fr"><code>inner_product</code> : un <code>InnerProduct</code>, une règle (<code>"l2"</code> par défaut, <code>"lumped"</code>, <code>"identity"</code>) ou l'un d'eux par bloc ;</li>
+<li lang="en"><code>structure</code>: <code>"auto"</code>, <code>"monolithic"</code> or one entry per space (page 1, section 4.5).</li>
+<li lang="fr"><code>structure</code> : <code>"auto"</code>, <code>"monolithic"</code> ou une entrée par espace (page 1, section 4.5).</li>
+</ul>
+<div class="algo">
+<div class="title"><code>build(snapshots)</code></div>
+<ol>
+<li lang="en"><strong>Blocks.</strong> The layouts of the blocks (<code>block_layouts</code>): kind, size, components and offset of each block.</li>
+<li lang="fr"><strong>Blocs.</strong> Les dispositions des blocs (<code>block_layouts</code>) : type, taille, composantes et décalage de chaque bloc.</li>
+<li lang="en"><strong>Products.</strong> One \(\bX_b\) per block, on one component for a shared block.</li>
+<li lang="fr"><strong>Produits.</strong> Un \(\bX_b\) par bloc, sur une composante pour un bloc partagé.</li>
+<li lang="en"><strong>Ranks.</strong> \(r_b\) per block, given or obtained from <code>tol</code> (see below).</li>
+<li lang="fr"><strong>Rangs.</strong> \(r_b\) par bloc, donné ou obtenu à partir de <code>tol</code> (voir plus bas).</li>
+<li lang="en"><strong>Split and pool.</strong> The rows of block \(b\), \(\bS^{(b)}=\bS[\text{offset}_b:\text{offset}_b+\text{size}_b,\,:]\). A shared block reshapes them into \(n_b\times k_bN_s\): one column per component of each snapshot.</li>
+<li lang="fr"><strong>Découpe et mise en commun.</strong> Les lignes du bloc \(b\), \(\bS^{(b)}=\bS[\text{offset}_b:\text{offset}_b+\text{size}_b,\,:]\). Un bloc partagé les remet en forme \(n_b\times k_bN_s\) : une colonne par composante de chaque snapshot.</li>
+<li lang="en"><strong>Algorithm.</strong> The subclass builds the modes of every block (POD block by block; greedy with a global selection).</li>
+<li lang="fr"><strong>Algorithme.</strong> La sous-classe construit les modes de chaque bloc (POD bloc par bloc ; glouton avec une sélection globale).</li>
+<li lang="en"><strong>Assemble.</strong> One block gives a <code>ReducedBasis</code>, several a <code>StructuredReducedBasis</code>.</li>
+<li lang="fr"><strong>Assemblage.</strong> Un bloc donne un <code>ReducedBasis</code>, plusieurs un <code>StructuredReducedBasis</code>.</li>
+</ol>
+</div>
+<h2 lang="en">1.1 Static sizes, pure builds</h2>
+<h2 lang="fr">1.1 Tailles statiques, constructions pures</h2>
+<p lang="en">The size \(r_b\) fixes the shapes of the modes, so it must be known when the program is traced. With a tolerance it is computed <strong>eagerly</strong>, outside any trace: <code>build</code> does it when called eagerly, and under <code>jit</code> or <code>vmap</code> it raises and asks for <code>builder.with_rank(snapshots)</code> first. On a batch of snapshot sets \((B,N,N_s)\), <code>with_rank</code> takes the largest \(r_b\) of the batch, so that all bases of the batch have the same shape.</p>
+<p lang="fr">La taille \(r_b\) fixe les formes des modes ; elle doit donc être connue au moment du traçage du programme. Avec une tolérance, elle est calculée <strong>en mode eager</strong>, hors de tout traçage : <code>build</code> le fait quand il est appelé en eager, et sous <code>jit</code> ou <code>vmap</code> il lève une erreur et demande d'appeler d'abord <code>builder.with_rank(snapshots)</code>. Sur un lot de jeux de snapshots \((B,N,N_s)\), <code>with_rank</code> prend le plus grand \(r_b\) du lot, de sorte que toutes les bases du lot aient la même forme.</p>
+<p lang="en">Everything else (snapshot values, quadrature weights, values of \(\bX\)) is a value. Hence <code>build</code> is a pure function: new snapshots of the same size reuse the compiled program, and</p>
+<p lang="fr">Tout le reste (valeurs des snapshots, poids de quadrature, valeurs de \(\bX\)) est une valeur. Ainsi <code>build</code> est une fonction pure : de nouveaux snapshots de même taille réutilisent le programme compilé, et</p>
+<pre><code>bases = scimba.vmap(builder.build)(snapshot_sets)    # (B, N, Ns) -> B bases</code></pre>
+<p lang="en">builds several bases at once (one per cluster of parameters, for local ROMs).</p>
+<p lang="fr">construit plusieurs bases à la fois (une par groupe de paramètres, pour les ROM locaux).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the base class</span><span lang="fr">la classe de base</span></td><td><code>AbstractBasisBuilder</code></td><td><a href="../basis.py"><code>rom/basis.py:690</code></a></td></tr><tr><td><span lang="en">snapshots to basis</span><span lang="fr">des snapshots à la base</span></td><td><code>AbstractBasisBuilder.build</code></td><td><a href="../basis.py"><code>rom/basis.py:914</code></a></td></tr><tr><td><span lang="en">ranks fixed from tol (eager, batches)</span><span lang="fr">rangs fixés à partir de tol (eager, lots)</span></td><td><code>AbstractBasisBuilder.with_rank</code></td><td><a href="../basis.py"><code>rom/basis.py:970</code></a></td></tr><tr><td><span lang="en">POD rank rule</span><span lang="fr">règle de rang de la POD</span></td><td><code>energy_rank</code></td><td><a href="../basis.py"><code>rom/basis.py:42</code></a></td></tr><tr><td><span lang="en">greedy rank rule</span><span lang="fr">règle de rang du glouton</span></td><td><code>greedy_rank</code></td><td><a href="../basis.py"><code>rom/basis.py:64</code></a></td></tr><tr><td><span lang="en">one block or structured</span><span lang="fr">un bloc ou structurée</span></td><td><code>_assemble</code></td><td><a href="../basis.py"><code>rom/basis.py:1036</code></a></td></tr></tbody></table></div></div>
+<h2 lang="en">1.2 A tolerance under jit and vmap: <code>r_max</code></h2>
+<h2 lang="fr">1.2 Une tolérance sous jit et vmap : <code>r_max</code></h2>
+<p lang="en">With <code>tol</code> and <code>r_max</code> (POD, strong and weak greedy) the static size is \(r_{\max}\) and the rank of the tolerance is computed inside the program: the energy rank of the singular values for POD (<code>traced_energy_rank</code>), the greedy rank of the errors for a greedy (<code>traced_greedy_rank</code>), with the rules of the eager helpers. The modes beyond the rank are set to zero and the basis carries the mask \(\mathbf m\in\{0,1\}^{r_{\max}}\) (<code>ReducedBasis.mask</code>, <code>reduced_mask()</code> on the reduced unknowns), so a <code>vmap</code> of builds gives one rank per member. POD masks before its Newton-Schulz steps: masking after let the noise modes leak into the kept ones (\(3\cdot10^{-4}\) measured). The reduced models put the identity on the masked unknowns (page 5, section 9). <code>CollateralBasis</code> refuses <code>r_max</code> (its indices and LU need every mode).</p>
+<p lang="fr">Avec <code>tol</code> et <code>r_max</code> (POD, gloutons fort et faible), la taille statique est \(r_{\max}\) et le rang de la tolérance est calculé à l'intérieur du programme : le rang d'énergie des valeurs singulières pour la POD (<code>traced_energy_rank</code>), le rang glouton des erreurs pour un glouton (<code>traced_greedy_rank</code>), avec les règles des fonctions auxiliaires eager. Les modes au-delà du rang sont mis à zéro et la base porte le masque \(\mathbf m\in\{0,1\}^{r_{\max}}\) (<code>ReducedBasis.mask</code>, <code>reduced_mask()</code> sur les inconnues réduites), si bien qu'un <code>vmap</code> de constructions donne un rang par membre. La POD masque avant ses étapes de Newton-Schulz : masquer après laissait les modes de bruit fuir dans les modes conservés (\(3\cdot10^{-4}\) mesuré). Les modèles réduits mettent l'identité sur les inconnues masquées (page 5, section 9). <code>CollateralBasis</code> refuse <code>r_max</code> (ses indices et sa LU ont besoin de chaque mode).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the traced energy rank</span><span lang="fr">le rang d'énergie tracé</span></td><td><code>traced_energy_rank</code></td><td><a href="../basis.py"><code>rom/basis.py:130</code></a></td></tr><tr><td><span lang="en">the traced greedy rank</span><span lang="fr">le rang glouton tracé</span></td><td><code>traced_greedy_rank</code></td><td><a href="../basis.py"><code>rom/basis.py:149</code></a></td></tr><tr><td><span lang="en">the masking after a build</span><span lang="fr">le masquage après une construction</span></td><td><code>AbstractBasisBuilder._masked</code></td><td><a href="../basis.py"><code>rom/basis.py:944</code></a></td></tr><tr><td><span lang="en">POD, masked before Newton-Schulz</span><span lang="fr">POD, masquée avant Newton-Schulz</span></td><td><code>POD._build</code></td><td><a href="../basis.py"><code>rom/basis.py:1151</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="pod">
+<div class="path">rom/basis.py · POD</div>
+<h1 lang="en">2. Proper orthogonal decomposition</h1>
+<h1 lang="fr">2. Décomposition orthogonale aux valeurs propres</h1>
+<h2 lang="en">2.1 The problem</h2>
+<h2 lang="fr">2.1 Le problème</h2>
+<p lang="en">With snapshot weights \(w_j&gt;0\) (a quadrature in the parameter; all 1 by default), the POD space of dimension \(r\) is the solution of</p>
+<p lang="fr">Avec des poids de snapshots \(w_j&gt;0\) (une quadrature dans le paramètre ; tous égaux à 1 par défaut), l'espace POD de dimension \(r\) est la solution de</p>
+<div class="math">\[ V_r^{\text{POD}} = \operatorname*{arg\,min}_{\dim V = r}\; \sum_{j=1}^{N_s} w_j\,\big\|\bs_j-\Pi_V\bs_j\big\|_{\bX}^2 , \]</div>
+<p lang="en">the best \(r\)-dimensional space for the snapshots on average, in the \(\bX\) norm. Write \(\bW=\operatorname{diag}(w)\) and \(\widetilde{\bS}=\bX^{1/2}\bS\bW^{1/2}\). The problem becomes a Euclidean low-rank approximation of \(\widetilde{\bS}\), whose solution is given by its singular value decomposition \(\widetilde{\bS}=\bU\Sigma\bV^T\), \(\sigma_1\ge\sigma_2\ge\dots\) (Schmidt, Eckart-Young):</p>
+<p lang="fr">le meilleur espace de dimension \(r\) pour les snapshots en moyenne, dans la norme \(\bX\). On pose \(\bW=\operatorname{diag}(w)\) et \(\widetilde{\bS}=\bX^{1/2}\bS\bW^{1/2}\). Le problème devient une approximation de rang faible euclidienne de \(\widetilde{\bS}\), dont la solution est donnée par sa décomposition en valeurs singulières \(\widetilde{\bS}=\bU\Sigma\bV^T\), \(\sigma_1\ge\sigma_2\ge\dots\) (Schmidt, Eckart-Young) :</p>
+<div class="math">\[ \Phi = \bX^{-1/2}\,\bU_{:,1:r}, \qquad \sum_{j} w_j\,\big\|\bs_j-\Pi_r\bs_j\big\|_{\bX}^2 = \sum_{i&gt;r}\sigma_i^2 . \]</div>
+<p lang="en">The discarded energy \(\sum_{i&gt;r}\sigma_i^2\) is the exact error of the training set, which is why the POD tolerance is an energy criterion.</p>
+<p lang="fr">L'énergie écartée \(\sum_{i&gt;r}\sigma_i^2\) est l'erreur exacte sur l'ensemble d'entraînement, ce qui fait de la tolérance de la POD un critère d'énergie.</p>
+<h2 lang="en">2.2 Three ways to compute it</h2>
+<h2 lang="fr">2.2 Trois manières de la calculer</h2>
+<p lang="en">\(\bX^{1/2}\) is explicit only when \(\bX\) is diagonal. The option <code>method</code> chooses between:</p>
+<p lang="fr">\(\bX^{1/2}\) n'est explicite que si \(\bX\) est diagonale. L'option <code>method</code> choisit entre :</p>
+<div class="tablewrap"><table>
+<thead><tr><th><code>method</code></th><th><span lang="en">Computation</span><span lang="fr">Calcul</span></th><th><span lang="en">When</span><span lang="fr">Quand</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en"><code>"svd"</code>, diagonal \(\bX=\operatorname{diag}(d)\)</span><span lang="fr"><code>"svd"</code>, \(\bX=\operatorname{diag}(d)\) diagonale</span></td><td><span lang="en">SVD of \(\sqrt{d}\odot\bS\bW^{1/2}\), then \(\Phi=\bU_{:,1:r}/\sqrt d\)</span><span lang="fr">SVD de \(\sqrt{d}\odot\bS\bW^{1/2}\), puis \(\Phi=\bU_{:,1:r}/\sqrt d\)</span></td><td><span lang="en">default for identity and lumped products; accurate to machine precision even on small \(\sigma_i\)</span><span lang="fr">défaut pour les produits identité et condensé ; précis à la précision machine même sur les petits \(\sigma_i\)</span></td></tr>
+<tr><td><span lang="en"><code>"svd"</code>, general \(\bX\)</span><span lang="fr"><code>"svd"</code>, \(\bX\) générale</span></td><td><span lang="en">dense Cholesky \(\bX=\bL\bL^T\), SVD of \(\bL^T\bS\bW^{1/2}\), then \(\Phi=\bL^{-T}\bU_{:,1:r}\)</span><span lang="fr">Cholesky dense \(\bX=\bL\bL^T\), SVD de \(\bL^T\bS\bW^{1/2}\), puis \(\Phi=\bL^{-T}\bU_{:,1:r}\)</span></td><td><span lang="en">small \(N\) only: forming \(\bX\) costs \(N\) products and \(O(N^3)\)</span><span lang="fr">\(N\) petit seulement : former \(\bX\) coûte \(N\) produits et \(O(N^3)\)</span></td></tr>
+<tr><td><code>"snapshots"</code></td><td><span lang="en">method of snapshots (below)</span><span lang="fr">méthode des snapshots (ci-dessous)</span></td><td><span lang="en">default for consistent masses and energy products; matrix-free</span><span lang="fr">défaut pour les masses consistantes et les produits d'énergie ; sans matrice</span></td></tr>
+</tbody></table></div>
+<p lang="en"><code>"auto"</code> (default) takes <code>"svd"</code> for a diagonal \(\bX\) and <code>"snapshots"</code> otherwise.</p>
+<p lang="fr"><code>"auto"</code> (défaut) prend <code>"svd"</code> pour un \(\bX\) diagonal et <code>"snapshots"</code> sinon.</p>
+<h2 lang="en">2.3 The method of snapshots</h2>
+<h2 lang="fr">2.3 La méthode des snapshots</h2>
+<p lang="en">The correlation matrix of the snapshots,</p>
+<p lang="fr">La matrice de corrélation des snapshots,</p>
+<div class="math">\[ \bC = \bW^{1/2}\bS^{T}\bX\,\bS\,\bW^{1/2} \in\RR^{N_s\times N_s}, \]</div>
+<p lang="en">needs only \(N_s\) products with \(\bX\) (<code>apply</code>), which is cheap since \(N_s\ll N\). It is symmetrised, \(\bC\leftarrow\tfrac12(\bC+\bC^T)\), and diagonalised, \(\bC=\bV\Lambda\bV^T\) with decreasing \(\lambda_i\). Then \(\sigma_i=\sqrt{\lambda_i}\) and</p>
+<p lang="fr">ne demande que \(N_s\) produits avec \(\bX\) (<code>apply</code>), ce qui est peu coûteux puisque \(N_s\ll N\). Elle est symétrisée, \(\bC\leftarrow\tfrac12(\bC+\bC^T)\), et diagonalisée, \(\bC=\bV\Lambda\bV^T\) avec des \(\lambda_i\) décroissants. Alors \(\sigma_i=\sqrt{\lambda_i}\) et</p>
+<div class="math">\[ \boldsymbol\phi_i = \frac{1}{\sigma_i}\,\bS\bW^{1/2}\,\bV_{:,i} . \]</div>
+<p lang="en">Two corrections make this accurate:</p>
+<p lang="fr">Deux corrections la rendent précise :</p>
+<ul>
+<li lang="en"><strong>Noise floor.</strong> \(\bC\) squares the condition number: a \(\sigma_i\) below \(\sqrt{\varepsilon}\,\sigma_1\) (about \(1.5\times10^{-8}\sigma_1\) in double precision) is noise. Its mode is set to zero instead of being divided by noise (<code>SNAPSHOT_FLOOR</code>).</li>
+<li lang="fr"><strong>Plancher de bruit.</strong> \(\bC\) élève au carré le conditionnement : un \(\sigma_i\) inférieur à \(\sqrt{\varepsilon}\,\sigma_1\) (environ \(1.5\times10^{-8}\sigma_1\) en double précision) est du bruit. Son mode est mis à zéro au lieu d'être divisé par du bruit (<code>SNAPSHOT_FLOOR</code>).</li>
+<li><strong>Re-orthonormalisation.</strong> The kept modes satisfy \(\Phi^T\bX\Phi=\bI+\bD\) with a defect of order \(\varepsilon/\sigma_i^2\). Two Newton-Schulz steps
+<div class="math">\[ \Phi \leftarrow \Phi\left(\tfrac32\,\bI-\tfrac12\,\Phi^T\bX\Phi\right) \]</div>
+bring the defect to round-off (each step squares it), keep the order of the modes and leave a zero mode at zero. A Cholesky re-orthogonalisation would fail on a zero mode and an eigendecomposition would mix the modes.</li>
+</ul>
+<h2 lang="en">2.4 Shared blocks</h2>
+<h2 lang="fr">2.4 Blocs partagés</h2>
+<p lang="en">For a block of \(k\) components on one scalar basis, the POD is that of the pooled matrix</p>
+<p lang="fr">Pour un bloc de \(k\) composantes sur une base scalaire, la POD est celle de la matrice mise en commun</p>
+<div class="math">\[ \bS_{\text{pool}} = \big[\,\bs_{1,0},\dots,\bs_{N_s,0},\;\dots,\;\bs_{1,k-1},\dots,\bs_{N_s,k-1}\big]\in\RR^{n\times kN_s}, \]</div>
+<p lang="en">with the product \(\bX_1\) of one component and the weights repeated for each component. The scalar space found is the best one for all components together, and \(r\le kN_s\).</p>
+<p lang="fr">avec le produit \(\bX_1\) d'une composante et les poids répétés pour chaque composante. L'espace scalaire trouvé est le meilleur pour toutes les composantes ensemble, et \(r\le kN_s\).</p>
+<h2 lang="en">2.5 Rank from a tolerance</h2>
+<h2 lang="fr">2.5 Rang à partir d'une tolérance</h2>
+<p lang="en">With <code>tol</code>, \(r\) is the smallest integer such that the relative discarded energy is below it:</p>
+<p lang="fr">Avec <code>tol</code>, \(r\) est le plus petit entier tel que l'énergie écartée relative lui soit inférieure :</p>
+<div class="math">\[ r = \min\Big\{\, r \;:\; \sum_{i&gt;r}\sigma_i^2 \;\le\; \texttt{tol}\,\sum_{i}\sigma_i^2 \Big\}. \]</div>
+<p lang="en">It is computed block by block (one tolerance per block is allowed).</p>
+<p lang="fr">Il est calculé bloc par bloc (une tolérance par bloc est permise).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>POD</code></td><td><a href="../basis.py"><code>rom/basis.py:1046</code></a></td></tr><tr><td><span lang="en">SVD / Cholesky / method of snapshots, floor</span><span lang="fr">SVD / Cholesky / méthode des snapshots, plancher</span></td><td><code>POD._decompose</code></td><td><a href="../basis.py"><code>rom/basis.py:1094</code></a></td></tr><tr><td><span lang="en">truncation and Newton-Schulz</span><span lang="fr">troncature et Newton-Schulz</span></td><td><code>POD._build</code></td><td><a href="../basis.py"><code>rom/basis.py:1151</code></a></td></tr><tr><td><span lang="en">all modes and \(\sigma_i\)</span><span lang="fr">tous les modes et les \(\sigma_i\)</span></td><td><code>POD.decompose / decompose_blocks</code></td><td><a href="../basis.py"><code>rom/basis.py:1134, 1118</code></a></td></tr><tr><td><span lang="en">rank from tol</span><span lang="fr">rang à partir de tol</span></td><td><code>POD._ranks_from_tolerance</code></td><td><a href="../basis.py"><code>rom/basis.py:1199</code></a></td></tr><tr><td>\(\sqrt{\varepsilon}\)</td><td><code>SNAPSHOT_FLOOR</code></td><td><a href="../basis.py"><code>rom/basis.py:39</code></a></td></tr><tr><td><span lang="en">pooled components</span><span lang="fr">composantes mises en commun</span></td><td><code>_pool</code></td><td><a href="../basis.py"><code>rom/basis.py:93</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="strong-greedy">
+<div class="path">rom/basis.py · StrongGreedy</div>
+<h1 lang="en">3. Strong greedy</h1>
+<h1 lang="fr">3. Glouton fort</h1>
+<p lang="en">The strong greedy builds the basis from the snapshots themselves: at each step it picks the snapshot that the current basis approximates worst, in the \(\bX\) norm, and adds it (orthonormalised) to the basis. The modes are therefore particular solutions, and the basis is nested by construction. It is a column-pivoted modified Gram-Schmidt in the \(\bX\) product.</p>
+<p lang="fr">Le glouton fort construit la base à partir des snapshots eux-mêmes : à chaque étape il choisit le snapshot que la base courante approche le plus mal, dans la norme \(\bX\), et l'ajoute (orthonormalisé) à la base. Les modes sont donc des solutions particulières, et la base est emboîtée par construction. C'est un Gram-Schmidt modifié avec pivot de colonne dans le produit \(\bX\).</p>
+<p lang="en">The error after \(k\) picks is the exact projection error on the training set,</p>
+<p lang="fr">L'erreur après \(k\) choix est l'erreur de projection exacte sur l'ensemble d'entraînement,</p>
+<div class="math">\[ e_k = \max_{j}\;\big\|\bs_j-\Pi_k\bs_j\big\|_{\bX}, \]</div>
+<p lang="en">which needs every snapshot (hence the name: the truth is known on the whole set).</p>
+<p lang="fr">ce qui demande chaque snapshot (d'où le nom : la vérité est connue sur tout l'ensemble).</p>
+<div class="algo">
+<div lang="en" class="title">Strong greedy, one block of one component</div>
+<div lang="fr" class="title">Glouton fort, un bloc d'une composante</div>
+<ol>
+<li lang="en">\(\bR\leftarrow\bS\) (residuals), \(\bR_X\leftarrow\bX\bS\) (the only products with \(\bX\)), \(\Phi\leftarrow[\,]\).</li>
+<li lang="fr">\(\bR\leftarrow\bS\) (résidus), \(\bR_X\leftarrow\bX\bS\) (les seuls produits avec \(\bX\)), \(\Phi\leftarrow[\,]\).</li>
+<li>For \(k=0,\dots,r-1\):
+<ol>
+<li lang="en">squared errors \(e_j^2=\bR_{:,j}^T(\bR_X)_{:,j}\); pick \(j^\star=\arg\max_j e_j^2\) among the snapshots not yet taken; store \(j^\star\) and \(e_{j^\star}\);</li>
+<li lang="fr">erreurs au carré \(e_j^2=\bR_{:,j}^T(\bR_X)_{:,j}\) ; choisir \(j^\star=\arg\max_j e_j^2\) parmi les snapshots pas encore pris ; stocker \(j^\star\) et \(e_{j^\star}\) ;</li>
+<li lang="en">\(\bv\leftarrow\bR_{:,j^\star}\), \(\bv_X\leftarrow(\bR_X)_{:,j^\star}\); orthogonalise against \(\Phi\) twice, \(\bc=(\bX\Phi)^T\bv\), \(\bv\leftarrow\bv-\Phi\bc\), \(\bv_X\leftarrow\bv_X-(\bX\Phi)\bc\); normalise, \(\bq=\bv/\sqrt{\bv^T\bv_X}\) (and \(\bq_X\) alike);</li>
+<li lang="fr">\(\bv\leftarrow\bR_{:,j^\star}\), \(\bv_X\leftarrow(\bR_X)_{:,j^\star}\) ; orthogonaliser deux fois contre \(\Phi\), \(\bc=(\bX\Phi)^T\bv\), \(\bv\leftarrow\bv-\Phi\bc\), \(\bv_X\leftarrow\bv_X-(\bX\Phi)\bc\) ; normaliser, \(\bq=\bv/\sqrt{\bv^T\bv_X}\) (et \(\bq_X\) de même) ;</li>
+<li lang="en">update the residuals: \(\bc=\bq_X^T\bR\), \(\bR\leftarrow\bR-\bq\bc^T\), \(\bR_X\leftarrow\bR_X-\bq_X\bc^T\); append \(\bq\) to \(\Phi\) and \(\bq_X\) to \(\bX\Phi\).</li>
+<li lang="fr">mettre à jour les résidus : \(\bc=\bq_X^T\bR\), \(\bR\leftarrow\bR-\bq\bc^T\), \(\bR_X\leftarrow\bR_X-\bq_X\bc^T\) ; ajouter \(\bq\) à \(\Phi\) et \(\bq_X\) à \(\bX\Phi\).</li>
+</ol></li>
+</ol>
+</div>
+<p lang="en">Since \(\bX\bR\) is updated together with \(\bR\), no product with \(\bX\) is needed after the first one, and the second orthogonalisation pass also reuses the stored \(\bX\Phi\). If \(r\) exceeds the rank of the snapshot set, the extra residuals are zero: the normalisation returns a zero mode instead of dividing by zero, and its error is 0.</p>
+<p lang="fr">Comme \(\bX\bR\) est mis à jour avec \(\bR\), aucun produit avec \(\bX\) n'est nécessaire après le premier, et la seconde passe d'orthogonalisation réutilise aussi le \(\bX\Phi\) stocké. Si \(r\) dépasse le rang de l'ensemble de snapshots, les résidus supplémentaires sont nuls : la normalisation renvoie un mode nul au lieu de diviser par zéro, et son erreur vaut 0.</p>
+<h2 lang="en">3.1 Several blocks and several components</h2>
+<h2 lang="fr">3.1 Plusieurs blocs et plusieurs composantes</h2>
+<p lang="en">The selection is <strong>global</strong>: the error of a snapshot is that of all blocks together,</p>
+<p lang="fr">La sélection est <strong>globale</strong> : l'erreur d'un snapshot est celle de tous les blocs ensemble,</p>
+<div class="math">\[ e_j^2 = \sum_{b}\sum_{c=0}^{k_b-1}\big\|\bR^{(b)}_{c,j}\big\|_{\bX_b}^2 . \]</div>
+<p lang="en">At each pick, every block that has not reached its size \(r_b\) adds <em>one</em> mode taken from the picked snapshot: in a block of \(k\) components, the component with the largest residual. A single one-component block reproduces the algorithm above exactly. A picked snapshot is excluded from later picks only when every block has one component and grows at that step (it then lies in the span); otherwise its remaining components or blocks may make it the worst again, and it can be picked again. This rule depends only on the static sizes, so no traced branch is needed.</p>
+<p lang="fr">À chaque choix, tout bloc qui n'a pas atteint sa taille \(r_b\) ajoute <em>un</em> mode pris dans le snapshot choisi : dans un bloc de \(k\) composantes, la composante de plus grand résidu. Un unique bloc à une composante reproduit exactement l'algorithme ci-dessus. Un snapshot choisi n'est exclu des choix suivants que lorsque chaque bloc a une composante et croît à cette étape (il est alors dans l'espace engendré) ; sinon ses composantes ou blocs restants peuvent en refaire le pire, et il peut être choisi à nouveau. Cette règle ne dépend que des tailles statiques, donc aucune branche tracée n'est nécessaire.</p>
+<h2 lang="en">3.2 Rank from a tolerance</h2>
+<h2 lang="fr">3.2 Rang à partir d'une tolérance</h2>
+<p lang="en"><code>errors[k]</code> is the largest error before pick \(k\), so \(e_0=\max_j\|\bs_j\|_{\bX}\). With <code>tol</code>, the greedy is run to its maximal size and \(r\) is the first number of picks after which</p>
+<p lang="fr"><code>errors[k]</code> est la plus grande erreur avant le choix \(k\), donc \(e_0=\max_j\|\bs_j\|_{\bX}\). Avec <code>tol</code>, le glouton est exécuté jusqu'à sa taille maximale et \(r\) est le premier nombre de choix après lequel</p>
+<div class="math">\[ e_r \;\le\; \texttt{tol}\;e_0 . \]</div>
+<p lang="en">Since the selection is global, there is one tolerance for all blocks; a tolerance per block, or a mix of \(r\) and <code>tol</code>, is refused.</p>
+<p lang="fr">Comme la sélection est globale, il y a une tolérance pour tous les blocs ; une tolérance par bloc, ou un mélange de \(r\) et de <code>tol</code>, est refusé.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>StrongGreedy</code></td><td><a href="../basis.py"><code>rom/basis.py:1293</code></a></td></tr><tr><td><span lang="en">the loop</span><span lang="fr">la boucle</span></td><td><code>StrongGreedy._greedy</code></td><td><a href="../basis.py"><code>rom/basis.py:1317</code></a></td></tr><tr><td><span lang="en">two-pass Gram-Schmidt in \(\bX\)</span><span lang="fr">Gram-Schmidt à deux passes dans \(\bX\)</span></td><td><code>_orthonormalise</code></td><td><a href="../basis.py"><code>rom/basis.py:1221</code></a></td></tr><tr><td><span lang="en">growing modes, masking rule</span><span lang="fr">modes croissants, règle de masquage</span></td><td><code>_GreedyBlocks</code></td><td><a href="../basis.py"><code>rom/basis.py:1238</code></a></td></tr><tr><td><span lang="en">one tol for all blocks</span><span lang="fr">une tol pour tous les blocs</span></td><td><code>_check_global_tolerance</code></td><td><a href="../basis.py"><code>rom/basis.py:1283</code></a></td></tr><tr><td><span lang="en">rank from tol</span><span lang="fr">rang à partir de tol</span></td><td><code>StrongGreedy._ranks_from_tolerance</code></td><td><a href="../basis.py"><code>rom/basis.py:1372</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="weak-greedy">
+<div class="path">rom/basis.py · WeakGreedy · rom/reduced_solve.py · rom/snapshots.py</div>
+<h1 lang="en">4. Weak greedy</h1>
+<h1 lang="fr">4. Glouton faible</h1>
+<p lang="en">The weak greedy replaces the true error by an <strong>estimator</strong> \(\Delta_j\), computed from the reduced model and the residual of the full model, without comparing with the snapshot. This is the classical reduced-basis greedy: in its standard form only the picked snapshots need to be solved. Here the candidates are the columns of a snapshot set computed beforehand (a fixed-size set, so that everything has static shapes), and the snapshot of a pick provides the new mode.</p>
+<p lang="fr">Le glouton faible remplace l'erreur vraie par un <strong>estimateur</strong> \(\Delta_j\), calculé à partir du modèle réduit et du résidu du modèle complet, sans comparaison avec le snapshot. C'est le glouton classique des bases réduites : dans sa forme standard, seuls les snapshots choisis doivent être résolus. Ici les candidats sont les colonnes d'un jeu de snapshots calculé au préalable (un jeu de taille fixe, pour que tout ait des formes statiques), et le snapshot d'un choix fournit le nouveau mode.</p>
+<h2 lang="en">4.1 The residual estimator</h2>
+<h2 lang="fr">4.1 L'estimateur par le résidu</h2>
+<p lang="en">For candidate \(j\), with the current basis \(\Phi\) (full modes, page 1 section 5) and the lifting \(\bu_{g,j}\):</p>
+<p lang="fr">Pour le candidat \(j\), avec la base courante \(\Phi\) (modes complets, page 1 section 5) et le relèvement \(\bu_{g,j}\) :</p>
+<ol>
+<li><strong>Reduced Galerkin solution.</strong> \(\ba_j\) solves \(\Phi^T\bR_{\mu_j}(\bu_{g,j}+\Phi\ba)=0\), by <code>n_newton</code> Newton steps from \(\ba=0\):
+<div class="math">\[ \ba \leftarrow \ba - \big(\Phi^T\bJ\Phi\big)^{-1}\Phi^T\bR_{\mu_j}(\bu_{g,j}+\Phi\ba), \qquad \bJ = \frac{\partial\bR_{\mu_j}}{\partial\bu}. \]</div>
+\(\bJ\Phi\) is obtained by applying the linearisation of the residual to the \(r\) modes (one <code>linearize</code>, vmapped over the modes): no \(N\times N\) Jacobian is assembled. One step is exact for a residual affine in \(\bu\), which is the elliptic linear case.</li>
+<li><strong>Dual norm of the residual.</strong>
+<div class="math">\[ \Delta_j \;=\; \big\|\bR_{\mu_j}(\bu_{g,j}+\Phi\ba_j)\big\|_{\bX'} \;=\; \sqrt{\bR^T\bX^{-1}\bR}, \]</div>
+with \(\bX\) the block-diagonal product of the basis.</li>
+</ol>
+<p lang="en">All candidates are evaluated at once (vmap over \(j\)). Before the first pick the basis is empty and \(\Delta_j\) is the dual norm of the residual of the lifting alone. For a coercive linear problem, \(\|\bu_j-\bu_{r,j}\|_{\bX}\le\Delta_j/\alpha(\mu_j)\), so the estimator controls the error up to the coercivity constant.</p>
+<p lang="fr">Tous les candidats sont évalués à la fois (vmap sur \(j\)). Avant le premier choix la base est vide et \(\Delta_j\) est la norme duale du résidu du relèvement seul. Pour un problème linéaire coercif, \(\|\bu_j-\bu_{r,j}\|_{\bX}\le\Delta_j/\alpha(\mu_j)\), donc l'estimateur contrôle l'erreur à la constante de coercivité près.</p>
+<p lang="en">The residual of candidate \(j\) is provided by <code>FOMResidual(j, u)</code> (<code>snapshots(..., with_residuals=True)</code>): it rebuilds the scheme of \(\mu_j\), adds the lifting \(\bu_{g,j}\) to the homogeneous DOFs \(\bu\), and evaluates the residual of the scheme. A callable <code>estimator(basis) -&gt; (Ns,)</code> can replace it (any a posteriori estimator, or the projection error for tests).</p>
+<p lang="fr">Le résidu du candidat \(j\) est fourni par <code>FOMResidual(j, u)</code> (<code>snapshots(..., with_residuals=True)</code>) : il reconstruit le schéma de \(\mu_j\), ajoute le relèvement \(\bu_{g,j}\) aux DOFs homogènes \(\bu\), et évalue le résidu du schéma. Un appelable <code>estimator(basis) -&gt; (Ns,)</code> peut le remplacer (tout estimateur a posteriori, ou l'erreur de projection pour les tests).</p>
+<h2 lang="en">4.2 Selection and modes</h2>
+<h2 lang="fr">4.2 Sélection et modes</h2>
+<p lang="en">The pick is \(j^\star=\arg\max_j\Delta_j\). As in the strong greedy, every block that has not reached its size adds one mode taken from snapshot \(j^\star\), orthonormalised against the block's modes in \(\bX_b\); in a block of \(k\) components, the component with the largest residual after orthogonalisation. The stored errors are the estimates \(\Delta_{j^\star}\), and <code>tol</code> is relative to the first one, \(\Delta_{j^\star}\le\texttt{tol}\,\Delta^{(0)}\) (one tolerance for all blocks).</p>
+<p lang="fr">Le choix est \(j^\star=\arg\max_j\Delta_j\). Comme dans le glouton fort, tout bloc qui n'a pas atteint sa taille ajoute un mode pris dans le snapshot \(j^\star\), orthonormalisé contre les modes du bloc dans \(\bX_b\) ; dans un bloc de \(k\) composantes, la composante de plus grand résidu après orthogonalisation. Les erreurs stockées sont les estimations \(\Delta_{j^\star}\), et <code>tol</code> est relative à la première, \(\Delta_{j^\star}\le\texttt{tol}\,\Delta^{(0)}\) (une tolérance pour tous les blocs).</p>
+<div lang="en" class="warn">For a saddle-point problem (Stokes) solved with residuals, the reduced pair of velocity and pressure bases must be stable (inf-sup), which in general requires supremizer enrichment of the velocity basis (phase B). With a callable estimator the weak greedy works on any structure.</div>
+<div lang="fr" class="warn">Pour un problème de point selle (Stokes) résolu avec des résidus, la paire de bases réduites de vitesse et de pression doit être stable (inf-sup), ce qui demande en général un enrichissement par supremizers de la base de vitesse (phase B). Avec un estimateur appelable, le glouton faible fonctionne sur toute structure.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>WeakGreedy</code></td><td><a href="../basis.py"><code>rom/basis.py:1396</code></a></td></tr><tr><td><span lang="en">\(\Delta_j\) for all candidates</span><span lang="fr">\(\Delta_j\) pour tous les candidats</span></td><td><code>WeakGreedy.residual_estimates</code></td><td><a href="../basis.py"><code>rom/basis.py:1436</code></a></td></tr><tr><td><span lang="en">the loop</span><span lang="fr">la boucle</span></td><td><code>WeakGreedy._greedy</code></td><td><a href="../basis.py"><code>rom/basis.py:1466</code></a></td></tr><tr><td><span lang="en">reduced Newton steps</span><span lang="fr">pas de Newton réduits</span></td><td><code>reduced_galerkin_coefficients</code></td><td><a href="../reduced_solve.py"><code>rom/reduced_solve.py:19</code></a></td></tr><tr><td>\(\bR_{\mu_j}(\bu_{g,j}+\bu)\)</td><td><code>FOMResidual.__call__</code></td><td><a href="../snapshots.py"><code>rom/snapshots.py:63</code></a></td></tr><tr><td>\(\|\cdot\|_{\bX'}\)</td><td><code>InnerProduct.dual_norm</code></td><td><a href="../inner_product.py"><code>rom/inner_product.py:582</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="choosing">
+<h1 lang="en">6. Which algorithm</h1>
+<h1 lang="fr">6. Quel algorithme</h1>
+<div class="tablewrap"><table>
+<thead><tr><th><span lang="en">Builder</span><span lang="fr">Constructeur</span></th><th><span lang="en">Needs</span><span lang="fr">Besoin</span></th><th><span lang="en">Error controlled</span><span lang="fr">Erreur contrôlée</span></th><th><span lang="en">Cost</span><span lang="fr">Coût</span></th></tr></thead>
+<tbody>
+<tr><td><code>POD</code></td><td><span lang="en">all snapshots</span><span lang="fr">tous les snapshots</span></td><td><span lang="en">average over the training set (energy), optimal for it</span><span lang="fr">moyenne sur l'ensemble d'entraînement (énergie), optimale pour lui</span></td><td><span lang="en">\(N_s\) products with \(\bX\) and an \(N_s\times N_s\) eigenproblem, or one SVD</span><span lang="fr">\(N_s\) produits avec \(\bX\) et un problème aux valeurs propres \(N_s\times N_s\), ou une SVD</span></td></tr>
+<tr><td><code>StrongGreedy</code></td><td><span lang="en">all snapshots</span><span lang="fr">tous les snapshots</span></td><td><span lang="en">worst case over the training set, exact error</span><span lang="fr">pire cas sur l'ensemble d'entraînement, erreur exacte</span></td><td><span lang="en">one product per snapshot with \(\bX\), then \(O(N N_s r)\)</span><span lang="fr">un produit par snapshot avec \(\bX\), puis \(O(N N_s r)\)</span></td></tr>
+<tr><td><code>WeakGreedy</code></td><td><span lang="en">FOM residuals (and the snapshots of the candidates)</span><span lang="fr">résidus du FOM (et les snapshots des candidats)</span></td><td><span lang="en">worst case of an a posteriori estimator</span><span lang="fr">pire cas d'un estimateur a posteriori</span></td><td><span lang="en">per step, \(N_s\) reduced solves and \(N_s\) residuals and dual norms</span><span lang="fr">par pas, \(N_s\) résolutions réduites et \(N_s\) résidus et normes duales</span></td></tr>
+</tbody></table></div>
+<p lang="en">Measured on the tests (maximal relative projection error out of sample, L2 product): thermal block Q2 4×4 with four parameters, POD \(r=1,2,4,8,12\): 1.8e-1, 1.0e-1, 3.5e-2, 1.7e-2, 2.0e-3; weak greedy on FOM residuals \(r=1,2,4,8\): 2.7e-1, 1.5e-1, 6.8e-2, 3.7e-2. Curl-curl on Nédélec 4×4, three parameters, POD \(r=1,2,4,8\): 7.8e-1, 3.3e-1, 5.1e-2, 1.5e-4. Other cases (elasticity, Stokes, DG advection-diffusion) are listed in <a href="../NOTES.md"><code>rom/NOTES.md</code></a>.</p>
+<p lang="fr">Mesuré sur les tests (erreur de projection relative maximale hors échantillon, produit L2) : bloc thermique Q2 4×4 à quatre paramètres, POD \(r=1,2,4,8,12\) : 1.8e-1, 1.0e-1, 3.5e-2, 1.7e-2, 2.0e-3 ; glouton faible sur résidus FOM \(r=1,2,4,8\) : 2.7e-1, 1.5e-1, 6.8e-2, 3.7e-2. Rotationnel-rotationnel sur Nédélec 4×4, trois paramètres, POD \(r=1,2,4,8\) : 7.8e-1, 3.3e-1, 5.1e-2, 1.5e-4. Les autres cas (élasticité, Stokes, advection-diffusion DG) sont listés dans <a href="../NOTES.md"><code>rom/NOTES.md</code></a>.</p>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables refer to the sources as of 2026-11-21; the function names are the stable reference (refresh them with <code>python docs/scripts/update_doc_math_refs.py</code>, the script shared by every doc_math folder; <code>python update_line_refs.py</code> in this folder still works, as a wrapper).<br>
+Sources: <a href="../basis.py">basis.py</a>, <a href="../structure.py">structure.py</a>, <a href="../inner_product.py">inner_product.py</a>, <a href="../reduced_solve.py">reduced_solve.py</a>, <a href="../snapshots.py">snapshots.py</a>; design notes in <a href="../NOTES.md">rom/NOTES.md</a>; tests in <code>tests/test_jax/rom/test_reduced_basis.py</code> and <code>test_structured_basis.py</code>. References: Sirovich (method of snapshots, 1987); Eckart and Young (1936); Binev, Cohen, Dahmen, DeVore, Petrova, Wojtaszczyk (greedy algorithms, 2011); Chaturantabut and Sorensen (DEIM, 2010).</span>
+<span lang="fr">Les numéros de ligne des tableaux renvoient aux sources au 2026-11-21 ; les noms de fonctions sont la référence stable (les rafraîchir avec <code>python docs/scripts/update_doc_math_refs.py</code>, le script commun à tous les dossiers doc_math ; <code>python update_line_refs.py</code> dans ce dossier fonctionne toujours, comme enveloppe).<br>
+Sources : <a href="../basis.py">basis.py</a>, <a href="../structure.py">structure.py</a>, <a href="../inner_product.py">inner_product.py</a>, <a href="../reduced_solve.py">reduced_solve.py</a>, <a href="../snapshots.py">snapshots.py</a> ; notes de conception dans <a href="../NOTES.md">rom/NOTES.md</a> ; tests dans <code>tests/test_jax/rom/test_reduced_basis.py</code> et <code>test_structured_basis.py</code>. Références : Sirovich (méthode des snapshots, 1987) ; Eckart et Young (1936) ; Binev, Cohen, Dahmen, DeVore, Petrova, Wojtaszczyk (algorithmes gloutons, 2011) ; Chaturantabut et Sorensen (DEIM, 2010).</span>
+</footer>
+</div>
+</html>

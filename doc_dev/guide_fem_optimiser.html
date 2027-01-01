@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Guide : un nouveau solveur ou optimiseur EF">
+<title>Guide: a new FEM solver or optimiser</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+
+table.api{table-layout:fixed}.api td:first-child,.api th:first-child{width:40%;white-space:normal;overflow-wrap:anywhere}.api td code{white-space:pre-wrap;overflow-wrap:anywhere}
+.guide-toc{max-width:70ch}
+details{max-width:78ch;margin:10px 0}
+summary{cursor:pointer;color:var(--accent);font-weight:500}
+.cap{font-size:12.5px;color:var(--ink-3);margin:14px 0 -8px;font-family:"IBM Plex Mono",ui-monospace,monospace}
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bZ:"\\mathbf{Z}",bE:"\\mathbf{E}",bK:"\\mathbf{K}",bG:"\\mathbf{G}",bF:"\\mathbf{F}",bH:"\\mathbf{H}",bT:"\\mathbf{T}",bx:"\\mathbf{x}",bb:"\\mathbf{b}",bz:"\\mathbf{z}",bp:"\\mathbf{p}",bw:"\\mathbf{w}",bd:"\\mathbf{d}",by:"\\mathbf{y}",bt:"\\mathbf{t}",bo:"\\mathbf{1}",bn:"\\mathbf{n}",bY:"\\mathbf{Y}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bN:"\\mathbf{N}",bO:"\\mathbf{O}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · developer guide · how-to</span><span lang="fr">scimba · guide développeur · pas à pas</span></div>
+<h1 lang="en" class="site">Adding a solver or an optimiser on the FEM side</h1>
+<h1 lang="fr" class="site">Ajouter un solveur ou un optimiseur côté EF</h1>
+<p lang="en">Two different extension points are called "optimiser" around the finite element code. This guide says which is which, gives the mathematics each one implements, the exact contract to code, a worked example of each that runs as a test, and the places where a new one is registered.</p>
+<p lang="fr">Deux points d'extension différents s'appellent « optimiseur » autour du code éléments finis. Ce guide dit lequel est lequel, donne les mathématiques de chacun, le contrat exact à coder, un exemple complet de chacun qui s'exécute comme un test, et les endroits où l'on enregistre un nouveau venu.</p>
+</header>
+<nav aria-label="Sections">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="#which"><span lang="en">0 · Which is which</span><span lang="fr">0 · Lequel est lequel</span></a>
+<a class="tab" href="#maths"><span lang="en">1 · Maths</span><span lang="fr">1 · Maths</span></a>
+<a class="tab" href="#contract"><span lang="en">2 · Contract</span><span lang="fr">2 · Contrat</span></a>
+<a class="tab" href="#example"><span lang="en">3 · Worked examples</span><span lang="fr">3 · Exemples</span></a>
+<a class="tab" href="#plug"><span lang="en">4 · Where it plugs</span><span lang="fr">4 · Où ça se branche</span></a>
+<a class="tab" href="#checklist"><span lang="en">5 · Checklist</span><span lang="fr">5 · Liste de contrôle</span></a>
+<a class="tab" href="#pitfalls"><span lang="en">6 · Pitfalls</span><span lang="fr">6 · Pièges</span></a>
+</nav>
+
+<section id="which">
+<div class="path">solvers/ · nonlinear_approximation/optimizers/</div>
+<h1 lang="en">0. Which is which</h1>
+<h1 lang="fr">0. Lequel est lequel</h1>
+<div class="tablewrap"><table class="api">
+<thead><tr><th></th><th><span lang="en">Nonlinear solver (the solve layer)</span><span lang="fr">Solveur non linéaire (couche de résolution)</span></th><th><span lang="en">Training optimiser (the learning layer)</span><span lang="fr">Optimiseur d'apprentissage (couche d'apprentissage)</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">Unknown</span><span lang="fr">Inconnue</span></td><td><span lang="en">the DOFs \(\bu\) of one discrete problem</span><span lang="fr">les DDL \(\bu\) d'un problème discret</span></td><td><span lang="en">the parameters \(\theta\) of a network, a coefficient or a geometry that the scheme reads</span><span lang="fr">les paramètres \(\theta\) d'un réseau, d'un coefficient ou d'une géométrie que le schéma lit</span></td></tr>
+<tr><td><span lang="en">Problem</span><span lang="fr">Problème</span></td><td>\(\bF(\theta,\bu)=0\)</td><td>\(\min_\theta L(\theta)\), where \(L\) contains a solve \(\bu^*(\theta)\)</td></tr>
+<tr><td><span lang="en">Base class</span><span lang="fr">Classe de base</span></td><td><code>AbstractNonlinearSolver</code> (<code>linear_approximation/solvers/base.py:59</code>)</td><td><code>AbstractOptimizer</code> (<code>nonlinear_approximation/optimizers/optimizers.py:125</code>), then <code>AbstractNativeOptimizer</code> or <code>AbstractPhysicInformedGradientDescent</code></td></tr>
+<tr><td><span lang="en">Members</span><span lang="fr">Membres</span></td><td><code>NewtonSolver</code>, <code>NewtonKrylov</code>, <code>LinearSolve</code>, <code>LinearKrylov</code>, <code>GaugedNewtonSolver</code>, <code>FASSolver</code></td><td><code>ScimbaAdamW</code>, <code>ScimbaMuon</code>, <code>ScimbaLBfgs</code>, <code>ScimbaSsBfgs</code>, momentum variants (native); <code>ENGOptimizer</code>, <code>MatrixFreeENGOptimizer</code>, <code>ANaGRAM</code>, <code>DSGNAR</code>, <code>RATATAM</code> (physics informed)</td></tr>
+<tr><td><span lang="en">Entry point</span><span lang="fr">Point d'entrée</span></td><td><code>Galerkin.solve_pure(scheme, solver=...)</code></td><td><code>Projector(..., optimizer="name")</code>, <code>train_pytree</code>, <code>optimize_pytree</code></td></tr>
+<tr><td><span lang="en">Gradient</span><span lang="fr">Gradient</span></td><td><span lang="en">implicit: carried once by <code>solve_with_implicit_diff</code>, the loop is never differentiated</span><span lang="fr">implicite : porté une fois par <code>solve_with_implicit_diff</code>, la boucle n'est jamais dérivée</span></td><td><span lang="en">computed by autodiff of the loss, which crosses the solve through that implicit rule</span><span lang="fr">calculé par autodiff de la perte, qui traverse la résolution grâce à cette règle implicite</span></td></tr>
+<tr><td><span lang="en">Runs</span><span lang="fr">S'exécute</span></td><td><span lang="en">inside a <code>jit</code>, once per solve (once per time stage in a time loop)</span><span lang="fr">dans un <code>jit</code>, une fois par résolution (une fois par étage dans une boucle en temps)</span></td><td><span lang="en">inside a <code>lax.scan</code> over epochs; the optimiser is a pytree carried by the scan</span><span lang="fr">dans un <code>lax.scan</code> sur les époques ; l'optimiseur est un pytree porté par le scan</span></td></tr>
+</tbody></table></div>
+<p lang="en">The solver is the inner loop, the optimiser the outer one. They meet in three places: the loss calls <code>solve_pure</code> (or a space that does), the adjoint solve of the backward pass can start from the previous adjoint (<code>adjoint_init</code>), and the optimiser can reuse the solutions of its own line search (<code>update_with_evaluation</code>). The Krylov methods, preconditioners and multigrid that a solver may use are documented in <code>solvers/doc_math</code> pages 2 to 4 and are not repeated here.</p>
+<p lang="fr">Le solveur est la boucle interne, l'optimiseur la boucle externe. Ils se rejoignent en trois points : la perte appelle <code>solve_pure</code> (ou un espace qui l'appelle), la résolution adjointe de la passe arrière peut partir de l'adjoint précédent (<code>adjoint_init</code>), et l'optimiseur peut réutiliser les solutions de sa propre recherche linéaire (<code>update_with_evaluation</code>). Les méthodes de Krylov, préconditionneurs et multigrilles qu'un solveur peut employer sont dans les pages 2 à 4 de <code>solvers/doc_math</code> et ne sont pas répétés ici.</p>
+</section>
+
+<section id="maths">
+<div class="path">solvers/base.py · optimizers/native_optimizers.py</div>
+<h1 lang="en">1. The mathematics</h1>
+<h1 lang="fr">1. Les mathématiques</h1>
+
+<h2 lang="en">1.1 The solve: root of a residual</h2>
+<h2 lang="fr">1.1 La résolution : racine d'un résidu</h2>
+<p lang="en">A scheme (Galerkin FEM or DG, collocation, an implicit time stage) exposes a residual \(\bF(\theta,\bu)\in\RR^N\) of the DOFs \(\bu\in\RR^N\) and of the differentiable data \(\theta\) it carries (coefficients, geometry, network weights). A strategy produces \(\bu^*\) with \(\|\bF(\theta,\bu^*)\|_2\le \mathtt{tol}\). Newton's iteration is the reference:</p>
+<p lang="fr">Un schéma (EF ou DG de Galerkin, collocation, un étage implicite en temps) fournit un résidu \(\bF(\theta,\bu)\in\RR^N\) des DDL \(\bu\in\RR^N\) et des données différentiables \(\theta\) qu'il porte (coefficients, géométrie, poids de réseau). Une stratégie produit \(\bu^*\) avec \(\|\bF(\theta,\bu^*)\|_2\le \mathtt{tol}\). L'itération de Newton sert de référence :</p>
+<div class="math">\[ \bJ_k\,\boldsymbol\delta_k=-\bF(\theta,\bu_k),\qquad \bu_{k+1}=\bu_k+\alpha_k\boldsymbol\delta_k,\qquad \bJ_k=\frac{\partial\bF}{\partial\bu}(\theta,\bu_k). \]</div>
+<p lang="en">A damped variant chooses \(\alpha_k=\mathrm{shrink}^{m}\) with the smallest \(m\ge 0\) such that \(\|\bF(\bu_k+\alpha_k\boldsymbol\delta_k)\|<\|\bF(\bu_k)\|\). The worked example below does exactly this. For \(F(u)=\arctan u-b\), the undamped Newton step from \(|u_0|>1.39\) increases the residual and the iteration diverges; the damped one converges.</p>
+<p lang="fr">Une variante amortie choisit \(\alpha_k=\mathrm{shrink}^{m}\) avec le plus petit \(m\ge 0\) tel que \(\|\bF(\bu_k+\alpha_k\boldsymbol\delta_k)\|<\|\bF(\bu_k)\|\). L'exemple ci-dessous fait exactement cela. Pour \(F(u)=\arctan u-b\), le pas de Newton non amorti depuis \(|u_0|>1.39\) augmente le résidu et l'itération diverge ; la version amortie converge.</p>
+
+<h2 lang="en">1.2 The gradient: implicit differentiation, once for every strategy</h2>
+<h2 lang="fr">1.2 Le gradient : dérivation implicite, une fois pour toutes les stratégies</h2>
+<p lang="en">The solution satisfies \(\bF(\theta,\bu^*(\theta))=0\) whatever path found it. Differentiating, \(\bJ\,\partial_\theta\bu^*=-\partial_\theta\bF\). For a scalar loss \(\ell(\bu^*)\) with \(\bg=\nabla_{\bu}\ell\), the adjoint \(\boldsymbol\lambda\) and the gradient are</p>
+<p lang="fr">La solution vérifie \(\bF(\theta,\bu^*(\theta))=0\) quel que soit le chemin suivi. En dérivant, \(\bJ\,\partial_\theta\bu^*=-\partial_\theta\bF\). Pour une perte scalaire \(\ell(\bu^*)\) avec \(\bg=\nabla_{\bu}\ell\), l'adjoint \(\boldsymbol\lambda\) et le gradient sont</p>
+<div class="math">\[ \bJ^{T}\boldsymbol\lambda=-\bg,\qquad \frac{d\ell}{d\theta}=\boldsymbol\lambda^{T}\,\frac{\partial\bF}{\partial\theta}(\theta,\bu^*). \]</div>
+<p lang="en">This is <code>_solve_bwd</code> line by line: <code>lam = solver.adjoint_solve(..., rhs=-g)</code>, then the vector-Jacobian product of the residual with respect to the scheme, applied to <code>lam</code>. A strategy therefore writes its forward loop only. The default <code>adjoint_solve</code> assembles \(\bJ\) and solves \(\bJ^T\boldsymbol\lambda=\mathrm{rhs}\) densely; a matrix-free strategy overrides it with a Krylov solve on \(\bJ^T\) (<code>NewtonKrylov.adjoint_solve</code>).</p>
+<p lang="fr">C'est <code>_solve_bwd</code> ligne à ligne : <code>lam = solver.adjoint_solve(..., rhs=-g)</code>, puis le produit vecteur-jacobienne du résidu par rapport au schéma, appliqué à <code>lam</code>. Une stratégie n'écrit donc que sa boucle directe. L'<code>adjoint_solve</code> par défaut assemble \(\bJ\) et résout \(\bJ^T\boldsymbol\lambda=\mathrm{rhs}\) en dense ; une stratégie sans matrice le redéfinit par une résolution de Krylov sur \(\bJ^T\) (<code>NewtonKrylov.adjoint_solve</code>).</p>
+<p lang="en"><b>Warm starts.</b> An optimisation loop moves \(\theta\) slightly between two evaluations. Passing <code>dofsl_init=u_prev</code> and <code>adjoint_init=lam_prev</code> starts both solves close to their answer. The backward pass returns the new pair \((\bu^*,\boldsymbol\lambda)\) as the cotangents of <code>(dofsl_init, adjoint_init)</code>, so one <code>grad</code> with respect to those two arguments hands back the next starting points. The solution does not depend on where an iteration starts, so that cotangent is a contract of the warm-start mechanism, valid only while each <code>adjoint_init</code> feeds one solve.</p>
+<p lang="fr"><b>Démarrages à chaud.</b> Une boucle d'optimisation déplace peu \(\theta\) entre deux évaluations. Passer <code>dofsl_init=u_prev</code> et <code>adjoint_init=lam_prev</code> démarre les deux résolutions près de leur réponse. La passe arrière renvoie la nouvelle paire \((\bu^*,\boldsymbol\lambda)\) comme cotangentes de <code>(dofsl_init, adjoint_init)</code> : un seul <code>grad</code> par rapport à ces deux arguments rend les points de départ suivants. La solution ne dépend pas du point de départ de l'itération : cette cotangente est un contrat du mécanisme de démarrage à chaud, valable tant que chaque <code>adjoint_init</code> alimente une seule résolution.</p>
+
+<h2 lang="en">1.3 The learning problem</h2>
+<h2 lang="fr">1.3 Le problème d'apprentissage</h2>
+<p lang="en">A learned FEM or DG scheme minimises \(L(\theta)=\ell(\bu^*(\theta),\theta)\) over the declared trainable leaves of the scheme pytree, flattened to \(\theta\in\RR^{P}\) by <code>ravel</code>. A first-order rule is an update map on \((\theta_k,\bg_k,s_k)\) where \(s_k\) is the optimiser state:</p>
+<p lang="fr">Un schéma EF ou DG appris minimise \(L(\theta)=\ell(\bu^*(\theta),\theta)\) sur les feuilles entraînables déclarées du pytree du schéma, aplaties en \(\theta\in\RR^{P}\) par <code>ravel</code>. Une règle du premier ordre est une application de mise à jour sur \((\theta_k,\bg_k,s_k)\) où \(s_k\) est l'état de l'optimiseur :</p>
+<div class="math">\[ (\boldsymbol\Delta_k,\,s_{k+1})=\mathrm{rule}(\theta_k,\bg_k,s_k),\qquad \theta_{k+1}=\theta_k+\boldsymbol\Delta_k,\qquad \bg_k=\nabla_\theta L(\theta_k). \]</div>
+<p lang="en">The worked example is the signed heavy ball \(\bv_{k+1}=b\,\bv_k+\bg_k\), \(\boldsymbol\Delta_k=-\eta\,\mathrm{sign}(\bv_{k+1})\). A rule with a line search also receives a function \(\theta\mapsto(L,\nabla L)\) and evaluates it at trial points. A second-order rule of the physics-informed family replaces \(\bg_k\) by a preconditioned direction \(\mathbf{G}^{-1}\bg_k\) (the ENG Gram matrix, see <code>optimizers/doc_math/01</code>) and then runs a line search on \(\eta\mapsto L(\theta_k-\eta\,\mathbf{d}_k)\).</p>
+<p lang="fr">L'exemple est la boule lourde signée \(\bv_{k+1}=b\,\bv_k+\bg_k\), \(\boldsymbol\Delta_k=-\eta\,\mathrm{sign}(\bv_{k+1})\). Une règle avec recherche linéaire reçoit aussi une fonction \(\theta\mapsto(L,\nabla L)\) et l'évalue en des points d'essai. Une règle du second ordre de la famille informée par la physique remplace \(\bg_k\) par une direction préconditionnée \(\mathbf{G}^{-1}\bg_k\) (la matrice de Gram d'ENG, voir <code>optimizers/doc_math/01</code>) puis lance une recherche linéaire sur \(\eta\mapsto L(\theta_k-\eta\,\mathbf{d}_k)\).</p>
+</section>
+
+<section id="contract">
+<div class="path">solvers/base.py · optimizers/optimizers.py · optimizers/native_optimizers.py</div>
+<h1 lang="en">2. The contract in code</h1>
+<h1 lang="fr">2. Le contrat dans le code</h1>
+
+<h2 lang="en">2.1 A nonlinear solver: <code>AbstractNonlinearSolver</code></h2>
+<h2 lang="fr">2.1 Un solveur non linéaire : <code>AbstractNonlinearSolver</code></h2>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Signature and meaning</span><span lang="fr">Signature et sens</span></th><th><span lang="en">Rule</span><span lang="fr">Règle</span></th></tr></thead>
+<tbody>
+<tr><td>class</td><td><code>@dataclass(frozen=True) class S(AbstractNonlinearSolver)</code></td><td><span lang="en">hashable configuration: floats, ints, strings, tuples. No array field (unhashable, and an array in a static key is a compile constant). Another value is another compiled program.</span><span lang="fr">configuration hachable : flottants, entiers, chaînes, tuples. Aucun champ tableau (non hachable, et un tableau dans une clé statique est une constante de compilation). Une autre valeur est un autre programme compilé.</span></td></tr>
+<tr><td><code>needs_jacobian</code></td><td>bool, default <code>True</code></td><td><span lang="en">the caller must pass <code>jacobian_fn</code>: <code>(scheme, u) -> J</code>, reshapable to <code>(N, N)</code></span><span lang="fr">l'appelant doit fournir <code>jacobian_fn</code> : <code>(scheme, u) -> J</code>, remodelable en <code>(N, N)</code></span></td></tr>
+<tr><td><code>needs_jvp</code></td><td>bool, default <code>False</code></td><td><span lang="en"><code>jvp_fn(scheme, u, v) -> J v</code>, <code>v</code> shaped like <code>u</code></span><span lang="fr"><code>jvp_fn(scheme, u, v) -> J v</code>, <code>v</code> de la forme de <code>u</code></span></td></tr>
+<tr><td><code>needs_linearize</code></td><td>bool, default <code>False</code></td><td><span lang="en"><code>linearize_fn(scheme, u) -> (F(u), v -> J v)</code> from one trace: the residual is not traced twice</span><span lang="fr"><code>linearize_fn(scheme, u) -> (F(u), v -> J v)</code> issu d'une seule trace : le résidu n'est pas tracé deux fois</span></td></tr>
+<tr><td><code>forward</code></td><td><code>(scheme_pytree, dofsl_init, assembly_fn, jacobian_fn, jvp_fn, linearize_fn=None) -> (dofsl, SolveReport)</code></td><td><span lang="en">abstract. Traced inside <code>jit</code> and inside the <code>custom_vjp</code>. <code>dofsl</code> has the shape of <code>dofsl_init</code>; flatten with <code>reshape(-1)</code>, size and shape are static. Loops are <code>scimba.lax.while_loop</code> with a real stopping test (never differentiated). Use <code>scimba.xp</code>, <code>scimba.lax</code>, <code>scimba.at</code> so the same code runs on both backends.</span><span lang="fr">abstraite. Tracée dans le <code>jit</code> et dans le <code>custom_vjp</code>. <code>dofsl</code> a la forme de <code>dofsl_init</code> ; aplatir par <code>reshape(-1)</code>, taille et forme sont statiques. Les boucles sont des <code>scimba.lax.while_loop</code> avec un vrai test d'arrêt (jamais dérivées). Employer <code>scimba.xp</code>, <code>scimba.lax</code>, <code>scimba.at</code> pour que le même code tourne sur les deux backends.</span></td></tr>
+<tr><td><code>SolveReport</code></td><td><code>make_report(n_iter, residual, tol, n_linear=0)</code></td><td><span lang="en">four 0-d arrays: <code>n_iter</code>, <code>residual</code> (\(\|\bF\|\) at the returned state), <code>converged</code> (<code>residual &lt;= tol</code>), <code>n_linear</code>. Under <code>vmap</code> they are per member.</span><span lang="fr">quatre tableaux 0-d : <code>n_iter</code>, <code>residual</code> (\(\|\bF\|\) à l'état rendu), <code>converged</code> (<code>residual &lt;= tol</code>), <code>n_linear</code>. Sous <code>vmap</code> ils sont par membre.</span></td></tr>
+<tr><td><code>adjoint_solve</code></td><td><code>(scheme, dofsl_sol, rhs, assembly_fn, jacobian_fn, jvp_fn, linearize_fn=None, lam_init=None) -> lam</code></td><td><span lang="en">optional override. Solves \(\bJ^T\boldsymbol\lambda=\mathrm{rhs}\) at the solution, flat in and out. The default needs <code>jacobian_fn</code>, so a solver with <code>needs_jacobian=False</code> must override it. Honour <code>lam_init</code> if the method is iterative.</span><span lang="fr">redéfinition facultative. Résout \(\bJ^T\boldsymbol\lambda=\mathrm{rhs}\) à la solution, plat en entrée et en sortie. Le défaut a besoin de <code>jacobian_fn</code> : un solveur à <code>needs_jacobian=False</code> doit donc le redéfinir. Respecter <code>lam_init</code> si la méthode est itérative.</span></td></tr>
+<tr><td><code>preconditioner</code></td><td><span lang="en">optional field name</span><span lang="fr">nom de champ facultatif</span></td><td><span lang="en">a field of that name holding a <code>ScimbaPytree</code> is taken out of the static solver and passed as an argument of the compiled solve (<code>solve_with_implicit_diff</code>). Keep the name if the solver takes one.</span><span lang="fr">un champ de ce nom contenant un <code>ScimbaPytree</code> est retiré du solveur statique et passé en argument de la résolution compilée (<code>solve_with_implicit_diff</code>). Garder le nom si le solveur en prend un.</span></td></tr>
+</tbody></table></div>
+<p lang="en"><b>What the caller hands you.</b> <code>assembly_fn(scheme, u) -> F</code> is the residual and is not differentiable by you: never write a loop that depends on differentiating through <code>forward</code>. <code>scheme_pytree</code> carries the differentiable data; read it, never close over its leaves, never mutate it. The solve layer also replaces a non-finite final residual by NaN DOFs (<code>_forward</code>), so a loop whose test <code>norm(F) > tol</code> meets a NaN and stops at once is reported loudly rather than returning the warm start.</p>
+<p lang="fr"><b>Ce que l'appelant vous donne.</b> <code>assembly_fn(scheme, u) -> F</code> est le résidu et n'est pas à dériver par vous : n'écrivez jamais une boucle dont le gradient passerait par <code>forward</code>. <code>scheme_pytree</code> porte les données différentiables ; le lire, ne jamais fermer sur ses feuilles, ne jamais le modifier. La couche de résolution remplace aussi un résidu final non fini par des DDL NaN (<code>_forward</code>) : une boucle dont le test <code>norm(F) > tol</code> rencontre un NaN et s'arrête aussitôt est signalée bruyamment au lieu de rendre le démarrage à chaud.</p>
+
+<h2 lang="en">2.2 The two entry points of a scheme</h2>
+<h2 lang="fr">2.2 Les deux points d'entrée d'un schéma</h2>
+<div class="tablewrap"><table class="api">
+<thead><tr><th>API</th><th><span lang="en">Behaviour</span><span lang="fr">Comportement</span></th></tr></thead>
+<tbody>
+<tr><td><code>Galerkin.solve_pure(scheme, dofsl_init=None, matrix_free=True, solver=None, adjoint_init=None, **newton_kwargs) -> (dofs, report)</code></td><td><span lang="en">pure: nothing stored, what <code>vmap</code> and <code>grad</code> take. With <code>solver=None</code> it builds <code>NewtonKrylov(**kw)</code> (or <code>NewtonSolver</code> if <code>matrix_free=False</code>). It reads the three flags of the solver and builds only the callables asked for. <code>solver</code> and <code>**newton_kwargs</code> are exclusive.</span><span lang="fr">pure : rien n'est stocké, c'est ce que <code>vmap</code> et <code>grad</code> acceptent. Avec <code>solver=None</code> elle construit <code>NewtonKrylov(**kw)</code> (ou <code>NewtonSolver</code> si <code>matrix_free=False</code>). Elle lit les trois drapeaux du solveur et ne construit que les callables demandés. <code>solver</code> et <code>**newton_kwargs</code> sont exclusifs.</span></td></tr>
+<tr><td><code>Galerkin.solve(scheme, dofsl_init=None, matrix_free=True, verbose=False, return_report=False, solver=None, **kw)</code></td><td><span lang="en">eager wrapper: calls <code>solve_pure</code>, then stores the DOFs on the scheme (<code>_store_dofs</code>) and returns the scheme (or <code>(scheme, report)</code>). It has no <code>adjoint_init</code>.</span><span lang="fr">enveloppe immédiate : appelle <code>solve_pure</code>, puis stocke les DDL sur le schéma (<code>_store_dofs</code>) et rend le schéma (ou <code>(schéma, rapport)</code>). Elle n'a pas d'<code>adjoint_init</code>.</span></td></tr>
+<tr><td><code>jitted_solve(solver, assembly_fn, jacobian_fn, jvp_fn, linearize_fn)</code></td><td><span lang="en">memoised on the solver value and the callables: one executable per distinct solver configuration. The scheme and a pytree preconditioner enter as leaves, the treedef is static.</span><span lang="fr">mémoïsé sur la valeur du solveur et les callables : un exécutable par configuration de solveur distincte. Le schéma et un préconditionneur pytree entrent comme feuilles, le treedef est statique.</span></td></tr>
+</tbody></table></div>
+
+<h2 lang="en">2.3 A training optimiser: <code>AbstractNativeOptimizer</code></h2>
+<h2 lang="fr">2.3 Un optimiseur d'apprentissage : <code>AbstractNativeOptimizer</code></h2>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">Member</span><span lang="fr">Membre</span></th><th><span lang="en">Signature and meaning</span><span lang="fr">Signature et sens</span></th><th><span lang="en">Rule</span><span lang="fr">Règle</span></th></tr></thead>
+<tbody>
+<tr><td>class</td><td><code>class R(AbstractNativeOptimizer)</code>, <code>__init__(space, losses_function, partition, combine, **kwargs)</code> inherited</td><td><span lang="en">a <code>ScimbaPytree</code>. Hyper-parameters are Python floats or strings (static, compile constants); the state is a dict of arrays (children, traced). Do not override <code>__init__</code>.</span><span lang="fr">un <code>ScimbaPytree</code>. Les hyper-paramètres sont des flottants ou chaînes Python (statiques, constantes de compilation) ; l'état est un dict de tableaux (enfants, tracés). Ne pas redéfinir <code>__init__</code>.</span></td></tr>
+<tr><td><code>_configure</code></td><td><code>(self, **kwargs) -> None</code></td><td><span lang="en">read options with the literal form <code>kwargs.pop("name", default)</code>: <code>check_options</code> finds the accepted names by an AST walk of exactly those calls, so a typo is rejected and a computed key is invisible.</span><span lang="fr">lire les options sous la forme littérale <code>kwargs.pop("nom", défaut)</code> : <code>check_options</code> trouve les noms acceptés par un parcours AST de ces seuls appels, donc une faute de frappe est refusée et une clé calculée est invisible.</span></td></tr>
+<tr><td><code>_init_state</code></td><td><code>(self, theta) -> dict[str, array]</code></td><td><span lang="en"><code>theta</code> is the flat active vector, shape <code>(P,)</code>. Return arrays with fixed shape and dtype (the scan carries them). Counters are <code>int32</code> arrays, never Python ints.</span><span lang="fr"><code>theta</code> est le vecteur actif aplati, forme <code>(P,)</code>. Rendre des tableaux de forme et dtype fixes (le scan les porte). Les compteurs sont des tableaux <code>int32</code>, jamais des entiers Python.</span></td></tr>
+<tr><td><code>_rule</code></td><td><code>(self, theta, gradient, state, unravel, value_and_grad_fn) -> (updates, new_state)</code></td><td><span lang="en"><code>updates</code> is added to <code>theta</code> (flat, shape <code>(P,)</code>). <code>unravel(vec)</code> rebuilds the active pytree (Muon needs matrix shapes). <code>value_and_grad_fn(theta) -> (loss, grad)</code> evaluates trial points (line searches only). Traced: no host branching on values, use <code>scimba.xp.where</code> and <code>scimba.lax</code>. It runs on a copy of the optimiser, so setting <code>self._accepted</code> is allowed.</span><span lang="fr"><code>updates</code> s'ajoute à <code>theta</code> (plat, forme <code>(P,)</code>). <code>unravel(vec)</code> reconstruit le pytree actif (Muon a besoin des formes matricielles). <code>value_and_grad_fn(theta) -> (perte, grad)</code> évalue des points d'essai (recherches linéaires seulement). Tracée : pas de branchement hôte sur des valeurs, employer <code>scimba.xp.where</code> et <code>scimba.lax</code>. Elle s'exécute sur une copie de l'optimiseur, donc écrire <code>self._accepted</code> est permis.</span></td></tr>
+<tr><td><code>update</code></td><td><code>(space, sample_dict, batched_pdes=None) -> (loss_dict, new_space, new_optimizer)</code></td><td><span lang="en">provided. Computes the gradient (<code>grad_loss_function</code>, partial over the active leaves), calls <code>_rule</code>, rebuilds the space with <code>combine</code>, and reports the loss <b>after</b> the step. <code>update_with_gradient</code> and <code>update_with_evaluation</code> take a gradient (and a value, and the line-search evaluations) from the caller.</span><span lang="fr">fournie. Calcule le gradient (<code>grad_loss_function</code>, partiel sur les feuilles actives), appelle <code>_rule</code>, reconstruit l'espace par <code>combine</code>, et rapporte la perte <b>après</b> le pas. <code>update_with_gradient</code> et <code>update_with_evaluation</code> reçoivent un gradient (et une valeur, et les évaluations de la recherche linéaire) de l'appelant.</span></td></tr>
+</tbody></table></div>
+<p lang="en"><b>Free-standing use.</b> <code>optimize_pytree(RuleClass, params, objective, **hyper)</code> builds an optimiser for a bare pytree with <code>objective(params) -> scalar</code>; the default split is the identity (every leaf active). <code>train_pytree(problem, params, data, n_epochs, optimizer_class, optimizer_kwargs)</code> runs <code>n_epochs</code> steps in one jitted scan and keeps the best parameters; <code>problem.loss(params, *data)</code> is the loss, the declared trainable fields are the active ones (<code>auto_partition</code>), <code>optimizer_class</code> and <code>optimizer_kwargs</code> are static and the latter is a hashable tuple of pairs.</p>
+<p lang="fr"><b>Usage autonome.</b> <code>optimize_pytree(Règle, params, objectif, **hyper)</code> construit un optimiseur pour un pytree nu avec <code>objectif(params) -> scalaire</code> ; la partition par défaut est l'identité (toute feuille est active). <code>train_pytree(problem, params, data, n_epochs, optimizer_class, optimizer_kwargs)</code> exécute <code>n_epochs</code> pas dans un seul scan jitté et garde les meilleurs paramètres ; <code>problem.loss(params, *data)</code> est la perte, les champs entraînables déclarés sont les actifs (<code>auto_partition</code>), <code>optimizer_class</code> et <code>optimizer_kwargs</code> sont statiques et ce dernier est un tuple hachable de paires.</p>
+
+<h2 lang="en">2.4 The physics-informed family</h2>
+<h2 lang="fr">2.4 La famille informée par la physique</h2>
+<p lang="en">ENG, MFENG, ANaGRAM, DSGNAR and RATATAM subclass <code>AbstractPhysicInformedGradientDescent</code>. Its constructor takes <code>(space, losses_function, evaluator, losses, partition, combine, **kwargs)</code> because the direction needs the residual rows of the physical model. A subclass redefines <code>preconditioned_grad(space, cur_grad, sample_dict) -> (direction, optimizer)</code>, or the fused <code>grad_and_precond_grad(space, sample_dict) -> (grad, direction, optimizer)</code> when the gradient and the direction share work (ENG gets the gradient from the same per-point Jacobians as the Gram matrix). The base <code>update</code> then runs the configured line search (<code>"logarithmic_grid"</code>, <code>"armijo"</code>, <code>"strong-wolfe"</code>) along <code>-direction</code>. Register such a class in <code>PHYSICS_OPTIMIZERS</code>.</p>
+<p lang="fr">ENG, MFENG, ANaGRAM, DSGNAR et RATATAM sous-classent <code>AbstractPhysicInformedGradientDescent</code>. Son constructeur prend <code>(space, losses_function, evaluator, losses, partition, combine, **kwargs)</code> parce que la direction a besoin des lignes de résidu du modèle physique. Une sous-classe redéfinit <code>preconditioned_grad(space, cur_grad, sample_dict) -> (direction, optimiseur)</code>, ou le <code>grad_and_precond_grad(space, sample_dict) -> (grad, direction, optimiseur)</code> fusionné quand gradient et direction partagent du travail (ENG tire le gradient des mêmes jacobiennes par point que la Gram). L'<code>update</code> de base lance alors la recherche linéaire configurée (<code>"logarithmic_grid"</code>, <code>"armijo"</code>, <code>"strong-wolfe"</code>) le long de <code>-direction</code>. Enregistrer une telle classe dans <code>PHYSICS_OPTIMIZERS</code>.</p>
+</section>
+
+<section id="example">
+<div class="path">tests/test_jax/dev_guides/test_guide_fem_optimiser.py</div>
+<h1 lang="en">3. Worked examples (they run)</h1>
+<h1 lang="fr">3. Exemples complets (ils s'exécutent)</h1>
+
+<h2 lang="en">3.1 A solver: damped Newton</h2>
+<h2 lang="fr">3.1 Un solveur : Newton amorti</h2>
+<p lang="en">Imports:</p><p lang="fr">Imports :</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : solver_imports</div><pre><code>from dataclasses import dataclass
+from typing import Any, Callable</code></pre>
+<p lang="en">The solver. Everything it needs from the caller is declared by the two flags; <code>forward</code> halves the step until the residual norm decreases, inside nested <code>while_loop</code>s. The inherited <code>adjoint_solve</code> (dense \(\bJ^T\)) is the right one here because the Jacobian is dense.</p>
+<p lang="fr">Le solveur. Tout ce qu'il attend de l'appelant est déclaré par les deux drapeaux ; <code>forward</code> divise le pas par deux jusqu'à ce que la norme du résidu baisse, dans des <code>while_loop</code> imbriquées. L'<code>adjoint_solve</code> hérité (\(\bJ^T\) dense) convient ici puisque la jacobienne est dense.</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : damped_newton</div><pre><code>@dataclass(
+    frozen=True
+)  # hashable: a solver is a non-differentiable custom_vjp argument
+class DampedNewton(AbstractNonlinearSolver):
+    &quot;&quot;&quot;Newton with an assembled Jacobian; the step is halved until ``||F||`` drops.
+
+    Args:
+        max_iter: Cap on the number of Newton iterations.
+        tol: Stop as soon as ``||F|| &lt;= tol``.
+        shrink: Factor applied to the step length after a rejected trial.
+        max_halvings: Cap on the number of halvings per iteration.
+    &quot;&quot;&quot;
+
+    max_iter: int = 30
+    tol: float = 1e-12
+    shrink: float = 0.5
+    max_halvings: int = 10
+    # what the caller must build for us: the dense Jacobian, nothing else
+    needs_jacobian: bool = True
+    needs_jvp: bool = False
+
+    def forward(
+        self,
+        scheme_pytree: Any,
+        dofsl_init: scimba.xp.ndarray,
+        assembly_fn: Callable,
+        jacobian_fn: Callable | None,
+        jvp_fn: Callable | None,
+        linearize_fn: Callable | None = None,
+    ) -&gt; tuple[scimba.xp.ndarray, SolveReport]:
+        shape = dofsl_init.shape  # static
+        n = scimba.xp.size(dofsl_init)  # static
+        norm = scimba.xp.linalg.norm
+
+        def residual(u_flat):
+            return assembly_fn(scheme_pytree, u_flat.reshape(shape)).reshape(-1)
+
+        def cond(state):  # a genuine stopping test: no backward goes through it
+            _, f, k = state
+            return (norm(f) &gt; self.tol) &amp; (k &lt; self.max_iter)
+
+        def body(state):
+            u, f, k = state
+            jac = jacobian_fn(scheme_pytree, u.reshape(shape)).reshape(n, n)
+            delta = scimba.xp.linalg.solve(jac, -f)
+
+            def too_long(trial):  # ||F(u + a d)|| has not decreased (or is NaN)
+                _, f_a, j = trial
+                return ~(norm(f_a) &lt; norm(f)) &amp; (j &lt; self.max_halvings)
+
+            def halve(trial):
+                a, _, j = trial
+                a = a * self.shrink
+                return a, residual(u + a * delta), j + 1
+
+            one = scimba.xp.ones((), dtype=u.dtype)
+            zero = scimba.xp.zeros((), dtype=int)
+            a, f_new, _ = scimba.lax.while_loop(
+                too_long, halve, (one, residual(u + delta), zero)
+            )
+            return u + a * delta, f_new, k + 1
+
+        flat = dofsl_init.reshape(-1)
+        k0 = scimba.xp.zeros((), dtype=int)
+        u, f, k = scimba.lax.while_loop(cond, body, (flat, residual(flat), k0))
+        return u.reshape(shape), make_report(k, norm(f), self.tol)
+        # adjoint_solve is inherited: dense solve of J^T lam = rhs at the solution</code></pre>
+<p lang="en">Calling the solve layer directly on a toy problem, \(F(b,u)=\arctan u-b\) (the "scheme" is just the data <code>b</code>):</p>
+<p lang="fr">Appel direct de la couche de résolution sur un problème jouet, \(F(b,u)=\arctan u-b\) (le « schéma » est simplement la donnée <code>b</code>) :</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : toy_problem</div><pre><code>def arctan_residual(b, u):
+    &quot;&quot;&quot;``F(b, u) = arctan(u) - b``, the textbook case where Newton diverges.&quot;&quot;&quot;
+    # arctan2(u, 1) = arctan(u): scimba.xp has no arctan on the torch backend
+    return scimba.xp.arctan2(u, scimba.xp.ones_like(u)) - b
+
+
+def arctan_jacobian(b, u):
+    return scimba.xp.diag(1.0 / (1.0 + u * u))
+
+
+def solve(solver, b, u0):
+    return solve_with_implicit_diff(
+        solver,
+        arctan_residual,  # assembly_fn(scheme, u)
+        arctan_jacobian if solver.needs_jacobian else None,  # jacobian_fn
+        None,  # jvp_fn (needs_jvp is False)
+        None,  # linearize_fn (needs_linearize is False)
+        b,  # scheme_pytree: here the data theta itself
+        u0,
+    )</code></pre>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : toy_run</div><pre><code>u, report = solve(DampedNewton(), b, u0)
+assert bool(report.converged)
+assert scimba.xp.allclose(u, np.tan(b))</code></pre>
+<p lang="en">The implicit gradient: \(u^*=\tan b\), so \(du^*/db=1+\tan^2 b=-(\partial_uF)^{-1}\partial_bF\). The test compares <code>scimba.grad</code> through the solve with this value.</p>
+<p lang="fr">Le gradient implicite : \(u^*=\tan b\), donc \(du^*/db=1+\tan^2 b=-(\partial_uF)^{-1}\partial_bF\). Le test compare <code>scimba.grad</code> à travers la résolution avec cette valeur.</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : toy_grad</div><pre><code>def loss(b):
+    u, _ = solve(DampedNewton(), b, scimba.xp.asarray([3.0]))
+    return scimba.xp.sum(u)
+
+b = scimba.xp.asarray([0.5])
+# u*(b) = tan(b), so du*/db = 1 + tan(b)^2 = -(dF/du)^-1 dF/db
+expected = 1.0 + np.tan(b) ** 2
+assert scimba.xp.allclose(scimba.grad(loss)(b), expected)</code></pre>
+<p lang="en">On a real scheme (nonlinear diffusion \(-\nabla\cdot((1+a u^2)\nabla u)=f\), Q1 cells), only the <code>solver=</code> argument changes. <code>solve_pure</code> sees <code>needs_jacobian</code> and builds the Jacobian callable itself:</p>
+<p lang="fr">Sur un vrai schéma (diffusion non linéaire \(-\nabla\cdot((1+a u^2)\nabla u)=f\), mailles Q1), seul l'argument <code>solver=</code> change. <code>solve_pure</code> lit <code>needs_jacobian</code> et construit lui-même le callable jacobienne :</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : galerkin_run</div><pre><code># `solver=` replaces the default NewtonKrylov: solve_pure reads needs_jacobian
+# and builds jacobian_fn = cls._make_jacobian_fn() for us.
+dofs, report = type(scheme).solve_pure(scheme, solver=DampedNewton(tol=1e-10))
+assert bool(report.converged)</code></pre>
+<p lang="en">Tests: <code>test_damped_newton_converges_where_newton_diverges</code> (the plain <code>NewtonSolver</code> fails on the same data), <code>test_gradient_by_implicit_differentiation</code>, <code>test_one_trace_for_many_data</code> (three values of <code>b</code>, one trace), <code>test_plugged_in_a_galerkin_scheme</code> (same DOFs as <code>NewtonSolver</code> to 1e-8) and <code>test_gradient_through_a_galerkin_solve</code> (against a centred finite difference, relative error 1e-5).</p>
+<p lang="fr">Tests : <code>test_damped_newton_converges_where_newton_diverges</code> (le <code>NewtonSolver</code> simple échoue sur les mêmes données), <code>test_gradient_by_implicit_differentiation</code>, <code>test_one_trace_for_many_data</code> (trois valeurs de <code>b</code>, une trace), <code>test_plugged_in_a_galerkin_scheme</code> (mêmes DDL que <code>NewtonSolver</code> à 1e-8) et <code>test_gradient_through_a_galerkin_solve</code> (contre une différence finie centrée, erreur relative 1e-5).</p>
+
+<h2 lang="en">3.2 An optimiser: signed heavy ball</h2>
+<h2 lang="fr">3.2 Un optimiseur : boule lourde signée</h2>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : optimizer_imports</div><pre><code>from scimba_jax.nonlinear_approximation.optimizers.native_optimizers import (
+    NATIVE_OPTIMIZERS,
+    AbstractNativeOptimizer,
+    optimize_pytree,
+)</code></pre>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : sign_momentum</div><pre><code>class ScimbaSignMomentum(AbstractNativeOptimizer):
+    &quot;&quot;&quot;Heavy ball on the sign of the gradient.
+
+    ``v &lt;- b v + g``, ``theta -= lr sign(v)``.
+
+    Args:
+        space: See :class:`AbstractNativeOptimizer`.
+        losses_function: See :class:`AbstractNativeOptimizer`.
+        partition: See :class:`AbstractNativeOptimizer`.
+        combine: See :class:`AbstractNativeOptimizer`.
+        **kwargs: ``learning_rate`` (1e-2), ``b`` (0.9).
+    &quot;&quot;&quot;
+
+    learning_rate: float  # plain floats: aux_data, compile constants
+    b: float
+
+    def _configure(self, **kwargs):
+        # check_options reads these literal names with an AST walk: keep the
+        # kwargs.pop(&quot;name&quot;, default) form
+        self.learning_rate = float(kwargs.pop(&quot;learning_rate&quot;, 1e-2))
+        self.b = float(kwargs.pop(&quot;b&quot;, 0.9))
+
+    def _init_state(self, theta):
+        # jnp leaves: pytree children, carried through the scan and the vmap
+        return {&quot;velocity&quot;: scimba.xp.zeros_like(theta)}
+
+    def _rule(self, theta, gradient, state, unravel, value_and_grad_fn=None):
+        del theta, unravel, value_and_grad_fn  # a first-order rule needs neither
+        velocity = self.b * state[&quot;velocity&quot;] + gradient
+        updates = -self.learning_rate * scimba.xp.sign(velocity)  # added to theta
+        return updates, {&quot;velocity&quot;: velocity}
+
+
+NATIVE_OPTIMIZERS[&quot;SignMomentum&quot;] = ScimbaSignMomentum  # by name, for Projector</code></pre>
+<p lang="en">Driving it on a bare pytree with <code>optimize_pytree</code>; the optimiser is a pytree, so it travels as an argument of the jitted step and the 300 steps share one compilation:</p>
+<p lang="fr">Pilotage sur un pytree nu avec <code>optimize_pytree</code> ; l'optimiseur est un pytree, il voyage donc comme argument du pas jitté et les 300 pas partagent une compilation :</p>
+<div class="cap">tests/test_jax/dev_guides/test_guide_fem_optimiser.py : optimizer_run</div><pre><code>target = scimba.xp.asarray([1.0, -2.0, 0.5])
+
+def objective(theta):
+    return scimba.xp.sum((theta - target) ** 2)
+
+optimizer = optimize_pytree(
+    ScimbaSignMomentum, scimba.xp.zeros(3), objective, learning_rate=2e-2
+)
+
+@scimba.jit
+def step(optimizer, theta):
+    # the optimizer is a pytree: it travels as an argument of the jit
+    return optimizer.update(theta, {})
+
+theta = scimba.xp.zeros(3)
+for _ in range(300):
+    losses, theta, optimizer = step(optimizer, theta)
+assert float(losses[&quot;total&quot;]) &lt; 1e-2
+assert scimba.xp.allclose(theta, target, atol=0.1)</code></pre>
+<p lang="en">Tests: <code>test_sign_momentum_descends_a_quadratic</code>, <code>test_one_compilation_for_all_steps</code> (one trace for five steps), <code>test_registered_by_name_and_option_check</code> (<code>NATIVE_OPTIMIZERS["SignMomentum"]</code>, and a misspelt option raises <code>TypeError</code>). With the registration line, <code>Projector(model, space, sampler, optimizer="SignMomentum", learning_rate=1e-2)</code> builds it.</p>
+<p lang="fr">Tests : <code>test_sign_momentum_descends_a_quadratic</code>, <code>test_one_compilation_for_all_steps</code> (une trace pour cinq pas), <code>test_registered_by_name_and_option_check</code> (<code>NATIVE_OPTIMIZERS["SignMomentum"]</code>, et une option mal orthographiée lève <code>TypeError</code>). Avec la ligne d'enregistrement, <code>Projector(model, space, sampler, optimizer="SignMomentum", learning_rate=1e-2)</code> le construit.</p>
+<p lang="en">Run: <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_fem_optimiser.py</code> (8 tests, about 2 s). On torch (<code>SCIMBA_BACKEND=torch</code>) 5 pass and 3 are skipped (see the pitfalls).</p>
+<p lang="fr">Exécution : <code>.venv/bin/python -m pytest -n 0 tests/test_jax/dev_guides/test_guide_fem_optimiser.py</code> (8 tests, environ 2 s). Sur torch (<code>SCIMBA_BACKEND=torch</code>) 5 passent et 3 sont ignorés (voir les pièges).</p>
+</section>
+
+<section id="plug">
+<div class="path">where to register</div>
+<h1 lang="en">4. Where it plugs</h1>
+<h1 lang="fr">4. Où ça se branche</h1>
+<div class="tablewrap"><table class="api">
+<thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Where</span><span lang="fr">Où</span></th><th><span lang="en">What to do</span><span lang="fr">Que faire</span></th></tr></thead>
+<tbody>
+<tr><td><span lang="en">New solver class</span><span lang="fr">Nouvelle classe de solveur</span></td><td><code>linear_approximation/solvers/__init__.py:19</code></td><td><span lang="en">put it in a module of <code>solvers/</code>, export it in <code>__init__.py</code> and in <code>__all__</code>. There is no registry by name: the user passes the instance, <code>solver=MySolver(...)</code>.</span><span lang="fr">le mettre dans un module de <code>solvers/</code>, l'exporter dans <code>__init__.py</code> et <code>__all__</code>. Il n'y a pas de registre par nom : l'utilisateur passe l'instance, <code>solver=MonSolveur(...)</code>.</span></td></tr>
+<tr><td><span lang="en">Dispatch by flags</span><span lang="fr">Aiguillage par drapeaux</span></td><td><code>linear_approximation/galerkin/galerkin.py:928</code></td><td><span lang="en"><code>solve_pure</code> builds only what the flags ask for. Nothing to edit.</span><span lang="fr"><code>solve_pure</code> ne construit que ce que demandent les drapeaux. Rien à modifier.</span></td></tr>
+<tr><td><span lang="en">Compiled solve and cache</span><span lang="fr">Résolution compilée et cache</span></td><td><code>linear_approximation/galerkin/galerkin.py:291</code></td><td><span lang="en">keyed on the solver value: that is why the dataclass must be frozen and hashable.</span><span lang="fr">clé : la valeur du solveur, d'où la dataclass figée et hachable.</span></td></tr>
+<tr><td><span lang="en">Implicit gradient</span><span lang="fr">Gradient implicite</span></td><td><code>linear_approximation/solvers/base.py:131</code>, <code>linear_approximation/solvers/base.py:265</code></td><td><span lang="en">nothing to edit; override <code>adjoint_solve</code> only.</span><span lang="fr">rien à modifier ; redéfinir <code>adjoint_solve</code> seulement.</span></td></tr>
+<tr><td><span lang="en">Batches (<code>vmap</code>, shared data)</span><span lang="fr">Lots (<code>vmap</code>, données partagées)</span></td><td><code>linear_approximation/solvers/base.py:352</code>, <code>Galerkin.solve_pure_batch</code></td><td><span lang="en">the same solver instance is applied to every member; the loop must run under <code>vmap</code> (a <code>while_loop</code> runs until the last member converges, the report is per member).</span><span lang="fr">la même instance de solveur est appliquée à chaque membre ; la boucle doit tourner sous <code>vmap</code> (une <code>while_loop</code> court jusqu'au dernier membre convergé, le rapport est par membre).</span></td></tr>
+<tr><td><span lang="en">Implicit time stages</span><span lang="fr">Étages implicites en temps</span></td><td><code>linear_approximation/galerkin/time_discrete_galerkin_scheme.py:255</code> (<code>GalerkinStage.solve</code>), <code>TimeDiscreteFEscheme(..., solver=S)</code> via <code>newton_kwargs</code></td><td><span lang="en">a stage is a residual like any other, so the same solver works there. A time loop calls it once per stage: its cost and its compile count matter.</span><span lang="fr">un étage est un résidu comme un autre, le même solveur y fonctionne. Une boucle en temps l'appelle une fois par étage : son coût et son nombre de compilations comptent.</span></td></tr>
+<tr><td><span lang="en">Reduced models</span><span lang="fr">Modèles réduits</span></td><td><code>rom/linear.py</code>, <code>rom/nonlinear.py</code> (<code>solve_with_implicit_diff</code>)</td><td><span lang="en">same contract on the reduced residual.</span><span lang="fr">même contrat sur le résidu réduit.</span></td></tr>
+<tr><td><span lang="en">Collocation</span><span lang="fr">Collocation</span></td><td><code>linear_approximation/collocation/collocation_elliptic.py</code>, <code>collocation_solve.py</code></td><td><span lang="en">least-squares Newton with its own adjoint (stationarity of \(\bJ^T\bF\), where \(\bF\) does not vanish); a solver written for Galerkin does not apply there unchanged.</span><span lang="fr">Newton aux moindres carrés avec son propre adjoint (stationnarité de \(\bJ^T\bF\), où \(\bF\) ne s'annule pas) ; un solveur écrit pour Galerkin ne s'y applique pas tel quel.</span></td></tr>
+<tr><td><span lang="en">Native optimiser</span><span lang="fr">Optimiseur natif</span></td><td><code>nonlinear_approximation/optimizers/native_optimizers.py:1004</code></td><td><span lang="en">add <code>"Name": Class</code> to the dict; <code>Projector</code> and the batched projectors look the name up there.</span><span lang="fr">ajouter <code>"Nom": Classe</code> au dict ; <code>Projector</code> et les projecteurs par lots y cherchent le nom.</span></td></tr>
+<tr><td><span lang="en">Physics-informed optimiser</span><span lang="fr">Optimiseur informé par la physique</span></td><td><code>nonlinear_approximation/numerical_solvers/projectors.py:377</code>, <code>nonlinear_approximation/numerical_solvers/batched_projectors.py:63</code></td><td><span lang="en">register in the first dict; add to the second if the batched projectors can run it.</span><span lang="fr">enregistrer dans le premier dict ; ajouter au second si les projecteurs par lots peuvent l'exécuter.</span></td></tr>
+<tr><td><span lang="en">Option checking</span><span lang="fr">Contrôle des options</span></td><td><code>utils/options.py:50</code></td><td><span lang="en">automatic, from the <code>kwargs.pop("name")</code> calls of the class and its bases.</span><span lang="fr">automatique, à partir des appels <code>kwargs.pop("nom")</code> de la classe et de ses bases.</span></td></tr>
+<tr><td><span lang="en">Scan driver</span><span lang="fr">Pilote scan</span></td><td><code>nonlinear_approximation/numerical_solvers/projectors.py:246</code>, <code>nonlinear_approximation/optimizers/native_optimizers.py:101</code></td><td><span lang="en">calls <code>optimizer.update(space, sample)</code> in a scan: the returned optimiser must have the same treedef and shapes as the one received.</span><span lang="fr">appelle <code>optimizer.update(space, sample)</code> dans un scan : l'optimiseur rendu doit avoir le même treedef et les mêmes formes que celui reçu.</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="checklist">
+<div class="path">checklist</div>
+<h1 lang="en">5. Checklist</h1>
+<h1 lang="fr">5. Liste de contrôle</h1>
+<h3 lang="en">Solver</h3><h3 lang="fr">Solveur</h3>
+<ul>
+<li lang="en">Frozen dataclass, scalar fields only, flags set. Class exported from <code>solvers/__init__.py</code>.</li>
+<li lang="fr">Dataclass figée, champs scalaires seulement, drapeaux posés. Classe exportée depuis <code>solvers/__init__.py</code>.</li>
+<li lang="en">Tests: converges and reports (<code>report.converged</code>, <code>n_iter</code>); a case where plain Newton fails if the method claims robustness; the gradient against a finite difference; no re-trace when the data change; a NaN residual gives NaN DOFs (<code>test_nonfinite_residual.py</code> is the model); on a real scheme through <code>solve_pure(solver=...)</code>.</li>
+<li lang="fr">Tests : converge et rapporte (<code>report.converged</code>, <code>n_iter</code>) ; un cas où Newton simple échoue si la méthode se veut robuste ; le gradient contre une différence finie ; pas de nouvelle trace quand les données changent ; un résidu NaN donne des DDL NaN (<code>test_nonfinite_residual.py</code> sert de modèle) ; sur un vrai schéma par <code>solve_pure(solver=...)</code>.</li>
+<li lang="en">Performance rules: no Python loop on traced values; no compilation that grows with the mesh; build structure on the host once and values in the jitted solve; assemble and linearise once and share (<code>needs_linearize</code>); the iteration count of a Krylov or multigrid solver must not grow with refinement, asserted on two sizes.</li>
+<li lang="fr">Règles de performance : pas de boucle Python sur des valeurs tracées ; aucune compilation qui croisse avec le maillage ; structure construite une fois sur l'hôte et valeurs dans la résolution jittée ; assembler et linéariser une seule fois et partager (<code>needs_linearize</code>) ; le nombre d'itérations d'un solveur de Krylov ou multigrille ne doit pas croître avec le raffinement, vérifié sur deux tailles.</li>
+<li lang="en">Warm starts: an iterative adjoint must honour <code>lam_init</code>; a forward must start from <code>dofsl_init</code> and not from zero.</li>
+<li lang="fr">Démarrages à chaud : un adjoint itératif doit respecter <code>lam_init</code> ; un forward doit partir de <code>dofsl_init</code> et non de zéro.</li>
+<li lang="en">Torch smoke: run the guide test with <code>SCIMBA_BACKEND=torch</code>; write the loop with <code>scimba.lax</code> and <code>scimba.xp</code> only.</li>
+<li lang="fr">Fumée torch : lancer le test du guide avec <code>SCIMBA_BACKEND=torch</code> ; écrire la boucle avec <code>scimba.lax</code> et <code>scimba.xp</code> seulement.</li>
+<li lang="en">Documentation: a section in <code>solvers/NOTES.md</code> (why, measured, traps) and a bilingual EN/FR section in <code>solvers/doc_math/01_nonlinear_solves.html</code> (or a new page linked from its index).</li>
+<li lang="fr">Documentation : une section dans <code>solvers/NOTES.md</code> (pourquoi, mesures, pièges) et une section bilingue EN/FR dans <code>solvers/doc_math/01_nonlinear_solves.html</code> (ou une nouvelle page liée depuis son index).</li>
+</ul>
+<h3 lang="en">Optimiser</h3><h3 lang="fr">Optimiseur</h3>
+<ul>
+<li lang="en">Options read with literal <code>kwargs.pop</code>; state arrays of fixed shape; <code>_rule</code> traced; entry in <code>NATIVE_OPTIMIZERS</code> (or <code>PHYSICS_OPTIMIZERS</code>).</li>
+<li lang="fr">Options lues par <code>kwargs.pop</code> littéral ; tableaux d'état de forme fixe ; <code>_rule</code> tracée ; entrée dans <code>NATIVE_OPTIMIZERS</code> (ou <code>PHYSICS_OPTIMIZERS</code>).</li>
+<li lang="en">Tests with closed forms, as <code>test_native_optimizers.py</code>: a constant gradient where the step has a known value, a quadratic where the iterates have a closed form, then "it descends". An oracle that restates the code passes on a wrong formula.</li>
+<li lang="fr">Tests à formes closes, comme <code>test_native_optimizers.py</code> : un gradient constant où le pas a une valeur connue, une quadratique où les itérés ont une forme close, puis « il descend ». Un oracle qui répète le code passe sur une formule fausse.</li>
+<li lang="en">One compilation for all steps (count traces under <code>jit</code>), and a second optimiser built identically shares the executable (no closure stored in <code>__init__</code>).</li>
+<li lang="fr">Une compilation pour tous les pas (compter les traces sous <code>jit</code>), et un second optimiseur construit à l'identique partage l'exécutable (aucune fermeture stockée dans <code>__init__</code>).</li>
+<li lang="en">Documentation: <code>optimizers/NOTES.md</code> and a bilingual page of <code>optimizers/doc_math</code> (page 4 covers first-order and quasi-Newton rules).</li>
+<li lang="fr">Documentation : <code>optimizers/NOTES.md</code> et une page bilingue de <code>optimizers/doc_math</code> (la page 4 traite des règles du premier ordre et quasi-Newton).</li>
+</ul>
+</section>
+
+<section id="pitfalls">
+<div class="path">NOTES.md · git history · checked while writing this guide</div>
+<h1 lang="en">6. Known pitfalls</h1>
+<h1 lang="fr">6. Pièges connus</h1>
+<h3 lang="en">Solvers</h3><h3 lang="fr">Solveurs</h3>
+<ul>
+<li lang="en"><b>Unhashable or array-valued solver fields</b> break the <code>custom_vjp</code> (a solver is a non-differentiable argument, which JAX hashes) and put constants in the program. Tolerances, caps and flags only.</li>
+<li lang="fr"><b>Des champs de solveur non hachables ou tableaux</b> cassent le <code>custom_vjp</code> (un solveur est un argument non différentiable, que JAX hache) et mettent des constantes dans le programme. Tolérances, plafonds et drapeaux seulement.</li>
+<li lang="en"><b>A tracer in a non-differentiable argument</b>: a pytree preconditioner stored inside the solver raised "No constant handler for type DynamicJaxprTracer" under gradient. The solve layer splits it out; keep the field name <code>preconditioner</code>.</li>
+<li lang="fr"><b>Un tracer dans un argument non différentiable</b> : un préconditionneur pytree rangé dans le solveur levait « No constant handler for type DynamicJaxprTracer » sous gradient. La couche de résolution le sépare ; garder le nom de champ <code>preconditioner</code>.</li>
+<li lang="en"><b>An unconverged adjoint raises nothing.</b> A Krylov adjoint that stops at its cap returns a wrong gradient silently (a shifted-Laplacian Helmholtz adjoint needed 2000 BiCGStab iterations where the forward took 70). The Krylov method of the adjoint must match the forward (a nonsymmetric \(\bJ\) has a nonsymmetric transpose, CG misconverges on both).</li>
+<li lang="fr"><b>Un adjoint non convergé ne lève rien.</b> Un adjoint de Krylov arrêté à son plafond rend un gradient faux sans rien dire (l'adjoint d'un Helmholtz à Laplacien décalé demandait 2000 itérations de BiCGStab là où le direct en prenait 70). La méthode de Krylov de l'adjoint doit correspondre à celle du direct (un \(\bJ\) non symétrique a une transposée non symétrique, CG ne converge pas sur les deux).</li>
+<li lang="en"><b><code>max_iter</code> is a cap.</b> The loop stops as soon as \(\|\bF\|\le\mathtt{tol}\); a linear problem costs one step whatever <code>max_iter</code> is. <code>LinearSolve.tol</code> only feeds <code>report.converged</code> and stops nothing.</li>
+<li lang="fr"><b><code>max_iter</code> est un plafond.</b> La boucle s'arrête dès que \(\|\bF\|\le\mathtt{tol}\) ; un problème linéaire coûte un pas quel que soit <code>max_iter</code>. <code>LinearSolve.tol</code> n'alimente que <code>report.converged</code> et n'arrête rien.</li>
+<li lang="en"><b>Line searches rarely help.</b> The default is <code>"none"</code>: on the repository's schemes the full step is almost always accepted, and a NaN step (singular \(\bJ\)) is not repaired by shortening it. A grid search that takes the smallest residual instead of the largest acceptable step loses the quadratic convergence.</li>
+<li lang="fr"><b>Les recherches linéaires aident rarement.</b> Le défaut est <code>"none"</code> : sur les schémas du dépôt le pas complet est presque toujours accepté, et un pas NaN (\(\bJ\) singulière) n'est pas réparé en le raccourcissant. Une recherche en grille qui prend le plus petit résidu plutôt que le plus grand pas acceptable perd la convergence quadratique.</li>
+<li lang="en"><b>Anderson masking.</b> Unfilled history columns must be masked: an empty slot holds zeros, a fictitious past iterate at the origin (12 steps instead of 4). The correction uses \(\mathrm{d}X+\beta\,\mathrm{d}G\); using \(\mathrm{d}G\) alone slows the iteration in proportion to the window. <code>depth=1</code> is Anderson(1); plain Newton is <code>NewtonSolver</code>.</li>
+<li lang="fr"><b>Masquage d'Anderson.</b> Les colonnes d'historique non remplies doivent être masquées : un emplacement vide contient des zéros, un itéré passé fictif à l'origine (12 pas au lieu de 4). La correction emploie \(\mathrm{d}X+\beta\,\mathrm{d}G\) ; employer \(\mathrm{d}G\) seul ralentit l'itération proportionnellement à la fenêtre. <code>depth=1</code> est Anderson(1) ; Newton simple est <code>NewtonSolver</code>.</li>
+<li lang="en"><b>Two contracts to know.</b> <code>Galerkin.solve</code> stores the DOFs on the scheme and has no <code>adjoint_init</code>; <code>solve_pure</code> is pure and has it. Collocation has its own Newton with a least-squares adjoint.</li>
+<li lang="fr"><b>Deux contrats à connaître.</b> <code>Galerkin.solve</code> stocke les DDL sur le schéma et n'a pas d'<code>adjoint_init</code> ; <code>solve_pure</code> est pure et en a un. La collocation a son propre Newton avec un adjoint aux moindres carrés.</li>
+<li lang="en"><b>Torch (checked 2026-11-13).</b> <code>scimba.xp</code> has no <code>tan</code> or <code>arctan</code> on the torch backend (<code>arctan2(u, 1)</code> is used in the example). <code>scimba.grad</code> through <code>Galerkin.solve_pure</code> stops on torch with a functorch internal assertion, with the stock <code>NewtonSolver</code> as well; the test is JAX-only for that reason.</li>
+<li lang="fr"><b>Torch (vérifié le 2026-11-13).</b> <code>scimba.xp</code> n'a ni <code>tan</code> ni <code>arctan</code> sur le backend torch (<code>arctan2(u, 1)</code> sert dans l'exemple). <code>scimba.grad</code> à travers <code>Galerkin.solve_pure</code> s'arrête sur torch par une assertion interne de functorch, avec le <code>NewtonSolver</code> d'origine aussi ; le test est donc réservé à JAX.</li>
+</ul>
+<h3 lang="en">Optimisers</h3><h3 lang="fr">Optimiseurs</h3>
+<ul>
+<li lang="en"><b>Closures stored in <code>__init__</code> compare by identity</b> in the <code>aux_data</code>: two optimisers built the same way never share a treedef and every new one recompiles its step (1.5 to 3 s per DSGNAR construction). Use methods, or module-level memoised factories (<code>_memoised_grad_loss_function</code>).</li>
+<li lang="fr"><b>Les fermetures rangées dans <code>__init__</code> se comparent par identité</b> dans l'<code>aux_data</code> : deux optimiseurs construits pareil ne partagent jamais de treedef et chaque nouveau recompile son pas (1,5 à 3 s par construction de DSGNAR). Employer des méthodes, ou des fabriques mémoïsées au niveau du module (<code>_memoised_grad_loss_function</code>).</li>
+<li lang="en"><b>A hyper-parameter is a compile constant.</b> A learning rate that changes during training needs a schedule (<code>schedules.py</code>, a traced multiplier of the step count the state carries).</li>
+<li lang="fr"><b>Un hyper-paramètre est une constante de compilation.</b> Un taux d'apprentissage qui varie pendant l'entraînement demande un planificateur (<code>schedules.py</code>, multiplicateur tracé du compteur de pas que porte l'état).</li>
+<li lang="en"><b><code>optimize_pytree</code> activates every leaf by default.</b> On a <code>VariablesFE</code> that is 89 active reals including an int64 connectivity table, and <code>grad</code> refuses it; a frozen float that slips in is worse because nothing raises. Pass <code>partition=auto_partition, combine=auto_combine</code> to optimise the declared trainable fields only.</li>
+<li lang="fr"><b><code>optimize_pytree</code> active toute feuille par défaut.</b> Sur un <code>VariablesFE</code> cela fait 89 réels actifs dont une table de connectivité int64, et <code>grad</code> refuse ; un flottant gelé qui s'y glisse est pire car rien ne lève. Passer <code>partition=auto_partition, combine=auto_combine</code> pour n'optimiser que les champs entraînables déclarés.</li>
+<li lang="en"><b>Which loss does <code>update</code> report?</b> The native rules score the point after the step (<code>update</code> evaluates <code>losses_function(new_space)</code>). The comment of <code>train_pytree</code> says the loss is that of the parameters before the update; the code pairs the loss with <code>new_point</code>, which is consistent with <code>update</code>. Trust the code, and compare runs at equal definition.</li>
+<li lang="fr"><b>Quelle perte <code>update</code> rapporte-t-elle ?</b> Les règles natives évaluent le point après le pas (<code>update</code> calcule <code>losses_function(new_space)</code>). Le commentaire de <code>train_pytree</code> dit que la perte est celle des paramètres avant la mise à jour ; le code associe la perte à <code>new_point</code>, ce qui est cohérent avec <code>update</code>. Se fier au code, et comparer les exécutions à définition égale.</li>
+<li lang="en"><b>ENG is the default for learned DG problems.</b> On mapping and flux learning ENG converges where Adam fails; comparing two cases with two different optimisers has cost days. Keep the optimiser identical when comparing variants.</li>
+<li lang="fr"><b>ENG est le défaut pour les problèmes DG appris.</b> Sur l'apprentissage de mapping ou de flux, ENG converge là où Adam échoue ; comparer deux cas avec deux optimiseurs différents a coûté des jours. Garder le même optimiseur pour comparer des variantes.</li>
+<li lang="en"><b>Frozen means frozen.</b> A leaf is active only if its field declared <code>trainable(True)</code>; <code>trainable(x, False)</code> is a barrier. A frozen array among the active leaves costs \(O(P^3)\) in a Gram matrix and is an exact kernel direction (NaN Cholesky). Check <code>n_theta</code> against the sum of the declared fields.</li>
+<li lang="fr"><b>Gelé veut dire gelé.</b> Une feuille n'est active que si son champ a déclaré <code>trainable(True)</code> ; <code>trainable(x, False)</code> est une barrière. Un tableau gelé parmi les actifs coûte \(O(P^3)\) dans une Gram et est une direction de noyau exacte (Cholesky NaN). Vérifier <code>n_theta</code> contre la somme des champs déclarés.</li>
+</ul>
+</section>
+
+<footer>
+<span lang="en">Sources: <code>solvers/base.py</code>, <code>solvers/newton.py</code>, <code>optimizers/optimizers.py</code>, <code>optimizers/native_optimizers.py</code>; design notes in <code>solvers/NOTES.md</code> and <code>optimizers/NOTES.md</code>. File and line references were resolved when this page was generated; the names are the stable reference. The code blocks are copied from <code>tests/test_jax/dev_guides/test_guide_fem_optimiser.py</code>, which the test suite runs.</span>
+<span lang="fr">Sources : <code>solvers/base.py</code>, <code>solvers/newton.py</code>, <code>optimizers/optimizers.py</code>, <code>optimizers/native_optimizers.py</code> ; notes de conception dans <code>solvers/NOTES.md</code> et <code>optimizers/NOTES.md</code>. Les références de fichier et de ligne ont été résolues à la génération de cette page ; les noms sont la référence stable. Les blocs de code sont copiés de <code>tests/test_jax/dev_guides/test_guide_fem_optimiser.py</code>, que la suite de tests exécute.</span>
+</footer>
+</div>
+</html>

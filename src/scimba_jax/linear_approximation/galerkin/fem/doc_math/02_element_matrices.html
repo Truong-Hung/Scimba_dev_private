@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Matrices élémentaires et opérateur par blocs">
+<title>Element matrices and the block operator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bK:"\\mathbf{K}",bT:"\\mathbf{T}",bN:"\\mathbf{N}",bx:"\\mathbf{x}",bn:"\\mathbf{n}",bw:"\\mathbf{w}",by:"\\mathbf{y}",bd:"\\mathbf{d}",bH:"\\mathbf{H}",bG:"\\mathbf{G}",bb:"\\mathbf{b}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bz:"\\mathbf{z}",bO:"\\mathbf{O}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · galerkin · fem · mathematical documentation</span><span lang="fr">scimba · jax · galerkin · fem · documentation mathématique</span></div>
+<h1 lang="en" class="site">Element matrices and the block operator</h1>
+<h1 lang="fr" class="site">Matrices élémentaires et opérateur par blocs</h1>
+<p lang="en">What <code>linearization="blocks"</code> stores for a CG-FEM scheme, how the Dirichlet lifting enters the element matrices, how the stored blocks are applied, exported as triplets and coarsened, and how a time loop keeps them across steps.</p>
+<p lang="fr">Ce que <code>linearization="blocks"</code> stocke pour un schéma EF continus, comment le relèvement de Dirichlet entre dans les matrices élémentaires, comment les blocs stockés sont appliqués, exportés sous forme de triplets et grossis, et comment une boucle en temps les conserve d'un pas à l'autre.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Sommaire</span></a>
+<a class="tab" href="01_residual_and_lifting.html"><span lang="en">1 · Residual and lifting</span><span lang="fr">1 · Résidu et relèvement</span></a>
+<a class="tab on" aria-current="page" href="02_element_matrices.html"><span lang="en">2 · Element matrices</span><span lang="fr">2 · Matrices élémentaires</span></a>
+<a class="tab" href="03_fast_assembly.html"><span lang="en">3 · Fast assembly</span><span lang="fr">3 · Assemblage rapide</span></a>
+<a class="tab" href="04_sum_factorisation.html"><span lang="en">4 · Sum factorisation</span><span lang="fr">4 · Factorisation par sommes</span></a>
+<a class="tab" href="05_multipatch.html"><span lang="en">5 · Multi-patch spaces</span><span lang="fr">5 · Espaces multi-patchs</span></a>
+<a class="tab" href="06_periodic_homogenisation.html"><span lang="en">6 · Periodic homogenisation</span><span lang="fr">6 · Homogénéisation périodique</span></a>
+</nav>
+<section id="blocks">
+<div class="path">galerkin/fem/elliptic_fe_scheme.py</div>
+<h1 lang="en">1. The Jacobian in blocks</h1>
+<h1 lang="fr">1. Le jacobien par blocs</h1>
+<p lang="en">The lifting is affine node by node. Writing it with its offset and slope,</p>
+<p lang="fr">Le relèvement est affine nœud par nœud. En l'écrivant avec son décalage et sa pente,</p>
+<div class="math" lang="en">\[ \mathcal L(\bu) = \mathbf o + \bS\odot\bu, \qquad \mathbf o=\mathcal L(\mathbf 0),\quad \bS = \mathcal L(\mathbf 1)-\mathcal L(\mathbf 0)\ \ (\text{that is } \textstyle\prod(1-s) \text{ on a held DOF, 1 elsewhere}), \]</div>
+<div class="math" lang="fr">\[ \mathcal L(\bu) = \mathbf o + \bS\odot\bu, \qquad \mathbf o=\mathcal L(\mathbf 0),\quad \bS = \mathcal L(\mathbf 1)-\mathcal L(\mathbf 0)\ \ (\text{c.-à-d. } \textstyle\prod(1-s) \text{ sur un DOF imposé, 1 ailleurs}), \]</div>
+<p lang="en">the rows of cell \(K\) for equation \(k\) (test space \(s\)) are a function of the raw gathered coefficients \(\theta^{(t)}_K=\bP_K\bu^{(t)}\) of every space, through the lifted ones \(\mathbf o_K+\bS_K\odot\theta_K\). Their derivative is the element matrix of the pair \((k,t)\):</p>
+<p lang="fr">les lignes de la maille \(K\) pour l'équation \(k\) (espace test \(s\)) sont une fonction des coefficients rassemblés bruts \(\theta^{(t)}_K=\bP_K\bu^{(t)}\) de chaque espace, au travers des coefficients relevés \(\mathbf o_K+\bS_K\odot\theta_K\). Leur dérivée est la matrice élémentaire de la paire \((k,t)\) :</p>
+<div class="math">\[ \bA^{(k,t)}_K = \frac{\partial\,\mathbf r^{(k)}_K}{\partial\,\theta^{(t)}_K} \;=\; \frac{\partial\,\mathbf r^{(k)}_K}{\partial\,\tilde\theta^{(t)}_K}\,\operatorname{diag}\big(\bS^{(t)}_K\big)\ \in\RR^{(n_s\,o_s)\times(n_t\,o_t)}, \]</div>
+<p lang="en">stored as <code>blocks[k][t]</code> of shape \((n_{\text{cells}},n_s,o_s,n_t,o_t)\): the columns of a constrained DOF carry \(1-s\). The residual comes out of the same reverse pass as its primal (one trace of the weak form for both). The general path differentiates each cell's rows with respect to its gathered coefficients; inside the cell a gathered-space stand-in answers <code>dofsl[connectivity[c]]</code> with the cell's own coefficients, which makes the derivative an \((n,n)\) block. The fast engine (<a href="03_fast_assembly.html">page 3</a>) computes the same blocks as \(\sum_q w_q\bT^T\bD\bT\) times the slopes; a tensor space stores a factorised operator instead (<a href="04_sum_factorisation.html">page 4</a>), made dense on request by <code>element_matrices_and_residual</code>.</p>
+<p lang="fr">stockée comme <code>blocks[k][t]</code> de forme \((n_{\text{cells}},n_s,o_s,n_t,o_t)\) : les colonnes d'un DOF contraint portent \(1-s\). Le résidu sort de la même passe arrière que son primal (une seule trace de la forme faible pour les deux). Le chemin général dérive les lignes de chaque maille par rapport à ses coefficients rassemblés ; dans la maille, un substitut d'espace rassemblé répond à <code>dofsl[connectivity[c]]</code> avec les coefficients propres de la maille, ce qui fait de la dérivée un bloc \((n,n)\). Le moteur rapide (<a href="03_fast_assembly.html">page 3</a>) calcule les mêmes blocs sous la forme \(\sum_q w_q\bT^T\bD\bT\) multipliée par les pentes ; un espace tensoriel stocke à la place un opérateur factorisé (<a href="04_sum_factorisation.html">page 4</a>), rendu dense à la demande par <code>element_matrices_and_residual</code>.</p>
+<p lang="en">A flux condition adds its face blocks into the block of the cell behind each face, multiplied by its scale. What no block holds is applied by the product itself: the constrained rows (section 2) and the nonlocal terms, which couple cells that share nothing.</p>
+<p lang="fr">Une condition de flux ajoute ses blocs de face au bloc de la maille située derrière chaque face, multipliés par son échelle. Ce qu'aucun bloc ne contient est appliqué par le produit lui-même : les lignes contraintes (section 2) et les termes non locaux, qui couplent des mailles ne partageant rien.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">blocks and residual, a tensor space factorised</span><span lang="fr">blocs et résidu, un espace tensoriel factorisé</span></td><td><code>EllipticFEscheme.linearisation_blocks_and_residual</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1263</code></a></td></tr><tr><td><span lang="en">same, always element matrices</span><span lang="fr">idem, toujours des matrices élémentaires</span></td><td><code>EllipticFEscheme.element_matrices_and_residual</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1227</code></a></td></tr><tr><td><span lang="en">the blocks alone</span><span lang="fr">les blocs seuls</span></td><td><code>EllipticFEscheme.element_matrices</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1209</code></a></td></tr><tr><td><span lang="en">volume blocks of one equation: factorised, fast or general</span><span lang="fr">blocs de volume d'une équation : factorisés, rapides ou généraux</span></td><td><code>EllipticFEscheme._volume_blocks_and_rows_eq</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1359</code></a></td></tr><tr><td><span lang="en">general path, <code>blocks_and_rows</code> per cell</span><span lang="fr">chemin général, <code>blocks_and_rows</code> par maille</span></td><td><code>EllipticFEscheme._general_volume_blocks_and_rows_eq</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1416</code></a></td></tr><tr><td><span lang="en">a cell's coefficients standing for the gather</span><span lang="fr">les coefficients d'une maille tenant lieu du rassemblement</span></td><td><code>_GatheredSpace</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:314</code></a></td></tr><tr><td><span lang="en">memory of one column, for the batch size</span><span lang="fr">mémoire d'une colonne, pour la taille de lot</span></td><td><code>EllipticFEscheme.block_column_bytes</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1185</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="product">
+<div class="path">galerkin/fem/elliptic_fe_scheme.py</div>
+<h1 lang="en">2. The block product</h1>
+<h1 lang="fr">2. Le produit par blocs</h1>
+<p lang="en">For a direction \(\bx\), equation \(k\):</p>
+<p lang="fr">Pour une direction \(\bx\), équation \(k\) :</p>
+<div class="math" lang="en">\[ \by^{(k)} = \sum_K\bP_K^{T}\sum_t\bA^{(k,t)}_K\,\bP_K\bx^{(t)} \;+\; s_\Gamma\,\bT^T\bL\bT\,(\bS\odot\bx^{(s)}), \qquad \by \leftarrow \by + s\,\mathbb 1_B\odot(\bx-\by)\ \text{per Dirichlet condition}, \]</div>
+<div class="math" lang="fr">\[ \by^{(k)} = \sum_K\bP_K^{T}\sum_t\bA^{(k,t)}_K\,\bP_K\bx^{(t)} \;+\; s_\Gamma\,\bT^T\bL\bT\,(\bS\odot\bx^{(s)}), \qquad \by \leftarrow \by + s\,\mathbb 1_B\odot(\bx-\by)\ \text{par condition de Dirichlet}, \]</div>
+<p lang="en">the last blend making the constrained rows identity rows (for \(s=1\)). It is a gather, one small dense product per cell and a scatter-add; a factorised block applies itself. The blend is a masked update instead of a scatter-set, because a scatter-set with repeated indices cannot be transposed (GMRES through <code>custom_linear_solve</code> transposes the operator). With several components per node the per-cell product is written as a broadcast product and a sum, one pass over the blocks, behind an optimisation barrier; with one component it is an <code>einsum</code> (the NOTES measure both). <code>block_row_apply</code> is one equation of the product reading only some spaces, for a sweep over the spaces of a block preconditioner.</p>
+<p lang="fr">le dernier mélange faisant des lignes contraintes des lignes d'identité (pour \(s=1\)). C'est un rassemblement, un petit produit dense par maille et une dispersion avec addition ; un bloc factorisé s'applique lui-même. Le mélange est une mise à jour masquée plutôt qu'une dispersion avec écriture, car une dispersion avec écriture à indices répétés ne peut pas être transposée (GMRES via <code>custom_linear_solve</code> transpose l'opérateur). Avec plusieurs composantes par nœud, le produit par maille s'écrit comme un produit avec diffusion suivi d'une somme, en une seule passe sur les blocs, derrière une barrière d'optimisation ; avec une composante, c'est un <code>einsum</code> (les NOTES mesurent les deux). <code>block_row_apply</code> est une équation du produit ne lisant que certains espaces, pour un balayage sur les espaces d'un préconditionneur par blocs.</p>
+<p lang="en">The linearisation the Krylov solver receives is <code>BlockMatvec(scheme, blocks)</code>, an operator that carries its blocks, so that a block preconditioner built at the same point reads them instead of tracing the form again.</p>
+<p lang="fr">La linéarisation que reçoit le solveur de Krylov est <code>BlockMatvec(scheme, blocks)</code>, un opérateur qui porte ses blocs, de sorte qu'un préconditionneur par blocs construit au même point les lit au lieu de retracer la forme.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\(\bJ\bx\) from the blocks</span><span lang="fr">\(\bJ\bx\) à partir des blocs</span></td><td><code>EllipticFEscheme._block_apply</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1581</code></a></td></tr><tr><td><span lang="en">the constrained rows of a product</span><span lang="fr">les lignes contraintes d'un produit</span></td><td><code>EllipticFEscheme._dirichlet_blend</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1563</code></a></td></tr><tr><td><span lang="en">one cell's block times its vector</span><span lang="fr">le bloc d'une maille fois son vecteur</span></td><td><code>cell_products</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:105</code></a></td></tr><tr><td><span lang="en">one equation, some spaces</span><span lang="fr">une équation, certains espaces</span></td><td><code>EllipticFEscheme.block_row_apply</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1624</code></a></td></tr><tr><td><span lang="en">residual and stored operator</span><span lang="fr">résidu et opérateur stocké</span></td><td><code>EllipticFEscheme._linearize_scheme</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:2115</code></a></td></tr><tr><td><span lang="en">the operator carrying its blocks</span><span lang="fr">l'opérateur portant ses blocs</span></td><td><code>BlockMatvec</code></td><td><a href="../../../transfer/hierarchy.py"><code>linear_approximation/transfer/hierarchy.py:58</code></a></td></tr><tr><td><span lang="en">one-space product without the constrained rows</span><span lang="fr">produit à un espace sans les lignes contraintes</span></td><td><code>EllipticFEschemeMonoSpace._raw_block_apply</code></td><td><a href="../elliptic_fe_scheme_mono_space.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme_mono_space.py:378</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="export">
+<div class="path">galerkin/fem/elliptic_fe_scheme.py</div>
+<h1 lang="en">3. Triplets, diagonal and dense Jacobian</h1>
+<h1 lang="fr">3. Triplets, diagonale et jacobien dense</h1>
+<p lang="en">The same operator as triplets \((v,i,j)\), duplicates to be summed by the reader. The pattern is numpy (topology): every block entry at its global row and column, the nonlocal entries after them. The values are the block entries with the blends of section 2 composed, so that at a DOF held by several conditions</p>
+<p lang="fr">Le même opérateur sous forme de triplets \((v,i,j)\), les doublons étant à sommer par le lecteur. Le motif est numpy (topologie) : chaque entrée de bloc à sa ligne et sa colonne globales, les entrées non locales après elles. Les valeurs sont les entrées de bloc avec les mélanges de la section 2 composés, de sorte qu'en un DOF porté par plusieurs conditions</p>
+<div class="math" lang="en">\[ v_{ij}\ \leftarrow\ \Big(\prod_{\text{conditions holding } i}(1-s)\Big)\,v_{ij}, \qquad \text{plus a diagonal entry } 1-\prod(1-s) \text{ at each held } i, \]</div>
+<div class="math" lang="fr">\[ v_{ij}\ \leftarrow\ \Big(\prod_{\text{conditions imposant } i}(1-s)\Big)\,v_{ij}, \qquad \text{plus un terme diagonal } 1-\prod(1-s) \text{ en chaque indice imposé } i, \]</div>
+<p lang="en">the columns already carrying their slope from the blocks. The diagonal alone is read off the blocks with the same blends (none when a cell holds a DOF twice or a nonlocal term is present). The CSR pattern is recomputed from the connectivity, and <code>sparse_jacobian</code> fills its values for an external direct solver. The dense Jacobian of <code>NewtonSolver</code> is these triplets scattered into an \(N\times N\) array; the fallback (a subclass that assembles its own residual, a traced pattern) differentiates each cell's rows with respect to the whole flat vector.</p>
+<p lang="fr">les colonnes portent déjà leur pente issue des blocs. La diagonale seule se lit sur les blocs avec les mêmes mélanges (aucune quand une maille contient deux fois un DOF ou qu'un terme non local est présent). Le motif CSR est recalculé à partir de la connectivité, et <code>sparse_jacobian</code> remplit ses valeurs pour un solveur direct externe. Le jacobien dense de <code>NewtonSolver</code> est constitué de ces triplets dispersés dans un tableau \(N\times N\) ; le repli (une sous-classe qui assemble son propre résidu, un motif tracé) dérive les lignes de chaque maille par rapport au vecteur plat entier.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">\((v,i,j)\) with the Dirichlet blends</span><span lang="fr">\((v,i,j)\) avec les mélanges de Dirichlet</span></td><td><code>EllipticFEscheme.coo_from_blocks</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1967</code></a></td></tr><tr><td><span lang="en">the numpy pattern</span><span lang="fr">le motif numpy</span></td><td><code>EllipticFEscheme._coo_pattern</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1672</code></a></td></tr><tr><td><span lang="en">the held flat DOFs per condition</span><span lang="fr">les DOFs plats tenus, par condition</span></td><td><code>EllipticFEscheme._held_dofs</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1700</code></a></td></tr><tr><td><span lang="en">values times \(\prod(1-s)\), diagonal \(1-\prod(1-s)\)</span><span lang="fr">valeurs fois \(\prod(1-s)\), diagonale \(1-\prod(1-s)\)</span></td><td><code>_blend_coo_values</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:80</code></a></td></tr><tr><td><span lang="en">the diagonal</span><span lang="fr">la diagonale</span></td><td><code>EllipticFEscheme.diagonal_from_blocks</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1719</code></a></td></tr><tr><td><span lang="en">CSR pattern and values</span><span lang="fr">motif CSR et valeurs</span></td><td><code>EllipticFEscheme.csr_pattern / EllipticFEscheme.sparse_jacobian</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:2006, 2026</code></a></td></tr><tr><td><span lang="en">dense Jacobian from the triplets</span><span lang="fr">jacobien dense à partir des triplets</span></td><td><code>EllipticFEscheme._dense_from_blocks</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1076</code></a></td></tr><tr><td><span lang="en">fallback by <code>jacrev</code> per cell</span><span lang="fr">repli par <code>jacrev</code> par maille</span></td><td><code>EllipticFEscheme._local_jacobian</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1097</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="affine">
+<div class="path">galerkin/fem/elliptic_fe_scheme.py · galerkin/fem/time_discrete_fe_scheme.py</div>
+<h1 lang="en">4. Operators kept across solves</h1>
+<h1 lang="fr">4. Opérateurs conservés d'une résolution à l'autre</h1>
+<p lang="en">For a problem whose Jacobian does not depend on the state (Stokes, linear elasticity, any linear PDE) the residual is affine, \(\bF(\bu)=\bF(\mathbf 0)+\bJ\bu\). <code>pin_affine_operator</code> assembles once and stores <code>stored_blocks</code> and <code>stored_residual</code> \(=\bF(\mathbf 0)\); every later linearisation returns \(\bF(\mathbf 0)+\bJ\bu\) and the stored operator without assembling, and a block preconditioner built afterwards reads the same arrays. The caller declares the problem affine; the scheme does not check.</p>
+<p lang="fr">Pour un problème dont le jacobien ne dépend pas de l'état (Stokes, élasticité linéaire, toute EDP linéaire) le résidu est affine, \(\bF(\bu)=\bF(\mathbf 0)+\bJ\bu\). <code>pin_affine_operator</code> assemble une fois et stocke <code>stored_blocks</code> et <code>stored_residual</code> \(=\bF(\mathbf 0)\) ; chaque linéarisation ultérieure renvoie \(\bF(\mathbf 0)+\bJ\bu\) et l'opérateur stocké sans assembler, et un préconditionneur par blocs construit ensuite lit les mêmes tableaux. L'appelant déclare le problème affine ; le schéma ne le vérifie pas.</p>
+<p lang="en">The time-discrete FEM scheme keeps operators the same way. The stage operator of an implicit stage is the element matrices of \(m(u,v)+a_{ii}\Delta t\,a(u,v)\):</p>
+<p lang="fr">Le schéma EF en temps discret conserve les opérateurs de la même façon. L'opérateur d'étage d'un étage implicite est constitué des matrices élémentaires de \(m(u,v)+a_{ii}\Delta t\,a(u,v)\) :</p>
+<ul>
+<li lang="en">the mass of an explicit stage is stored for the whole simulation;</li>
+<li lang="fr">la masse d'un étage explicite est stockée pour toute la simulation ;</li>
+<li lang="en">with <code>linear_operator</code> declared and an autonomous form, \(\bM\), \(\bA\) and \(\mathbf b\) are stored raw (without Dirichlet rows) and composed once per distinct \(a_{ii}\); the stage residual at zero is then products of the stored blocks with known vectors, \(\bF(\mathbf 0)=(\bM+a_{ii}\Delta t\bA)\mathbf o-\bM\bu_n-a_{ii}\Delta t\,\mathbf b+\Delta t\sum_j a_{ij}(\bA\bU_j-\mathbf b)\), the lifting's slope scaling the columns and the constrained rows blended by name, so a stage solve assembles nothing;</li>
+<li lang="fr">avec <code>linear_operator</code> déclaré et une forme autonome, \(\bM\), \(\bA\) et \(\mathbf b\) sont stockés bruts (sans lignes de Dirichlet) et composés une fois pour chaque \(a_{ii}\) distinct ; le résidu d'étage en zéro est alors constitué de produits des blocs stockés par des vecteurs connus, \(\bF(\mathbf 0)=(\bM+a_{ii}\Delta t\bA)\mathbf o-\bM\bu_n-a_{ii}\Delta t\,\mathbf b+\Delta t\sum_j a_{ij}(\bA\bU_j-\mathbf b)\), la pente du relèvement mettant à l'échelle les colonnes et les lignes contraintes étant mélangées par nom, de sorte qu'une résolution d'étage n'assemble rien ;</li>
+<li lang="en">with <code>jacobian_steps</code> \(\gt 1\) the stage operator is reassembled every so many steps (the residual is exact at every step, so Newton converges to the same root; an old operator costs iterations); <code>jacobian_tol</code> decides at each look from one JVP against one block product.</li>
+<li lang="fr">avec <code>jacobian_steps</code> \(\gt 1\), l'opérateur d'étage est réassemblé tous les tant de pas (le résidu est exact à chaque pas, donc Newton converge vers la même racine ; un opérateur ancien coûte des itérations) ; <code>jacobian_tol</code> décide à chaque examen à partir d'un JVP comparé à un produit par blocs.</li>
+</ul>
+<p lang="en"><strong>Mass lumping</strong> (<code>mass_lumping=True</code>, explicit stages only): the stage mass is replaced by its row sums \(d_i=\sum_j M_{ij}\), computed cell by cell without assembling \(\bM\), and an explicit stage is one division per DOF, \(\bU=\mathcal L(\mathbf b/d)\). It is a modelling choice (it changes dispersion and accuracy) and is off by default; it is refused with a form's own <code>mass_form</code>.</p>
+<p lang="fr"><strong>Condensation de masse</strong> (<code>mass_lumping=True</code>, étages explicites seulement) : la masse de l'étage est remplacée par ses sommes de lignes \(d_i=\sum_j M_{ij}\), calculées maille par maille sans assembler \(\bM\), et un étage explicite est une division par DOF, \(\bU=\mathcal L(\mathbf b/d)\). C'est un choix de modélisation (il change la dispersion et la précision) et il est désactivé par défaut ; il est refusé avec une <code>mass_form</code> propre à la forme.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">store \(\bJ\) and \(\bF(\mathbf 0)\)</span><span lang="fr">stocker \(\bJ\) et \(\bF(\mathbf 0)\)</span></td><td><code>EllipticFEscheme.pin_affine_operator</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:2068</code></a></td></tr><tr><td><span lang="en">a stage's stored operator and residual at zero</span><span lang="fr">l'opérateur stocké d'un étage et son résidu en zéro</span></td><td><code>TimeDiscreteFEscheme._pin_affine_stage</code></td><td><a href="../time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:834</code></a></td></tr><tr><td><span lang="en">operators refreshed every few steps</span><span lang="fr">opérateurs rafraîchis tous les quelques pas</span></td><td><code>TimeDiscreteFEscheme._refresh_stage_jacobian</code></td><td><a href="../time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:894</code></a></td></tr><tr><td><span lang="en">drift of a kept operator, one JVP</span><span lang="fr">dérive d'un opérateur conservé, un JVP</span></td><td><code>TimeDiscreteFEscheme._jacobian_drift</code></td><td><a href="../time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:883</code></a></td></tr><tr><td><span lang="en">row-sum lumped mass</span><span lang="fr">masse condensée par sommes de lignes</span></td><td><code>_lumped_mass_diagonal</code></td><td><a href="../time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:88</code></a></td></tr><tr><td><span lang="en">an explicit stage by division</span><span lang="fr">un étage explicite par division</span></td><td><code>_solve_lumped_explicit_stage</code></td><td><a href="../time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:106</code></a></td></tr><tr><td><span lang="en">the stage operator as an object</span><span lang="fr">l'opérateur d'étage comme objet</span></td><td><code>stage_scheme</code></td><td><a href="../time_discrete_fe_scheme.py"><code>linear_approximation/galerkin/fem/time_discrete_fe_scheme.py:369</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="coarsening">
+<div class="path">galerkin/fem/elliptic_fe_scheme_mono_space.py</div>
+<h1 lang="en">5. Galerkin coarse levels</h1>
+<h1 lang="fr">5. Niveaux grossiers de Galerkin</h1>
+<p lang="en">A multigrid level of a CG-FEM scheme gets its blocks from the level above, cell by cell, \(\bA_H[C]=\sum_{\pi(c)=C}\bP_c^T\bA_h[c]\bP_c\) (<a href="../../doc_math/03_containers_and_time.html">Galerkin page 3</a>). Two readings of the constrained rows:</p>
+<p lang="fr">Un niveau multigrille d'un schéma EF continus tire ses blocs du niveau supérieur, maille par maille, \(\bA_H[C]=\sum_{\pi(c)=C}\bP_c^T\bA_h[c]\bP_c\) (<a href="../../doc_math/03_containers_and_time.html">page 3 de Galerkin</a>). Deux lectures des lignes contraintes :</p>
+<ul>
+<li lang="en"><strong>nodal space</strong>: the fine Dirichlet rows are not projected; the coarse scheme re-imposes its own. A coarse interior basis function vanishes on the boundary, so the free block is that of the rediscretised operator for nested spaces and exact integration;</li>
+<li lang="fr"><strong>espace nodal</strong> : les lignes de Dirichlet fines ne sont pas projetées ; le schéma grossier réimpose les siennes. Une fonction de base intérieure grossière s'annule sur le bord, donc le bloc libre est celui de l'opérateur rediscrétisé pour des espaces emboîtés et une intégration exacte ;</li>
+<li><strong>vector element</strong> (RT, Nédélec): the whole blended fine operator is projected,
+<div class="math">\[ \bA_H = \bP^{T}\big((\bI-\bS_B)\,\bK_h+\bS_B\big)\bP, \]</div>
+the identity part of a constrained DOF split between the cells that share it (\(s\) divided by the multiplicity); the coarse level then re-imposes nothing (<code>galerkin_level_scheme</code> returns a copy with zero scales). The NOTES measure why: on H(div) RT_0 the projected operator contracts at 0.320 in a Hiptmair cycle, the same with identity rows put back amplifies at 2.687, because a coarse boundary face function reaches the fine interior faces next to it.</li>
+</ul>
+<p lang="en">Factorised Kronecker blocks coarsen without element matrices (page 4); a multi-space scheme with factorised blocks or a vector element refuses Galerkin coarsening (the level is rediscretised instead).</p>
+<p lang="fr">Les blocs de Kronecker factorisés se grossissent sans matrices élémentaires (page 4) ; un schéma multi-espaces à blocs factorisés ou un élément vectoriel refuse le grossissement de Galerkin (le niveau est rediscrétisé à la place).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the projector of one space</span><span lang="fr">le projecteur d'un espace</span></td><td><code>EllipticFEschemeMonoSpace.galerkin_projector</code></td><td><a href="../elliptic_fe_scheme_mono_space.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme_mono_space.py:499</code></a></td></tr><tr><td><span lang="en">the coarse blocks</span><span lang="fr">les blocs grossiers</span></td><td><code>EllipticFEschemeMonoSpace.galerkin_blocks</code></td><td><a href="../elliptic_fe_scheme_mono_space.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme_mono_space.py:599</code></a></td></tr><tr><td><span lang="en">the scheme a coarse level carries</span><span lang="fr">le schéma que porte un niveau grossier</span></td><td><code>EllipticFEscheme.galerkin_level_scheme</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1536</code></a></td></tr><tr><td><span lang="en">multi-space projector</span><span lang="fr">projecteur multi-espaces</span></td><td><code>EllipticFEscheme.galerkin_projector</code></td><td><a href="../elliptic_fe_scheme.py"><code>linear_approximation/galerkin/fem/elliptic_fe_scheme.py:1450</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed by <code>python docs/scripts/update_doc_math_refs.py</code> on this folder. Design notes: <a href="../NOTES.md">fem/NOTES.md</a> (sections "Linearisation", "Sparse export", "Galerkin coarsening", "Stored operators", "Mass lumping", "Kept iteration matrix").</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés par <code>python docs/scripts/update_doc_math_refs.py</code> sur ce dossier. Notes de conception : <a href="../NOTES.md">fem/NOTES.md</a> (sections "Linearisation", "Sparse export", "Galerkin coarsening", "Stored operators", "Mass lumping", "Kept iteration matrix").</span>
+</footer>
+</div>
+</html>

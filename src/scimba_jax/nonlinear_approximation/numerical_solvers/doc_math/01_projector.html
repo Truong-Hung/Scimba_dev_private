@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="title-fr" content="Le projecteur">
+<title>The projector</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F4; --panel:#FFFFFF; --ink:#18201D; --ink-2:#4A5550; --ink-3:#77827C; --line:#D3D9D5;
+  --accent:#0E6B60; --accent-soft:#D6EDE8; --code:#E8ECE9;
+  --warn:#8C5A12; --warn-soft:#F6EBD6;
+  --b1:#D6EDE8; --b2:#E9E2F3; --b3:#F6EBD6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+    --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+    --warn:#E3B566; --warn-soft:#352914;
+    --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141917; --panel:#1A201E; --ink:#E4E9E6; --ink-2:#B1BBB6; --ink-3:#7E8984; --line:#303935;
+  --accent:#4FC3B2; --accent-soft:#1B3531; --code:#232A28;
+  --warn:#E3B566; --warn-soft:#352914;
+  --b1:#1B3531; --b2:#2A2338; --b3:#352914;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.6;margin:0;padding-inline:20px}
+.wrap{max-width:900px;margin:0 auto;padding-block:36px 90px}
+header .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+header h1.site{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;line-height:1.15;margin:6px 0 8px;text-wrap:balance}
+header p{color:var(--ink-2);max-width:66ch;margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:6px;padding-block:14px;margin-top:22px;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.tab:hover{border-color:var(--accent);color:var(--ink)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+section{padding-top:26px}
+.path{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;color:var(--ink-3)}
+section h1{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:29px;line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+section h2{font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;font-weight:600;font-size:21px;line-height:1.25;margin:34px 0 8px;text-wrap:balance}
+section h3{font-size:16px;font-weight:600;margin:24px 0 6px}
+p{max-width:70ch;margin:10px 0}
+ul,ol{max-width:70ch;padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0 0}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.86em;background:var(--code);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;max-width:100%}
+pre code{background:transparent;padding:0;font-size:inherit}
+a{color:var(--accent)}
+.math{overflow-x:auto;overflow-y:hidden;margin:14px 0;padding:4px 0}
+mjx-container[display="true"]{margin:0!important}
+.tablewrap{overflow-x:auto;margin:14px 0;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--ink-3);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td code{background:transparent;padding:0;color:var(--accent)}
+.label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:3px;margin-right:8px;vertical-align:1px}
+.code-ref{border-left:3px solid var(--accent);background:var(--panel);padding:8px 14px;border-radius:0 5px 5px 0;max-width:100%;font-size:14px;margin:12px 0}
+.code-ref .refs{margin:4px 0 0;border:0;background:transparent}
+.code-ref .refs td{padding:5px 10px}
+.code-ref::before{content:"In the code";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.warn{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 5px 5px 0;max-width:74ch}
+.warn::before{content:"Note";display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.algo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;max-width:78ch}
+.algo .title{font-weight:600;font-size:14px;margin-bottom:6px}
+.algo ol{margin:4px 0;padding-left:20px}
+.layout{display:flex;flex-wrap:wrap;gap:0;margin:14px 0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px;max-width:100%}
+.layout span{padding:6px 8px;border:1px solid var(--line);margin-left:-1px;text-align:center;min-width:0}
+.layout .c1{background:var(--b1)} .layout .c2{background:var(--b2)} .layout .c3{background:var(--b3)}
+.caption{font-size:13px;color:var(--ink-3);max-width:70ch;margin-top:-6px}
+footer{margin-top:56px;font-size:13px;color:var(--ink-3);max-width:70ch}
+@media (max-width:520px){header h1.site{font-size:28px}section h1{font-size:24px}}
+/* lang-toggle:begin */
+html[data-lang="fr"] [lang="en"]{display:none!important}
+html:not([data-lang="fr"]) [lang="fr"]{display:none!important}
+.wrap{position:relative}
+.langsw{position:absolute;top:30px;right:0;display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font:500 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;color:var(--ink-2);background:transparent;border:0;padding:6px 11px;cursor:pointer}
+.langsw button:hover{color:var(--ink)}
+.langsw button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+html[data-lang="fr"] .code-ref::before{content:"Dans le code"}
+html[data-lang="fr"] .warn::before{content:"Remarque"}
+header{padding-right:96px}
+@media (max-width:520px){.langsw{top:12px}header{padding-right:0;padding-top:34px}}
+/* lang-toggle:end */
+</style>
+<script>
+/* lang-toggle:begin */
+(function(){
+  var K="scimba-doc-lang",d=document.documentElement,l="en";
+  try{l=localStorage.getItem(K)==="fr"?"fr":"en"}catch(e){}
+  function set(v,save){
+    d.setAttribute("data-lang",v);d.setAttribute("lang",v);
+    var m=document.querySelector('meta[name="title-fr"]');
+    if(!document.querySelector("title[data-en]")){var t=document.querySelector("title");if(t)t.setAttribute("data-en",t.textContent)}
+    var t=document.querySelector("title");
+    if(t)t.textContent=(v==="fr"&&m)?m.content:t.getAttribute("data-en");
+    var b=document.querySelectorAll(".langsw button");
+    for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",b[i].getAttribute("data-set-lang")===v?"true":"false");
+    if(save){try{localStorage.setItem(K,v)}catch(e){}}
+  }
+  set(l,false);
+  document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-set-lang]");
+    if(b){l=b.getAttribute("data-set-lang");set(l,true)}
+  });
+  window.addEventListener("storage",function(e){if(e.key===K){l=e.newValue==="fr"?"fr":"en";set(l,false)}});
+})();
+/* lang-toggle:end */
+</script>
+<script>
+window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"]],macros:{RR:"\\mathbb{R}",bX:"\\mathbf{X}",bS:"\\mathbf{S}",bu:"\\mathbf{u}",ba:"\\mathbf{a}",br:"\\mathbf{r}",bM:"\\mathbf{M}",bI:"\\mathbf{I}",bR:"\\mathbf{R}",bQ:"\\mathbf{Q}",bB:"\\mathbf{B}",bJ:"\\mathbf{J}",bP:"\\mathbf{P}",bW:"\\mathbf{W}",bL:"\\mathbf{L}",bU:"\\mathbf{U}",bV:"\\mathbf{V}",bC:"\\mathbf{C}",be:"\\mathbf{e}",bv:"\\mathbf{v}",bs:"\\mathbf{s}",bq:"\\mathbf{q}",bc:"\\mathbf{c}",bg:"\\mathbf{g}",bD:"\\mathbf{D}",bb:"\\mathbf{b}",bd:"\\mathbf{d}",bh:"\\mathbf{h}",bi:"\\mathbf{i}",bj:"\\mathbf{j}",bk:"\\mathbf{k}",bl:"\\mathbf{l}",bm:"\\mathbf{m}",bn:"\\mathbf{n}",bo:"\\mathbf{o}",bp:"\\mathbf{p}",bt:"\\mathbf{t}",bw:"\\mathbf{w}",bx:"\\mathbf{x}",by:"\\mathbf{y}",bz:"\\mathbf{z}",bA:"\\mathbf{A}",bE:"\\mathbf{E}",bF:"\\mathbf{F}",bG:"\\mathbf{G}",bH:"\\mathbf{H}",bK:"\\mathbf{K}",bN:"\\mathbf{N}",bO:"\\mathbf{O}",bT:"\\mathbf{T}",bY:"\\mathbf{Y}",bZ:"\\mathbf{Z}"}},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js" async></script>
+<div class="wrap">
+<header>
+<div class="langsw" role="group" aria-label="Language / Langue"><button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" aria-pressed="false">FR</button></div>
+<div class="eyebrow"><span lang="en">scimba · jax · numerical solvers · mathematical documentation</span><span lang="fr">scimba · jax · solveurs numériques · documentation mathématique</span></div>
+<h1 lang="en" class="site">The projector: residuals, parameters and training</h1>
+<h1 lang="fr" class="site">Le projecteur : résidus, paramètres et entraînement</h1>
+<p lang="en">What a <code>Projector</code> minimises, which parameters it moves, how the residuals and their Jacobians are evaluated, how the training loop runs, and how a space whose loss contains solves carries their warm starts and their implicit derivatives from one step to the next. Each section names the file and the function that implement it.</p>
+<p lang="fr">Ce que minimise un <code>Projector</code>, quels paramètres il déplace, comment les résidus et leurs jacobiennes sont évalués, comment tourne la boucle d'entraînement, et comment un espace dont la perte contient des résolutions transporte leurs points de départ et leurs dérivées implicites d'un pas au suivant. Chaque section nomme le fichier et la fonction qui les implémentent.</p>
+</header>
+<nav aria-label="Pages">
+<a class="tab" href="index.html"><span lang="en">Index</span><span lang="fr">Index</span></a>
+<a class="tab on" href="01_projector.html" aria-current="page"><span lang="en">1 · Projector</span><span lang="fr">1 · Projecteur</span></a>
+<a class="tab" href="02_time_dependent.html"><span lang="en">2 · Time-dependent solvers</span><span lang="fr">2 · Solveurs dépendant du temps</span></a>
+<a class="tab" href="03_operators_and_ensembles.html"><span lang="en">3 · Operators and ensembles</span><span lang="fr">3 · Opérateurs et ensembles</span></a>
+</nav>
+
+<section id="problem">
+<div class="path">numerical_solvers/projectors.py · Projector</div>
+<h1 lang="en">1. The problem</h1>
+<h1 lang="fr">1. Le problème</h1>
+<p lang="en">A physical model holds residuals by label \(\ell\): physical residuals (interior, boundaries, initial condition), each of the form \(R_\ell(u)=f_\ell\) with \(m_\ell\) components, and data residuals \(R_\ell(u)(y_i)=v_i\). An approximation space gives \(u_\theta\). The projector computes the parameters</p>
+<p lang="fr">Un modèle physique regroupe des résidus par étiquette \(\ell\) : des résidus physiques (intérieur, bords, condition initiale), de la forme \(R_\ell(u)=f_\ell\) avec \(m_\ell\) composantes, et des résidus de données \(R_\ell(u)(y_i)=v_i\). Un espace d'approximation fournit \(u_\theta\). Le projecteur calcule les paramètres</p>
+<div class="math">\[ \theta^\star\in\arg\min_\theta L(\theta),\qquad L(\theta)=\sum_\ell\sum_{c=1}^{m_\ell}w_{\ell,c}\,\frac1{N_\ell}\sum_{i=1}^{N_\ell}\big(R_{\ell,c}(u_\theta)(x_{\ell,i})-f_{\ell,c}(x_{\ell,i})\big)^2 , \]</div>
+<p lang="en">the points \(x_{\ell,i}\) drawn by the sampler at every epoch (or once). The default weights are \(w=1\) for interior and data residuals and \(w=10\) for <code>BoundaryResidual</code> and <code>InitialResidual</code>, one per component; <code>weights=</code> replaces them (one list per label, of the residual's size) and <code>losses=</code> replaces the MSE by another loss (optimizers documentation, page 1). The optimizer is chosen by name: <code>"ENG"</code> (default), <code>"MFENG"</code>, <code>"DSGNAR"</code>, <code>"ANaGRAM"</code>, <code>"RATATAM"</code>, <code>"RATATAM-LM"</code>, or any first-order or quasi-Newton rule (<code>"Adam"</code>, <code>"L-BFGS"</code>...). Every other keyword goes to the optimizer, and a keyword that neither the projector nor the optimizer reads raises a <code>TypeError</code>.</p>
+<p lang="fr">aux points \(x_{\ell,i}\) tirés par l'échantillonneur à chaque époque (ou une seule fois). Les poids par défaut valent \(w=1\) pour les résidus intérieurs et de données, et \(w=10\) pour <code>BoundaryResidual</code> et <code>InitialResidual</code>, un par composante ; <code>weights=</code> les remplace (une liste par étiquette, de la taille du résidu) et <code>losses=</code> remplace l'erreur quadratique moyenne par une autre perte (documentation des optimiseurs, page 1). L'optimiseur se choisit par son nom : <code>"ENG"</code> (par défaut), <code>"MFENG"</code>, <code>"DSGNAR"</code>, <code>"ANaGRAM"</code>, <code>"RATATAM"</code>, <code>"RATATAM-LM"</code>, ou toute règle du premier ordre ou quasi-Newton (<code>"Adam"</code>, <code>"L-BFGS"</code>...). Tout autre mot-clé va à l'optimiseur, et un mot-clé que ni le projecteur ni l'optimiseur ne lisent lève une <code>TypeError</code>.</p>
+<h2 lang="en">1.1 Left- and right-hand sides</h2>
+<h2 lang="fr">1.1 Membres de gauche et de droite</h2>
+<p lang="en">For a sample, <code>assembly_post_sampling</code> evaluates, label by label, the left-hand side \(R_\ell(u_\theta)\) at the points (with the space's intermediate values appended to the inputs and the model's frozen pre-computed values in scope) and the right-hand side \(f_\ell\), and splits both per component. <code>ProjectorLosses</code> turns them into the total loss and the per-component losses; <code>losses_function</code> is that composition, jitted, and <code>grad_loss_function</code> its gradient in the active parameters, flattened.</p>
+<p lang="fr">Pour un échantillon, <code>assembly_post_sampling</code> évalue, étiquette par étiquette, le membre de gauche \(R_\ell(u_\theta)\) aux points (avec les valeurs intermédiaires de l'espace ajoutées aux entrées et les valeurs précalculées gelées du modèle dans la portée) et le membre de droite \(f_\ell\), puis les scinde l'un et l'autre par composante. <code>ProjectorLosses</code> en tire la perte totale et les pertes par composante ; <code>losses_function</code> est cette composition, compilée avec jit, et <code>grad_loss_function</code> son gradient par rapport aux paramètres actifs, aplati.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class: weights, losses, partition, optimizer</span><span lang="fr">la classe : poids, pertes, partition, optimiseur</span></td><td><code>Projector</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:663</code></a></td></tr><tr><td><span lang="en">(LHS, RHS) per label and component</span><span lang="fr">(membres gauche et droit) par étiquette et composante</span></td><td><code>Projector.assembly_post_sampling</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:843</code></a></td></tr><tr><td><span lang="en">\(L\) and its parts</span><span lang="fr">\(L\) et ses parties</span></td><td><code>Projector.build_losses_function</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:890</code></a></td></tr><tr><td><span lang="en">\(\nabla_\theta L\), flat</span><span lang="fr">\(\nabla_\theta L\), aplati</span></td><td><code>Projector.build_grad_loss_function</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:903</code></a></td></tr><tr><td><span lang="en">the optimizers by name</span><span lang="fr">les optimiseurs par nom</span></td><td><code>PHYSICS_OPTIMIZERS</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:565</code></a></td></tr><tr><td><span lang="en">the losses</span><span lang="fr">les pertes</span></td><td><code>ProjectorLosses.__call__</code></td><td><a href="../../optimizers/losses.py"><code>optimizers/losses.py:292</code></a></td></tr><tr><td><span lang="en">unknown options refused</span><span lang="fr">options inconnues refusées</span></td><td><code>check_options</code></td><td><a href="../../../utils/options.py"><code>scimba_jax/utils/options.py:50</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="partition">
+<div class="path">numerical_solvers/partition_parameters.py</div>
+<h1 lang="en">2. Which parameters move</h1>
+<h1 lang="fr">2. Quels paramètres se déplacent</h1>
+<p lang="en">The optimizers see a flat vector \(\theta\in\RR^P\): the space is split into an active part and a frozen part, the active part is flattened (<code>ravel</code>), and a step is unflattened and recombined with the frozen part. The <code>Projector</code> uses the declarative split:</p>
+<p lang="fr">Les optimiseurs voient un vecteur plat \(\theta\in\RR^P\) : l'espace est scindé en une partie active et une partie gelée, la partie active est aplatie (<code>ravel</code>), et un pas est désaplati puis recombiné avec la partie gelée. Le <code>Projector</code> utilise la scission déclarative :</p>
+<ul>
+<li lang="en">a leaf is active if and only if the field holding it was declared <code>trainable(True)</code> on its class (<code>Linear.weight</code>, a learned coefficient);</li>
+<li lang="fr">une feuille est active si et seulement si le champ qui la contient a été déclaré <code>trainable(True)</code> sur sa classe (<code>Linear.weight</code>, un coefficient appris) ;</li>
+<li lang="en">traversal is free: an undeclared field such as <code>models</code> or <code>layers</code> is walked through, and every nested pytree decides with its own declarations; a plain list, tuple or dict carries the declaration of the field holding it;</li>
+<li lang="fr">le parcours est libre : un champ non déclaré tel que <code>models</code> ou <code>layers</code> est parcouru, et chaque pytree imbriqué décide avec ses propres déclarations ; une liste, un tuple ou un dictionnaire nu porte la déclaration du champ qui le contient ;</li>
+<li lang="en"><code>trainable(obj, False)</code> is a barrier: the whole subtree is frozen;</li>
+<li lang="fr"><code>trainable(obj, False)</code> est une barrière : tout le sous-arbre est gelé ;</li>
+<li lang="en">an active leaf reachable twice is refused (it would count twice inside a <code>jit</code>).</li>
+<li lang="fr">une feuille active accessible deux fois est refusée (elle compterait deux fois à l'intérieur d'un <code>jit</code>).</li>
+</ul>
+<p lang="en">The invariant is \(P\) = the total size of the declared trainable fields; <code>n_trainable</code> returns it. The optimizers' own default (<code>default_partition</code>) makes the whole space active, which is right for a pytree of parameters only.</p>
+<p lang="fr">L'invariant est \(P\) = la taille totale des champs entraînables déclarés ; <code>n_trainable</code> la renvoie. La valeur par défaut propre aux optimiseurs (<code>default_partition</code>) rend tout l'espace actif, ce qui convient à un pytree de seuls paramètres.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">declared active leaves, frozen part</span><span lang="fr">feuilles actives déclarées, partie gelée</span></td><td><code>auto_partition</code></td><td><a href="../partition_parameters.py"><code>numerical_solvers/partition_parameters.py:254</code></a></td></tr><tr><td><span lang="en">its inverse</span><span lang="fr">son inverse</span></td><td><code>auto_combine</code></td><td><a href="../partition_parameters.py"><code>numerical_solvers/partition_parameters.py:286</code></a></td></tr><tr><td><span lang="en">the walk</span><span lang="fr">le parcours</span></td><td><code>_leaf_status / trainable_boundary</code></td><td><a href="../partition_parameters.py"><code>numerical_solvers/partition_parameters.py:104, 54</code></a></td></tr><tr><td><span lang="en">shared active leaves refused</span><span lang="fr">feuilles actives partagées refusées</span></td><td><code>_reject_shared_active_leaves</code></td><td><a href="../partition_parameters.py"><code>numerical_solvers/partition_parameters.py:227</code></a></td></tr><tr><td>\(P\)</td><td><code>n_trainable</code></td><td><a href="../partition_parameters.py"><code>numerical_solvers/partition_parameters.py:271</code></a></td></tr><tr><td><span lang="en">everything active</span><span lang="fr">tout l'espace actif</span></td><td><code>default_partition / default_combine</code></td><td><a href="../partition_parameters.py"><code>numerical_solvers/partition_parameters.py:20, 35</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="evaluator">
+<div class="path">numerical_solvers/evaluators.py · Evaluator</div>
+<h1 lang="en">3. Evaluating residuals and their Jacobians</h1>
+<h1 lang="fr">3. Évaluation des résidus et de leurs jacobiennes</h1>
+<p lang="en">The <code>Evaluator</code> builds, once per model and space, four batched functions per residual from its pointwise form \(r(\theta;x)\in\RR^{m}\) (the residual composed with the space's variables):</p>
+<p lang="fr">L'<code>Evaluator</code> construit, une fois par modèle et par espace, quatre fonctions par lots pour chaque résidu à partir de sa forme ponctuelle \(r(\theta;x)\in\RR^{m}\) (le résidu composé avec les variables de l'espace) :</p>
+<ul>
+<li lang="en">the values \(r(\theta;x_i)\), vmapped over the physical variables;</li>
+<li lang="fr">les valeurs \(r(\theta;x_i)\), vectorisées sur les variables physiques ;</li>
+<li lang="en">the Jacobian \(\partial r/\partial\theta(x_i)\in\RR^{m\times P}\) by <code>jacrev</code> in the active parameters;</li>
+<li lang="fr">la jacobienne \(\partial r/\partial\theta(x_i)\in\RR^{m\times P}\) par <code>jacrev</code> dans les paramètres actifs ;</li>
+<li lang="en">both at once: one <code>vjp</code> per point gives the value as its primal and the \(m\) rows as the pullbacks of the unit vectors, so the value costs nothing on top of the Jacobian (the ENG analytic gradient uses this);</li>
+<li lang="fr">les deux à la fois : un <code>vjp</code> par point donne la valeur comme primal et les \(m\) lignes comme images réciproques des vecteurs unitaires, de sorte que la valeur ne coûte rien en plus de la jacobienne (le gradient analytique d'ENG l'utilise) ;</li>
+<li lang="en">the Jacobians \(\partial r/\partial\beta_k\) in each intermediate value \(\beta_k\) (an input with vmap axis <code>None</code>, such as <code>dofsl</code>), from which the optimizers build \(\frac{dr}{d\theta}=\frac{\partial r}{\partial\theta}+\sum_k\frac{\partial r}{\partial\beta_k}\frac{\partial\beta_k}{\partial\theta}\).</li>
+<li lang="fr">les jacobiennes \(\partial r/\partial\beta_k\) par rapport à chaque valeur intermédiaire \(\beta_k\) (une entrée d'axe vmap <code>None</code>, telle que <code>dofsl</code>), à partir desquelles les optimiseurs construisent \(\frac{dr}{d\theta}=\frac{\partial r}{\partial\theta}+\sum_k\frac{\partial r}{\partial\beta_k}\frac{\partial\beta_k}{\partial\theta}\).</li>
+</ul>
+<p lang="en">The right-hand side is vmapped point by point, and checked to have one value per point or one per component. A residual with a non-local right-hand side (\(f(\phi(x))\) with \(\phi\) a transported flow) declares an <code>rhs_shift</code>, applied once to the whole batch before the vmapped right-hand side. When pre-computed values are given, the pointwise residual is rebuilt with them in scope (at trace time) so that its value, Jacobian and gradient read the same ones.</p>
+<p lang="fr">Le membre de droite est vectorisé point par point, et vérifié : une valeur par point ou une par composante. Un résidu à second membre non local (\(f(\phi(x))\) avec \(\phi\) un flot transporté) déclare un <code>rhs_shift</code>, appliqué une fois à tout le lot avant le second membre vectorisé. Lorsque des valeurs précalculées sont données, le résidu ponctuel est reconstruit avec elles dans la portée (à la trace), afin que sa valeur, sa jacobienne et son gradient lisent les mêmes valeurs.</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the class</span><span lang="fr">la classe</span></td><td><code>Evaluator</code></td><td><a href="../evaluators.py"><code>numerical_solvers/evaluators.py:207</code></a></td></tr><tr><td><span lang="en">the four functions of a residual</span><span lang="fr">les quatre fonctions d'un résidu</span></td><td><code>Evaluator._residual_family</code></td><td><a href="../evaluators.py"><code>numerical_solvers/evaluators.py:323</code></a></td></tr><tr><td>\(\partial r/\partial\theta\)</td><td><code>_make_jacrev_theta_partial</code></td><td><a href="../evaluators.py"><code>numerical_solvers/evaluators.py:119</code></a></td></tr><tr><td><span lang="en">value and Jacobian in one vjp</span><span lang="fr">valeur et jacobienne en un seul vjp</span></td><td><code>_make_value_and_jacrev_theta_partial / _batch_value_and_jactheta</code></td><td><a href="../evaluators.py"><code>numerical_solvers/evaluators.py:139, 161</code></a></td></tr><tr><td>\(\partial r/\partial\beta_k\)</td><td><code>_make_jacrev_intval</code></td><td><a href="../evaluators.py"><code>numerical_solvers/evaluators.py:176</code></a></td></tr><tr><td><span lang="en">right-hand side, size check</span><span lang="fr">second membre, contrôle de taille</span></td><td><code>Evaluator.evaluate_rhs_physical_residual</code></td><td><a href="../evaluators.py"><code>numerical_solvers/evaluators.py:536</code></a></td></tr><tr><td><span lang="en">non-local right-hand side</span><span lang="fr">second membre non local</span></td><td><code>_with_rhs_shift</code></td><td><a href="../evaluators.py"><code>numerical_solvers/evaluators.py:187</code></a></td></tr><tr><td><span lang="en">residual with pre-computed values</span><span lang="fr">résidu avec valeurs précalculées</span></td><td><code>Evaluator.evaluate_physical_residual / value_and_jactheta_function</code></td><td><a href="../evaluators.py"><code>numerical_solvers/evaluators.py:414, 496</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="training">
+<div class="path">numerical_solvers/projectors.py · project, project_scan</div>
+<h1 lang="en">4. The training loop</h1>
+<h1 lang="fr">4. La boucle d'entraînement</h1>
+<p lang="en">An epoch draws a sample (or reuses the fixed one), calls <code>optimizer.update(space, sample)</code>, which returns the losses, the new space and the new optimizer state, and keeps the best point:</p>
+<p lang="fr">Une époque tire un échantillon (ou réutilise l'échantillon fixe), appelle <code>optimizer.update(space, sample)</code>, qui renvoie les pertes, le nouvel espace et le nouvel état de l'optimiseur, et conserve le meilleur point :</p>
+<div class="math" lang="en">\[ (L_k,\theta_{k+1},\text{opt}_{k+1})=\text{update}(\theta_k,\ \text{sample}_k),\qquad \theta_{\text{best}}\leftarrow\theta_{k+1}\ \text{ if }\ L_k&lt;L_{\text{best}} . \]</div>
+<div class="math" lang="fr">\[ (L_k,\theta_{k+1},\text{opt}_{k+1})=\text{update}(\theta_k,\ \text{sample}_k),\qquad \theta_{\text{best}}\leftarrow\theta_{k+1}\ \text{ si }\ L_k&lt;L_{\text{best}} . \]</div>
+<p lang="en">\(L_k\) is the loss the optimizer reports for the step (at the accepted point for the line-search optimizers, after the step for the native rules), on that epoch's sample. The epochs run in a <code>lax.scan</code>:</p>
+<p lang="fr">\(L_k\) est la perte que l'optimiseur rapporte pour le pas (au point accepté pour les optimiseurs à recherche linéaire, après le pas pour les règles natives), sur l'échantillon de cette époque. Les époques s'exécutent dans un <code>lax.scan</code> :</p>
+<ul>
+<li lang="en"><code>project</code> runs them in chunks of \(c\) epochs, \(c\) the largest divisor of <code>n_epochs</code> not above <code>scan_chunk</code> (default 20; 0 or 1 gives one epoch per call), the progress bar and the history updated between chunks. The best point over all chunks is returned.</li>
+<li lang="fr"><code>project</code> les exécute par blocs de \(c\) époques, \(c\) étant le plus grand diviseur de <code>n_epochs</code> qui ne dépasse pas <code>scan_chunk</code> (20 par défaut ; 0 ou 1 donne une époque par appel), la barre de progression et l'historique étant mis à jour entre les blocs. Le meilleur point de l'ensemble des blocs est renvoyé.</li>
+<li lang="en"><code>project_scan</code> is one scan over all epochs (on the JAX backend; on torch it calls <code>project</code>).</li>
+<li lang="fr"><code>project_scan</code> est un seul scan sur toutes les époques (sur le backend JAX ; sur torch, il appelle <code>project</code>).</li>
+<li lang="en"><code>resample=False</code> draws the points once before the first epoch.</li>
+<li lang="fr"><code>resample=False</code> tire les points une seule fois avant la première époque.</li>
+</ul>
+<p lang="en">The scanned function is defined at module level, and the projector enters it as its traced leaves plus a static part, so that a second training of the same structure reuses the compiled program. <code>n_epochs</code> (or the chunk) and the collocation counts are static.</p>
+<p lang="fr">La fonction balayée est définie au niveau du module, et le projecteur la reçoit comme ses feuilles tracées plus une partie statique, si bien qu'un second entraînement de la même structure réutilise le programme compilé. <code>n_epochs</code> (ou la taille de bloc) et les nombres de points de collocation sont statiques.</p>
+<div lang="en" class="warn"><code>project</code> appends the new history to the previous one; <code>project_scan</code> replaces the history by that of the run.</div>
+<div lang="fr" class="warn"><code>project</code> ajoute le nouvel historique au précédent ; <code>project_scan</code> remplace l'historique par celui de l'exécution.</div>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">chunked loop</span><span lang="fr">boucle par blocs</span></td><td><code>Projector.project / _project_chunks</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:1026, 1155</code></a></td></tr><tr><td><span lang="en">one scan</span><span lang="fr">un seul scan</span></td><td><code>Projector.project_scan</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:1342</code></a></td></tr><tr><td><span lang="en">the scan body (both loops), best point</span><span lang="fr">le corps du scan (les deux boucles), meilleur point</span></td><td><code>_train_chunk</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:295</code></a></td></tr><tr><td><span lang="en">jitted entry points</span><span lang="fr">points d'entrée compilés</span></td><td><code>_scan_train / _scan_train_persistent</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:159, 199</code></a></td></tr><tr><td><span lang="en">chunk length</span><span lang="fr">longueur de bloc</span></td><td><code>_chunk_size</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:557</code></a></td></tr><tr><td><span lang="en">sampling hook (a subclass may shift the points)</span><span lang="fr">point d'accrochage de l'échantillonnage (une sous-classe peut décaler les points)</span></td><td><code>Projector.build_sample_func</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:1318</code></a></td></tr><tr><td><span lang="en">one fixed sample</span><span lang="fr">un échantillon fixe</span></td><td><code>_draw_sample</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:134</code></a></td></tr><tr><td><span lang="en">one jitted step for a hand-written loop</span><span lang="fr">une étape compilée pour une boucle écrite à la main</span></td><td><code>Projector.build_one_step_optim</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:980</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="persistent">
+<div class="path">numerical_solvers/projectors.py · project_persistent_state</div>
+<h1 lang="en">5. Solves inside the loss: warm state and implicit derivatives</h1>
+<h1 lang="fr">5. Résolutions dans la perte : état initial et dérivées implicites</h1>
+<p lang="en">Some spaces evaluate their intermediate values by solving a discrete problem \(F(\mathbf u,\theta)=0\) (a Galerkin solve in a DG approximation space, the wave equation of a full-waveform inversion). The solve is differentiated implicitly: with \(\mathbf u(\theta)\) its solution and \(\bg_{\mathbf u}=\partial L/\partial\mathbf u\),</p>
+<p lang="fr">Certains espaces évaluent leurs valeurs intermédiaires en résolvant un problème discret \(F(\mathbf u,\theta)=0\) (une résolution de Galerkin dans un espace d'approximation DG, l'équation des ondes d'une inversion de forme d'onde complète). La résolution est différentiée implicitement : avec \(\mathbf u(\theta)\) sa solution et \(\bg_{\mathbf u}=\partial L/\partial\mathbf u\),</p>
+<div class="math" lang="en">\[ \Big(\frac{\partial F}{\partial\mathbf u}\Big)^{T}\boldsymbol\lambda=-\bg_{\mathbf u},\qquad \frac{dL}{d\theta}\ \text{gets}\ \boldsymbol\lambda^T\frac{\partial F}{\partial\theta} , \]</div>
+<div class="math" lang="fr">\[ \Big(\frac{\partial F}{\partial\mathbf u}\Big)^{T}\boldsymbol\lambda=-\bg_{\mathbf u},\qquad \frac{dL}{d\theta}\ \text{reçoit}\ \boldsymbol\lambda^T\frac{\partial F}{\partial\theta} , \]</div>
+<p lang="en">one adjoint solve per forward solve, whatever the solver. Both solves are iterative and start from a guess: the space keeps the starting points (<code>warm_state</code>: the forward start <code>dofsl_init</code> and the adjoint start <code>adjoint_init</code>), frozen, never trainable. By the contract of <code>solve_with_implicit_diff</code>, the cotangents returned for these two inputs are the solution \(\mathbf u\) and the adjoint \(\boldsymbol\lambda\): the next starting points. Hence one <code>value_and_grad</code> of the loss with respect to \((\theta,\ \text{warm state})\) gives the loss, its gradient and the next warm state in one pass.</p>
+<p lang="fr">une résolution adjointe par résolution directe, quel que soit le solveur. Les deux résolutions sont itératives et partent d'une estimation : l'espace conserve les points de départ (<code>warm_state</code> : le départ direct <code>dofsl_init</code> et le départ adjoint <code>adjoint_init</code>), gelés, jamais entraînables. Par le contrat de <code>solve_with_implicit_diff</code>, les cotangents renvoyés pour ces deux entrées sont la solution \(\mathbf u\) et l'adjoint \(\boldsymbol\lambda\) : les points de départ suivants. Ainsi, un seul <code>value_and_grad</code> de la perte par rapport à \((\theta,\ \text{état initial})\) donne en un passage la perte, son gradient et le prochain état initial.</p>
+<div class="algo"><div lang="en" class="title">One step of <code>project_persistent_state</code></div>
+<div lang="fr" class="title">Un pas de <code>project_persistent_state</code></div><ol>
+<li lang="en">Evaluate the step's start: \((L,\nabla_\theta L,\text{state})\). If the previous step's line search already evaluated this point (a valid cache), its values are used as they are; otherwise one evaluation.</li>
+<li lang="fr">évaluer le point de départ du pas : \((L,\nabla_\theta L,\text{state})\). Si la recherche linéaire du pas précédent a déjà évalué ce point (cache valide), ses valeurs sont utilisées telles quelles ; sinon, une évaluation.</li>
+<li lang="en"><code>space.with_warm_state(state, rebuild=True)</code> installs the new starts and may rebuild what depends on the current point (a preconditioner), once per step.</li>
+<li lang="fr"><code>space.with_warm_state(state, rebuild=True)</code> installe les nouveaux points de départ et peut reconstruire ce qui dépend du point courant (un préconditionneur), une fois par pas.</li>
+<li lang="en"><code>optimizer.update_with_evaluation</code> steps from that gradient; its line search evaluates trial points with the same evaluation, so the accepted point comes back with its loss, gradient and warm state, cached for the next step. An optimizer without this entry (the natural-gradient family) falls back to (1) then <code>update</code>.</li>
+<li lang="fr"><code>optimizer.update_with_evaluation</code> avance à partir de ce gradient ; sa recherche linéaire évalue les points d'essai avec la même évaluation, si bien que le point accepté revient avec sa perte, son gradient et son état initial, mis en cache pour le pas suivant. Un optimiseur sans cette entrée (la famille du gradient naturel) se rabat sur (1), puis sur <code>update</code>.</li>
+</ol></div>
+<p lang="en">The point scored for the best-loss bookkeeping is the step's start, and the function returns the last iterate with its warm state (the best scored point is one step behind it). With resampling, a cached evaluation was computed on the previous step's sample; <code>resample=False</code> makes it exact.</p>
+<p lang="fr">Le point noté pour la gestion du meilleur résultat est le départ du pas, et la fonction renvoie le dernier itéré avec son état initial (le meilleur point noté se trouve alors un pas en arrière). Avec rééchantillonnage, une évaluation mise en cache a été calculée sur l'échantillon du pas précédent ; <code>resample=False</code> la rend exacte.</p>
+<p lang="en">A second hook belongs to the same family: a space with a method <code>residual_jacobians</code> gives the Gauss-Newton optimizers their rows directly (optimizers documentation, page 1, section 1.2).</p>
+<p lang="fr">Un second point d'accrochage appartient à la même famille : un espace possédant une méthode <code>residual_jacobians</code> fournit directement leurs lignes aux optimiseurs de Gauss-Newton (documentation des optimiseurs, page 1, section 1.2).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the entry point, contract check</span><span lang="fr">le point d'entrée, contrôle du contrat</span></td><td><code>Projector.project_persistent_state</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:1087</code></a></td></tr><tr><td>\(\theta\mapsto(L,\nabla L,(\text{state},\text{losses}))\)</td><td><code>_evaluation</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:274</code></a></td></tr><tr><td><span lang="en">warm state moved to the current point</span><span lang="fr">état initial déplacé au point courant</span></td><td><code>_refresh_warm_state</code></td><td><a href="../projectors.py"><code>numerical_solvers/projectors.py:288</code></a></td></tr><tr><td><span lang="en">implicit differentiation, warm-start cotangents</span><span lang="fr">différentiation implicite, cotangents des départs à chaud</span></td><td><code>solve_with_implicit_diff</code></td><td><a href="../../../linear_approximation/solvers/base.py"><code>scimba_jax/linear_approximation/solvers/base.py:173</code></a></td></tr><tr><td><span lang="en">adjoint solve and pullback</span><span lang="fr">résolution adjointe et rétropropagation</span></td><td><code>_solve_bwd</code></td><td><a href="../../../linear_approximation/solvers/base.py"><code>scimba_jax/linear_approximation/solvers/base.py:303</code></a></td></tr><tr><td><span lang="en">the optimizer side</span><span lang="fr">le côté de l'optimiseur</span></td><td><code>AbstractNativeOptimizer.update_with_evaluation</code></td><td><a href="../../optimizers/native_optimizers.py"><code>optimizers/native_optimizers.py:297</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<section id="sample-fits">
+<div class="path">numerical_solvers/sample_fits.py · project_values, fit_values</div>
+<h1 lang="en">6. Fitting a trainable space to samples</h1>
+<h1 lang="fr">6. Ajuster un espace entraînable à des échantillons</h1>
+<p lang="en">Given points \(z_p\) and values \(y_p\), <code>project_values</code> fits any trainable space \(u_\theta\) (a network, an interpolation space) by the space's own projection: a <code>Projector</code> on a <code>CollocDataResidual</code> of the samples, natural gradient (ENG) by default, minimising the Monte-Carlo mean \(\frac1n\sum_p |u_\theta(z_p)-y_p|^2\). <code>fit_values</code> is the weighted variant \(\sum_p v_p\,|u_\theta(z_p)-y_p|^2+\varepsilon\sum_q\omega_q|D^m u_\theta(z_q)|^2\), trained by <code>train_pytree</code> in one compiled scan (best epoch kept). <code>Trainer</code> holds the settings (epochs from scratch and from a warm start, optimiser and its options). Both start from the given space, so a sequence of fits is warm-started.</p>
+<p lang="fr">Étant donnés des points \(z_p\) et des valeurs \(y_p\), <code>project_values</code> ajuste tout espace entraînable \(u_\theta\) (un réseau, un espace d'interpolation) par la projection propre à l'espace : un <code>Projector</code> sur un <code>CollocDataResidual</code> des échantillons, gradient naturel (ENG) par défaut, qui minimise la moyenne de Monte-Carlo \(\frac1n\sum_p |u_\theta(z_p)-y_p|^2\). <code>fit_values</code> en est la variante pondérée \(\sum_p v_p\,|u_\theta(z_p)-y_p|^2+\varepsilon\sum_q\omega_q|D^m u_\theta(z_q)|^2\), entraînée par <code>train_pytree</code> en un seul scan compilé (la meilleure époque est gardée). <code>Trainer</code> porte les réglages (époques depuis zéro et depuis un départ à chaud, optimiseur et ses options). Les deux partent de l'espace donné, donc une suite d'ajustements part à chaud.</p>
+<p lang="en">These fits are generic library helpers. An example writes the same fit with the user API: a model whose only residual is a <code>CollocDataResidual</code> of the samples, and a <code>Projector</code> (stage 1 of the learned SUPG closure).</p>
+<p lang="fr">Ces ajustements sont des outils génériques de la bibliothèque. Un exemple écrit le même ajustement avec l'API utilisateur : un modèle dont le seul résidu est un <code>CollocDataResidual</code> des échantillons, et un <code>Projector</code> (étape 1 de la fermeture SUPG apprise).</p>
+<div class="code-ref"><div class="tablewrap refs"><table><thead><tr><th><span lang="en">What</span><span lang="fr">Quoi</span></th><th><span lang="en">Function</span><span lang="fr">Fonction</span></th><th><span lang="en">File:line</span><span lang="fr">Fichier:ligne</span></th></tr></thead><tbody><tr><td><span lang="en">the settings</span><span lang="fr">les réglages</span></td><td><code>Trainer</code></td><td><a href="../sample_fits.py"><code>numerical_solvers/sample_fits.py:30</code></a></td></tr><tr><td><span lang="en">the projection of samples</span><span lang="fr">la projection d'échantillons</span></td><td><code>project_values</code></td><td><a href="../sample_fits.py"><code>numerical_solvers/sample_fits.py:256</code></a></td></tr><tr><td><span lang="en">the weighted fit of values</span><span lang="fr">l'ajustement pondéré de valeurs</span></td><td><code>fit_values</code></td><td><a href="../sample_fits.py"><code>numerical_solvers/sample_fits.py:212</code></a></td></tr><tr><td><span lang="en">the loss</span><span lang="fr">la perte</span></td><td><code>_ValueLoss.loss</code></td><td><a href="../sample_fits.py"><code>numerical_solvers/sample_fits.py:174</code></a></td></tr></tbody></table></div></div>
+</section>
+
+<footer>
+<span lang="en">Line numbers in the tables are recomputed from the function names by <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/numerical_solvers/doc_math</code>; the names are the stable reference.<br>
+Sources: <a href="../projectors.py">projectors.py</a>, <a href="../evaluators.py">evaluators.py</a>, <a href="../partition_parameters.py">partition_parameters.py</a>; the optimizers in <a href="../../optimizers/doc_math/index.html">optimizers/doc_math</a>; design notes in <a href="../NOTES.md">numerical_solvers/NOTES.md</a>; tests in <code>tests/test_jax/nonlinear_approximation/numerical_solvers/test_projectors.py</code>, <code>test_auto_partition.py</code>, <code>test_partition_parameters.py</code>.</span>
+<span lang="fr">Les numéros de ligne des tableaux sont recalculés à partir des noms de fonctions par <code>python docs/scripts/update_doc_math_refs.py src/scimba_jax/nonlinear_approximation/numerical_solvers/doc_math</code> ; les noms sont la référence stable.<br>
+Sources : <a href="../projectors.py">projectors.py</a>, <a href="../evaluators.py">evaluators.py</a>, <a href="../partition_parameters.py">partition_parameters.py</a> ; les optimiseurs dans <a href="../../optimizers/doc_math/index.html">optimizers/doc_math</a> ; notes de conception dans <a href="../NOTES.md">numerical_solvers/NOTES.md</a> ; tests dans <code>tests/test_jax/nonlinear_approximation/numerical_solvers/test_projectors.py</code>, <code>test_auto_partition.py</code>, <code>test_partition_parameters.py</code>.</span>
+</footer>
+</div>
+</html>
