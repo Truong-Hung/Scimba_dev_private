@@ -125,3 +125,7 @@ Current state: read the latest dated section of the theme you touch. Open items:
 - The online cost of route A is a POD of n modes: the lever (entity tangents `B_e T`)
 - End-to-end training through the NO (2026-11-29): `discrete_operator(keep=)` (the decoded rollout), closure offline then end to end, CNN autoencoder + latent RK4 field in three stages; what did not work
 - Not done / open
+
+### [Continuous decoder D(z, x), phase C1](notes/continuous_decoder_c1.md)
+
+- A coordinate decoder is a `FeatureMap` with its own `at` (masked, `N`-independent); PointNet / POD / auto-decoder encoders; optax training loop; npz + pth save/load; P1-P3 benchmarks and the `experiments/continuous_decoder` study

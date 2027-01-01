@@ -29,9 +29,30 @@ INDEX = ROOT / "results_index.csv"
 
 #: Problem settings of the experiments (mesh, splits, r, seeds of the splits).
 PROBLEMS = {
-    "P1": {"mesh": {"n_nodes": 65}, "r": 2, "steps": 8000, "n_train": 100, "n_val": 20, "n_test": 50},
-    "P2": {"mesh": {"n_nodes": 65}, "r": 4, "steps": 8000, "n_train": 400, "n_val": 50, "n_test": 50},
-    "P3": {"mesh": {"mesh_size": 0.05}, "r": 1, "steps": 12000, "n_train": 20, "n_val": 5, "n_test": 10},
+    "P1": {
+        "mesh": {"n_nodes": 65},
+        "r": 2,
+        "steps": 8000,
+        "n_train": 100,
+        "n_val": 20,
+        "n_test": 50,
+    },
+    "P2": {
+        "mesh": {"n_nodes": 65},
+        "r": 4,
+        "steps": 8000,
+        "n_train": 400,
+        "n_val": 50,
+        "n_test": 50,
+    },
+    "P3": {
+        "mesh": {"mesh_size": 0.05},
+        "r": 1,
+        "steps": 12000,
+        "n_train": 20,
+        "n_val": 5,
+        "n_test": 10,
+    },
 }
 
 
@@ -87,7 +108,9 @@ def fom_data(name: str, problem, mesh: dict, sets: dict) -> dict:
         start = time.perf_counter()
         snaps = problem.snapshots(scimba.xp.asarray(mus))
         hom = np.asarray(snaps.values).T
-        lift = np.stack([np.asarray(problem.lifting(scimba.xp.asarray(m))) for m in mus])
+        lift = np.stack(
+            [np.asarray(problem.lifting(scimba.xp.asarray(m))) for m in mus]
+        )
         times.append((time.perf_counter() - start) / len(mus))
         out[s] = {"mus": mus, "full": hom + lift, "homogeneous": hom}
         arrays |= {f"{s}_mus": mus, f"{s}_full": hom + lift, f"{s}_hom": hom}
@@ -175,9 +198,22 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 
 
 INDEX_FIELDS = [
-    "run", "problem", "encoder", "lambda_mu", "pooling", "seed", "r", "n_dof",
-    "recon_test_mean", "galerkin_mean", "lspg_mean", "galerkin_converged",
-    "lspg_converged", "train_time", "commit", "path",
+    "run",
+    "problem",
+    "encoder",
+    "lambda_mu",
+    "pooling",
+    "seed",
+    "r",
+    "n_dof",
+    "recon_test_mean",
+    "galerkin_mean",
+    "lspg_mean",
+    "galerkin_converged",
+    "lspg_converged",
+    "train_time",
+    "commit",
+    "path",
 ]
 
 
@@ -211,7 +247,11 @@ def rel_errors(a: np.ndarray, b: np.ndarray, mass: np.ndarray) -> np.ndarray:
 def exact_at_nodes(name: str, coords: np.ndarray, mus: np.ndarray) -> np.ndarray | None:
     """The exact solution at the DOFs (P1, P3), or None (P2)."""
     if name == "P1":
-        return np.stack([np.asarray(cc.p1_exact_np(coords[:, 0], coords[:, 1], m)) for m in mus])
+        return np.stack(
+            [np.asarray(cc.p1_exact_np(coords[:, 0], coords[:, 1], m)) for m in mus]
+        )
     if name == "P3":
-        return np.stack([np.asarray(cc.p3_exact_np(coords[:, 0], coords[:, 1], m)) for m in mus])
+        return np.stack(
+            [np.asarray(cc.p3_exact_np(coords[:, 0], coords[:, 1], m)) for m in mus]
+        )
     return None

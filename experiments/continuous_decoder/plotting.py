@@ -28,7 +28,9 @@ def training_curve(folder: Path, name: str, logs: list[dict]) -> None:
     """F1 of one run: training loss and validation error vs step."""
     fig, ax = plt.subplots()
     steps = [r["step"] for r in logs]
-    ax.semilogy(steps, [r["train_reconstruction"] for r in logs], label="train (rel. MSE)")
+    ax.semilogy(
+        steps, [r["train_reconstruction"] for r in logs], label="train (rel. MSE)"
+    )
     ax.semilogy(steps, [r["val_rel_l2"] for r in logs], label="validation (rel. L2)")
     ax.set_xlabel("optimiser step")
     ax.set_ylabel("error")
@@ -41,7 +43,10 @@ def latent_chart(folder: Path, name: str, rows: list[dict]) -> None:
     zs = sorted(k for k in rows[0] if k.startswith("z_"))
     ms = sorted(k for k in rows[0] if k.startswith("mu_tilde_"))
     fig, axes = plt.subplots(
-        len(zs), len(ms), figsize=(1.7 * len(ms) + 0.6, 1.5 * len(zs) + 0.4), squeeze=False
+        len(zs),
+        len(ms),
+        figsize=(1.7 * len(ms) + 0.6, 1.5 * len(zs) + 0.4),
+        squeeze=False,
     )
     for i, z in enumerate(zs):
         for j, m in enumerate(ms):
