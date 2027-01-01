@@ -198,6 +198,12 @@ def fig_rank(agg, base):
         P.save(fig, OUT, f"F4_rank_{prob}", rows)
 
 
+def cc_inner():
+    from tests.test_jax.helpers import rom_continuous_cases as cc
+
+    return cc.P3_INNER * 1.001
+
+
 def fig_fields(runs):
     """F5: FOM, ROM (PointNet lambda 0 seed 0, Galerkin) and |error| at test mu #0."""
     import scimba
@@ -231,14 +237,21 @@ def fig_fields(runs):
             (fom, rom, np.abs(rom - fom)),
             ("FOM", "ROM (decoder, GAL)", "|ROM - FOM|"),
         ):
-            tc = ax.tricontourf(xy[:, 0], xy[:, 1], val, levels=30, cmap="viridis")
+            import matplotlib.tri as mtri
+
+            tri = mtri.Triangulation(xy[:, 0], xy[:, 1])
+            if prob == "P3":  # do not fill the hole of the annulus
+                c = xy[tri.triangles].mean(axis=1)
+                tri.set_mask(np.hypot(c[:, 0], c[:, 1]) < cc_inner())
+            tc = ax.tricontourf(tri, val, levels=30, cmap="viridis")
             fig.colorbar(
                 tc, ax=ax, shrink=0.8, format="%.1e" if title.startswith("|") else None
             )
             ax.set_aspect("equal")
             ax.set_title(title)
             ax.set_xlabel("x")
-            ax.set_ylabel("y")
+        axes[0].set_ylabel("y")
+        fig.subplots_adjust(wspace=0.45)
         fig.suptitle(f"{prob}, mu = {np.round(mu, 3).tolist()}", fontsize=7)
         rows = [
             {"x": a, "y": b, "fom": f, "rom": r}

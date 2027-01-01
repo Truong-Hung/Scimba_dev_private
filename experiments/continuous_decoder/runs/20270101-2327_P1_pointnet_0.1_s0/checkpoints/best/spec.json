@@ -1,0 +1,73 @@
+{
+  "format_version": 1,
+  "decoder": {
+    "in_size": 4,
+    "hidden": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "activation": "tanh",
+    "fourier": null,
+    "r": 2,
+    "scale": 0.9238004591942597,
+    "ls_iters": 20,
+    "latent_mean": null,
+    "encoder_mode": null
+  },
+  "coordinates": {
+    "shape": [
+      4225,
+      2
+    ],
+    "sha256": "09967dfa8e99a05b84ce4fa60168224907ae173a72dc15345568c6488f1d2c79"
+  },
+  "metadata": {
+    "problem": "P1",
+    "mesh": {
+      "n_nodes": 65
+    },
+    "train": {
+      "steps": 8000,
+      "batch": 16,
+      "points": 512,
+      "encoder_points": 512,
+      "keep_min": 0.3,
+      "lr": 0.002,
+      "lr_final": 0.01,
+      "lambda_mu": 0.1,
+      "lambda_z": 0.0001,
+      "lr_latents": 10.0,
+      "eval_every": 133,
+      "seed": 0
+    },
+    "seed": 0,
+    "commit": "d9bed7ac841b90f7a3d4909314c12da84da1eeec"
+  },
+  "files": {
+    "decoder": {
+      "npz": "decoder.npz",
+      "pth": "decoder.pth"
+    },
+    "encoder": {
+      "npz": "encoder.npz",
+      "pth": "encoder.pth"
+    }
+  },
+  "encoder": {
+    "kind": "pointnet",
+    "r": 2,
+    "widths": [
+      64,
+      128,
+      256
+    ],
+    "head": [
+      128
+    ],
+    "pooling": "mean+max",
+    "activation": "tanh",
+    "value_scale": 0.9238004591942597
+  }
+}

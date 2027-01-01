@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "decoder": {
+    "in_size": 3,
+    "hidden": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "activation": "tanh",
+    "fourier": null,
+    "r": 1,
+    "scale": 1.3680627288977596,
+    "ls_iters": 20,
+    "latent_mean": [
+      0.006013563355332231
+    ],
+    "encoder_mode": "least_squares"
+  },
+  "coordinates": {
+    "shape": [
+      1656,
+      2
+    ],
+    "sha256": "fa122ab2f533dba71e43076123750d08742313f899fb902e17d55959f7ec790d"
+  },
+  "metadata": {
+    "problem": "P3",
+    "mesh": {
+      "mesh_size": 0.05
+    },
+    "train": {
+      "steps": 12000,
+      "batch": 16,
+      "points": 512,
+      "encoder_points": 512,
+      "keep_min": 0.3,
+      "lr": 0.002,
+      "lr_final": 0.01,
+      "lambda_mu": 0.0,
+      "lambda_z": 0.0001,
+      "lr_latents": 10.0,
+      "eval_every": 200,
+      "seed": 0
+    },
+    "seed": 0,
+    "commit": "2446d1d421f16433ddc4e9aaa0398a56fd62568c"
+  },
+  "files": {
+    "decoder": {
+      "npz": "decoder.npz",
+      "pth": "decoder.pth"
+    },
+    "encoder": {
+      "npz": "encoder.npz",
+      "pth": "encoder.pth"
+    }
+  },
+  "encoder": {
+    "kind": "autodecoder",
+    "r": 1,
+    "n": 20
+  }
+}

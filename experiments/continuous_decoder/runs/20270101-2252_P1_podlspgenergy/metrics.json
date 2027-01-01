@@ -1,0 +1,117 @@
+{
+  "problem": "P1",
+  "rows": [
+    {
+      "projection": "lspg_energy",
+      "r": 1,
+      "mean": 0.26990655902495386,
+      "std": 0.08170781222941925,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 2,
+      "mean": 0.17808468258082363,
+      "std": 0.10173082831874451,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 3,
+      "mean": 0.036698149081889384,
+      "std": 0.02044763349210497,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 4,
+      "mean": 0.01704890953062202,
+      "std": 0.007134284891465789,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 5,
+      "mean": 0.011214510864829197,
+      "std": 0.007496835791257092,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 6,
+      "mean": 0.0034998120667864814,
+      "std": 0.0017767391929139251,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 7,
+      "mean": 0.002618463315900726,
+      "std": 0.0015953642787124547,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 8,
+      "mean": 0.0012084503731447176,
+      "std": 0.0005285274675653939,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 9,
+      "mean": 0.0008085527974102407,
+      "std": 0.0006098753357802002,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 10,
+      "mean": 0.00028720216245404335,
+      "std": 0.0001602124825782569,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 11,
+      "mean": 0.0002279532486737698,
+      "std": 0.00016573747752061303,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 12,
+      "mean": 0.00014021990248983934,
+      "std": 0.00012433457161261434,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 13,
+      "mean": 5.0952857937826125e-05,
+      "std": 2.4816632946697378e-05,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 14,
+      "mean": 3.688480335149956e-05,
+      "std": 2.2710165709174194e-05,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 15,
+      "mean": 1.7962833063729882e-05,
+      "std": 1.1545671063880514e-05,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 16,
+      "mean": 1.4434168870063376e-05,
+      "std": 1.0166827473655486e-05,
+      "converged_fraction": 1.0
+    }
+  ]
+}

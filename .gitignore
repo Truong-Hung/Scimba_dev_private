@@ -91,3 +91,4 @@ src/applications/navier_stokes/data
 # coverage html report
 htmlcov/
 experiments/continuous_decoder/data/
+experiments/continuous_decoder/bundle_*.zip

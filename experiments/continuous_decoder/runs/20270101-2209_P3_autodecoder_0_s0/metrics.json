@@ -1,0 +1,159 @@
+{
+  "config_key": "P3_autodecoder_0_s0",
+  "best_step": 12000,
+  "best_val_rel_l2": 0.0012328421989913619,
+  "X1_reconstruction": {
+    "homogeneous_mass_mean": 0.001080667589125064,
+    "homogeneous_mass_std": 0.00013266966850692297,
+    "homogeneous_euclid_mean": 0.0012415390436699887,
+    "full_field_mass_mean": 0.0010718336449650518
+  },
+  "X2_online": {
+    "galerkin_mean": {
+      "mean": 0.001552001249971327,
+      "std": 0.0006537617206564759,
+      "median": 0.0012432859403684426,
+      "max": 0.0030167937553537464,
+      "mean_converged": 0.001552001249971327,
+      "converged_fraction": 1.0,
+      "iterations_mean": 3.0,
+      "iterations_max": 3,
+      "time_online_per_solve": 0.02622153439997419,
+      "time_compile_estimate": 12.842530859000362,
+      "time_build": 9.592243818000497,
+      "label": "cold start",
+      "vs_exact_mean": 0.001964340666796865
+    },
+    "galerkin_zero": {
+      "mean": 0.0015520012499713252,
+      "std": 0.0006537617206564762,
+      "median": 0.0012432859403684305,
+      "max": 0.0030167937553537373,
+      "mean_converged": 0.0015520012499713252,
+      "converged_fraction": 1.0,
+      "iterations_mean": 3.0,
+      "iterations_max": 3,
+      "time_online_per_solve": 0.02745993139997154,
+      "time_compile_estimate": 16.76892483499978,
+      "time_build": 9.592243818000497,
+      "label": "cold start",
+      "vs_exact_mean": 0.0019643406667968653
+    },
+    "galerkin_warm": {
+      "mean": 0.001552001249971037,
+      "std": 0.0006537617206560629,
+      "median": 0.001243285940367993,
+      "max": 0.0030167937553517957,
+      "mean_converged": 0.001552001249971037,
+      "converged_fraction": 1.0,
+      "iterations_mean": 2.0,
+      "iterations_max": 2,
+      "time_online_per_solve": 0.019581357799961552,
+      "time_compile_estimate": 0.0,
+      "time_build": 9.592243818000497,
+      "label": "warm start z=E(u_FOM), test only",
+      "vs_exact_mean": 0.001964340666796679
+    },
+    "lspg_mean": {
+      "mean": 0.0021438806528352944,
+      "std": 0.0011617037088013232,
+      "median": 0.001689442485245013,
+      "max": 0.004486436014065152,
+      "mean_converged": 0.0021438806528352944,
+      "converged_fraction": 1.0,
+      "iterations_mean": 4.8,
+      "iterations_max": 5,
+      "time_online_per_solve": 0.042667833999985305,
+      "time_compile_estimate": 11.599728526000035,
+      "time_build": 5.8333600999994815,
+      "label": "cold start",
+      "vs_exact_mean": 0.002722906748470575
+    },
+    "lspg_zero": {
+      "mean": 0.002143880652834821,
+      "std": 0.0011617037088012421,
+      "median": 0.0016894424852401373,
+      "max": 0.004486436014065153,
+      "mean_converged": 0.002143880652834821,
+      "converged_fraction": 1.0,
+      "iterations_mean": 4.7,
+      "iterations_max": 5,
+      "time_online_per_solve": 0.036542007599928185,
+      "time_compile_estimate": 11.02953715700005,
+      "time_build": 5.8333600999994815,
+      "label": "cold start",
+      "vs_exact_mean": 0.002722906748470183
+    },
+    "lspg_warm": {
+      "mean": 0.002143880652830667,
+      "std": 0.0011617037087948369,
+      "median": 0.0016894424852495764,
+      "max": 0.004486436014046223,
+      "mean_converged": 0.002143880652830667,
+      "converged_fraction": 1.0,
+      "iterations_mean": 4.0,
+      "iterations_max": 4,
+      "time_online_per_solve": 0.033195264200003294,
+      "time_compile_estimate": 0.0,
+      "time_build": 5.8333600999994815,
+      "label": "warm start z=E(u_FOM), test only",
+      "vs_exact_mean": 0.00272290674846587
+    }
+  },
+  "X3_latent_chart": {
+    "r2_per_latent": [
+      0.9997285983453652
+    ],
+    "r2_mean": 0.9997285983453652,
+    "cond_mean": 1.0,
+    "cond_max": 1.0,
+    "singular_values": [
+      [
+        10.624388189478967
+      ],
+      [
+        10.914186072101572
+      ],
+      [
+        11.0603235320808
+      ],
+      [
+        10.722013756282543
+      ],
+      [
+        10.976246155700732
+      ],
+      [
+        10.835016391207766
+      ],
+      [
+        11.099946472885563
+      ],
+      [
+        10.900729645932687
+      ],
+      [
+        11.158237765940543
+      ],
+      [
+        10.683589432373566
+      ]
+    ]
+  },
+  "X4_subsets": [],
+  "X7_cost": {
+    "train_time": 247.15310752499954,
+    "online_eval_total": 153.90966894899975,
+    "fom_time_per_solve": 0.6235881127000085
+  },
+  "checkpoints": {
+    "decoder": {
+      "npz": "decoder.npz",
+      "pth": "decoder.pth"
+    },
+    "encoder": {
+      "npz": "encoder.npz",
+      "pth": "encoder.pth"
+    }
+  }
+}

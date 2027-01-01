@@ -1,0 +1,19 @@
+{
+  "problem": "P3",
+  "rows": [
+    {
+      "projection": "lspg_energy",
+      "r": 1,
+      "mean": 0.011894325498998874,
+      "std": 0.007237778061047204,
+      "converged_fraction": 1.0
+    },
+    {
+      "projection": "lspg_energy",
+      "r": 2,
+      "mean": 2.461626660109336e-15,
+      "std": 9.226671195290666e-17,
+      "converged_fraction": 1.0
+    }
+  ]
+}

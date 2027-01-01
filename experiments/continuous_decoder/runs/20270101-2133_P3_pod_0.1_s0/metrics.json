@@ -1,0 +1,232 @@
+{
+  "config_key": "P3_pod_0.1_s0",
+  "best_step": 12000,
+  "best_val_rel_l2": 0.0011975183024178957,
+  "X1_reconstruction": {
+    "homogeneous_mass_mean": 0.0010549534237075,
+    "homogeneous_mass_std": 0.00015689981399214474,
+    "homogeneous_euclid_mean": 0.0012139391188721867,
+    "full_field_mass_mean": 0.0010463443030494222
+  },
+  "X2_online": {
+    "galerkin_mean": {
+      "mean": 0.0012478806707143515,
+      "std": 0.0004393947241024228,
+      "median": 0.0010737510294458752,
+      "max": 0.0025050700392881637,
+      "mean_converged": 0.0012478806707143515,
+      "converged_fraction": 1.0,
+      "iterations_mean": 4.1,
+      "iterations_max": 5,
+      "time_online_per_solve": 0.09811623969999346,
+      "time_compile_estimate": 0.0,
+      "time_build": 0.11626235299991095,
+      "label": "cold start",
+      "vs_exact_mean": 0.001683780144925184
+    },
+    "galerkin_zero": {
+      "mean": 0.0012478806707140108,
+      "std": 0.0004393947241025488,
+      "median": 0.0010737510294442048,
+      "max": 0.0025050700392881295,
+      "mean_converged": 0.0012478806707140108,
+      "converged_fraction": 1.0,
+      "iterations_mean": 4.2,
+      "iterations_max": 5,
+      "time_online_per_solve": 0.08283823000001575,
+      "time_compile_estimate": 0.018183790999955818,
+      "time_build": 0.11626235299991095,
+      "label": "cold start",
+      "vs_exact_mean": 0.0016837801449259167
+    },
+    "galerkin_warm": {
+      "mean": 0.0012478806707139501,
+      "std": 0.00043939472410237313,
+      "median": 0.0010737510294442064,
+      "max": 0.002505070039287514,
+      "mean_converged": 0.0012478806707139501,
+      "converged_fraction": 1.0,
+      "iterations_mean": 3.0,
+      "iterations_max": 3,
+      "time_online_per_solve": 0.025127846200030036,
+      "time_compile_estimate": 0.014175347999753285,
+      "time_build": 0.11626235299991095,
+      "label": "warm start z=E(u_FOM), test only",
+      "vs_exact_mean": 0.001683780144925875
+    },
+    "lspg_mean": {
+      "mean": 0.0016089061850706535,
+      "std": 0.0006221998607143255,
+      "median": 0.0014498730113079777,
+      "max": 0.0032156733795925545,
+      "mean_converged": 0.0016089061850706535,
+      "converged_fraction": 1.0,
+      "iterations_mean": 7.4,
+      "iterations_max": 11,
+      "time_online_per_solve": 0.0808796705000077,
+      "time_compile_estimate": 0.016208330000154092,
+      "time_build": 0.08108722699989812,
+      "label": "cold start",
+      "vs_exact_mean": 0.002246787385281659
+    },
+    "lspg_zero": {
+      "mean": 0.0016089061850707467,
+      "std": 0.0006221998607143007,
+      "median": 0.0014498730113081625,
+      "max": 0.0032156733795925072,
+      "mean_converged": 0.0016089061850707467,
+      "converged_fraction": 1.0,
+      "iterations_mean": 7.4,
+      "iterations_max": 11,
+      "time_online_per_solve": 0.07957580950001102,
+      "time_compile_estimate": 0.019434903000274062,
+      "time_build": 0.08108722699989812,
+      "label": "cold start",
+      "vs_exact_mean": 0.002246787385281813
+    },
+    "lspg_warm": {
+      "mean": 0.0016089061850696918,
+      "std": 0.0006221998607148315,
+      "median": 0.00144987301130685,
+      "max": 0.0032156733795928004,
+      "mean_converged": 0.0016089061850696918,
+      "converged_fraction": 1.0,
+      "iterations_mean": 6.7,
+      "iterations_max": 10,
+      "time_online_per_solve": 0.08695462390001012,
+      "time_compile_estimate": 0.0,
+      "time_build": 0.08108722699989812,
+      "label": "warm start z=E(u_FOM), test only",
+      "vs_exact_mean": 0.002246787385280108
+    }
+  },
+  "X3_latent_chart": {
+    "r2_per_latent": [
+      0.9999962593629979
+    ],
+    "r2_mean": 0.9999962593629979,
+    "cond_mean": 1.0,
+    "cond_max": 1.0,
+    "singular_values": [
+      [
+        1.1618589574553007
+      ],
+      [
+        1.1223013042464913
+      ],
+      [
+        1.096000831350997
+      ],
+      [
+        1.1438566444843645
+      ],
+      [
+        1.1122057108344343
+      ],
+      [
+        1.1315955193227796
+      ],
+      [
+        1.0895303934004432
+      ],
+      [
+        1.1241323013703397
+      ],
+      [
+        1.0856503310209495
+      ],
+      [
+        1.1497352275530033
+      ]
+    ]
+  },
+  "X4_subsets": [
+    {
+      "fraction": 0.1,
+      "repeat": 0,
+      "z_error_mean": 11.550389149253476,
+      "field_error_mean": 0.41869775693980993
+    },
+    {
+      "fraction": 0.1,
+      "repeat": 1,
+      "z_error_mean": 11.447359328771489,
+      "field_error_mean": 0.4126361116352951
+    },
+    {
+      "fraction": 0.1,
+      "repeat": 2,
+      "z_error_mean": 11.509881187014594,
+      "field_error_mean": 0.41622653020699263
+    },
+    {
+      "fraction": 0.2,
+      "repeat": 0,
+      "z_error_mean": 10.738175966754627,
+      "field_error_mean": 0.37210867909816164
+    },
+    {
+      "fraction": 0.2,
+      "repeat": 1,
+      "z_error_mean": 10.592799042712214,
+      "field_error_mean": 0.3632672071956354
+    },
+    {
+      "fraction": 0.2,
+      "repeat": 2,
+      "z_error_mean": 10.492387193270757,
+      "field_error_mean": 0.35848307260422246
+    },
+    {
+      "fraction": 0.5,
+      "repeat": 0,
+      "z_error_mean": 7.642342736437936,
+      "field_error_mean": 0.2109014989635178
+    },
+    {
+      "fraction": 0.5,
+      "repeat": 1,
+      "z_error_mean": 7.0333917080506945,
+      "field_error_mean": 0.1817594996005267
+    },
+    {
+      "fraction": 0.5,
+      "repeat": 2,
+      "z_error_mean": 7.781475889673141,
+      "field_error_mean": 0.21502483409083223
+    },
+    {
+      "fraction": 1.0,
+      "repeat": 0,
+      "z_error_mean": 0.0,
+      "field_error_mean": 0.0010549534237075
+    },
+    {
+      "fraction": 1.0,
+      "repeat": 1,
+      "z_error_mean": 0.0,
+      "field_error_mean": 0.0010549534237075
+    },
+    {
+      "fraction": 1.0,
+      "repeat": 2,
+      "z_error_mean": 0.0,
+      "field_error_mean": 0.0010549534237075
+    }
+  ],
+  "X7_cost": {
+    "train_time": 188.19987655900013,
+    "online_eval_total": 73.97958187599988,
+    "fom_time_per_solve": 0.6235881127000085
+  },
+  "checkpoints": {
+    "decoder": {
+      "npz": "decoder.npz",
+      "pth": "decoder.pth"
+    },
+    "encoder": {
+      "npz": "encoder.npz",
+      "pth": "encoder.pth"
+    }
+  }
+}
