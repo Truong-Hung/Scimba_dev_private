@@ -118,7 +118,7 @@ def train_continuous(
     """Train decoder and encoder jointly; keep the best-validation and last weights.
 
     Args:
-        manifold: A :class:`~scimba_jax.rom.manifold.continuous.ContinuousDecoderManifold`
+        manifold: A ``ContinuousDecoderManifold``
             (its network is the initial decoder).
         encoder: A PointNet / POD encoder, or :class:`AutoDecoderLatents`.
         train_values: ``(Ns, N)`` homogeneous training fields.
@@ -141,7 +141,9 @@ def train_continuous(
     n_snap, n_dof = int(u_train.shape[0]), int(u_train.shape[1])
     coords = scimba.xp.asarray(manifold.coordinates)
     free = (
-        scimba.xp.ones(n_dof) if manifold.free is None else scimba.xp.asarray(manifold.free)
+        scimba.xp.ones(n_dof)
+        if manifold.free is None
+        else scimba.xp.asarray(manifold.free)
     )
     phi = manifold.phi
     var = float(np.mean(np.asarray(u_train) ** 2))
@@ -202,7 +204,9 @@ def train_continuous(
             dec.encoder = "least_squares"
             errs = reconstruction_errors(dec, None, u_val)
         else:
-            errs = reconstruction_errors(dec, encoder.with_networks(p["encoder"]), u_val)
+            errs = reconstruction_errors(
+                dec, encoder.with_networks(p["encoder"]), u_val
+            )
         return float(np.mean(errs))
 
     history, best, best_val, best_step = [], params, np.inf, -1

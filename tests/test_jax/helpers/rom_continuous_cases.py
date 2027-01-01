@@ -286,7 +286,7 @@ def linear_reference(problem, modes, mu, projection, inner):
 
 
 class PerturbedModalNetwork(ScimbaPytree):
-    """``Phi(x) z + eps * scale * m(z, x)``: a smooth nonlinear decoder near the POD map."""
+    """``Phi(x) z + eps * scale * m(z, x)``: smooth, nonlinear, near the POD map."""
 
     def __init__(self, modes, coordinates, mlp, eps=0.05, scale=1.0):
         self.modal = ModalNetwork(modes, coordinates)

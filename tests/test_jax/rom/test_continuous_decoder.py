@@ -107,8 +107,9 @@ def test_t1_decode_at_is_the_rows_of_decode(p1):
     z = scimba.xp.asarray([0.3, -0.7])
     rows = np.array([0, 5, 17, 40])
     full = np.asarray(m.decode(z))
-    assert np.array_equal(np.asarray(m.phi.at(z, rows)) * np.asarray(p1.free)[rows],
-                          full[rows])
+    assert np.array_equal(
+        np.asarray(m.phi.at(z, rows)) * np.asarray(p1.free)[rows], full[rows]
+    )
     # at() reads |rows| points: its output (and its largest intermediate) is small
     jaxpr = scimba.make_jaxpr(lambda zz: m.phi.at(zz, rows))(z)
     sizes = [v.aval.shape for eq in jaxpr.jaxpr.eqns for v in eq.outvars]
@@ -135,7 +136,9 @@ def test_t3_linear_decoder_equals_linear_rom(p3, projection):
         z, report = rom.solve_pure(mu)
         assert bool(report.converged)
         u = np.asarray(rom.field(z, mu).dofs())
-        ref = np.asarray(cc.linear_reference(p3.problem, p3.modes, mu, projection, p3.inner))
+        ref = np.asarray(
+            cc.linear_reference(p3.problem, p3.modes, mu, projection, p3.inner)
+        )
         assert np.linalg.norm(u - ref) / np.linalg.norm(ref) < 1e-10
 
 
@@ -258,7 +261,12 @@ def test_t12_training_is_deterministic(p1):
         m = p1.network(key=11)
         enc = PODCoefficientEncoder(proj, R, key=scimba.random.key(12))
         out = train_continuous(
-            m, enc, values, values[:3], np.zeros((12, R)), np.zeros((3, R)),
+            m,
+            enc,
+            values,
+            values[:3],
+            np.zeros((12, R)),
+            np.zeros((3, R)),
             TrainConfig(steps=10, batch=4, points=20, eval_every=5, seed=3),
         )
         return scimba.tree_util.tree_leaves(out["last"])

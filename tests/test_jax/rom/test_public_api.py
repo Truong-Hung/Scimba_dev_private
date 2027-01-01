@@ -15,3 +15,17 @@ def test_all_names_are_exported():
         "ParametricProblem",
     ):
         assert name in rom.__all__
+
+
+def test_continuous_decoder_names_are_exported():
+    import scimba_jax.rom.manifold as manifold
+
+    for name in (
+        "ContinuousDecoderManifold",
+        "CoordinateFeatures",
+        "PointNetEncoder",
+        "PODCoefficientEncoder",
+        "AutoDecoderLatents",
+        "dof_coordinates",
+    ):
+        assert name in manifold.__all__ and hasattr(manifold, name)
