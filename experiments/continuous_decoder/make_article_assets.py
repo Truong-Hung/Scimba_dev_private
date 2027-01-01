@@ -24,7 +24,7 @@ plt = P.plt
 OUT = C.ROOT / "article_assets"
 ENC = {"pointnet": "PointNet", "pod": "POD-coef.", "autodecoder": "Auto-decoder"}
 MAIN_POOL = "mean+max"
-PROJ = {"galerkin": "GAL", "lspg": "LSPG"}
+PROJ = {"galerkin": "GAL", "lspg": "LSPG", "lspg_energy": "LSPG-energy"}
 
 
 def _main(cfg):
@@ -53,6 +53,12 @@ def _baselines():
         if m.exists():
             data = json.loads(m.read_text())
             out[data["problem"]] = data
+    for folder in sorted(C.RUNS.glob("*_podlspgenergy")):
+        m = folder / "metrics.json"
+        if m.exists():
+            data = json.loads(m.read_text())
+            if data["problem"] in out:
+                out[data["problem"]]["rows"] += data["rows"]
     return out
 
 
@@ -140,7 +146,7 @@ def fig_rank(agg, base):
     for prob, b in base.items():
         fig, ax = plt.subplots()
         rows = []
-        for proj, mk in (("galerkin", "o-"), ("lspg", "s--")):
+        for proj, mk in (("galerkin", "o-"), ("lspg", "s--"), ("lspg_energy", "^:")):
             pts = [r for r in b["rows"] if r.get("projection") == proj and "mean" in r]
             ax.semilogy(
                 [r["r"] for r in pts],
@@ -454,16 +460,21 @@ P3 & $0.25<|x|<1$ & $-\Delta u=0$, Dirichlet outer, Robin inner & $[2.4,2.6]$ & 
 """
     (OUT / "T1_benchmarks.tex").write_text(t1)
     lines = [
-        r"\begin{tabular}{lllll}",
+        r"\begin{tabular}{llllll}",
         r"\toprule",
-        r"Problem & Method & Recon. & Galerkin & LSPG \\",
+        r"Problem & Method & Recon. & Galerkin & LSPG ($M^{-1}$) & LSPG ($K_0^{-1}$) \\",
         r"\midrule",
     ]
     for prob in ("P1", "P2", "P3"):
         r_dec = C.PROBLEMS[prob]["r"]
         b = base.get(prob)
         if b:
-            for rr in sorted({r_dec, 16}):
+            ranks = [
+                x["r"]
+                for x in b["rows"]
+                if x.get("projection") == "galerkin" and "mean" in x
+            ]
+            for rr in sorted({r_dec, max(ranks)}):
                 g = next(
                     (
                         x
@@ -484,10 +495,19 @@ P3 & $0.25<|x|<1$ & $-\Delta u=0$, Dirichlet outer, Robin inner & $[2.4,2.6]$ & 
                     ),
                     None,
                 )
+                e = next(
+                    (
+                        x
+                        for x in b["rows"]
+                        if x.get("projection") == "lspg_energy" and x["r"] == rr
+                    ),
+                    None,
+                )
                 if g:
                     lines.append(
                         f"{prob} & POD $r={rr}$ & ${g['projection_error_mean']:.2e}$ & ${g['mean']:.2e}$ & "
-                        f"{'$%.2e$' % s['mean'] if s else '--'} \\\\"
+                        f"{'$%.2e$' % s['mean'] if s else '--'} & "
+                        f"{'$%.2e$' % e['mean'] if e else '--'} \\\\"
                     )
         for enc in ENC:
             for lam in (0.0, 0.1):
@@ -506,9 +526,11 @@ P3 & $0.25<|x|<1$ & $-\Delta u=0$, Dirichlet outer, Robin inner & $[2.4,2.6]$ & 
                 if a:
                     lines.append(
                         f"{prob} & {ENC[enc]}, $\\lambda={lam:g}$ ({a['n_seeds']}) & {_pm(a, 'recon')} & "
-                        f"{_pm(a, 'galerkin')} & {_pm(a, 'lspg')} \\\\"
+                        f"{_pm(a, 'galerkin')} & {_pm(a, 'lspg')} & "
+                        f"{_pm(a, 'lspg_energy')} \\\\"
                     )
-        lines.append(r"\midrule")
+        if lines[-1] != r"\midrule":
+            lines.append(r"\midrule")
     lines[-1] = r"\bottomrule"
     lines.append(r"\end{tabular}")
     (OUT / "T2_main_errors.tex").write_text("\n".join(lines) + "\n")

@@ -7,6 +7,7 @@ export PYTHONPATH=.
 PY=.venv/bin/python
 D=experiments/continuous_decoder
 save() {
+  $PY $D/lspg_energy.py > /tmp/lspg_energy.log 2>&1
   $PY $D/aggregate.py > /dev/null && $PY $D/make_article_assets.py > /dev/null
   git add $D/runs $D/article_assets $D/results_index.csv 2>/dev/null
   git commit -qm "experiments: continuous decoder results ($1)

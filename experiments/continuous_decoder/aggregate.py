@@ -29,6 +29,12 @@ FIELDS = {
     "lspg_conv": lambda m: m["X2_online"]["lspg_mean"]["converged_fraction"],
     "galerkin_iters": lambda m: m["X2_online"]["galerkin_mean"]["iterations_mean"],
     "lspg_iters": lambda m: m["X2_online"]["lspg_mean"]["iterations_mean"],
+    "lspg_energy": lambda m: (
+        m["lspg_energy"]["mean"]["mean"] if "lspg_energy" in m else np.nan
+    ),
+    "lspg_energy_conv": lambda m: (
+        m["lspg_energy"]["mean"]["converged_fraction"] if "lspg_energy" in m else np.nan
+    ),
     "r2": lambda m: m["X3_latent_chart"]["r2_mean"],
     "cond_max": lambda m: m["X3_latent_chart"]["cond_max"],
     "train_time": lambda m: m["X7_cost"]["train_time"],
@@ -50,6 +56,9 @@ def decoder_runs():
         m = json.loads(mpath.read_text())
         if "X2_online" not in m:
             continue
+        extra = folder / "metrics_lspg_energy.json"
+        if extra.exists():
+            m["lspg_energy"] = json.loads(extra.read_text())
         yield json.loads(cpath.read_text()), m, folder
 
 
