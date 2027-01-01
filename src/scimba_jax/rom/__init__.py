@@ -20,11 +20,18 @@ from scimba_jax.rom.hyperreduction import (
 )
 from scimba_jax.rom.inner_product import InnerProduct
 from scimba_jax.rom.linear import LinearROM
+from scimba_jax.rom.manifold.continuous import (
+    ContinuousDecoderManifold,
+    CoordinateFeatures,
+)
+from scimba_jax.rom.manifold.continuous_training import train_continuous_decoder
 from scimba_jax.rom.nonlinear import NonlinearROM
 from scimba_jax.rom.problem import ParametricProblem
 
 __all__ = [
     "POD",
+    "ContinuousDecoderManifold",
+    "CoordinateFeatures",
     "EmpiricalQuadrature",
     "HyperReduction",
     "InnerProduct",
@@ -37,4 +44,5 @@ __all__ = [
     "ResidualDEIM",
     "StrongGreedy",
     "WeakGreedy",
+    "train_continuous_decoder",
 ]

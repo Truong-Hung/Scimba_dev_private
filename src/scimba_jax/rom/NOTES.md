@@ -125,3 +125,7 @@ Current state: read the latest dated section of the theme you touch. Open items:
 - The online cost of route A is a POD of n modes: the lever (entity tangents `B_e T`)
 - End-to-end training through the NO (2026-11-29): `discrete_operator(keep=)` (the decoded rollout), closure offline then end to end, CNN autoencoder + latent RK4 field in three stages; what did not work
 - Not done / open
+
+### [Continuous decoder D(z, x), phase C1](notes/continuous_decoder_c1.md)
+
+- `ContinuousDecoderManifold` = `FeatureManifold(CoordinateFeatures(net, X_dof), modes=None)`: a network of (latent, point) read at the DOF positions; `at` evaluates the sampled DOFs only; online machinery reused unchanged; seeded Adam training; P1 / P2 / P3 benchmarks (annulus with Robin on an unstructured mesh); traps (2D ECSW closure memory, build at 400 mu, ECSW Galerkin-only); measured; not done / open

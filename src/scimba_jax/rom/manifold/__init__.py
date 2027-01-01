@@ -9,7 +9,8 @@ reduced basis (the existing models); :class:`PODClosureManifold`
 ``networks.py`` the scimba networks as feature maps. Phase HR1 adds
 :class:`SampledManifold` (``sampled.py``, a decoder known on a sample only),
 :class:`GaussianEncoder` (``stochastic.py``) and :func:`transition_map`
-(``local.py``).
+(``local.py``). Phase C1 adds :class:`ContinuousDecoderManifold`
+(``continuous.py``, a decoder ``D(z, x)`` of the DOF positions).
 """
 
 from scimba_jax.rom.manifold.base import (
@@ -28,6 +29,11 @@ from scimba_jax.rom.manifold.centered import (
     center_snapshots,
 )
 from scimba_jax.rom.manifold.closure import PODClosureManifold, QuadraticFeatures
+from scimba_jax.rom.manifold.continuous import (
+    ContinuousDecoderManifold,
+    CoordinateFeatures,
+    drop_encoder,
+)
 from scimba_jax.rom.manifold.elliptic import FullDecode
 from scimba_jax.rom.manifold.linear import LinearManifold
 from scimba_jax.rom.manifold.local import transition_map
@@ -43,6 +49,8 @@ __all__ = [
     "AffineFeatures",
     "CenteredManifold",
     "ClosureDecoder",
+    "ContinuousDecoderManifold",
+    "CoordinateFeatures",
     "FeatureManifold",
     "FeatureMap",
     "FeatureTangent",
@@ -59,6 +67,7 @@ __all__ = [
     "SpaceBasis",
     "TrialManifold",
     "center_snapshots",
+    "drop_encoder",
     "resolve_manifold",
     "teacher_targets",
     "transition_map",

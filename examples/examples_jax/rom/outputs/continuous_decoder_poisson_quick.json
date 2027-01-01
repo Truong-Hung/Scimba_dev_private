@@ -1,0 +1,203 @@
+{
+ "name": "continuous_decoder_poisson_quick",
+ "fom_s": 4.013443327999994,
+ "n_dofs": 289,
+ "n_train": 40,
+ "n_test": 6,
+ "fom_vs_exact": {
+  "mean": 0.013590492454520245,
+  "max": 0.013701461678887646
+ },
+ "pod": {
+  "1": {
+   "galerkin": {
+    "mean": 0.2709079089889106,
+    "max": 0.4157318133324571
+   },
+   "lspg": {
+    "mean": 0.27121072208716857,
+    "max": 0.41660068368650083
+   }
+  },
+  "2": {
+   "galerkin": {
+    "mean": 0.2469738960442106,
+    "max": 0.4145086916810255
+   },
+   "lspg": {
+    "mean": 0.24730540192833475,
+    "max": 0.41538815694250014
+   }
+  },
+  "3": {
+   "galerkin": {
+    "mean": 0.041686489686384665,
+    "max": 0.08420604262095664
+   },
+   "lspg": {
+    "mean": 0.043806118978874896,
+    "max": 0.08744198256284486
+   }
+  },
+  "4": {
+   "galerkin": {
+    "mean": 0.020507064978766892,
+    "max": 0.0352382104792689
+   },
+   "lspg": {
+    "mean": 0.0246487192385632,
+    "max": 0.0457152253885275
+   }
+  }
+ },
+ "training": {
+  "seconds": 3.59822582400011,
+  "compile_s": 3.4457248189992242,
+  "steps": [
+   200
+  ],
+  "batch_loss": [
+   0.4306346726452797
+  ],
+  "train_reconstruction": [
+   0.46425736645848464
+  ],
+  "config": {
+   "steps": 200,
+   "learning_rate": 0.002,
+   "final_ratio": 0.01,
+   "batch_snapshots": 32,
+   "batch_dofs": 1024,
+   "steps_per_block": 250,
+   "seed": 0,
+   "b1": 0.9,
+   "b2": 0.999,
+   "eps": 1e-08
+  },
+  "hidden": [
+   64,
+   64,
+   64,
+   64
+  ]
+ },
+ "decoder": {
+  "galerkin/none": {
+   "mean": 0.5075969653468259,
+   "max": 0.5382173119765571,
+   "n_nan": 0,
+   "errors": [
+    0.4758212629909524,
+    0.5382173119765571,
+    0.5281212731937308,
+    0.5111818885355507,
+    0.5318782515817769,
+    0.4603618038023871
+   ],
+   "build_s": 1.444707599001049,
+   "compile_s": 4.291598817000704,
+   "online_per_solve_ms": 7.665180999902077,
+   "n_iter": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "converged": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "online_cost": "O(N): the full decode, residual and tangent",
+   "entities": null,
+   "ecsw_fit_residual": null,
+   "vs_exact": {
+    "mean": 0.5036502578962965,
+    "max": 0.5354095822440192
+   }
+  },
+  "lspg/none": {
+   "mean": 0.5749209669976328,
+   "max": 0.6290940897491931,
+   "n_nan": 0,
+   "errors": [
+    0.5441293517633179,
+    0.6111848289854721,
+    0.6290940897491931,
+    0.5950668673039866,
+    0.5598869161450692,
+    0.5101637480387581
+   ],
+   "build_s": 1.3600603519989818,
+   "compile_s": 3.8200491550014704,
+   "online_per_solve_ms": 27.01243119990977,
+   "n_iter": [
+    10,
+    12,
+    11,
+    11,
+    10,
+    10
+   ],
+   "converged": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "online_cost": "O(N): the full decode, residual and tangent",
+   "entities": null,
+   "ecsw_fit_residual": null,
+   "vs_exact": {
+    "mean": 0.5714056573603284,
+    "max": 0.6269364427803914
+   }
+  },
+  "galerkin/ecsw": {
+   "mean": 0.5075617730790564,
+   "max": 0.5380958413440252,
+   "n_nan": 0,
+   "errors": [
+    0.4758254497324175,
+    0.5380958413440252,
+    0.5281339372708392,
+    0.5111368485922128,
+    0.5318304410714388,
+    0.46034812046340456
+   ],
+   "build_s": 86.96999395800049,
+   "compile_s": 2.4474569850008265,
+   "online_per_solve_ms": 127.8144791998784,
+   "n_iter": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "converged": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "online_cost": "independent of N: the sampled entities and their closure only",
+   "entities": 60,
+   "ecsw_fit_residual": 0.000140480073617995,
+   "vs_exact": {
+    "mean": 0.5036159498153484,
+    "max": 0.5352888414313157
+   }
+  }
+ }
+}

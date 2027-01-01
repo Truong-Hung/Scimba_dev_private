@@ -13,5 +13,8 @@ def test_all_names_are_exported():
         "POD",
         "OperatorEIM",
         "ParametricProblem",
+        "ContinuousDecoderManifold",
+        "CoordinateFeatures",
+        "train_continuous_decoder",
     ):
         assert name in rom.__all__
