@@ -1,0 +1,68 @@
+{
+  "problem": "P3",
+  "mesh": {
+    "mesh_size": 0.05
+  },
+  "rows": [
+    {
+      "projection": "galerkin",
+      "r": 1,
+      "converged_fraction": 1.0,
+      "mean": 0.011894325498998925,
+      "std": 0.007237778061047281,
+      "max": 0.025113868206643984,
+      "projection_error_mean": 0.006810667593696164,
+      "time_build": 6.116888091999954,
+      "time_online_per_solve": 0.005866068999966956,
+      "vs_exact_mean": 0.01209917956831838
+    },
+    {
+      "projection": "galerkin",
+      "r": 2,
+      "converged_fraction": 1.0,
+      "mean": 1.9084291795811053e-15,
+      "std": 1.895031154940752e-16,
+      "max": 2.1553173467834585e-15,
+      "projection_error_mean": 1.843263669888362e-15,
+      "time_build": 3.5425603040002898,
+      "time_online_per_solve": 0.006320267299997795,
+      "vs_exact_mean": 0.0009993879956872224
+    },
+    {
+      "projection": "galerkin",
+      "r": 3,
+      "note": "the basis has 1 zero mode(s) out of 3: more modes were asked than the numerical "
+    },
+    {
+      "projection": "lspg",
+      "r": 1,
+      "converged_fraction": 1.0,
+      "mean": 0.019614668749573485,
+      "std": 0.011935659501021968,
+      "max": 0.0414147238475391,
+      "projection_error_mean": 0.006810667593696164,
+      "time_build": 3.0872319559998687,
+      "time_online_per_solve": 0.007187139999996361,
+      "vs_exact_mean": 0.019807917357812864
+    },
+    {
+      "projection": "lspg",
+      "r": 2,
+      "converged_fraction": 1.0,
+      "mean": 1.8307739246005493e-15,
+      "std": 6.908824902556116e-16,
+      "max": 2.7490969461648476e-15,
+      "projection_error_mean": 1.843263669888362e-15,
+      "time_build": 3.3020774540000275,
+      "time_online_per_solve": 0.0066719694999846976,
+      "vs_exact_mean": 0.0009993879956907523
+    },
+    {
+      "projection": "lspg",
+      "r": 3,
+      "note": "the basis has 1 zero mode(s) out of 3: more modes were asked than the numerical "
+    }
+  ],
+  "fom_time_per_solve": 0.6235881127000085,
+  "fom_vs_exact_mean": 0.0009993879956890221
+}

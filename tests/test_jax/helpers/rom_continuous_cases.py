@@ -296,3 +296,44 @@ class PerturbedModalNetwork(ScimbaPytree):
 
     def __call__(self, inputs):
         return self.modal(inputs) + self.eps * self.scale * self.mlp(inputs)
+
+
+class ModalFeatures(ScimbaPytree):
+    """``phi(z) = Phi z`` as a feature map with ``at`` (POD on the full-decode route)."""
+
+    def __init__(self, modes):
+        self.modes = scimba.xp.asarray(modes)
+
+    def __call__(self, z):
+        return self.modes @ z
+
+    def jacobian(self, z):
+        return self.modes
+
+    def at(self, z, index):
+        return self.modes[index] @ z
+
+
+class LinearEncoder(ScimbaPytree):
+    """``u -> Phi^T X u``."""
+
+    def __init__(self, projection):
+        self.projection = scimba.xp.asarray(projection)
+
+    def __call__(self, u):
+        return self.projection @ u
+
+
+def pod_manifold(problem, basis, free):
+    """The POD manifold as a ``FeatureManifold(modes=None)``: not resolved to the
+    basis, so ``hyper_reduction="none"`` (exact Galerkin and LSPG) applies."""
+    from scimba_jax.rom.manifold.base import FeatureManifold, FeatureMap
+
+    class _Modal(ModalFeatures, FeatureMap):
+        pass
+
+    proj = basis.inner_product.apply(basis.modes).T
+    return FeatureManifold(
+        _Modal(basis.full_modes()), None, space=problem.shared,
+        r=int(basis.n_reduced), encoder=LinearEncoder(proj), free=free,
+    )
