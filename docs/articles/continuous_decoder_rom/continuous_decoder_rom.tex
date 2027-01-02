@@ -1,0 +1,664 @@
+\documentclass[11pt]{article}
+% Draft manuscript. Plain article class so that it can be moved to elsarticle,
+% siamart or the template of the target journal without changes to the body.
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,multirow,xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{lmodern}
+\setlength{\emergencystretch}{3em}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bmu}{\boldsymbol{\mu}}
+\newcommand{\bphi}{\boldsymbol{\varphi}}
+\newcommand{\bR}{\mathbf{R}}
+\newcommand{\bJ}{\mathbf{J}}
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bM}{\mathbf{M}}
+\newcommand{\bff}{\mathbf{f}}
+\newcommand{\bm}{\mathbf{m}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Continuous neural decoders as trial manifolds for Galerkin and\\
+least-squares Petrov--Galerkin reduced models of parametric elliptic problems}
+\author{Truong Dinh Hung\thanks{\todo{affiliation, address, e-mail}} \and \todo{co-authors}}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study projection-based reduced-order models whose trial manifold is a
+\emph{continuous decoder}: a single neural network $D_\theta(\bz,\bx)$ of a
+latent code $\bz\in\R^r$ and of the physical point $\bx$, read at the nodes of
+a Lagrange finite element space. The reduced solution is obtained by Galerkin
+or least-squares Petrov--Galerkin (LSPG) projection of the full-order finite
+element residual onto the tangent space of the decoded manifold. Because the
+decoder is a function of $\bx$, the decoded field can be evaluated at any
+subset of nodes at a cost proportional to the size of the subset, which is
+the property required by element-based hyper-reduction such as energy-conserving
+sampling and weighting (ECSW). For linear symmetric coercive problems we show
+that every Galerkin solution on the manifold is a stationary point of the
+energy-norm distance to the finite element solution, whereas LSPG in the
+discrete $L^2$-dual metric minimises a norm that behaves like a discrete $H^2$
+seminorm of the error. This explains the consistent advantage of Galerkin over
+LSPG observed in our experiments, and it shows that the reduced error is
+controlled by how well the decoder approximates the solution set. We
+implement the method in the JAX backend of the Scimba library by reusing its
+existing Newton solvers, residual assembly and hyper-reduction, and we verify the
+construction by exactness tests (a decoder linear in $\bz$ reproduces POD
+projection to $10^{-15}$). On three benchmarks --- a Poisson problem with a
+moving Gaussian solution, an anisotropic diffusion problem with four parameters
+and a Laplace problem with a Robin condition on an annulus --- the decoder with
+latent dimension equal to the number of parameters is an order of magnitude
+more accurate than POD of the same dimension on the first problem, comparable
+to POD on the second, and less accurate than POD on the third, whose solution
+set is an affine line. In all cases the error of the reduced solution tracks the
+reconstruction error of the trained decoder. We report these negative results
+and the current limits of the hyper-reduced implementation together with the
+positive ones.
+\end{abstract}
+
+\noindent\textbf{Keywords:} model order reduction, nonlinear manifolds, neural fields,
+Galerkin projection, least-squares Petrov--Galerkin, hyper-reduction, finite elements.
+
+\noindent\textbf{MSC 2020:} 65N30, 65N12, 68T07, 35J25.
+
+%==============================================================================
+\section{Introduction}
+%==============================================================================
+
+Projection-based reduced-order models (ROMs) approximate the solution of a
+parametrised partial differential equation in a space of small dimension,
+built offline from high-fidelity solutions. When this space is linear, as in
+proper orthogonal decomposition (POD) and reduced basis methods, the best
+achievable error is bounded from below by the Kolmogorov $n$-width of the
+solution set, which decays slowly for transport-dominated problems and, more
+generally, whenever the solutions move or change shape with the parameter
+\cite{Peherstorfer2022}. Nonlinear trial manifolds remove this barrier. Lee
+and Carlberg \cite{LeeCarlberg2020} introduced manifold Galerkin and manifold
+LSPG projection onto the range of a convolutional autoencoder; Kim et
+al.~\cite{Kim2022} made such models efficient with shallow, sparsely connected
+decoders and hyper-reduction; Barnett and Farhat \cite{BarnettFarhat2022}
+used quadratic manifolds.
+
+These decoders are \emph{discrete}: their output is a vector of nodal values
+on a fixed mesh. A different line of work represents the solution as a
+\emph{neural field}, a network evaluated at the physical point. Neural
+Implicit Flow \cite{Pan2023} and CROM \cite{Chen2023} build low-dimensional
+embeddings of continuous fields; CROM evolves the latent code by projecting the
+PDE on the tangent of the field at a set of sample points. SNF-ROM
+\cite{Puri2025} combines smooth neural fields with Galerkin projection, with a
+regularisation that keeps the learned fields smooth, and reports large
+speed-ups on advection-dominated problems.
+
+This paper studies a continuous decoder used as a trial manifold \emph{inside
+a finite element discretisation}. The decoder is read at the nodes of a
+Lagrange space, so the reduced model is the Galerkin or LSPG projection of the
+\emph{finite element} residual, with the same quadrature, boundary conditions
+and solvers as the full-order model. We aim at three properties:
+(i) exactness of the construction, in the sense that a decoder linear in the
+latent code reproduces classical POD projection;
+(ii) a decoded field that can be evaluated on any subset of nodes at a cost
+independent of the mesh size, as element-based hyper-reduction requires; and
+(iii) a clear account of where the reduced error comes from.
+Our contributions are the following.
+\begin{itemize}
+\item A formulation of the continuous decoder as a feature map of a general
+nonlinear-manifold ROM on finite element spaces, including the treatment of
+Dirichlet degrees of freedom by masking and lifting and hyper-reduction on the
+closure of sampled elements (Section~\ref{sec:method}).
+\item For linear symmetric coercive problems, a characterisation of the
+manifold Galerkin solutions as energy-norm best approximations on the
+manifold and of LSPG in the $L^2$-dual metric as best approximation in a
+discrete $H^2$-like norm (Section~\ref{sec:analysis}).
+\item An implementation in the JAX backend of the open-source library
+Scimba that reuses its existing solvers and hyper-reduction, together with
+exactness tests and a file format that reloads trained models without the
+training data (Section~\ref{sec:implementation}).
+\item Numerical results on three elliptic benchmarks with honest reporting of
+the cases where the continuous decoder does not beat linear reduction
+(Section~\ref{sec:results}).
+\end{itemize}
+
+%==============================================================================
+\section{Problem setting}
+%==============================================================================
+
+Let $\Omega\subset\R^d$ be a bounded domain and $\mathcal P\subset\R^p$ a
+parameter set. For $\bmu\in\mathcal P$ we consider a second-order elliptic
+problem in weak form: find $u(\bmu)\in g_D(\bmu)+V$ such that
+\begin{equation}\label{eq:weak}
+a(u,v;\bmu)=\ell(v;\bmu)\qquad\forall v\in V,
+\end{equation}
+where $V\subset H^1(\Omega)$ carries the homogeneous Dirichlet conditions and
+Robin conditions enter $a$ and $\ell$. We discretise \eqref{eq:weak} by
+continuous Lagrange finite elements with nodes $\bx_1,\dots,\bx_N$ and nodal
+basis $(\psi_i)$. The discrete problem reads: find $\bu\in\R^N$ with
+\begin{equation}\label{eq:fom}
+\bR(\bu;\bmu)=\mathbf 0,
+\end{equation}
+where the rows of $\bR$ associated with Dirichlet nodes are replaced by the
+boundary values. We write $\bu=\boldsymbol\ell(\bmu)+\bv$, with a lifting
+$\boldsymbol\ell(\bmu)$ carrying the Dirichlet data and $\bv$ vanishing at the
+Dirichlet nodes, and $\bm\in\{0,1\}^N$ for the indicator of the free nodes.
+$\bM$ is the mass matrix. For a linear problem,
+$\bR(\bu;\bmu)=\bA(\bmu)\bu-\bff(\bmu)$ on the free rows.
+
+%==============================================================================
+\section{The continuous decoder reduced model}\label{sec:method}
+%==============================================================================
+
+\subsection{Trial manifold}
+
+Let $\gamma:\R^d\to\R^e$ be either the identity or a Fourier embedding
+$\gamma(\bx)=[\bx;\sin(2\pi \mathbf B\bx);\cos(2\pi\mathbf B\bx)]$ with a fixed
+random matrix $\mathbf B$ \cite{Tancik2020}, and let
+$D_\theta:\R^{r+e}\to\R$ be a multilayer perceptron with weights $\theta$.
+
+\begin{definition}[Continuous decoder manifold]
+The continuous decoder defines the feature map
+$\bphi_\theta:\R^r\to\R^N$, $\bphi_\theta(\bz)_i=D_\theta(\bz,\gamma(\bx_i))$,
+and the trial manifold
+\begin{equation}\label{eq:manifold}
+\mathcal M(\bmu)=\{\boldsymbol\ell(\bmu)+\bm\odot\bphi_\theta(\bz):\ \bz\in\R^r\}.
+\end{equation}
+Its tangent at $\bz$ is $\bJ(\bz)=\operatorname{diag}(\bm)\,\partial_\bz\bphi_\theta(\bz)\in\R^{N\times r}$.
+\end{definition}
+
+The mask enforces the Dirichlet conditions exactly, whatever the network, and
+the field $x\mapsto D_\theta(\bz,\gamma(\bx))$ is defined on the whole domain.
+Two structural properties follow directly from the definition.
+
+\begin{proposition}[Local evaluation]\label{prop:local}
+For any index set $S\subset\{1,\dots,N\}$, the restriction
+$(\bphi_\theta(\bz)_i)_{i\in S}$ and the corresponding rows of $\bJ(\bz)$ cost
+$O(|S|)$ evaluations of $D_\theta$ and of its derivative in $\bz$,
+independently of $N$.
+\end{proposition}
+
+This is what distinguishes the continuous decoder from a dense discrete
+decoder, whose last layer must be evaluated in full or sparsified by design
+\cite{Kim2022}.
+
+\begin{proposition}[Consistency with linear reduction]\label{prop:linear}
+If $D_\theta(\bz,\gamma(\bx_i))=\sum_{j=1}^r\Phi_{ij}z_j$ for a matrix
+$\boldsymbol\Phi\in\R^{N\times r}$ vanishing at the Dirichlet nodes, then the
+Galerkin and LSPG reduced problems of Section~\ref{sec:projection} coincide with
+POD--Galerkin and POD--LSPG on the basis $\boldsymbol\Phi$.
+\end{proposition}
+\begin{proof}
+$\bJ(\bz)=\boldsymbol\Phi$ is constant and $\bm\odot\boldsymbol\Phi\bz=\boldsymbol\Phi\bz$,
+so \eqref{eq:galerkin} and \eqref{eq:lspg} are the linear reduced equations.
+\end{proof}
+
+\subsection{Projection}\label{sec:projection}
+
+Writing $\bu(\bz;\bmu)=\boldsymbol\ell(\bmu)+\bm\odot\bphi_\theta(\bz)$, the
+\emph{Galerkin} reduced model seeks $\bz\in\R^r$ with
+\begin{equation}\label{eq:galerkin}
+\mathbf g(\bz;\bmu):=\bJ(\bz)^{\top}\bR(\bu(\bz;\bmu);\bmu)=\mathbf 0,
+\end{equation}
+and the \emph{LSPG} reduced model \cite{Carlberg2011,LeeCarlberg2020} solves
+\begin{equation}\label{eq:lspg}
+\min_{\bz\in\R^r}\ \tfrac12\|\bR(\bu(\bz;\bmu);\bmu)\|^2_{\mathbf Y},
+\end{equation}
+with a symmetric positive definite metric $\mathbf Y$; in this paper
+$\mathbf Y=\bM^{-1}$, the discrete dual of the $L^2$ inner product.
+The Galerkin system is solved by Newton's method with the exact Jacobian
+$\partial_\bz\mathbf g$, which includes the curvature term
+$\sum_i R_i\,\partial^2_{\bz}\phi_i$; the LSPG problem by Gauss--Newton on the
+normal equations
+$(\mathbf K^\top\mathbf Y\mathbf K)\,\delta\bz=-\mathbf K^\top\mathbf Y\bR$,
+$\mathbf K=\partial_\bu\bR\,\bJ$. Both use an Armijo backtracking line search,
+at most 30 iterations, a tolerance of $10^{-12}$ on the reduced residual after
+scaling by the median reduced residual at $\bz=0$ over the training
+parameters, and the mean latent code of the training snapshots as the initial
+guess.
+
+\subsection{Hyper-reduction}
+
+Without hyper-reduction each iteration decodes all $N$ nodes and assembles the
+full residual, at cost $O(N)$. ECSW \cite{Farhat2014,Farhat2015} replaces
+the sum over elements in $\bJ^\top\bR$ by a weighted sum over a small set $E$
+of sampled elements, with non-negative weights fitted offline. With a
+continuous decoder the online evaluation needs the decoded field and the
+tangent only on the \emph{closure} $C(E)$, the nodes of the sampled elements;
+by Proposition~\ref{prop:local} this costs $O(|C(E)|)$. ECSW approximates
+Galerkin projections; LSPG requires a different hyper-reduction
+(e.g.~gappy-POD or GNAT-type \cite{Carlberg2013} approximations of the
+residual), which we do not consider here.
+
+\subsection{Training}
+
+The decoder is trained as the decoder of an autoencoder with an encoder
+$E_\vartheta:\R^N\to\R^r$, on homogeneous snapshots
+$\bv_j=\bu_h(\bmu_j)-\boldsymbol\ell(\bmu_j)$, $j=1,\dots,S$, by minimising
+the relative squared reconstruction error
+\begin{equation}\label{eq:loss}
+L(\theta,\vartheta)=\frac{\sum_{j\in B}\sum_{i\in Q}\big(m_i\,D_\theta(E_\vartheta(\bv_j),\gamma(\bx_i))-v_{j,i}\big)^2}
+{\sum_{j\in B}\sum_{i\in Q}v_{j,i}^2}
+\end{equation}
+over random minibatches $B$ of snapshots and $Q$ of nodes, with Adam
+\cite{KingmaBa2015} and a cosine learning-rate schedule. The encoder is used
+offline only, to produce the initial guess, and is not part of the deployed
+model. The best checkpoint is selected on a separate validation set of
+parameters.
+
+%==============================================================================
+\section{Galerkin and LSPG on a nonlinear manifold: linear coercive problems}\label{sec:analysis}
+%==============================================================================
+
+All three benchmarks of Section~\ref{sec:results} are linear in $\bu$ with a
+symmetric positive definite stiffness matrix on the free nodes. In this case
+both projections are best-approximation problems on the manifold, in different
+norms. We restrict the matrices to the free nodes and write $\bv(\bz)=\bm\odot\bphi_\theta(\bz)$
+and $\bv_h=\bu_h-\boldsymbol\ell$ for the homogeneous finite element solution,
+so that $\bR(\bu(\bz))=\bA(\bv(\bz)-\bv_h)$.
+
+\begin{proposition}\label{prop:energy}
+Let $\bA$ be symmetric positive definite and $\|\bw\|_{\bA}^2=\bw^\top\bA\bw$.
+Then
+\[
+\mathbf g(\bz)=\nabla_{\bz}\,\tfrac12\|\bv(\bz)-\bv_h\|_{\bA}^2 .
+\]
+Hence the solutions of the manifold Galerkin problem \eqref{eq:galerkin} are
+exactly the stationary points of the energy-norm distance from the manifold to
+the finite element solution. Similarly, the LSPG problem \eqref{eq:lspg} is
+\[
+\min_{\bz}\ \tfrac12\|\bv(\bz)-\bv_h\|^2_{\bA\mathbf Y\bA},
+\]
+and with $\mathbf Y=\bA^{-1}$ (energy metric) it coincides with Galerkin.
+\end{proposition}
+\begin{proof}
+$\nabla_\bz\frac12(\bv-\bv_h)^\top\bA(\bv-\bv_h)=\bJ^\top\bA(\bv-\bv_h)=\bJ^\top\bR$,
+since the Dirichlet rows of $\bJ$ vanish. For LSPG,
+$\|\bR\|^2_{\mathbf Y}=(\bv-\bv_h)^\top\bA\mathbf Y\bA(\bv-\bv_h)$.
+\end{proof}
+
+\begin{corollary}[Quasi-optimality with respect to reconstruction]\label{cor:reconstruction}
+If the Newton iteration reaches a global minimiser $\bz^\star$ of the
+energy distance, then for every latent code $\bz$, in particular for the
+encoded code $\bz=E_\vartheta(\bv_h)$,
+\[
+\|\bv(\bz^\star)-\bv_h\|_{\bA}\le\|\bv(E_\vartheta(\bv_h))-\bv_h\|_{\bA}.
+\]
+The Galerkin error is therefore bounded by the reconstruction error of the
+trained autoencoder in the energy norm, for the same parameter.
+\end{corollary}
+
+\begin{remark}[Which norm LSPG minimises]
+For the Laplacian, $\bM^{-1/2}\bA\,\bw$ is a discrete analogue of $-\Delta w$, so
+$\|\bw\|_{\bA\bM^{-1}\bA}$ behaves like the $L^2$ norm of the discrete Laplacian
+of $w$, an $H^2$-type seminorm. LSPG in the metric $\mathbf Y=\bM^{-1}$
+therefore weights high-frequency error components more than the energy norm
+does, and its minimiser is in general farther from $\bv_h$ in $L^2$ and $H^1$.
+This is consistent with the gap between LSPG and Galerkin observed in
+Section~\ref{sec:results}, and it suggests the energy metric
+$\mathbf Y=\bA^{-1}$ (or a spectrally equivalent preconditioner) for LSPG on
+elliptic problems. The observation parallels the comparison of Carlberg et
+al.~\cite{Carlberg2017}, who showed that LSPG is optimal in a discrete-time
+residual sense rather than in the norm of interest.
+\end{remark}
+
+\begin{remark}[Limits]
+Proposition~\ref{prop:energy} is a statement about stationary points. The
+energy distance is not convex in $\bz$, Newton's method can converge to a
+non-global stationary point or diverge, and the corollary does not apply to
+the hyper-reduced problem, whose Galerkin system is no longer an exact
+gradient unless the quadrature is exact on the manifold.
+\end{remark}
+
+%==============================================================================
+\section{Implementation}\label{sec:implementation}
+%==============================================================================
+
+The method is implemented in the JAX backend of Scimba\footnote{\todo{public
+repository URL and release}.} in double precision. The continuous decoder is a
+\emph{feature map} of the library's existing nonlinear-manifold ROM, with no
+stored modes. As a result, the decoding, the tangent (by forward-mode
+automatic differentiation), the Newton and Gauss--Newton solvers, the finite
+element residual assembly and ECSW on the closure of sampled elements are
+reused without change. The node positions are static data of the model and
+the network weights are its only trainable leaves; the compiled online
+program is independent of the parameter value and of the weights, so neither
+a new parameter nor retrained weights trigger a recompilation.
+
+The construction is verified by the tests listed in
+Table~\ref{tab:tests}. They check the exact statements of
+Propositions~\ref{prop:local} and~\ref{prop:linear}, the first-order conditions
+of both projections at the computed solution, and the agreement of ECSW with
+all elements sampled with the full decode.
+
+\begin{table}[t]
+\centering\small
+\caption{Verification tests on small meshes (\texttt{tests/test\_jax/rom}).}
+\label{tab:tests}
+\begin{tabular}{@{}lp{7.4cm}p{3.6cm}@{}}
+\toprule
+Test & Statement & Measured\\
+\midrule
+T1 & decoder on a node subset equals the rows of the full decode; no $N$-sized intermediate & bitwise; largest array 16\\
+T2 & tangent vs.\ central differences & $5.1\cdot10^{-12}$\\
+T3 & decoder linear in $\bz$ equals POD--Galerkin / POD--LSPG (Prop.~\ref{prop:linear}) & $7.6\cdot10^{-16}$ / $1.4\cdot10^{-15}$\\
+T4 & first-order conditions at $\bz^\star$ (Galerkin / LSPG) & $8.7\cdot10^{-13}$ / $0$\\
+T5 & ECSW with all elements equals the full decode & $2.8\cdot10^{-17}$\\
+T6 & no recompilation for new $\bmu$, weights or ECSW weights & 0\\
+T7 & $\partial\bu/\partial\bmu$ vs.\ finite differences & $2.6\cdot10^{-9}$\\
+T8 & decoded field at Dirichlet nodes & exactly 0\\
+T9 & annulus snapshots lie on an affine line (POD $r=2$) & $2.0\cdot10^{-15}$\\
+S1--S4 & saved model reloads in a fresh process; same decode and same $\bz^\star$ & $0$ / $\le 1.8\cdot10^{-15}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trained models are stored as plain weight arrays (NumPy \texttt{npz}, with an
+optional PyTorch copy) together with a JSON description of the architecture,
+of the latent dimension and of a hash of the node coordinates, so that a model
+can be reloaded and checked against the mesh without retraining and without
+the training data.
+
+%==============================================================================
+\section{Numerical experiments}\label{sec:results}
+%==============================================================================
+
+\subsection{Benchmarks}
+
+All problems use $Q_1$ elements and are solved to machine precision by a
+direct linear solver.
+
+\paragraph{P1: Poisson with a moving Gaussian.}
+$-\Delta u=f$ in $\Omega=(-\pi/2,\pi/2)^2$, $u=0$ on $\partial\Omega$, with $f$
+chosen so that $u(\bx;\bmu)=\exp(-|\bx-\bmu|^2/2)\sin(2x_1)\sin(2x_2)$,
+$\bmu\in[-0.5,0.5]^2$. Mesh of $65\times65$ nodes ($N=4225$); finite element
+error against the exact solution $8.5\cdot10^{-4}$.
+
+\paragraph{P2: anisotropic diffusion.}
+$-\nabla\cdot(\mathbf D(\bx;\varepsilon)\nabla u)=f$ in $(0,1)^2$, $u=0$ on the
+boundary, with
+$\mathbf D=\begin{psmallmatrix}\varepsilon x_1^2+x_2^2&(\varepsilon-1)x_1x_2\\(\varepsilon-1)x_1x_2&x_1^2+\varepsilon x_2^2\end{psmallmatrix}$
+and $f=\exp(-|\bx-(\mu_1,\mu_2)|^2/(0.025\,\sigma^2))$;
+$(\mu_1,\mu_2,\varepsilon,\sigma)\in[0.4,0.6]^2\times[0.01,1]\times[0.1,0.8]$.
+Strong anisotropy ($\varepsilon\to0.01$) and narrow sources make this the
+hardest case. $N=4225$.
+
+\paragraph{P3: annulus with a Robin condition.}
+$-\Delta u=0$ in $\{0.25<|\bx|<1\}$, $u=1-\ln\mu/\ln4$ on the outer circle and
+$\partial_n u+u=2+(4-\ln\mu)/\ln 4$ on the inner circle, $\mu\in[2.4,2.6]$; the
+exact solution is $u=1-\ln(\mu|\bx|)/\ln4$. The solution set is an affine line
+in $\mu$, so POD with $r=2$ is exact. Quadrilateral mesh of $16\times128$ cells
+($N=2176$); finite element error $3.1\cdot10^{-4}$, converging at second order
+($3.4\cdot10^{-3}$, $7.9\cdot10^{-4}$, $1.9\cdot10^{-4}$ under refinement).
+
+\paragraph{Sampling and training.}
+Training, validation and test parameters are Latin hypercube samples with
+different seeds: 400/40/50 for P1 and P2 (three of the P2 test points are
+fixed: $(0.51,0.54,0.52,0.55)$, $(0.48,0.53,0.41,0.89)$ --- outside the
+training box in $\sigma$ --- and $(0.46,0.52,0.05,0.12)$), and 100/20/20 for P3.
+The latent dimension equals the parameter dimension for P1 ($r=2$) and P2
+($r=4$), and $r=1$ for P3. The decoder has four hidden layers of width 64
+with $\tanh$ activations and the identity embedding; the encoder one hidden
+layer of width 64. Training uses 20\,000 Adam steps with minibatches of 32
+snapshots and 1024 nodes, learning rate $2\cdot10^{-3}$ decayed to
+$2\cdot10^{-5}$. Errors are relative $L^2(\Omega)$ errors against the finite
+element solution on the test set.
+
+\subsection{Accuracy}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/error_vs_r.png}
+\caption{Mean relative $L^2$ error on the test set of POD--Galerkin and
+POD--LSPG as a function of $r$, and of the continuous decoder at its latent
+dimension (for P2, the median, since two solves return NaN). Dotted lines:
+targets $10^{-2}$ (P1) and $10^{-4}$ (P3). The LSPG marker is shifted slightly to the right; on P3 both projections give $2.1\cdot10^{-2}$.}
+\label{fig:error}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Test errors (relative $L^2$) and costs. Reconstruction: mean
+relative Euclidean error of the trained autoencoder on the training
+(validation) snapshots.}
+\label{tab:results}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccc@{}}
+\toprule
+& P1 ($r=2$) & P2 ($r=4$) & P3 ($r=1$)\\
+\midrule
+Decoder Galerkin, mean / max & $1.08\cdot10^{-2}$ / $2.04\cdot10^{-2}$ & median $1.11\cdot10^{-1}$; 2 NaN & $2.06\cdot10^{-2}$ / $4.14\cdot10^{-2}$\\
+\quad converged & 50/50 (3--6 it.) & 45/50 & 20/20 (3--4 it.)\\
+Decoder LSPG, mean & $8.90\cdot10^{-2}$ & median $6.39\cdot10^{-1}$ & $2.08\cdot10^{-2}$\\
+\quad converged & 48/50 & 22/50 & 14/20\\
+Reconstruction, train (val.) & $1.12\cdot10^{-2}$ ($1.16\cdot10^{-2}$) & $1.68\cdot10^{-1}$ ($1.66\cdot10^{-1}$) & $1.80\cdot10^{-2}$ ($1.81\cdot10^{-2}$)\\
+POD--Galerkin, same $r$ & $1.42\cdot10^{-1}$ & $1.23\cdot10^{-1}$ & $1.16\cdot10^{-2}$\\
+POD--Galerkin, $r=16$ (P3: $r=2$) & $1.40\cdot10^{-5}$ & $3.22\cdot10^{-2}$ & $1.6\cdot10^{-14}$\\
+\midrule
+Training time & 1310 s & 1388 s & 1191 s\\
+Online time per solve, Gal.\ / LSPG & 410 / 893 ms & 2742 / 1771 ms & 42 / 421 ms\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Figure~\ref{fig:error} and Table~\ref{tab:results} summarise the results.
+
+\emph{P1.} With $r=p=2$ the decoder reaches a mean error of
+$1.08\cdot10^{-2}$, thirteen times lower than POD--Galerkin with $r=2$
+($1.42\cdot10^{-1}$) and comparable to POD with $r=5$ ($1.19\cdot10^{-2}$).
+This is the expected benefit of a nonlinear manifold on a problem whose
+solution moves with the parameter. POD, however, keeps improving with $r$ and
+reaches $1.4\cdot10^{-5}$ at $r=16$, whereas the decoder accuracy is limited
+by training.
+
+\emph{P3.} The decoder with $r=1$ plateaus at $2.06\cdot10^{-2}$, worse than
+POD with $r=1$ ($1.16\cdot10^{-2}$), while POD with $r=2$ is exact. A
+$\tanh$ network of $(\bz,\bx)$ does not recover the affine structure of the
+solution set, and it does not resolve the logarithmic profile near the inner
+boundary to better than about $2\cdot10^{-2}$ (Figure~\ref{fig:fields}, bottom).
+This negative result is instructive: a nonlinear decoder is not automatically
+at least as good as a linear space of the same dimension. Centring the data,
+or adding a linear path in $\bz$ to the decoder, would remove this failure mode.
+
+\emph{P2.} At $r=4$ the decoder is on a par with POD--Galerkin of the same
+dimension in median ($1.11\cdot10^{-1}$ against $1.23\cdot10^{-1}$) and
+clearly worse than POD with $r=16$. Five of the fifty Galerkin solves do not
+converge, two of them returning NaN, all in the strongly anisotropic,
+narrow-source corner of the parameter box (Figure~\ref{fig:spread}). On the
+three fixed test points the errors are $5.3\cdot10^{-2}$, $1.46\cdot10^{-1}$
+(extrapolation in $\sigma$) and $1.12$.
+
+\emph{Galerkin against LSPG.} Galerkin is more accurate than LSPG in the
+$\bM^{-1}$ metric on P1 and P2 and converges more reliably in all three
+problems, as predicted by Proposition~\ref{prop:energy} and the remark that
+follows it. On P3, where the error is dominated by the smooth misfit of the
+decoder, both are equal to three digits.
+
+\emph{Where the error comes from.} In every case the Galerkin error is close to
+the reconstruction error of the trained autoencoder
+($1.08\cdot10^{-2}$ against $1.12\cdot10^{-2}$ on P1,
+$2.06\cdot10^{-2}$ against $1.80\cdot10^{-2}$ on P3), in line with
+Corollary~\ref{cor:reconstruction}. Newton converges in 3 to 6 iterations
+wherever the manifold is accurate. The bottleneck is the approximation of the
+solution set by the trained decoder, not the online solver. The validation
+error follows the training error closely and is still decreasing after
+20\,000 steps (Figure~\ref{fig:training}), so the models are not overfitted
+and longer training or more capacity would likely help.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/training.png}
+\caption{Training history: reconstruction error on training and validation
+snapshots and minibatch loss \eqref{eq:loss}.}
+\label{fig:training}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{fig/error_spread.png}
+\caption{Per-parameter test errors of the decoder ROM (G: Galerkin).}
+\label{fig:spread}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{fig/fields_poisson.png}\\[2mm]
+\includegraphics[width=\textwidth]{fig/fields_anisotropic.png}\\[2mm]
+\includegraphics[width=\textwidth]{fig/fields_annulus.png}
+\caption{From top to bottom, P1, P2, P3. Left: POD and decoder errors against
+$r$. Centre: finite element solution at the test parameter with the largest
+finite decoder error. Right: decoder Galerkin solution minus the finite element
+solution at that parameter.}
+\label{fig:fields}
+\end{figure}
+
+\subsection{Cost and hyper-reduction}
+
+Without hyper-reduction the online cost per iteration is $O(N)$, and the
+reduced model is slower than the batched full-order solve at these problem
+sizes (Table~\ref{tab:results}: the full-order model solves the 450 P1 problems
+in 22 s in total). ECSW on the closure of the sampled elements is exact when
+all elements are sampled (test T5), and on a coarse P1 mesh ($N=289$, 60
+sampled elements) it gives the same error as the full decode. The offline
+fit of our current implementation, however, builds dense maps on the closure
+whose memory grows quadratically with the number of sampled nodes: it did not
+fit in 8~GB at $N=1089$. As a result, we report no speed-ups in this
+version; an element-local sparse assembly of the ECSW fit is the next step.
+\todo{timings with sparse ECSW at $N=4225$ and finer meshes}.
+
+%==============================================================================
+\section{Discussion and outlook}
+%==============================================================================
+
+The continuous decoder fits naturally into the finite element projection
+framework. It is exact where it should be (it reduces to POD projection when
+linear), it enforces Dirichlet conditions by construction, and it supports
+element-based hyper-reduction through local evaluation. For linear coercive
+problems, manifold Galerkin projection is an energy-norm best approximation
+on the manifold, so the quality of the reduced model is that of the trained
+decoder. Our experiments confirm this and show both sides of the trade-off:
+a clear gain over POD at equal dimension for a moving solution (P1), parity on
+a strongly anisotropic problem (P2), and a loss on an affine solution set (P3).
+
+Several extensions are needed before the method can be recommended in
+practice: (i) a linear skip path or centring in the decoder, to recover linear
+structure exactly; (ii) training losses that use the energy norm of
+Proposition~\ref{prop:energy} or the PDE residual, instead of the Euclidean
+reconstruction error; (iii) LSPG in the energy metric; (iv) a sparse ECSW fit
+and timings on large meshes; (v) studies over several random seeds and
+architectures; (vi) a comparison with discrete autoencoder decoders at equal
+latent dimension and with SNF-ROM \cite{Puri2025}; and (vii) the evaluation of
+a trained decoder on a refined mesh, which the continuous form allows.
+\todo{decide which of these are in the submitted version.}
+
+\section*{Code and data availability}
+The implementation, the tests, the example scripts, the trained models and the
+raw results are in the Scimba repository, branch
+\texttt{feature/continuous-decoder}, commits \texttt{c42cc9c} and
+\texttt{e235291}.\todo{replace by public repository, release tag and DOI.}
+Environment: Python 3.11, JAX 0.10.2 (CPU, float64), two x86-64 cores and 8~GB of memory.
+
+\section*{Acknowledgements}
+\todo{funding, Scimba team.}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{Peherstorfer2022}
+B.~Peherstorfer, Breaking the Kolmogorov barrier with nonlinear model reduction,
+\emph{Notices Amer.\ Math.\ Soc.} 69(5) (2022) 725--733.
+\href{https://doi.org/10.1090/noti2475}{doi:10.1090/noti2475}.
+
+\bibitem{LeeCarlberg2020}
+K.~Lee, K.~T.~Carlberg, Model reduction of dynamical systems on nonlinear
+manifolds using deep convolutional autoencoders, \emph{J.\ Comput.\ Phys.} 404
+(2020) 108973.
+\href{https://doi.org/10.1016/j.jcp.2019.108973}{doi:10.1016/j.jcp.2019.108973}.
+
+\bibitem{Kim2022}
+Y.~Kim, Y.~Choi, D.~Widemann, T.~Zohdi, A fast and accurate physics-informed
+neural network reduced order model with shallow masked autoencoder,
+\emph{J.\ Comput.\ Phys.} 451 (2022) 110841.
+\href{https://doi.org/10.1016/j.jcp.2021.110841}{doi:10.1016/j.jcp.2021.110841}.
+
+\bibitem{BarnettFarhat2022}
+J.~Barnett, C.~Farhat, Quadratic approximation manifold for mitigating the
+Kolmogorov barrier in nonlinear projection-based model order reduction,
+\emph{J.\ Comput.\ Phys.} 464 (2022) 111348.
+\href{https://doi.org/10.1016/j.jcp.2022.111348}{doi:10.1016/j.jcp.2022.111348}.
+
+\bibitem{Pan2023}
+S.~Pan, S.~L.~Brunton, J.~N.~Kutz, Neural implicit flow: a mesh-agnostic
+dimensionality reduction paradigm of spatio-temporal data, \emph{J.\ Mach.\
+Learn.\ Res.} 24(41) (2023) 1--60.
+\href{http://jmlr.org/papers/v24/22-0365.html}{jmlr.org/papers/v24/22-0365}.
+
+\bibitem{Chen2023}
+P.~Y.~Chen, J.~Xiang, D.~H.~Cho, Y.~Chang, G.~A.~Pershing, H.~T.~Maia,
+M.~M.~Chiaramonte, K.~T.~Carlberg, E.~Grinspun, CROM: Continuous reduced-order
+modeling of PDEs using implicit neural representations, in: \emph{International
+Conference on Learning Representations (ICLR)}, 2023.
+\href{https://openreview.net/forum?id=FUORz1tG8Og}{openreview.net/forum?id=FUORz1tG8Og}.
+
+\bibitem{Puri2025}
+V.~Puri, A.~Prakash, L.~B.~Kara, Y.~J.~Zhang, SNF-ROM: Projection-based
+nonlinear reduced order modeling with smooth neural fields, \emph{J.\ Comput.\
+Phys.} 532 (2025) 113957.
+\href{https://doi.org/10.1016/j.jcp.2025.113957}{doi:10.1016/j.jcp.2025.113957}.
+
+\bibitem{Carlberg2011}
+K.~Carlberg, C.~Bou-Mosleh, C.~Farhat, Efficient non-linear model reduction via
+a least-squares Petrov--Galerkin projection and compressive tensor
+approximations, \emph{Int.\ J.\ Numer.\ Methods Eng.} 86(2) (2011) 155--181.
+\href{https://doi.org/10.1002/nme.3050}{doi:10.1002/nme.3050}.
+
+\bibitem{Carlberg2013}
+K.~Carlberg, C.~Farhat, J.~Cortial, D.~Amsallem, The GNAT method for nonlinear
+model reduction: effective implementation and application to computational
+fluid dynamics and turbulent flows, \emph{J.\ Comput.\ Phys.} 242 (2013)
+623--647.
+\href{https://doi.org/10.1016/j.jcp.2013.02.028}{doi:10.1016/j.jcp.2013.02.028}.
+
+\bibitem{Carlberg2017}
+K.~Carlberg, M.~Barone, H.~Antil, Galerkin v.\ least-squares Petrov--Galerkin
+projection in nonlinear model reduction, \emph{J.\ Comput.\ Phys.} 330 (2017)
+693--734.
+\href{https://doi.org/10.1016/j.jcp.2016.10.033}{doi:10.1016/j.jcp.2016.10.033}.
+
+\bibitem{Farhat2014}
+C.~Farhat, P.~Avery, T.~Chapman, J.~Cortial, Dimensional reduction of nonlinear
+finite element dynamic models with finite rotations and energy-based mesh
+sampling and weighting for computational efficiency, \emph{Int.\ J.\ Numer.\
+Methods Eng.} 98(9) (2014) 625--662.
+\href{https://doi.org/10.1002/nme.4668}{doi:10.1002/nme.4668}.
+
+\bibitem{Farhat2015}
+C.~Farhat, T.~Chapman, P.~Avery, Structure-preserving, stability, and accuracy
+properties of the energy-conserving sampling and weighting method for the hyper
+reduction of nonlinear finite element dynamic models, \emph{Int.\ J.\ Numer.\
+Methods Eng.} 102(5) (2015) 1077--1110.
+\href{https://doi.org/10.1002/nme.4820}{doi:10.1002/nme.4820}.
+
+\bibitem{Tancik2020}
+M.~Tancik, P.~P.~Srinivasan, B.~Mildenhall, S.~Fridovich-Keil, N.~Raghavan,
+U.~Singhal, R.~Ramamoorthi, J.~T.~Barron, R.~Ng, Fourier features let networks
+learn high frequency functions in low dimensional domains, in: \emph{Advances in
+Neural Information Processing Systems} 33 (2020). \todo{check pages}
+
+\bibitem{KingmaBa2015}
+D.~P.~Kingma, J.~Ba, Adam: A method for stochastic optimization, in:
+\emph{International Conference on Learning Representations (ICLR)}, 2015.
+\href{https://arxiv.org/abs/1412.6980}{arXiv:1412.6980}.
+
+\end{thebibliography}
+\end{document}
