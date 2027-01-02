@@ -1,0 +1,361 @@
+{
+  "problem": "P2",
+  "mesh": {
+    "n_nodes": 65
+  },
+  "rows": [
+    {
+      "projection": "galerkin",
+      "r": 1,
+      "converged_fraction": 1.0,
+      "mean": 0.3054712060868503,
+      "std": 0.10910802117371811,
+      "max": 0.5049672751399108,
+      "projection_error_mean": 0.2994297558705801,
+      "time_build": 1.9162888749997364,
+      "time_online_per_solve": 0.008570669300024748
+    },
+    {
+      "projection": "galerkin",
+      "r": 2,
+      "converged_fraction": 1.0,
+      "mean": 0.217588332634851,
+      "std": 0.09030620289930559,
+      "max": 0.48352727466888806,
+      "projection_error_mean": 0.2097964076606524,
+      "time_build": 0.6784393329999148,
+      "time_online_per_solve": 0.009687682240000868
+    },
+    {
+      "projection": "galerkin",
+      "r": 3,
+      "converged_fraction": 1.0,
+      "mean": 0.17134379949340148,
+      "std": 0.06822946198861522,
+      "max": 0.3115772954935225,
+      "projection_error_mean": 0.16238610728125324,
+      "time_build": 0.8930669960009254,
+      "time_online_per_solve": 0.011188222860000678
+    },
+    {
+      "projection": "galerkin",
+      "r": 4,
+      "converged_fraction": 1.0,
+      "mean": 0.12135432160379053,
+      "std": 0.058242883316826345,
+      "max": 0.30033289408524166,
+      "projection_error_mean": 0.10851941368093446,
+      "time_build": 0.7213169329988887,
+      "time_online_per_solve": 0.013137342920017545
+    },
+    {
+      "projection": "galerkin",
+      "r": 5,
+      "converged_fraction": 1.0,
+      "mean": 0.1074513711326169,
+      "std": 0.05495866029779209,
+      "max": 0.255445091097512,
+      "projection_error_mean": 0.09503805357432059,
+      "time_build": 0.9431151279986807,
+      "time_online_per_solve": 0.015344297600022401
+    },
+    {
+      "projection": "galerkin",
+      "r": 6,
+      "converged_fraction": 1.0,
+      "mean": 0.0872820149274213,
+      "std": 0.045755741711012154,
+      "max": 0.1936552300598087,
+      "projection_error_mean": 0.07579348675505802,
+      "time_build": 0.8173454620009579,
+      "time_online_per_solve": 0.01651778634000948
+    },
+    {
+      "projection": "galerkin",
+      "r": 7,
+      "converged_fraction": 1.0,
+      "mean": 0.08050926790588693,
+      "std": 0.043542064364707186,
+      "max": 0.19378447886297365,
+      "projection_error_mean": 0.06948631904621833,
+      "time_build": 0.7425057529999322,
+      "time_online_per_solve": 0.019092352279985788
+    },
+    {
+      "projection": "galerkin",
+      "r": 8,
+      "converged_fraction": 1.0,
+      "mean": 0.07104300141416525,
+      "std": 0.042968781184094654,
+      "max": 0.1916839515665988,
+      "projection_error_mean": 0.06094895328808949,
+      "time_build": 0.7649165839993657,
+      "time_online_per_solve": 0.020945544239984883
+    },
+    {
+      "projection": "galerkin",
+      "r": 9,
+      "converged_fraction": 1.0,
+      "mean": 0.0631573156958379,
+      "std": 0.04011025691018098,
+      "max": 0.16710585183428991,
+      "projection_error_mean": 0.05214366704311581,
+      "time_build": 0.7410912879986427,
+      "time_online_per_solve": 0.022939880520025328
+    },
+    {
+      "projection": "galerkin",
+      "r": 10,
+      "converged_fraction": 1.0,
+      "mean": 0.056698575910145814,
+      "std": 0.03666642867073232,
+      "max": 0.13819892956361154,
+      "projection_error_mean": 0.04720693596994467,
+      "time_build": 0.7631242650004424,
+      "time_online_per_solve": 0.02406947299998137
+    },
+    {
+      "projection": "galerkin",
+      "r": 11,
+      "converged_fraction": 1.0,
+      "mean": 0.052585407132868654,
+      "std": 0.035619718978358896,
+      "max": 0.1350063459044208,
+      "projection_error_mean": 0.042239500580380236,
+      "time_build": 0.7240910319997056,
+      "time_online_per_solve": 0.026279004680000072
+    },
+    {
+      "projection": "galerkin",
+      "r": 12,
+      "converged_fraction": 1.0,
+      "mean": 0.04755902037312057,
+      "std": 0.03418005401622067,
+      "max": 0.1332663037085731,
+      "projection_error_mean": 0.038321109301672256,
+      "time_build": 0.7179245839997748,
+      "time_online_per_solve": 0.027681741059968772
+    },
+    {
+      "projection": "galerkin",
+      "r": 13,
+      "converged_fraction": 1.0,
+      "mean": 0.041583197200103006,
+      "std": 0.03223627294910026,
+      "max": 0.13004836456393942,
+      "projection_error_mean": 0.033338324134844284,
+      "time_build": 0.8700464640005521,
+      "time_online_per_solve": 0.03141012616000807
+    },
+    {
+      "projection": "galerkin",
+      "r": 14,
+      "converged_fraction": 1.0,
+      "mean": 0.0369351271082317,
+      "std": 0.03046569651244561,
+      "max": 0.1332865482709986,
+      "projection_error_mean": 0.03036161424179574,
+      "time_build": 0.790052302998447,
+      "time_online_per_solve": 0.03261206385999685
+    },
+    {
+      "projection": "galerkin",
+      "r": 15,
+      "converged_fraction": 1.0,
+      "mean": 0.03329030536166485,
+      "std": 0.028013565158491016,
+      "max": 0.11630636334408008,
+      "projection_error_mean": 0.027855092708893046,
+      "time_build": 0.8435196169994015,
+      "time_online_per_solve": 0.03368475290000788
+    },
+    {
+      "projection": "galerkin",
+      "r": 16,
+      "converged_fraction": 1.0,
+      "mean": 0.030717466586053867,
+      "std": 0.026618865786192072,
+      "max": 0.11432217898561889,
+      "projection_error_mean": 0.025504289540566032,
+      "time_build": 0.7478675860002113,
+      "time_online_per_solve": 0.03519416232000367
+    },
+    {
+      "projection": "lspg",
+      "r": 1,
+      "converged_fraction": 1.0,
+      "mean": 0.35491860700810596,
+      "std": 0.12909982591003533,
+      "max": 0.6895516237537457,
+      "projection_error_mean": 0.2994297558705801,
+      "time_build": 1.2386749140005122,
+      "time_online_per_solve": 0.026203909659998317
+    },
+    {
+      "projection": "lspg",
+      "r": 2,
+      "converged_fraction": 1.0,
+      "mean": 0.29522414886694465,
+      "std": 0.12975267030139825,
+      "max": 0.6931101330153,
+      "projection_error_mean": 0.2097964076606524,
+      "time_build": 1.4683536430002277,
+      "time_online_per_solve": 0.04175227597999765
+    },
+    {
+      "projection": "lspg",
+      "r": 3,
+      "converged_fraction": 1.0,
+      "mean": 0.2735909127960656,
+      "std": 0.13261651475003497,
+      "max": 0.6905521744953849,
+      "projection_error_mean": 0.16238610728125324,
+      "time_build": 1.4079470560009213,
+      "time_online_per_solve": 0.06262571179999213
+    },
+    {
+      "projection": "lspg",
+      "r": 4,
+      "converged_fraction": 1.0,
+      "mean": 0.24561208626382297,
+      "std": 0.13561750761828523,
+      "max": 0.6699014007188928,
+      "projection_error_mean": 0.10851941368093446,
+      "time_build": 2.077435477000108,
+      "time_online_per_solve": 0.06868905369999993
+    },
+    {
+      "projection": "lspg",
+      "r": 5,
+      "converged_fraction": 1.0,
+      "mean": 0.24762759326958894,
+      "std": 0.1492751648412716,
+      "max": 0.7161936819669232,
+      "projection_error_mean": 0.09503805357432059,
+      "time_build": 1.5659866060013883,
+      "time_online_per_solve": 0.09988359348000814
+    },
+    {
+      "projection": "lspg",
+      "r": 6,
+      "converged_fraction": 1.0,
+      "mean": 0.20028933084088216,
+      "std": 0.11766191975978751,
+      "max": 0.529471877636663,
+      "projection_error_mean": 0.07579348675505802,
+      "time_build": 1.5703406229986285,
+      "time_online_per_solve": 0.11370723875999829
+    },
+    {
+      "projection": "lspg",
+      "r": 7,
+      "converged_fraction": 1.0,
+      "mean": 0.18996319850750656,
+      "std": 0.11440576990229508,
+      "max": 0.4660631704289032,
+      "projection_error_mean": 0.06948631904621833,
+      "time_build": 1.7946025190012733,
+      "time_online_per_solve": 0.12608516755997698
+    },
+    {
+      "projection": "lspg",
+      "r": 8,
+      "converged_fraction": 1.0,
+      "mean": 0.1645441269499819,
+      "std": 0.11673455719393903,
+      "max": 0.47655367062980947,
+      "projection_error_mean": 0.06094895328808949,
+      "time_build": 1.8158154359989567,
+      "time_online_per_solve": 0.1537036625199835
+    },
+    {
+      "projection": "lspg",
+      "r": 9,
+      "converged_fraction": 1.0,
+      "mean": 0.1596894738881688,
+      "std": 0.13354074170604122,
+      "max": 0.6700657558188382,
+      "projection_error_mean": 0.05214366704311581,
+      "time_build": 2.0158005809989845,
+      "time_online_per_solve": 0.19615226807996805
+    },
+    {
+      "projection": "lspg",
+      "r": 10,
+      "converged_fraction": 1.0,
+      "mean": 0.14554706541538664,
+      "std": 0.11503406334665413,
+      "max": 0.5657423088419993,
+      "projection_error_mean": 0.04720693596994467,
+      "time_build": 2.1027975319993857,
+      "time_online_per_solve": 0.24632058773997415
+    },
+    {
+      "projection": "lspg",
+      "r": 11,
+      "converged_fraction": 1.0,
+      "mean": 0.1449964574287975,
+      "std": 0.1157293388199863,
+      "max": 0.5934575567438525,
+      "projection_error_mean": 0.042239500580380236,
+      "time_build": 2.1671443689992884,
+      "time_online_per_solve": 0.24543714547995477
+    },
+    {
+      "projection": "lspg",
+      "r": 12,
+      "converged_fraction": 1.0,
+      "mean": 0.12543259492047576,
+      "std": 0.10029784747938689,
+      "max": 0.47976851831830497,
+      "projection_error_mean": 0.038321109301672256,
+      "time_build": 2.3380516979996173,
+      "time_online_per_solve": 0.2836265016999823
+    },
+    {
+      "projection": "lspg",
+      "r": 13,
+      "converged_fraction": 1.0,
+      "mean": 0.1104257932536595,
+      "std": 0.09843532119669524,
+      "max": 0.47716940216543263,
+      "projection_error_mean": 0.033338324134844284,
+      "time_build": 2.855217068001366,
+      "time_online_per_solve": 0.285583605599968
+    },
+    {
+      "projection": "lspg",
+      "r": 14,
+      "converged_fraction": 1.0,
+      "mean": 0.10982504468259821,
+      "std": 0.09530472976693515,
+      "max": 0.4449878841881144,
+      "projection_error_mean": 0.03036161424179574,
+      "time_build": 2.3836215500014077,
+      "time_online_per_solve": 0.3158992015799595
+    },
+    {
+      "projection": "lspg",
+      "r": 15,
+      "converged_fraction": 1.0,
+      "mean": 0.10296935317119431,
+      "std": 0.09527113701092584,
+      "max": 0.3979617479735113,
+      "projection_error_mean": 0.027855092708893046,
+      "time_build": 2.7160842420016706,
+      "time_online_per_solve": 0.3241305914999975
+    },
+    {
+      "projection": "lspg",
+      "r": 16,
+      "converged_fraction": 1.0,
+      "mean": 0.09624918783789414,
+      "std": 0.09024844170746295,
+      "max": 0.36091184038708646,
+      "projection_error_mean": 0.025504289540566032,
+      "time_build": 3.4727614549992722,
+      "time_online_per_solve": 0.36629279421998945
+    }
+  ],
+  "fom_time_per_solve": 0.9919652341625033
+}
