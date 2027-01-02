@@ -106,8 +106,13 @@ def fom_data(name: str, problem, mesh: dict, sets: dict) -> dict:
     out, arrays, times = {}, {"key": key}, []
     for s, mus in sets.items():
         start = time.perf_counter()
-        snaps = problem.snapshots(scimba.xp.asarray(mus))
-        hom = np.asarray(snaps.values).T
+        # chunks: a batched assembled FOM solve holds one sparse system per member
+        hom = np.concatenate(
+            [
+                np.asarray(problem.snapshots(scimba.xp.asarray(mus[i : i + 10])).values).T
+                for i in range(0, len(mus), 10)
+            ]
+        )
         lift = np.stack(
             [np.asarray(problem.lifting(scimba.xp.asarray(m))) for m in mus]
         )

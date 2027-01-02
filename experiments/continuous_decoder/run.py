@@ -75,7 +75,7 @@ def baseline(name: str, ranks=tuple(range(1, 17))) -> None:
     problem, mesh, sets, data = _setup(name)
     mass = C.mass_matrix(problem)
     coords = dof_coordinates(problem.shared)
-    snaps = problem.snapshots(scimba.xp.asarray(sets["train"]))
+    snaps = scimba.xp.asarray(data["train"]["homogeneous"].T)
     test = scimba.xp.asarray(sets["test"])
     fom = data["test"]["full"]
     exact = C.exact_at_nodes(name, coords, sets["test"])
@@ -178,7 +178,7 @@ def _encoder(kind, coords, r, values, problem, sets, pooling, seed):
     if kind == "pointnet":
         return PointNetEncoder(coords, r, pooling=pooling, value_scale=scale, key=key)
     if kind == "pod":
-        snaps = problem.snapshots(scimba.xp.asarray(sets["train"]))
+        snaps = scimba.xp.asarray(values.T)
         m = min(32, len(sets["train"]))
         basis = POD(r=m, space=problem.shared).build(snaps)
         proj = basis.inner_product.apply(basis.modes).T

@@ -105,7 +105,7 @@ def main():
         if (run / "metrics.json").exists():
             continue
         problem, sets, data, mass, metric = _problem(name, C.PROBLEMS[name]["mesh"])
-        snaps = problem.snapshots(scimba.xp.asarray(sets["train"]))
+        snaps = scimba.xp.asarray(data["train"]["homogeneous"].T)
         free = problem.free(scimba.xp.asarray(sets["train"][0]))
         rows = []
         for r in range(1, 17):
