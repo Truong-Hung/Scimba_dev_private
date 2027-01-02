@@ -204,11 +204,10 @@ def _online(name, problem, manifold, sets, data, mass, warm_latents, exact):
             n_iterates=0,
         )
         t_build = time.perf_counter() - start
-        for start_name, init in (
-            ("mean", "mean"),
-            ("zero", None),
-            ("warm", warm_latents),
-        ):
+        starts = [("mean", "mean"), ("zero", None), ("warm", warm_latents)]
+        if name == "P2":  # cost: the cold LSPG solves hit the 30-step cap (C1 notes)
+            starts = [starts[0], starts[2]]
+        for start_name, init in starts:
             t0 = time.perf_counter()
             z, rep = C.solve_chunks(rom, test, init)
             z = scimba.block_until_ready(z)
