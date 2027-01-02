@@ -63,7 +63,10 @@ def _solve(problem, manifold, sets, data, mass, metric, warm):
     )
     test = scimba.xp.asarray(sets["test"])
     out = {}
-    for label, init in (("mean", "mean"), ("warm", warm)):
+    starts = [("mean", "mean"), ("warm", warm)]
+    if problem.build is cc.build_p2:  # cost: P2 solves hit the 30-step cap
+        starts = starts[:1]
+    for label, init in starts:
         t0 = time.perf_counter()
         z, rep = C.solve_chunks(rom, test, init)
         z = scimba.block_until_ready(z)
@@ -108,7 +111,7 @@ def main():
         snaps = scimba.xp.asarray(data["train"]["homogeneous"].T)
         free = problem.free(scimba.xp.asarray(sets["train"][0]))
         rows = []
-        for r in range(1, 17):
+        for r in (1, 2, 4, 8, 16) if name == "P2" else range(1, 17):
             basis = POD(r=r, space=problem.shared).build(snaps)
             try:
                 from scimba_jax.rom.linear import _check_no_zero_mode
