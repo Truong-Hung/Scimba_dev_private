@@ -212,10 +212,14 @@ def _online(name, problem, manifold, sets, data, mass, warm_latents, exact):
             z, rep = C.solve_chunks(rom, test, init)
             z = scimba.block_until_ready(z)
             t_first = time.perf_counter() - t0
+            # timing pass on the first chunk only (same compiled program)
+            n_time = min(10, len(sets["test"]))
+            init_t = init
+            if init is not None and not isinstance(init, str):
+                init_t = init[:n_time]
             t0 = time.perf_counter()
-            z, rep = C.solve_chunks(rom, test, init)
-            z = scimba.block_until_ready(z)
-            t_batch = time.perf_counter() - t0
+            scimba.block_until_ready(C.solve_chunks(rom, test[:n_time], init_t)[0])
+            t_batch = (time.perf_counter() - t0) * len(sets["test"]) / n_time
             u = np.stack(
                 [np.asarray(rom.field(zi, mu).dofs()) for zi, mu in zip(z, test)]
             )
