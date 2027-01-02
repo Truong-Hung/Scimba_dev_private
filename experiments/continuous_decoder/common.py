@@ -109,7 +109,9 @@ def fom_data(name: str, problem, mesh: dict, sets: dict) -> dict:
         # chunks: a batched assembled FOM solve holds one sparse system per member
         hom = np.concatenate(
             [
-                np.asarray(problem.snapshots(scimba.xp.asarray(mus[i : i + 10])).values).T
+                np.asarray(
+                    problem.snapshots(scimba.xp.asarray(mus[i : i + 10])).values
+                ).T
                 for i in range(0, len(mus), 10)
             ]
         )
@@ -260,3 +262,25 @@ def exact_at_nodes(name: str, coords: np.ndarray, mus: np.ndarray) -> np.ndarray
             [np.asarray(cc.p3_exact_np(coords[:, 0], coords[:, 1], m)) for m in mus]
         )
     return None
+
+
+def solve_chunks(rom, mus, initial=None, chunk: int = 10):
+    """``rom.solve_batch`` in chunks of ``chunk`` (bounded memory; same program
+    for every full chunk). Returns ``(z (B, r), report)`` with stacked fields."""
+    import jax
+
+    zs, reps = [], []
+    n = int(mus.shape[0])
+    for i in range(0, n, chunk):
+        init = initial
+        if initial is not None and not isinstance(initial, str):
+            arr = scimba.xp.asarray(initial)
+            init = arr[i : i + chunk] if arr.ndim == 2 else arr
+        z, rep = rom.solve_batch(mus[i : i + chunk], return_report=True, initial=init)
+        zs.append(z)
+        reps.append(rep)
+    z = scimba.xp.concatenate(zs)
+    rep = jax.tree_util.tree_map(
+        lambda *a: scimba.xp.concatenate([scimba.xp.atleast_1d(x) for x in a]), *reps
+    )
+    return z, rep

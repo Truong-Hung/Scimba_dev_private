@@ -106,9 +106,10 @@ def baseline(name: str, ranks=tuple(range(1, 17))) -> None:
                 rows.append({"projection": proj, "r": r, "note": str(exc)[:80]})
                 break
             t_build = time.perf_counter() - start
-            a = rom.solve_batch(test)
+            a = C.solve_chunks(rom, test)[0]
             start = time.perf_counter()
-            a = scimba.block_until_ready(rom.solve_batch(test))
+            a, brep = C.solve_chunks(rom, test)
+            a = scimba.block_until_ready(a)
             t_online = (time.perf_counter() - start) / len(sets["test"])
             u = np.stack(
                 [np.asarray(rom.field(ai, mu).dofs()) for ai, mu in zip(a, test)]
@@ -125,13 +126,7 @@ def baseline(name: str, ranks=tuple(range(1, 17))) -> None:
             row = {
                 "projection": proj,
                 "r": r,
-                "converged_fraction": float(
-                    np.mean(
-                        np.asarray(
-                            rom.solve_batch(test, return_report=True)[1].converged
-                        )
-                    )
-                ),
+                "converged_fraction": float(np.mean(np.asarray(brep.converged))),
                 "mean": float(err.mean()),
                 "std": float(err.std()),
                 "max": float(err.max()),
@@ -215,11 +210,11 @@ def _online(name, problem, manifold, sets, data, mass, warm_latents, exact):
             ("warm", warm_latents),
         ):
             t0 = time.perf_counter()
-            z, rep = rom.solve_batch(test, return_report=True, initial=init)
+            z, rep = C.solve_chunks(rom, test, init)
             z = scimba.block_until_ready(z)
             t_first = time.perf_counter() - t0
             t0 = time.perf_counter()
-            z, rep = rom.solve_batch(test, return_report=True, initial=init)
+            z, rep = C.solve_chunks(rom, test, init)
             z = scimba.block_until_ready(z)
             t_batch = time.perf_counter() - t0
             u = np.stack(

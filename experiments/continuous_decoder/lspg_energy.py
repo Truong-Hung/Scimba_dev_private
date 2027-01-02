@@ -65,7 +65,7 @@ def _solve(problem, manifold, sets, data, mass, metric, warm):
     out = {}
     for label, init in (("mean", "mean"), ("warm", warm)):
         t0 = time.perf_counter()
-        z, rep = rom.solve_batch(test, return_report=True, initial=init)
+        z, rep = C.solve_chunks(rom, test, init)
         z = scimba.block_until_ready(z)
         t = time.perf_counter() - t0
         u = np.stack([np.asarray(rom.field(zi, mu).dofs()) for zi, mu in zip(z, test)])
