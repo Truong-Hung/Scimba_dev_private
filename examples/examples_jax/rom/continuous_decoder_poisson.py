@@ -34,9 +34,10 @@ def exact(x, mu):
 if __name__ == "__main__":
     n_train, n_test = (40, 6) if QUICK else ((100, 20) if SMALL else (400, 50))
     suffix = "_quick" if QUICK else ("_n33" if SMALL else "")
+    n_nodes = 17 if QUICK else (33 if SMALL else 65)
     run(
         "continuous_decoder_poisson" + suffix,
-        cp.poisson_problem(17 if QUICK else (33 if SMALL else 65)),
+        cp.poisson_problem(n_nodes),
         cp.latin_hypercube(n_train, cp.POISSON_BOX, 0),
         cp.latin_hypercube(n_test, cp.POISSON_BOX, 1),
         r_decoder=2,
@@ -50,4 +51,8 @@ if __name__ == "__main__":
         hidden=[64, 64, 64, 64],
         exact=exact,
         pod_ranks=range(1, 5) if QUICK else range(1, 17),
+        validation=cp.latin_hypercube(
+            6 if QUICK else (20 if SMALL else 40), cp.POISSON_BOX, 2
+        ),
+        problem_spec={"name": "poisson", "args": [n_nodes]},
     )

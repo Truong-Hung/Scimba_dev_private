@@ -16,5 +16,7 @@ def test_all_names_are_exported():
         "ContinuousDecoderManifold",
         "CoordinateFeatures",
         "train_continuous_decoder",
+        "save_model",
+        "load_model",
     ):
         assert name in rom.__all__

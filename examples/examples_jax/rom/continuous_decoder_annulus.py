@@ -33,9 +33,10 @@ def exact(x, mu):
 
 if __name__ == "__main__":
     n_train, n_test = (20, 5) if QUICK else (100, 20)
+    mesh = [4, 16] if QUICK else [16, 128]
     run(
         "continuous_decoder_annulus" + ("_quick" if QUICK else ""),
-        cp.annulus_problem(*((4, 16) if QUICK else (16, 128))),
+        cp.annulus_problem(*mesh),
         cp.latin_hypercube(n_train, cp.ANNULUS_BOX, 0),
         cp.latin_hypercube(n_test, cp.ANNULUS_BOX, 1),
         r_decoder=1,
@@ -50,4 +51,6 @@ if __name__ == "__main__":
         exact=exact,
         # the homogeneous snapshots have rank 2 (a line): modes 3+ are zero
         pod_ranks=range(1, 3),
+        validation=cp.latin_hypercube(5 if QUICK else 20, cp.ANNULUS_BOX, 2),
+        problem_spec={"name": "annulus", "args": mesh},
     )

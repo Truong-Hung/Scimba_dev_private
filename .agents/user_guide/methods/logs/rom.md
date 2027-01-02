@@ -42,3 +42,13 @@ The entries below were extracted from the maintainer's session notes (not fresh 
 - Measured: structure exact (linear-in-z decoder = linear ROM 7.6e-16 Galerkin / 1.4e-15 LSPG; ECSW(full) = J^T R 2.8e-17; 0 recompilations; du/dmu vs FD 2.6e-9). Training 20000 Adam steps = 1200-1370 s at N = 2176-4225. Online full decode per solve: 41-2749 ms Galerkin, 420-1794 ms LSPG (N = 2176-4225). Memory: ECSW closure route in 2D killed at N = 1089 (7.9 GB) and unfinished after 25 min at N = 4225; `NonlinearROM.build` at 400 training mu x 4225 DOFs needed > 14 GB even with `hyper_reduction="none"`; batched FOM of 400 mu on a mu-dependent operator 14.6 GB.
 - Conclusion: the route works and is cheap to add (a `FeatureMap` with `at`); accuracy is limited by training (reduced error ~ training reconstruction error). On 2D meshes use `hyper_reduction="none"` or a small capped ECSW (<= 300 DOFs here) until `retarget` uses a sparse closure selection; build on a subset of training mu (`n_iterates=0`); chunk FOM batches. LSPG in the default M^{-1} metric was 4-8x worse than Galerkin on P1 and converged less often.
 - Doc fixes: none.
+
+## 2027-01-02, continuous decoder: model saving (continuous_io) and validation checkpoints
+
+- Agent / task: save trained continuous decoders so they reload without retraining (npz + spec.json primary, torch .pth optional), best-validation and last checkpoints, load_and_solve script.
+- Tool: `save_model`, `load_model`, `load_spec`, `build_problem` (`src/scimba_jax/rom/manifold/continuous_io.py`); `train_continuous_decoder(..., validation=)`; `experiments/continuous_decoder/load_and_solve.py`.
+- Script or test: `tests/test_jax/rom/test_continuous_io.py` (S1-S4 + best-checkpoint test, 5 passed, 22 s); all three example runs retrained with held-out validation mu (seed 2) and checkpoints under `examples/examples_jax/rom/outputs/<run>/checkpoints/{best,last}`.
+- Machine: cloud sandbox, 2 x86_64 CPUs, 7.9 GB RAM, JAX 0.10.2 CPU, float64, torch 2.10.
+- Measured: S1 decode gap 0, z* gap 0 Galerkin / 3.4e-15 LSPG; S2 pth = npz bitwise; S3 wrong mesh / r / edited spec raise; S4 fresh process OK. Best checkpoint = last in every run (validation error still falling at the end). Retrained results: P1 Galerkin mean 1.084e-2 max 2.04e-2 (previous run 1.07e-2: training is not bitwise reproducible across runs at this size); P1 --small 4.02e-2; P2 Galerkin median 1.11e-1 (45/50 converged, 2 NaN); P3 Galerkin 2.06e-2. load_and_solve on P1 best, mu = (0.1, -0.2): 9.5e-3 vs FOM, 4 iterations.
+- Conclusion: checkpoints of 1-9 MB per run, no pickle; P2 ran out of 7.9 GB during training after the 32 POD ROMs until `jax.clear_caches()` was added before training.
+- Doc fixes: none.

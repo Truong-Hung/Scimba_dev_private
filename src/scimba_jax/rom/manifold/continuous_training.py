@@ -73,6 +73,11 @@ class TrainingHistory:
             snapshots there.
         seconds: Wall time of the training (compilation included).
         compile_seconds: Wall time of the first block (mostly compilation).
+        validation_error: Mean relative reconstruction error on the validation
+            snapshots at each record (empty without validation).
+        best_step: The record with the lowest validation error, or None.
+        best: The manifold at ``best_step`` (chosen on the validation set
+            only), or None without validation.
     """
 
     steps: list
@@ -80,6 +85,9 @@ class TrainingHistory:
     full_error: list
     seconds: float = 0.0
     compile_seconds: float = 0.0
+    validation_error: list = dataclasses.field(default_factory=list)
+    best_step: int | None = None
+    best: Any = None
 
 
 def reconstruction_errors(manifold: Any, snapshots: Any, chunk: int = 64) -> Any:
@@ -117,7 +125,10 @@ def _loss(params: Any, manifold: Any, u: Any, rows: Any, free: Any) -> Any:
 
 
 def train_continuous_decoder(
-    manifold: Any, snapshots: Any, config: TrainingConfig | None = None
+    manifold: Any,
+    snapshots: Any,
+    config: TrainingConfig | None = None,
+    validation: Any = None,
 ) -> tuple:
     """Train the decoder and encoder of a continuous-decoder manifold (eager).
 
@@ -125,6 +136,9 @@ def train_continuous_decoder(
         manifold: A ``ContinuousDecoderManifold`` with an encoder ``u -> z``.
         snapshots: ``(S, N)`` homogeneous snapshots (``u - lifting``).
         config: The settings; defaults if None.
+        validation: ``(V, N)`` homogeneous validation snapshots (never trained
+            on), or None. With them, ``history.best`` is the manifold of the
+            record with the lowest mean validation reconstruction error.
 
     Returns:
         ``(trained manifold, TrainingHistory)``; the input is not modified.
@@ -195,6 +209,11 @@ def train_continuous_decoder(
         history.steps.append(done)
         history.batch_loss.append(float(values.mean()))
         history.full_error.append(float(reconstruction_errors(trained, u_all).mean()))
+        if validation is not None:
+            err = float(reconstruction_errors(trained, validation).mean())
+            history.validation_error.append(err)
+            if history.best_step is None or err < min(history.validation_error[:-1]):
+                history.best_step, history.best = done, trained
     history.seconds = time.perf_counter() - start
     return _with_params(manifold, treedef, carry[0]), history
 

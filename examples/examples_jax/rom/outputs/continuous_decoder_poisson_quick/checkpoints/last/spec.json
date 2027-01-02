@@ -1,0 +1,98 @@
+{
+ "format_version": 1,
+ "checkpoint": "last",
+ "r": 2,
+ "decoder": {
+  "class": "MLP",
+  "in_size": 4,
+  "out_size": 1,
+  "hidden_sizes": [
+   64,
+   64,
+   64,
+   64
+  ],
+  "activation": "tanh",
+  "activation_output": "id",
+  "final_bias": true
+ },
+ "encoder": {
+  "class": "MLP",
+  "in_size": 289,
+  "out_size": 2,
+  "hidden_sizes": [
+   64
+  ],
+  "activation": "tanh",
+  "activation_output": "id",
+  "final_bias": true
+ },
+ "fourier": null,
+ "coordinates": {
+  "shape": [
+   289,
+   2
+  ],
+  "sha256": "32587db67ae8bb02563432d4651e0846f5a629129284251386b5ce26ac2d9c67"
+ },
+ "static_arrays": [
+  "free",
+  "mean_code"
+ ],
+ "git_commit": "c42cc9ce25833b57c56b57aad35affe7f0e15bfe",
+ "problem": {
+  "name": "poisson",
+  "args": [
+   17
+  ]
+ },
+ "training": {
+  "config": {
+   "steps": 200,
+   "learning_rate": 0.002,
+   "final_ratio": 0.01,
+   "batch_snapshots": 32,
+   "batch_dofs": 1024,
+   "steps_per_block": 250,
+   "seed": 0,
+   "b1": 0.9,
+   "b2": 0.999,
+   "eps": 1e-08
+  },
+  "hidden": [
+   64,
+   64,
+   64,
+   64
+  ],
+  "n_validation": 6,
+  "steps": [
+   200
+  ],
+  "batch_loss": [
+   0.4306346726452797
+  ],
+  "full_error": [
+   0.46425736645848464
+  ],
+  "seconds": 3.9542418719975103,
+  "compile_seconds": 3.6641988069968647,
+  "validation_error": [
+   0.47384187332672484
+  ],
+  "best_step": 200
+ },
+ "seed": 0,
+ "step": 200,
+ "validation_error": 0.47384187332672484,
+ "files": {
+  "decoder": {
+   "npz": "decoder.npz",
+   "pth": "decoder.pth"
+  },
+  "encoder": {
+   "npz": "encoder.npz",
+   "pth": "encoder.pth"
+  }
+ }
+}

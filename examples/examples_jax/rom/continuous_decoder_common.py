@@ -6,14 +6,16 @@ problem: FOM snapshots (train / held-out test), POD-Galerkin and POD-LSPG for
 linear ROM: test T3), then the continuous decoder ``D(z, x)`` trained on the
 snapshots, its encoder dropped after the build, solved by Galerkin and LSPG
 without hyper-reduction then with ECSW. Prints tables, saves a PNG and a JSON
-under ``outputs/``.
+under ``outputs/``. The trained models are saved in ``outputs/<name>/checkpoints``
+(``last`` and ``best``, best on held-out validation snapshots; see
+``scimba_jax.rom.manifold.continuous_io``); a rerun reloads them instead of
+retraining, and the reduced solves use the best checkpoint.
 """
 
 from __future__ import annotations
 
-import copy
+import gc
 import json
-import pickle
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -36,8 +38,10 @@ from scimba_jax.rom.manifold.continuous import (  # noqa: E402
     dof_coordinates,
     drop_encoder,
 )
+from scimba_jax.rom.manifold.continuous_io import load_model, save_model  # noqa: E402
 from scimba_jax.rom.manifold.continuous_training import (  # noqa: E402
     TrainingConfig,
+    TrainingHistory,
     train_continuous_decoder,
 )
 from scimba_jax.rom.nonlinear import NonlinearROM  # noqa: E402
@@ -145,6 +149,9 @@ def run(
     hidden: list,
     exact: Callable | None = None,
     pod_ranks: range = range(1, 17),
+    *,
+    validation: np.ndarray,
+    problem_spec: dict,
 ) -> dict:
     """The whole validation of one problem (see the module docstring).
 
@@ -158,6 +165,10 @@ def run(
         hidden: Hidden sizes of the decoder MLP.
         exact: ``(x (N, d), mu) -> (N,)`` exact solution at the DOFs, or None.
         pod_ranks: The POD sizes of the baseline.
+        validation: ``(V, p)`` validation parameters (the best checkpoint is
+            chosen on them; neither trained nor tested on).
+        problem_spec: ``{"name", "args"}`` of the problem, saved in the
+            checkpoints (``continuous_io.build_problem``).
 
     Returns:
         The results (also written as JSON).
@@ -234,6 +245,10 @@ def run(
         )
 
     # -- continuous decoder -------------------------------------------------
+    # The POD loop leaves 32 compiled ROMs behind: P2 (N = 4225) then ran out of
+    # 7.9 GB during training. Free them first.
+    jax.clear_caches()
+    gc.collect()
     d = coords.shape[1]
     manifold = ContinuousDecoderManifold(
         MLP(r_decoder + d, 1, hidden, key=scimba.random.key(config.seed)),
@@ -243,26 +258,67 @@ def run(
         free=free,
         coordinates=coords,
     )
-    cache = OUT / f"{name}_weights.pkl"
-    if cache.exists():  # the trained weights of a previous run, same settings
-        with cache.open("rb") as f:
-            saved = pickle.load(f)
-        assert saved["config"] == config and saved["hidden"] == hidden
-        trained = _with_weights(manifold, saved["leaves"])
-        history = saved["history"]
-        print(f"training: reloaded {cache.name}")
+    run_dir = OUT / name
+    val_values = np.asarray(
+        _snapshots_by_chunks(problem, scimba.xp.asarray(validation)).values
+    )
+    k_mean = min(ECSW_TRAIN, len(train))
+    if (run_dir / "checkpoints" / "best" / "spec.json").exists():
+        # the trained models of a previous run: reloaded, not retrained
+        trained, spec, _ = load_model(run_dir, best=True, space=space)
+        saved = spec["training"]
+        assert saved["config"] == _config_dict(config) and saved["hidden"] == hidden
+        history = TrainingHistory(
+            saved["steps"],
+            saved["batch_loss"],
+            saved["full_error"],
+            saved["seconds"],
+            saved["compile_seconds"],
+            saved["validation_error"],
+            saved["best_step"],
+        )
+        print(f"training: reloaded {run_dir.name}/checkpoints/best")
     else:
-        trained, history = train_continuous_decoder(manifold, values.T, config)
-        leaves = scimba.tree_util.tree_leaves((trained.phi.network, trained.encoder))
-        with cache.open("wb") as f:
-            pickle.dump(
-                {
-                    "config": config,
-                    "hidden": hidden,
-                    "leaves": [np.asarray(x) for x in leaves],
-                    "history": history,
+        last, history = train_continuous_decoder(
+            manifold, values.T, config, validation=val_values.T
+        )
+        trained = history.best
+        training = {
+            "config": _config_dict(config),
+            "hidden": hidden,
+            "n_validation": len(validation),
+            **{
+                k: getattr(history, k)
+                for k in (
+                    "steps",
+                    "batch_loss",
+                    "full_error",
+                    "seconds",
+                    "compile_seconds",
+                    "validation_error",
+                    "best_step",
+                )
+            },
+        }
+        for which, model in (("last", last), ("best", trained)):
+            encode = scimba.jit(scimba.vmap(model.encode))
+            mean_code = np.asarray(
+                encode(scimba.xp.asarray(values[:, :k_mean].T))
+            ).mean(0)
+            save_model(
+                run_dir,
+                model,
+                which=which,
+                mean_code=mean_code,
+                metadata={
+                    "problem": problem_spec,
+                    "training": training,
+                    "seed": config.seed,
+                    "step": history.steps[-1] if which == "last" else history.best_step,
+                    "validation_error": history.validation_error[-1]
+                    if which == "last"
+                    else min(history.validation_error),
                 },
-                f,
             )
     res["training"] = {
         "seconds": history.seconds,
@@ -270,12 +326,17 @@ def run(
         "steps": history.steps,
         "batch_loss": history.batch_loss,
         "train_reconstruction": history.full_error,
-        "config": {k: getattr(config, k) for k in config.__dataclass_fields__},
+        "config": _config_dict(config),
         "hidden": hidden,
+        "validation_error": history.validation_error,
+        "best_step": history.best_step,
+        "checkpoints": str(run_dir.relative_to(OUT.parent)),
     }
     print(
         f"training: {history.seconds:.0f} s ({config.steps} steps), reconstruction "
-        f"error on the training snapshots {history.full_error[-1]:.2e}"
+        f"error on the training snapshots {history.full_error[-1]:.2e}; best "
+        f"validation error {min(history.validation_error):.2e} at step "
+        f"{history.best_step} (the checkpoint the solves use)"
     )
     res["decoder"] = {}
     fields = {}
@@ -357,16 +418,8 @@ def run(
     return res
 
 
-def _with_weights(manifold: Any, leaves: list) -> Any:
-    treedef = scimba.tree_util.tree_structure((manifold.phi.network, manifold.encoder))
-    network, encoder = scimba.tree_util.tree_unflatten(
-        treedef, [scimba.xp.asarray(x) for x in leaves]
-    )
-    out = copy.copy(manifold)
-    out.phi = copy.copy(manifold.phi)
-    out.phi.network = network
-    out.encoder = encoder
-    return out
+def _config_dict(config: TrainingConfig) -> dict:
+    return {k: getattr(config, k) for k in config.__dataclass_fields__}
 
 
 def _plot(name, res, coords, fom, fields, r_decoder):

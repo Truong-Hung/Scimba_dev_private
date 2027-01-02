@@ -103,6 +103,38 @@ N -> 64 -> r, Adam 20000 steps, lr 2e-3 cosine to 2e-5, 32 snapshots x 1024 DOFs
 - ECSW (`--quick`, N = 289, 40 mu, 60 entities, proxy rank 6): error equal to the full decode
   (5.076e-1 both: the 200-step decoder), online 128 ms vs 7.7 ms full decode.
 
+## Saving and reloading (`continuous_io.py`)
+
+- `save_model(run_dir, manifold, formats=("npz", "pth"), which="last"|"best", mean_code=,
+  latents=, metadata=)` writes `run_dir/checkpoints/<which>/{decoder,encoder}.npz`, `spec.json`
+  and, if torch imports, `{decoder,encoder}.pth` (flat `{name: float64 tensor}`, read with
+  `torch.load(..., weights_only=True)`; a missing torch is printed and recorded in spec.json).
+  Keys are `layers.<i>.weight` / `layers.<i>.bias`; `decoder.npz` also holds the static arrays
+  `free`, `fourier`, `mean_code` (the `initial="mean"` start) and `latents` (auto-decoder codes).
+  No object is pickled; the old `*_weights.pkl` cache of the examples is gone.
+- spec.json: MLP widths, activations, final bias, `r`, Fourier shape/settings, DOF-coordinate
+  shape + SHA-256, problem name + mesh arguments, training config and history, git commit, seed,
+  step and validation error of the checkpoint.
+- `load_model(run_dir, fmt="npz", best=True, space=None, r=None)` rebuilds the MLPs from the spec,
+  checks the weight shapes, the coordinate shape and hash (a different mesh raises "mesh
+  mismatch") and `r` (against the argument, the decoder input and the encoder output), and needs
+  no data: with `space=None` the mesh is rebuilt from the spec (`build_problem`). Only MLPs with
+  the identity embedding and parameter-free activations are supported; others raise at save time.
+- `train_continuous_decoder(..., validation=)` records the mean validation reconstruction error
+  at every block; `history.best` is the lowest one (chosen on validation only). The examples use
+  held-out validation mu (Latin hypercube seed 2: P1 40, P2 40, P3 20) and solve with `best`.
+- Tests `test_continuous_io.py`: S1 decode gap 0, z* gap 0 (Galerkin) / 3.4e-15 (LSPG); S2 pth =
+  npz bitwise; S3 wrong mesh, wrong `r`, edited spec all raise; S4 fresh process gap <= 1e-12.
+- `experiments/continuous_decoder/load_and_solve.py <run_dir> --mu ...` solves one mu from a
+  checkpoint (ROM assembled on that mu with a zero snapshot, start at the saved mean code) and
+  prints the error against a FOM solve.
+  P1 best, mu = (0.1, -0.2): 9.5e-3 vs FOM in 4 Galerkin iterations.
+- Retrained with validation (2027-01-02): best = last in every run (validation error still
+  decreasing at the last step); P1 Galerkin mean 1.084e-2 / max 2.04e-2 (1.07e-2 in the first
+  run: training of this size is not bitwise reproducible across processes, T12 is at small size),
+  P2 and P3 unchanged to 3 digits. Checkpoints are 1-9 MB per run. P2 ran out of 7.9 GB during
+  training until the driver freed the POD ROMs' compiled code (`jax.clear_caches()`).
+
 ## Not done / open
 
 - Sobolev (derivative in `x`) training term: needs target gradients of the snapshots.

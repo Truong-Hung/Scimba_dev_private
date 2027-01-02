@@ -24,6 +24,7 @@ from scimba_jax.rom.manifold.continuous import (
     ContinuousDecoderManifold,
     CoordinateFeatures,
 )
+from scimba_jax.rom.manifold.continuous_io import load_model, save_model
 from scimba_jax.rom.manifold.continuous_training import train_continuous_decoder
 from scimba_jax.rom.nonlinear import NonlinearROM
 from scimba_jax.rom.problem import ParametricProblem
@@ -45,4 +46,6 @@ __all__ = [
     "StrongGreedy",
     "WeakGreedy",
     "train_continuous_decoder",
+    "save_model",
+    "load_model",
 ]

@@ -26,12 +26,13 @@ QUICK = "--quick" in sys.argv
 
 if __name__ == "__main__":
     n_train, n_test = (40, 3) if QUICK else (400, 47)
+    n_nodes = 17 if QUICK else 65
     test = np.concatenate(
         [cp.ANISOTROPIC_TESTS, cp.latin_hypercube(n_test, cp.ANISOTROPIC_BOX, 1)]
     )
     run(
         "continuous_decoder_anisotropic" + ("_quick" if QUICK else ""),
-        cp.anisotropic_problem(17 if QUICK else 65),
+        cp.anisotropic_problem(n_nodes),
         cp.latin_hypercube(n_train, cp.ANISOTROPIC_BOX, 0),
         test,
         r_decoder=4,
@@ -44,4 +45,6 @@ if __name__ == "__main__":
         ),
         hidden=[64, 64, 64, 64],
         pod_ranks=range(1, 5) if QUICK else range(1, 17),
+        validation=cp.latin_hypercube(6 if QUICK else 40, cp.ANISOTROPIC_BOX, 2),
+        problem_spec={"name": "anisotropic", "args": [n_nodes]},
     )
